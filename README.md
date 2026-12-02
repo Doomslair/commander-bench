@@ -1,47 +1,101 @@
 # Commander Bench
 
-Benchmarks Magic: The Gathering Commander decks to **compare deck revisions** and see **when a deck's engines come online**. It does not predict win rates at a real table.
+Playtest and benchmark Magic: The Gathering Commander decks with the open-source [Forge](https://github.com/Card-Forge/forge) game (GPL-3.0, ~34,000 cards).
 
-All game rules come from the open-source [Forge](https://github.com/Card-Forge/forge) engine (GPL-3.0, ~34,000 cards). This project adds:
+- **Playtest:** paste a plain-text decklist, then play it in Forge's desktop game. No server or browser is involved.
+- **Benchmark (optional):** seeded goldfish and precon-pod runs that show when a deck's engines come online and compare revisions. These are not real-table win rates.
 
-- a seeded harness that runs Forge headless;
-- custom player controllers: an objective-steering pilot and passive opponents;
-- event-based metrics;
-- a local web dashboard.
+Everything runs on your machine in Java. Nothing runs in Google AI Studio and no LLM is involved. Forge's crash reporter (Sentry) stays switched off, so nothing is sent anywhere.
 
-See [docs/FORGE_EVALUATION.md](docs/FORGE_EVALUATION.md) for what was evaluated, what is reused, and the runnable proof.
+## Setup (once)
 
-**Where the engine runs:** in a local Java process on your machine (or a container you start). Nothing runs in Google AI Studio, and no LLM is involved: every result comes from deterministic, seeded Forge games. The dashboard is static HTML/JS served by that same Java process. Forge's desktop crash reporter (Sentry) is never initialised, so nothing is sent anywhere.
-
-## Quick start (local)
-
-Requirements: git, JDK 17+ (21 recommended), Maven 3.8+, about 3 GB of disk, 8 GB RAM.
+Requirements: git, JDK 17+ (21 recommended), Maven 3.8+, about 3 GB of disk, 8 GB RAM. On Windows, run the scripts from Git Bash.
 
 ```bash
 scripts/setup.sh
 ```
 
-This clones Forge at a pinned commit into `vendor/forge`, builds it (~5–10 min), and builds the bench engine.
+This clones Forge at a pinned commit into `vendor/forge`, applies the patch in `patches/forge/`, and builds Forge and this project. The first run takes about 5–10 minutes; later runs take seconds.
+
+## Playtest a deck in Forge
+
+**1. Import the decklist.** It's plain text, one card per line, with `// Headings` for sections:
+
+```
+// Commander
+1 Ghave, Guru of Spores
+
+// Saproling production and Fungi
+1 Slimefoot, the Stowaway
+...
+// Lands
+5 Forest
+```
+
+The card under `// Commander` becomes the commander. Any other `// Heading` (Ramp, Lands, Card advantage…) is just a group of main-deck cards. `Commander`/`Deck` lines without slashes, `*CMDR*` markers and set codes like `(C21) 263` also work. The import reads:
+
+- a saved file: `scripts/import-deck.sh decks/ghave-saprolings.txt`
+- a paste: run `scripts/import-deck.sh`, paste the list, then press Ctrl-D (in Git Bash: Ctrl-Z, then Enter)
+- the clipboard: `scripts/import-deck.sh --clipboard`
+
+```
+Deck:       ghave-saprolings
+Commander:  Ghave, Guru of Spores
+Cards:      100 resolved, all supported by Forge
+Note:       Forge's AI may play these poorly (fine when you play them yourself): Beast Within, Ghave, Guru of Spores, ...
+
+Saved ~/.forge/decks/commander/ghave-saprolings.dck
+Play it in Forge (scripts/forge.sh): Constructed > Format: Commander > Commander Decks > "ghave-saprolings".
+```
+
+Options:
+
+| Option | Effect |
+|---|---|
+| `--name "Deck name"` | Sets the deck name. Without it, the file name is used, or the commander's name for a paste. |
+| `--commander "Card"` | Picks the commander for a list with no commander section. |
+| `--allow-missing` | Imports the deck even if some cards are not in Forge. |
+
+Nothing is dropped silently:
+- A card Forge doesn't know is listed with its line number, and the import is refused unless you pass `--allow-missing`.
+- Sideboard and maybeboard lines are listed as not imported.
+
+Re-importing the same name replaces the deck, so you can edit the text file and import again.
+
+**2. Play it.**
+
+```bash
+scripts/forge.sh
+```
+
+This opens Forge's desktop game. Go to **Constructed**, set **Format: Commander**, choose your deck under **Commander Decks**, set the other players to Human or AI, then press **Start**. Forge offers to download card images on first start; that's optional, and cards show as text frames without them.
+
+**Or import inside the game.** In Forge, open **Deck Editor > Commander > Import**, paste the same text, then click **New Deck**. Stock Forge treats `// Saproling production and Fungi` as a comment and leaves those cards in the Commander section, which gave 5 commanders for this list. `patches/forge/0001-*.patch` fixes that, and `setup.sh` applies it, so the importer shows Commander 1 and Main 99.
+
+## Benchmark (optional)
+
+```bash
+scripts/run.sh goldfish --deck decks/ghave-saprolings.txt --trials 10 --threads 4
+```
+
+This prints a summary and writes results to `runs/`. See [Command line](#command-line) for all commands. `scripts/run.sh server` starts an optional local dashboard at http://127.0.0.1:8787 for viewing and comparing runs; nothing else needs it.
+
+To check the setup:
 
 ```bash
 scripts/run.sh proof
 ```
 
-The proof takes about 30 s. It boots Forge headless, imports a decklist (and reports an unsupported card), plays a seeded game against 3 passive opponents, and replays it to show the result is identical.
-
-```bash
-scripts/run.sh server
-```
-
-Then open http://127.0.0.1:8787.
-
 ```bash
 scripts/test.sh
 ```
 
-This runs the JUnit suite in about a minute (10 tests, including real Forge games).
+- **`proof`** (about 30 s) boots Forge headless, imports a decklist and reports an unsupported card, plays a seeded game against 3 passive opponents, and replays it to show the result is identical.
+- **`test.sh`** runs 14 JUnit tests, including real Forge games and all three import paths.
 
-## Using the dashboard
+See [docs/FORGE_EVALUATION.md](docs/FORGE_EVALUATION.md) for what was evaluated and what is reused from Forge.
+
+## Using the dashboard (optional)
 
 1. **New run.** Paste a plain-text decklist, or load an official precon, then press **Check deck**. Every line that does not resolve to a Forge card is listed with its line number. A run with unsupported cards is refused unless you explicitly choose "Run without them", and the result then carries a banner saying so.
 2. **Capacity goldfish settings.**
@@ -81,6 +135,8 @@ All file paths are relative to where you run the command. Results go to `runs/<i
 
 | What | Command |
 |---|---|
+| Import a decklist into Forge | `scripts/run.sh import --deck mydeck.txt` (or `scripts/import-deck.sh`) |
+| Open Forge's desktop game | `scripts/forge.sh` |
 | Check a decklist | `scripts/run.sh check --deck decks/arcane-maelstrom-precon.txt` |
 | Goldfish run (text summary, then `result.json`, `result.csv`, gzipped logs) | `scripts/run.sh goldfish --deck decks/arcane-maelstrom-precon.txt --trials 100 --threads 4 --out runs/stock` |
 | Revision of a previous run | `scripts/run.sh goldfish --deck decks/arcane-maelstrom-v2.txt --align-to runs/stock --threads 4 --out runs/v2` |
@@ -165,9 +221,10 @@ Licensing: Forge is GPL-3.0 and this code links against it, so Commander Bench i
 ```
 engine/      Java 17 bench engine (Maven), tests in engine/src/test
 dashboard/   static dashboard (index.html, app.js, style.css), served by the engine
-decks/       example decklists (two official precons and a 3-card revision)
+decks/       example decklists (Ghave saprolings, two official precons, a 3-card revision)
 docs/        Forge evaluation
-scripts/     setup.sh, run.sh, test.sh
+patches/     small fix to Forge's in-game deck importer (applied by setup.sh)
+scripts/     setup.sh, import-deck.sh, forge.sh, run.sh, test.sh
 vendor/      Forge checkout (created by setup.sh, not committed)
 runs/        results (not committed)
 ```

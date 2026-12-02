@@ -44,7 +44,11 @@ Pinned commit: `154fbc3cae08ba640b6d909ba9f4ccc023d0bc2b` (Forge 2.0.17-SNAPSHOT
 | Official Commander precon decklists (`res/quest/commanderprecons`, 184 decks at this commit) | `MetricsTracker`, `StateMetrics`: the metric definitions |
 | Event bus, game log | `GoldfishRunner`, `PodRunner`, `Report`, `Server`, dashboard |
 
-Forge itself is not modified. It is built from source by `scripts/setup.sh` and used as a jar.
+Forge's rules and AI are not modified. One small patch (`patches/forge/0001-deck-import-category-headings-end-commander-section.patch`, applied by `scripts/setup.sh`) fixes Forge's in-game Deck Importer:
+- **Before:** a `// Category` heading after `// Commander` (as in Moxfield/Archidekt exports) was skipped as a comment, so the following legendary creatures stayed in the Commander section.
+- **After:** such a heading starts the main deck.
+
+Forge is built from source by `scripts/setup.sh` and used as a jar. `scripts/forge.sh` starts Forge's desktop game with `-Dsentry.enabled=false`, which switches off its crash reporter entirely.
 
 ## Run the proof
 

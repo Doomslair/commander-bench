@@ -1,0 +1,31 @@
+diff --git a/forge-core/src/main/java/forge/deck/DeckRecognizer.java b/forge-core/src/main/java/forge/deck/DeckRecognizer.java
+index 87f10e33..f363eab0 100644
+--- a/forge-core/src/main/java/forge/deck/DeckRecognizer.java
++++ b/forge-core/src/main/java/forge/deck/DeckRecognizer.java
+@@ -617,6 +617,12 @@ public class DeckRecognizer {
+                 continue;
+ 
+             TokenType tokenType = token.getType();
++            if (referenceDeckSectionInParsing == DeckSection.Commander && isCategoryHeading(line, tokenType)) {
++                // "// Ramp", "// Lands": a category heading after the commander (Moxfield/Archidekt style exports)
++                // groups main-deck cards, so it ends the Commander section instead of being skipped as a comment.
++                referenceDeckSectionInParsing = DeckSection.Main;
++                tokens.add(Token.DeckSection(DeckSection.Main.name(), this.allowedDeckSections));
++            }
+             if (!token.isTokenForDeck() && (tokenType != TokenType.DECK_SECTION_NAME) ||
+                     (tokenType == TokenType.LIMITED_CARD && !this.includeBannedAndRestricted)) {
+                 // Just bluntly add the token to the list and proceed.
+@@ -663,6 +669,13 @@ public class DeckRecognizer {
+         return tokens;
+     }
+ 
++    private static boolean isCategoryHeading(String line, TokenType tokenType) {
++        if (tokenType != TokenType.COMMENT && tokenType != TokenType.CARD_TYPE)
++            return false;
++        String l = line == null ? "" : line.trim();
++        return l.startsWith(DOUBLE_SLASH) && !l.substring(DOUBLE_SLASH.length()).trim().isEmpty();
++    }
++
+     private boolean isAllowed(DeckSection tokenSection) {
+         return this.allowedDeckSections == null || this.allowedDeckSections.contains(tokenSection);
+     }

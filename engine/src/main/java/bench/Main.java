@@ -17,6 +17,8 @@ public final class Main {
                 String k = args[i].substring(2);
                 String v = i + 1 < args.length && !args[i + 1].startsWith("--") ? args[++i] : "true";
                 opt.put(k, v);
+            } else if (!opt.containsKey("deck")) {
+                opt.put("deck", args[i]); // a bare file name is the deck: "import mydeck.txt"
             }
         }
         switch (args[0]) {
@@ -29,6 +31,24 @@ public final class Main {
                         path(opt.getOrDefault("dashboard", System.getProperty("bench.dashboard", "dashboard"))),
                         opt.getOrDefault("host", "127.0.0.1"));
                 break;
+            case "import": {
+                // Paste or file -> Forge's Commander deck folder, for playtesting in Forge's desktop game.
+                String file = opt.get("deck");
+                String text = (file == null || file.equals("-"))
+                        ? new String(System.in.readAllBytes(), StandardCharsets.UTF_8)
+                        : Files.readString(path(file), StandardCharsets.UTF_8);
+                if (text.isBlank()) {
+                    System.err.println("No decklist received.");
+                    System.exit(2);
+                }
+                String name = opt.containsKey("name") ? opt.get("name") : (file == null || file.equals("-") ? null : deckName(file));
+                quietlyInitForge();
+                ForgeDeckImport.Outcome o = ForgeDeckImport.importText(text, name, opt.get("commander"),
+                        opt.containsKey("allow-missing"), opt.containsKey("to") ? path(opt.get("to")) : null);
+                ForgeDeckImport.print(o, System.out);
+                System.exit(o.refusal == null ? 0 : 2);
+                break;
+            }
             case "check": {
                 DeckImport.Result r = DeckImport.parse(Files.readString(path(opt.get("deck")), StandardCharsets.UTF_8), opt.get("commander"));
                 System.out.println(Json.PRETTY.toJson(r));
@@ -103,6 +123,21 @@ public final class Main {
     }
 
     /** Resolves a path given on the command line against the caller's directory (scripts/run.sh changes directory). */
+    /** Loads Forge without its card-database chatter, for commands whose output a person reads. */
+    static void quietlyInitForge() {
+        java.io.PrintStream out = System.out;
+        java.io.PrintStream err = System.err;
+        java.io.PrintStream sink = new java.io.PrintStream(java.io.OutputStream.nullOutputStream());
+        try {
+            System.setOut(sink);
+            System.setErr(sink);
+            ForgeRuntime.init();
+        } finally {
+            System.setOut(out);
+            System.setErr(err);
+        }
+    }
+
     /** A run given as its directory or its result.json. */
     static Path runFile(String p) {
         Path f = path(p);
@@ -134,6 +169,8 @@ public final class Main {
         System.out.println("usage: run.sh <command> [options]\n"
                 + "  server   [--port 8787] [--host 127.0.0.1] [--runs DIR]   dashboard + JSON API\n"
                 + "  proof                                                    Forge reuse proof example\n"
+                + "  import   [--deck FILE|-] [--name NAME] [--commander NAME] [--allow-missing] [--to DIR]\n"
+                + "                                                           decklist -> Forge's Commander decks (playtest in Forge)\n"
                 + "  check    --deck FILE [--commander NAME]                  resolve a decklist against Forge\n"
                 + "  goldfish --deck FILE [--trials 100] [--seed 1] [--opponents 3] [--switch 1,5] [--checkpoints 1,3,5,10,20]\n"
                 + "           [--objectives damage,mana,cards,interaction,board] [--threads N] [--align-to RUN_DIR] [--out DIR]\n"

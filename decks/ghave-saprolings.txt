@@ -1,0 +1,106 @@
+// Commander
+1 Ghave, Guru of Spores
+
+// Saproling production and Fungi
+1 Slimefoot, the Stowaway
+1 Nemata, Grove Guardian
+1 Nemata, Primeval Warden
+1 Verdeloth the Ancient
+1 Thelonite Hermit
+1 Sporesower Thallid
+1 Sporoloth Ancient
+1 Deathspore Thallid
+1 Psychotrope Thallid
+1 Utopia Mycon
+1 Pallid Mycoderm
+1 Thallid
+1 Vitaspore Thallid
+1 Tendershoot Dryad
+1 Mycoloth
+1 Sporemound
+1 Verdant Force
+1 Verdant Embrace
+1 Sprout Swarm
+1 Saproling Migration
+1 Saproling Symbiosis
+1 Scatter the Seeds
+1 Spore Swarm
+1 Saproling Burst
+1 Fungal Plots
+1 Aura Mutation
+1 Sundering Growth
+
+// Token and counter multiplication
+1 Doubling Season
+1 Parallel Lives
+1 Anointed Procession
+1 Primal Vigor
+1 Mondrak, Glory Dominus
+1 Hardened Scales
+
+// Tribal and sacrifice payoffs
+1 Sporecrown Thallid
+1 Ashnod's Altar
+1 Phyrexian Altar
+1 Cryptolith Rite
+1 Skullclamp
+1 Mirkwood Bats
+1 Poison-Tip Archer
+1 Fungal Bloom
+1 Cathars' Crusade
+1 Beastmaster Ascension
+
+// Mana acceleration
+1 Sol Ring
+1 Arcane Signet
+1 Nature's Lore
+1 Three Visits
+1 Farseek
+1 Rampant Growth
+1 Cultivate
+1 Kodama's Reach
+
+// Card advantage
+1 Bennie Bracks, Zoologist
+1 Skullmulcher
+1 Shamanic Revelation
+1 Species Specialist
+1 Idol of Oblivion
+
+// Interaction and protection
+1 Swords to Plowshares
+1 Path to Exile
+1 Beast Within
+1 Assassin's Trophy
+1 Anguished Unmaking
+1 Heroic Intervention
+1 Clever Concealment
+
+// Lands
+1 Command Tower
+1 Exotic Orchard
+1 Indatha Triome
+1 Temple Garden
+1 Overgrown Tomb
+1 Godless Shrine
+1 Woodland Cemetery
+1 Sunpetal Grove
+1 Isolated Chapel
+1 Llanowar Wastes
+1 Brushland
+1 Caves of Koilos
+1 Undergrowth Stadium
+1 Bountiful Promenade
+1 Vault of Champions
+1 Windswept Heath
+1 Verdant Catacombs
+1 Marsh Flats
+1 Fabled Passage
+1 Boseiju, Who Endures
+1 Gavony Township
+1 Karn's Bastion
+1 High Market
+1 Phyrexian Tower
+5 Forest
+4 Plains
+3 Swamp

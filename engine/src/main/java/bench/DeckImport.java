@@ -80,6 +80,10 @@ public final class DeckImport {
                 if (s.startsWith("//") && isHeader(h) != null) {
                     section = isHeader(h);
                     sawCommanderSection |= section.equals("commander");
+                } else if (s.startsWith("//") && !h.isEmpty() && section.equals("commander")) {
+                    // Any other "// Heading" (Moxfield/Archidekt categories such as "// Ramp") groups main-deck
+                    // cards, so it ends the commander section.
+                    section = "main";
                 }
                 continue;
             }
@@ -180,7 +184,7 @@ public final class DeckImport {
         }
         int total = r.cardCount() + r.unsupported.size();
         if (total != 100) {
-            r.warnings.add("Deck has " + total + " cards (Commander decks have 100). It will be simulated as listed.");
+            r.warnings.add("Deck has " + total + " cards (Commander decks have 100).");
         }
         r.aiLimited.sort(String::compareTo);
         r.hash = hash(r);

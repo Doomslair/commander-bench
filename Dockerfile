@@ -9,6 +9,7 @@ WORKDIR /src
 RUN apt-get update && apt-get install -y --no-install-recommends git && rm -rf /var/lib/apt/lists/*
 COPY engine ./engine
 COPY scripts ./scripts
+COPY patches ./patches
 RUN FORGE_COMMIT=$FORGE_COMMIT scripts/setup.sh
 
 FROM eclipse-temurin:21-jre
@@ -24,6 +25,7 @@ COPY --from=build /src/engine/target/classes ./engine/target/classes
 COPY dashboard ./dashboard
 COPY decks ./decks
 COPY scripts ./scripts
+COPY patches ./patches
 COPY LICENSE README.md ./
 RUN mkdir -p /app/runs
 EXPOSE 8787
