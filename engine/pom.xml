@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>commanderbench</groupId>
+  <artifactId>commander-bench-engine</artifactId>
+  <version>0.1.0</version>
+  <name>Commander Bench engine (Forge-backed)</name>
+  <description>Capacity goldfish and precon benchmarks for Commander decks, run on the Forge rules engine.</description>
+
+  <licenses>
+    <license>
+      <name>GPL-3.0-or-later</name>
+      <url>https://www.gnu.org/licenses/gpl-3.0.html</url>
+      <comments>Links against Forge (GPL-3.0), so this module is GPL-3.0 as well.</comments>
+    </license>
+  </licenses>
+
+  <properties>
+    <maven.compiler.release>17</maven.compiler.release>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <!-- Forge checkout; tests run with its forge-gui/ as working directory so res/ (card scripts) is found -->
+    <forge.home>${project.basedir}/../vendor/forge</forge.home>
+  </properties>
+
+  <dependencies>
+    <dependency>
+      <!-- Forge's jar-with-dependencies, installed locally by scripts/setup.sh -->
+      <groupId>commanderbench.vendor</groupId>
+      <artifactId>forge-all</artifactId>
+      <version>local</version>
+    </dependency>
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <version>5.10.2</version>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <version>3.2.5</version>
+        <configuration>
+          <workingDirectory>${forge.home}/forge-gui</workingDirectory>
+          <argLine>-Xmx4g -Djava.awt.headless=true -XX:+DisableExplicitGC</argLine>
+          <systemPropertyVariables>
+            <bench.decks>${project.basedir}/../decks</bench.decks>
+          </systemPropertyVariables>
+          <trimStackTrace>false</trimStackTrace>
+        </configuration>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-dependency-plugin</artifactId>
+        <version>3.6.1</version>
+        <executions>
+          <execution>
+            <id>copy-runtime-deps</id>
+            <phase>package</phase>
+            <goals><goal>copy-dependencies</goal></goals>
+            <configuration>
+              <includeScope>runtime</includeScope>
+              <outputDirectory>${project.build.directory}/lib</outputDirectory>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+</project>

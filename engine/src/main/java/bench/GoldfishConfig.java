@@ -1,0 +1,92 @@
+package bench;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+/** Settings of a capacity-goldfish run. Field names are the JSON API. */
+public class GoldfishConfig {
+    /** Seeded trials. Trial i uses seed baseSeed + i. */
+    public int trials = 100;
+    public long baseSeed = 1;
+    /** Passive opponents: 3 (four-player pod) or 2. */
+    public int opponents = 3;
+    public List<Integer> checkpoints = new ArrayList<>(Arrays.asList(1, 3, 5, 10, 20));
+    public List<String> objectives = new ArrayList<>(Arrays.asList("damage", "mana", "cards", "interaction", "board"));
+    /**
+     * Plan variants searched per objective: the pilot plays Forge's default AI plan until this turn of its own,
+     * then steers toward the objective. The best value found at each checkpoint over all variants is reported.
+     * 1 = steer from the first turn.
+     */
+    public List<Integer> switchTurns = new ArrayList<>(Arrays.asList(1, 5));
+    /** "forge-ai": Forge's AI mulligan decision. "keep7": always keep the opening seven. */
+    public String mulligan = "forge-ai";
+    /** "block": refuse to run when Forge lacks a card. "remove": run without those cards (reported on the result). */
+    public String unsupportedPolicy = "block";
+    /** Optional commander name(s) when the list has no commander section. */
+    public String commander;
+
+    /** Interaction fixture: what each passive opponent controls in the interaction run. */
+    public Dummies dummies = new Dummies();
+
+    /** Simulations (game copies) used to verify the top objective candidates at each steering decision. */
+    public int verifyCandidates = 3;
+    /** Same ability chosen this many times in one turn ends the activation streak and flags a possible loop. */
+    public int loopCap = 60;
+    /** Seconds before one game is abandoned (reported, not silently dropped). */
+    public int gameTimeoutSeconds = 120;
+    /** Parallel games. Each game is single-threaded and seeded, so results do not depend on this. */
+    public int threads = 1;
+    /** Keep the full play log of every game (needed for the sample play sequence). */
+    public boolean keepLogs = true;
+    /**
+     * Test/fixture only: use the list order as library order (top first) instead of a seeded shuffle.
+     */
+    public boolean fixedLibraryOrder = false;
+    /** Test/fixture only: card names put onto the pilot's battlefield before turn 1 (labelled on the result). */
+    public List<String> startingBattlefield = new ArrayList<>();
+
+    public static class Dummies {
+        public int creatures = 3;
+        public int power = 2;
+        public int toughness = 2;
+        public int artifacts = 1;
+        public int enchantments = 1;
+        /** Top the fixture back up at the start of each of the pilot's turns. */
+        public boolean refill = true;
+    }
+
+    public void validate() {
+        if (trials < 1 || trials > 2000) {
+            throw new IllegalArgumentException("trials must be 1..2000");
+        }
+        if (opponents < 1 || opponents > 3) {
+            throw new IllegalArgumentException("opponents must be 1..3 (2 or 3 for Commander pods)");
+        }
+        if (checkpoints.isEmpty()) {
+            throw new IllegalArgumentException("at least one checkpoint is needed");
+        }
+        checkpoints.sort(Integer::compare);
+        if (checkpoints.get(0) < 1 || checkpoints.get(checkpoints.size() - 1) > 40) {
+            throw new IllegalArgumentException("checkpoints must be turns 1..40");
+        }
+        for (String o : objectives) {
+            Objective.parse(o);
+        }
+        if (switchTurns.isEmpty()) {
+            switchTurns.add(1);
+        }
+        switchTurns.sort(Integer::compare);
+        if (!mulligan.equals("forge-ai") && !mulligan.equals("keep7")) {
+            throw new IllegalArgumentException("mulligan must be forge-ai or keep7");
+        }
+        if (!unsupportedPolicy.equals("block") && !unsupportedPolicy.equals("remove")) {
+            throw new IllegalArgumentException("unsupportedPolicy must be block or remove");
+        }
+        threads = Math.max(1, Math.min(threads, 16));
+    }
+
+    public int lastCheckpoint() {
+        return checkpoints.get(checkpoints.size() - 1);
+    }
+}
