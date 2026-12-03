@@ -1,0 +1,233 @@
+diff --git a/forge-ai/src/main/java/forge/ai/CombatMemo.java b/forge-ai/src/main/java/forge/ai/CombatMemo.java
+index 1491ae62..1f7d9c2f 100644
+--- a/forge-ai/src/main/java/forge/ai/CombatMemo.java
++++ b/forge-ai/src/main/java/forge/ai/CombatMemo.java
+@@ -8,12 +8,15 @@ import java.util.Map;
+ import java.util.Objects;
+ import java.util.concurrent.atomic.AtomicLong;
+ import java.util.function.BooleanSupplier;
++import java.util.function.Supplier;
+ 
+ import forge.game.Game;
+ import forge.game.GameScope;
+ import forge.game.card.Card;
+ import forge.game.combat.Combat;
+ import forge.game.player.Player;
++import forge.game.trigger.Trigger;
++import forge.game.zone.ZoneType;
+ import forge.util.MyRandom;
+ 
+ /**
+@@ -55,6 +58,7 @@ public final class CombatMemo {
+ 
+     private final Map<Key, Boolean> answers = new HashMap<>();
+     private final Map<Combat, Integer> combatSignatures = new IdentityHashMap<>();
++    private final Map<ZoneType, List<Trigger>> triggersByZone = new java.util.EnumMap<>(ZoneType.class);
+     private final Map<List<Object>, Integer> signatureIds = new HashMap<>();
+     private final Game game;
+ 
+@@ -100,6 +104,16 @@ public final class CombatMemo {
+                 memo.signature(combat), blockedBy), compute);
+     }
+ 
++    static boolean dealsFirstStrikeDamage(final Card combatant, final boolean withoutAbilities, final Combat combat,
++            final BooleanSupplier compute) {
++        final CombatMemo memo = CURRENT.get();
++        if (memo == null || combatant.getGame() != memo.game) {
++            return compute.getAsBoolean();
++        }
++        // reads the combat only through canGainKeyword: whether creatures are attacking
++        return memo.answer(new Key(2, null, combatant, null, withoutAbilities, false, memo.signature(combat), null), compute);
++    }
++
+     private boolean answer(final Key key, final BooleanSupplier compute) {
+         final Boolean known = answers.get(key);
+         if (known != null) {
+@@ -122,6 +136,28 @@ public final class CombatMemo {
+         return value;
+     }
+ 
++    /**
++     * The combat-mode triggers of the cards in a zone (see ComputerUtilCombat.addCombatTriggersIn), collected once per
++     * scope: the board does not change inside it.
++     */
++    static List<Trigger> combatTriggersIn(final Game game, final ZoneType zone, final Supplier<List<Trigger>> collect) {
++        final CombatMemo memo = CURRENT.get();
++        if (memo == null || game != memo.game) {
++            return collect.get();
++        }
++        final List<Trigger> known = memo.triggersByZone.get(zone);
++        if (known != null) {
++            HITS.incrementAndGet();
++            if (VERIFY && !known.equals(collect.get())) {
++                MISMATCHES.incrementAndGet();
++            }
++            return known;
++        }
++        final List<Trigger> found = collect.get();
++        memo.triggersByZone.put(zone, found);
++        return found;
++    }
++
+     /** Which creatures attack whom: equal for two combat objects with the same attackers, defenders and bands. */
+     private int signature(final Combat combat) {
+         if (combat == null) {
+diff --git a/forge-ai/src/main/java/forge/ai/ComputerUtilCombat.java b/forge-ai/src/main/java/forge/ai/ComputerUtilCombat.java
+index 23ee1da5..0f46b37b 100644
+--- a/forge-ai/src/main/java/forge/ai/ComputerUtilCombat.java
++++ b/forge-ai/src/main/java/forge/ai/ComputerUtilCombat.java
+@@ -788,6 +788,20 @@ public class ComputerUtilCombat {
+         }
+     }
+ 
++    /**
++     * addCombatTriggers for every card in a zone, in the zone's order. While the AI predicts several combats on one
++     * board (CombatMemo) the zone's list is collected once and reused.
++     */
++    private static void addCombatTriggersIn(final FCollection<Trigger> into, final Game game, final ZoneType zone) {
++        into.addAll(CombatMemo.combatTriggersIn(game, zone, () -> {
++            final FCollection<Trigger> found = new FCollection<>();
++            for (final Card card : game.getCardsIn(zone)) {
++                addCombatTriggers(found, card.getTriggers());
++            }
++            return found;
++        }));
++    }
++
+     public static boolean combatTriggerWillTrigger(final Card attacker, final Card defender, final Trigger trigger,
+             Combat combat) {
+         return combatTriggerWillTrigger(attacker, defender, trigger, combat, null);
+@@ -972,12 +986,8 @@ public class ComputerUtilCombat {
+         }
+ 
+         final FCollection<Trigger> theTriggers = new FCollection<>();
+-        for (Card card : game.getCardsIn(ZoneType.Battlefield)) {
+-            addCombatTriggers(theTriggers, card.getTriggers());
+-        }
+-        for (Card card : game.getCardsIn(ZoneType.Command)) {
+-            addCombatTriggers(theTriggers, card.getTriggers());
+-        }
++        addCombatTriggersIn(theTriggers, game, ZoneType.Battlefield);
++        addCombatTriggersIn(theTriggers, game, ZoneType.Command);
+         addCombatTriggers(theTriggers, attacker.getTriggers());
+         for (final Trigger trigger : theTriggers) {
+             final Card source = trigger.getHostCard();
+@@ -1081,12 +1091,8 @@ public class ComputerUtilCombat {
+ 
+         final Game game = attacker.getGame();
+         final FCollection<Trigger> theTriggers = new FCollection<>();
+-        for (Card card : game.getCardsIn(ZoneType.Battlefield)) {
+-            addCombatTriggers(theTriggers, card.getTriggers());
+-        }
+-        for (Card card : game.getCardsIn(ZoneType.Command)) {
+-            addCombatTriggers(theTriggers, card.getTriggers());
+-        }
++        addCombatTriggersIn(theTriggers, game, ZoneType.Battlefield);
++        addCombatTriggersIn(theTriggers, game, ZoneType.Command);
+         addCombatTriggers(theTriggers, attacker.getTriggers());
+         for (final Trigger trigger : theTriggers) {
+             final Card source = trigger.getHostCard();
+@@ -1216,12 +1222,8 @@ public class ComputerUtilCombat {
+ 
+         final Game game = attacker.getGame();
+         final FCollection<Trigger> theTriggers = new FCollection<>();
+-        for (Card card : game.getCardsIn(ZoneType.Battlefield)) {
+-            addCombatTriggers(theTriggers, card.getTriggers());
+-        }
+-        for (Card card : game.getCardsIn(ZoneType.Command)) {
+-            addCombatTriggers(theTriggers, card.getTriggers());
+-        }
++        addCombatTriggersIn(theTriggers, game, ZoneType.Battlefield);
++        addCombatTriggersIn(theTriggers, game, ZoneType.Command);
+         // if the defender has first strike and wither the attacker will deal
+         // less damage than expected
+         if (null != blocker) {
+@@ -1416,12 +1418,8 @@ public class ComputerUtilCombat {
+ 
+         final Game game = attacker.getGame();
+         final FCollection<Trigger> theTriggers = new FCollection<>();
+-        for (Card card : game.getCardsIn(ZoneType.Battlefield)) {
+-            addCombatTriggers(theTriggers, card.getTriggers());
+-        }
+-        for (Card card : game.getCardsIn(ZoneType.Command)) {
+-            addCombatTriggers(theTriggers, card.getTriggers());
+-        }
++        addCombatTriggersIn(theTriggers, game, ZoneType.Battlefield);
++        addCombatTriggersIn(theTriggers, game, ZoneType.Command);
+         if (blocker != null) {
+             addCombatTriggers(theTriggers, blocker.getTriggers());
+         }
+@@ -1626,9 +1624,7 @@ public class ComputerUtilCombat {
+ 
+         // check Destroy triggers (Cockatrice and friends)
+         final FCollection<Trigger> theTriggers = new FCollection<>();
+-        for (Card card : attacker.getGame().getCardsIn(ZoneType.Battlefield)) {
+-            addCombatTriggers(theTriggers, card.getTriggers());
+-        }
++        addCombatTriggersIn(theTriggers, attacker.getGame(), ZoneType.Battlefield);
+         for (Trigger trigger : theTriggers) {
+             final Card source = trigger.getHostCard();
+ 
+@@ -1889,9 +1885,7 @@ public class ComputerUtilCombat {
+ 
+         final Game game = blocker.getGame();
+         final FCollection<Trigger> theTriggers = new FCollection<>();
+-        for (Card card : game.getCardsIn(ZoneType.Battlefield)) {
+-            addCombatTriggers(theTriggers, card.getTriggers());
+-        }
++        addCombatTriggersIn(theTriggers, game, ZoneType.Battlefield);
+         for (Trigger trigger : theTriggers) {
+             final Card source = trigger.getHostCard();
+ 
+@@ -2321,6 +2315,11 @@ public class ComputerUtilCombat {
+     }
+ 
+     public final static boolean dealsFirstStrikeDamage(final Card combatant, final boolean withoutAbilities, final Combat combat) {
++        // reused while the AI predicts several hypothetical combats on one board (CombatMemo)
++        return CombatMemo.dealsFirstStrikeDamage(combatant, withoutAbilities, combat,
++                () -> dealsFirstStrikeDamageUncached(combatant, withoutAbilities, combat));
++    }
++    private static boolean dealsFirstStrikeDamageUncached(final Card combatant, final boolean withoutAbilities, final Combat combat) {
+         if (combatant.hasFirstStrike() || combatant.hasDoubleStrike()) {
+             return true;
+         }
+diff --git a/forge-game/src/main/java/forge/game/combat/CombatUtil.java b/forge-game/src/main/java/forge/game/combat/CombatUtil.java
+index 4d317755..b35de2bb 100644
+--- a/forge-game/src/main/java/forge/game/combat/CombatUtil.java
++++ b/forge-game/src/main/java/forge/game/combat/CombatUtil.java
+@@ -539,8 +539,8 @@ public class CombatUtil {
+ 
+         boolean cantBlockAlone = blocker.hasKeyword("CARDNAME can't attack or block alone.") || blocker.hasKeyword("CARDNAME can't block alone.");
+ 
+-        final List<Card> list = blocker.getController().getCreaturesInPlay();
+-        return list.size() >= 2 || !cantBlockAlone;
++        // the controller's creatures only matter for a creature that can't block alone (listing them walks the battlefield)
++        return !cantBlockAlone || blocker.getController().getCreaturesInPlay().size() >= 2;
+     }
+ 
+     public static boolean canBlockMoreCreatures(final Card blocker, final CardCollectionView blockedBy) {
+diff --git a/forge-game/src/main/java/forge/game/player/Player.java b/forge-game/src/main/java/forge/game/player/Player.java
+index 39f09d9c..a68d671f 100644
+--- a/forge-game/src/main/java/forge/game/player/Player.java
++++ b/forge-game/src/main/java/forge/game/player/Player.java
+@@ -744,6 +744,9 @@ public class Player extends GameEntity implements Comparable<Player> {
+         return amount;
+     }
+ 
++    /** The names staticReplaceDamage looks for on the battlefield: any other card is passed over by every branch. */
++    private static final java.util.Set<String> STATIC_REPLACE_DAMAGE_NAMES = java.util.Set.of("Sulfuric Vapors", "Pyromancer's Swath", "Pyromancer's Gauntlet", "Furnace of Rath", "Dictate of the Twin Gods", "Gratuitous Violence", "Fire Servant", "Curse of Bloodletting", "Gisela, Blade of Goldnight", "Inquisitor's Flail", "Ghosts of the Innocent", "Benevolent Unicorn", "Divine Presence", "Forethought Amulet", "Elderscale Wurm", "Obosh, the Preypiercer");
++
+     // This is usable by the AI to forecast an effect (so it must
+     // not change the game state)
+     // 2012/01/02: No longer used in calculating the finalized damage, but
+@@ -756,6 +759,10 @@ public class Player extends GameEntity implements Comparable<Player> {
+         // TODO handle life loss replacement
+ 
+         for (Card c : game.getCardsIn(ZoneType.Battlefield)) {
++            // one hash lookup instead of up to seventeen string comparisons for each card in play
++            if (!STATIC_REPLACE_DAMAGE_NAMES.contains(c.getName())) {
++                continue;
++            }
+             if (c.getName().equals("Sulfuric Vapors")) {
+                 if (source.isSpell() && source.isRed()) {
+                     restDamage += 1;

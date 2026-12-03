@@ -303,6 +303,30 @@ One caveat, as with 0007: listing a land's abilities for the first time creates 
 
 Real games gain less than large boards, because choosing attackers is a smaller share of their time. The full 22-game suite will be run once over this and the next patches together.
 
+## Eighth round: combat triggers and first strike (patch 0010)
+
+Profiled on 0009 with a 258-permanent board, choosing attackers still spent much of its time collecting combat triggers (ten loops over every card on the battlefield and in the command zone, once per prediction) and asking whether each attacker deals first-strike damage (once per possible blocker, while forming gang blocks). Patch 0010 makes four changes, each exact:
+
+| Change | How |
+|---|---|
+| Combat triggers, once per attack decision | Inside `notNeededAsBlockers` the board doesn't change, so `CombatMemo` collects the combat-mode triggers of each zone once and reuses the list. Callers receive them in the same order as before. |
+| "Does this creature deal first-strike damage?" | Kept in `CombatMemo` the same way as the pairwise answers: keyed by the creature, the flag and which creatures attack whom, and kept only if computing it drew no random number and took no id. |
+| Player damage-changing cards | `Player.staticReplaceDamage` compared every card in play against sixteen card names; one hash lookup now passes over cards that aren't any of them. |
+| Blocking alone | `CombatUtil.canBlock` counted its controller's creatures for every creature, though the count matters only for creatures that can't block alone. It now checks that first. |
+
+Verify mode recomputed every reused answer: 0 mismatches in 846,126 reuses on the quick suite and 2,244,257 on the board benchmark.
+
+**Measured** on the board-size benchmark (paired runs: 0009 against the first two changes, then those against all four), and on the quick suite:
+
+| | 0009 | 0010 |
+|---|---:|---:|
+| AI chooses attackers, 258 permanents | 3.6 s | 2.4 s |
+| AI chooses attackers, 508 permanents | 34 s | 21 s |
+| Growth of choosing attackers (time ~ N^k, 108–508 permanents) | k = 3.1 | k = 3.1 |
+| Quick suite (5 games), identical games | | 5 of 5 identical, time within noise (−1.3% and +0.2% for the two halves) |
+
+This round cut a constant factor, not the growth rate. Most of the remaining time is in deciding which creatures can block which attackers (`CombatUtil.canBlock`, and inside it the check for attackers that must be blocked), which the next round targets.
+
 ## Known limits of the reuse
 
 - **Speed.** Forge re-evaluates static abilities and state-based actions often. Games with large boards (many tokens) slow down sharply late in the game; profiling showed the time is inside Forge's rules engine. This is why a 100-trial run takes hours rather than minutes.
