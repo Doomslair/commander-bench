@@ -40,6 +40,10 @@ final class TournamentTab extends JPanel {
     private final JButton resume = new JButton("Resume…");
     private final JButton stop = new JButton("Stop");
     private final JButton openFolder = new JButton("Open results folder");
+    private final JButton open = new JButton("Open…");
+    private final JTabbedPane results = new JTabbedPane();
+    private volatile TournamentResult current;
+
     private final JProgressBar progress = new JProgressBar();
     private final JLabel progressText = new JLabel(" ");
     private final JLabel headline = new JLabel("<html>Add at least 16 decks, then <b>Run tournament</b>.</html>");
@@ -114,6 +118,8 @@ final class TournamentTab extends JPanel {
         run.addActionListener(e -> start(null));
         resume.setToolTipText("Continue a stopped tournament from its results folder; finished games are kept");
         resume.addActionListener(e -> pickResume());
+        open.setToolTipText("Show a saved tournament's results and replay its games");
+        open.addActionListener(e -> pickOpen());
         stop.addActionListener(e -> {
             if (cancel != null) {
                 cancel.request();
@@ -123,7 +129,7 @@ final class TournamentTab extends JPanel {
         openFolder.addActionListener(e -> Ui.openFolder(this, runDir));
         progress.setStringPainted(true);
         JPanel controls = new JPanel(new BorderLayout());
-        controls.add(Ui.row(run, resume, stop, openFolder), BorderLayout.WEST);
+        controls.add(Ui.row(run, resume, stop, open, openFolder), BorderLayout.WEST);
         controls.add(progress, BorderLayout.CENTER);
         controls.add(progressText, BorderLayout.SOUTH);
 
@@ -135,7 +141,6 @@ final class TournamentTab extends JPanel {
         north.add(headline, BorderLayout.SOUTH);
         right.add(north, BorderLayout.NORTH);
 
-        JTabbedPane results = new JTabbedPane();
         JTable st = Ui.table(standingRows);
         st.getColumnModel().getColumn(1).setPreferredWidth(300);
         results.add("Standings", new JScrollPane(st));
@@ -143,22 +148,150 @@ final class TournamentTab extends JPanel {
         JTable gt = Ui.table(gameRows);
         gt.getColumnModel().getColumn(4).setPreferredWidth(420);
         gt.getColumnModel().getColumn(6).setPreferredWidth(200);
-        gt.setToolTipText("Double-click a game to read its play log");
+        gt.setToolTipText("Double-click a game to watch a replay of it");
         gt.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
                 if (e.getClickCount() == 2 && gt.getSelectedRow() >= 0) {
-                    openLog(gt.convertRowIndexToModel(gt.getSelectedRow()));
+                    watchReplay(gt.convertRowIndexToModel(gt.getSelectedRow()));
                 }
             }
         });
-        results.add("Games", new JScrollPane(gt));
+        JButton replayBtn = new JButton("Watch replay");
+        replayBtn.setToolTipText("Play the selected game again from its seed, at a speed you can follow; it ends exactly as recorded");
+        replayBtn.addActionListener(e -> {
+            if (gt.getSelectedRow() >= 0) {
+                watchReplay(gt.convertRowIndexToModel(gt.getSelectedRow()));
+            }
+        });
+        JButton logBtn = new JButton("Read log");
+        logBtn.addActionListener(e -> {
+            if (gt.getSelectedRow() >= 0) {
+                openLog(gt.convertRowIndexToModel(gt.getSelectedRow()));
+            }
+        });
+        JPanel gamesPanel = new JPanel(new BorderLayout());
+        gamesPanel.add(Ui.row(replayBtn, logBtn, new JLabel("Pick a game, or double-click it to watch.")), BorderLayout.NORTH);
+        gamesPanel.add(new JScrollPane(gt), BorderLayout.CENTER);
+        results.add("Watch live", livePanel());
+        results.add("Games", gamesPanel);
         results.add("Report", new JScrollPane(report));
         right.add(results, BorderLayout.CENTER);
 
         JSplitPane split = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, left, right);
         split.setResizeWeight(0.3);
         add(split, BorderLayout.CENTER);
+        updateInfo();
+    }
+
+    private JPanel livePanel() {
+        JButton popOut = new JButton("Open in its own window");
+        popOut.setToolTipText("A larger view of the running games; you can open several and watch different games");
+        popOut.addActionListener(e -> {
+            JDialog d = new JDialog(SwingUtilities.getWindowAncestor(this), "Watch live", Dialog.ModalityType.MODELESS);
+            LiveWatcher lw = new LiveWatcher(() -> current);
+            d.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+            d.addWindowListener(new java.awt.event.WindowAdapter() {
+                @Override
+                public void windowClosed(java.awt.event.WindowEvent ev) {
+                    lw.dispose();
+                }
+            });
+            d.add(lw);
+            d.setSize(1300, 850);
+            d.setLocationRelativeTo(this);
+            d.setVisible(true);
+        });
+        return new LiveWatcher(() -> current, popOut);
+    }
+
+    private void watchReplay(int row) {
+        TournamentResult r = current;
+        if (row >= shownGames.size() || r == null || r.config == null) {
+            return;
+        }
+        GameRecord g = shownGames.get(row);
+        GameWatch w = TournamentRunner.watchFor(r, g);
+        WatchPanel view = new WatchPanel(true);
+        view.setWatch(w);
+        Cancel c = new Cancel();
+        JDialog d = new JDialog(SwingUtilities.getWindowAncestor(this), "Replay: " + w.title + " (seed " + g.seed + ")", Dialog.ModalityType.MODELESS);
+        d.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+        d.addWindowListener(new java.awt.event.WindowAdapter() {
+            @Override
+            public void windowClosed(java.awt.event.WindowEvent e) {
+                c.request();
+                view.dispose();
+            }
+        });
+        d.add(view);
+        d.getRootPane().registerKeyboardAction(e -> d.dispose(), KeyStroke.getKeyStroke("ESCAPE"), JComponent.WHEN_IN_FOCUSED_WINDOW);
+        d.setSize(1300, 850);
+        d.setLocationRelativeTo(this);
+        d.setVisible(true);
+        Map<Integer, String> name = new HashMap<>();
+        r.entrants.forEach(x -> name.put(x.id, x.name));
+        Thread t = new Thread(() -> {
+            String msg;
+            try {
+                GameRecord n = TournamentRunner.replay(r, g, w, c);
+                if ("cancelled".equals(n.end)) {
+                    return;
+                }
+                boolean same = Objects.equals(n.end, g.end) && Objects.equals(n.winner, g.winner) && n.gameTurns == g.gameTurns
+                        && Arrays.equals(n.placement, g.placement);
+                msg = same ? "<html><font color='#2E7D32'>✔ Replay matches the recorded game</font> (" + Ui.esc(g.end) + ", "
+                        + g.gameTurns + " game turns)</html>"
+                        : "<html><font color='#C0392B'>✘ Replay differs from the recorded game.</font> Recorded: "
+                        + Ui.esc(TournamentReport.gameLine(g, name)) + "</html>";
+            } catch (Exception ex) {
+                msg = "<html><font color='#C0392B'>Replay failed: " + Ui.esc(ex.toString()) + "</font></html>";
+            }
+            String m = msg.replace("<html>", "").replace("</html>", "");
+            SwingUtilities.invokeLater(() -> view.setVerdict(m));
+        }, "bench-replay");
+        t.setDaemon(true);
+        t.start();
+    }
+
+    private void pickOpen() {
+        JFileChooser fc = new JFileChooser(Ui.runsDir().toFile());
+        fc.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
+        fc.setDialogTitle("Pick a tournament results folder");
+        if (fc.showOpenDialog(this) != JFileChooser.APPROVE_OPTION) {
+            return;
+        }
+        Path f = fc.getSelectedFile().toPath().resolve("result.json");
+        try {
+            TournamentResult r = Json.read(f, TournamentResult.class);
+            if (!"tournament".equals(r.kind) || r.config == null) {
+                Ui.error(this, "That folder does not hold a tournament.");
+                return;
+            }
+            runDir = fc.getSelectedFile().toPath();
+            current = r;
+            showConfig(r.config);
+            openFolder.setEnabled(true);
+            finished(r, null);
+            progressText.setText("Opened " + runDir + ". Pick a game under Games and press Watch replay.");
+            results.setSelectedIndex(results.indexOfTab("Games"));
+        } catch (Exception e) {
+            Ui.error(this, "Cannot read " + f + ": " + e.getMessage());
+        }
+    }
+
+    /** Puts a saved tournament's decks and settings back in the form, so it can be looked at or run again. */
+    private void showConfig(TournamentConfig c) {
+        entrants.clear();
+        c.entrants.forEach(entrants::addElement);
+        maxPods.setValue(c.maxQualificationPods);
+        playoffGames.setValue(c.playoffGames);
+        seed.setValue((int) Math.min(Integer.MAX_VALUE, Math.max(1, c.baseSeed)));
+        profile.setSelectedItem(c.aiProfile);
+        rounds.setValue(c.maxRounds);
+        minutes.setValue(Math.max(1, c.gameTimeoutSeconds / 60));
+        flaggedCards.setSelected(c.aiPlaysFlaggedCards);
+        aiSearch.setSelected(c.aiSearch);
         updateInfo();
     }
 
@@ -320,11 +453,14 @@ final class TournamentTab extends JPanel {
             return;
         }
         TournamentResult r = new TournamentResult();
+        current = r;
         r.id = runDir.getFileName().toString();
         r.label = cfg.entrants.size() + "-deck tournament";
         r.created = Instant.now().toString();
         run.setEnabled(false);
         resume.setEnabled(false);
+        open.setEnabled(false);
+        results.setSelectedIndex(results.indexOfTab("Watch live"));
         stop.setEnabled(true);
         openFolder.setEnabled(true);
         progress.setValue(0);
@@ -390,6 +526,7 @@ final class TournamentTab extends JPanel {
     private void finished(TournamentResult r, String err) {
         run.setEnabled(true);
         resume.setEnabled(true);
+        open.setEnabled(true);
         stop.setEnabled(false);
         if (err != null || "blocked".equals(r.status)) {
             headline.setText("<html><font color='#c0392b'><b>Not run:</b> " + Ui.esc(err != null ? err : r.error) + "</font></html>");

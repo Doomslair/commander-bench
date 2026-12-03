@@ -144,6 +144,8 @@ public final class TournamentRunner {
         public Map<String, Integer> gamesByEnd = new TreeMap<>();
         public List<String> method = new ArrayList<>();
         public List<String> limitations = new ArrayList<>();
+        /** Games being played right now, for the live viewer (not saved). */
+        public transient Map<String, GameWatch> live = new java.util.concurrent.ConcurrentHashMap<>();
     }
 
     // ---------------------------------------------------------------- entrants
@@ -593,7 +595,18 @@ public final class TournamentRunner {
                     }
                     // play into a copy, then publish the finished record under the lock (the UI reads records while games run)
                     GameRecord res = job(j.stage, j.pod, j.game, j.seed, j.seats);
-                    play(res, cfg, ents, logs);
+                    GameWatch w = new GameWatch(title(res), seatNames(res, ents), false);
+                    String liveKey = key(res);
+                    if (r.live != null) {
+                        r.live.put(liveKey, w);
+                    }
+                    try {
+                        play(res, cfg, ents, logs, w);
+                    } finally {
+                        if (r.live != null) {
+                            r.live.remove(liveKey);
+                        }
+                    }
                     synchronized (r) {
                         j.end = res.end;
                         j.winner = res.winner;
@@ -638,8 +651,45 @@ public final class TournamentRunner {
         return stage + ": " + (g.winner != null ? ents.get(g.winner).name + " won" : g.end);
     }
 
-    /** Plays one game and fills in the record. */
+    /** "Qualification pod 12", "Semifinal B, game 3", "Grand final, game 2". */
+    public static String title(GameRecord g) {
+        return g.stage.equals("qualification") ? "Qualification pod " + (g.pod + 1)
+                : g.stage.equals("semifinal") ? "Semifinal " + POD_NAMES[g.pod] + ", game " + (g.game + 1) : "Grand final, game " + (g.game + 1);
+    }
+
+    static List<String> seatNames(GameRecord g, List<Entrant> ents) {
+        List<String> l = new ArrayList<>();
+        for (int id : g.seats) {
+            l.add(ents.get(id).name);
+        }
+        return l;
+    }
+
+    /**
+     * Plays a recorded game again from its seed, for watching. Games are deterministic, so the replay should end exactly
+     * as recorded; the caller compares the returned record with the original and says so if it differs.
+     */
+    public static GameRecord replay(TournamentResult r, GameRecord g, GameWatch watch, Cancel cancel) throws IOException {
+        TournamentConfig cfg = Json.GSON.fromJson(Json.GSON.toJson(r.config), TournamentConfig.class);
+        cfg.cancel = cancel;
+        cfg.keepLogs = false;
+        cfg.gameTimeoutSeconds = 7 * 24 * 3600; // a paused replay must not time out
+        List<Entrant> ents = loadEntrants(cfg);
+        GameRecord n = job(g.stage, g.pod, g.game, g.seed, g.seats);
+        play(n, cfg, ents, null, watch);
+        return n;
+    }
+
+    public static GameWatch watchFor(TournamentResult r, GameRecord g) {
+        return new GameWatch(title(g), seatNames(g, r.entrants), true);
+    }
+
     static void play(GameRecord rec, TournamentConfig cfg, List<Entrant> ents, Path logs) throws IOException {
+        play(rec, cfg, ents, logs, null);
+    }
+
+    /** Plays one game and fills in the record. */
+    static void play(GameRecord rec, TournamentConfig cfg, List<Entrant> ents, Path logs, GameWatch watch) throws IOException {
         GoldfishConfig gc = new GoldfishConfig();
         gc.checkpoints = new ArrayList<>(List.of(1));
         gc.gameTimeoutSeconds = cfg.gameTimeoutSeconds;
@@ -651,6 +701,7 @@ public final class TournamentRunner {
         ctx.podMode = true;
         ctx.startingSeat = 0;
         Tracker tracker = new Tracker(ctx, cfg.maxRounds * rec.seats.size());
+        tracker.watch = watch;
         ctx.allAiBinder = tracker::bind;
         List<RegisteredPlayer> players = new ArrayList<>();
         for (int id : rec.seats) {
@@ -667,6 +718,9 @@ public final class TournamentRunner {
         Game game = ctx.game;
         if (g.end.startsWith("cancelled")) {
             rec.end = "cancelled";
+            if (watch != null) {
+                watch.finish(game, rec, ents);
+            }
             return;
         }
         if (ctx.turnLimitReached) {
@@ -686,7 +740,10 @@ public final class TournamentRunner {
         if (!rec.end.equals("error")) {
             score(rec, ents, game, tracker);
         }
-        if (cfg.keepLogs) {
+        if (watch != null) {
+            watch.finish(game, rec, ents);
+        }
+        if (cfg.keepLogs && logs != null) {
             rec.log = rec.stage + "-" + (rec.stage.equals("semifinal") ? POD_NAMES[rec.pod] : String.valueOf(rec.pod + 1))
                     + "-g" + (rec.game + 1) + "-seed" + rec.seed + ".txt.gz";
             GoldfishRunner.writeLog(logs.resolve(rec.log), g.log);
@@ -773,6 +830,7 @@ public final class TournamentRunner {
         int gameTurns;
         final Map<String, Integer> lostAt = new HashMap<>();
         final Map<String, Integer> lostTurn = new HashMap<>();
+        GameWatch watch;
 
         Tracker(TrialContext ctx, int maxGameTurns) {
             this.ctx = ctx;
@@ -786,6 +844,9 @@ public final class TournamentRunner {
 
         @Subscribe
         public void onEvent(GameEvent ev) {
+            if (watch != null && game != null && !game.isGameOver()) {
+                watch.onEvent(game, ev);
+            }
             if (BoardLimit.check(ctx, game)) {
                 return;
             }

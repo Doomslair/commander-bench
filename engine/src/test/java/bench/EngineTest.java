@@ -1,5 +1,6 @@
 package bench;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -266,6 +267,33 @@ class EngineTest {
         assertEquals(TournamentReport.gamesCsv(a).replaceAll(",[0-9.]+,([^,]*)\\n", ",$1\n"),
                 TournamentReport.gamesCsv(b).replaceAll(",[0-9.]+,([^,]*)\\n", ",$1\n"), "same games apart from timings");
         assertEquals(a.champion, b.champion);
+
+        // watching a replay (paced, paused, snapshots taken) replays the recorded game exactly
+        TournamentRunner.GameRecord fin = a.grandFinal.games.get(0);
+        GameWatch w = TournamentRunner.watchFor(a, fin);
+        w.delayMs = 1;
+        Thread pauser = new Thread(() -> {
+            try {
+                for (int i = 0; i < 3; i++) {
+                    Thread.sleep(300);
+                    w.paused = true;
+                    Thread.sleep(200);
+                    w.paused = false;
+                }
+            } catch (InterruptedException ignored) {
+                // done
+            }
+        });
+        pauser.setDaemon(true);
+        pauser.start();
+        TournamentRunner.GameRecord again = TournamentRunner.replay(a, fin, w, new Cancel());
+        assertEquals(fin.end, again.end);
+        assertEquals(fin.winner, again.winner);
+        assertEquals(fin.gameTurns, again.gameTurns);
+        assertArrayEquals(fin.placement, again.placement);
+        GameWatch.Snapshot last = w.latest();
+        assertTrue(last != null && last.over && last.seats.size() == 4, "the viewer saw the end of the game");
+        assertFalse(w.lifeHistory().isEmpty());
     }
 
     private static String gunzip(Path p) throws Exception {

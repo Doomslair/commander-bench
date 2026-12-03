@@ -83,7 +83,7 @@ public final class TournamentReport {
         }
     }
 
-    static String gameLine(GameRecord g, Map<Integer, String> name) {
+    public static String gameLine(GameRecord g, Map<Integer, String> name) {
         if (g.end == null) {
             return "not played";
         }

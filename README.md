@@ -132,8 +132,24 @@ The **Tournament** tab (and `scripts/run.sh tournament`) plays four-player pods 
 Results:
 - **Standings:** points, games, average placement, win rate and the share of 1st/2nd/3rd/4th finishes per deck, plus how far each deck got.
 - **Semifinals & final:** each game with its placements.
-- **Games:** every game, with its seed and seats. Double-click a game to read its log.
+- **Watch live:** the games being played right now (see below).
+- **Games:** every game, with its seed and seats. Double-click a game (or **Watch replay**) to watch it; **Read log** opens its play log.
 - **Report:** the full text report, how it was run, and its limitations.
+
+### Watching games
+
+![Replay of a qualification pod](docs/img/watch-replay.png)
+
+Every game can be watched on a board view:
+- Each seat shows its deck, life (big; red at 10 or less, **OUT** once eliminated), cards in hand, library, graveyard, exile, poison and the most commander damage taken. Hover over the hand count to see the cards.
+- Each seat's board lists creatures with power/toughness and counters, grouped when identical (e.g. "6× Devil Token 6/6"). Tapped and attacking creatures are marked, the commander is starred, and other permanents and lands are listed below.
+- The side panel shows the stack, a running log of what happened, and a chart of each seat's life at the start of every turn (hover for values).
+
+There are two ways to watch:
+- **Watch live** shows a game while the tournament is playing it. Pick one of the running games or tick **Follow the newest game**: when the game you watch ends, its result stays up for a few seconds, then the view moves on. **Open in its own window** gives a larger view, and you can open several. Live games are not slowed down for you (a four-player game takes 20–60 s), and watching never changes them.
+- **Watch replay** (Games tab) plays a finished game again from its seed, at **Slow**, **Normal**, **Fast** or **Full speed**, with **Pause**. Games are deterministic, so the replay is the recorded game. When it ends, the banner says whether it matched the recording (same end, winner, turn count and placements). It should always match; a mismatch means the game is not reproducible on this machine, for example because Forge or the bench changed since the run.
+
+**Open…** loads a saved tournament (any `runs/tournament-*` folder) to browse its results and replay its games. It also puts that tournament's decks and settings back in the form, so you can run it again.
 
 Everything is saved to `runs/tournament-<date>-<time>/`: `result.json`, `standings.csv`, `games.csv` (one row per seat per game), `report.txt` and `logs/`.
 
@@ -144,7 +160,7 @@ Every game's seed is recorded:
 - Semifinal pod *p*, game *g*: base + 10,000,000 + 1000*p* + *g*.
 - Final game *g*: base + 20,000,000 + *g*.
 
-Every game can be replayed exactly, and running more games at once doesn't change any result (checked by the tests).
+Every game can be replayed exactly, and running more games at once doesn't change any result. Both are checked by the tests, including that a watched, paused replay ends exactly like the recorded game.
 
 Time: a four-player game takes about 20–40 s of computer time, so the full 16-deck tournament (1,840 games) takes many hours. The tab shows the pod count and a rough time estimate before you start. Lower **Most qualification pods** for a quicker, sampled tournament; the report then says it was sampled.
 
@@ -265,8 +281,8 @@ Licensing: Forge is GPL-3.0 and this code links against it, so Commander Bench i
 ```
 engine/      Java 17 bench engine (Maven); the in-game window is engine/src/main/java/bench/ui; tests in engine/src/test
 decks/       example decklists (Ghave saprolings, two official precons, a 3-card revision)
-docs/        Forge evaluation
-patches/     three small Forge patches (applied by setup.sh)
+docs/        Forge evaluation and speed profile; img/ holds README screenshots
+patches/     small Forge patches (applied by setup.sh)
 scripts/     setup.sh, import-deck.sh, forge.sh, run.sh, test.sh
 vendor/      Forge checkout (created by setup.sh, not committed)
 runs/        results (not committed)
