@@ -1,0 +1,70 @@
+{
+  "config": "docs/results/tournament-ghave-v2/config.json",
+  "games": [
+    {
+      "label": "pathological",
+      "stage": "qualification",
+      "pod": 181,
+      "game": 0,
+      "seed": 182,
+      "seats": [
+        14,
+        8,
+        1,
+        11
+      ]
+    },
+    {
+      "label": "pathological",
+      "stage": "qualification",
+      "pod": 62,
+      "game": 0,
+      "seed": 63,
+      "seats": [
+        12,
+        2,
+        10,
+        9
+      ]
+    },
+    {
+      "label": "expensive",
+      "stage": "qualification",
+      "pod": 170,
+      "game": 0,
+      "seed": 171,
+      "seats": [
+        2,
+        10,
+        14,
+        9
+      ]
+    },
+    {
+      "label": "ordinary",
+      "stage": "qualification",
+      "pod": 109,
+      "game": 0,
+      "seed": 110,
+      "seats": [
+        2,
+        7,
+        6,
+        0
+      ]
+    },
+    {
+      "label": "ordinary",
+      "stage": "qualification",
+      "pod": 133,
+      "game": 0,
+      "seed": 134,
+      "seats": [
+        5,
+        0,
+        1,
+        12
+      ]
+    }
+  ]
+}
