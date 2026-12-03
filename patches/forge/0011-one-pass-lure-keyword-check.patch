@@ -1,0 +1,61 @@
+diff --git a/forge-game/src/main/java/forge/game/combat/CombatUtil.java b/forge-game/src/main/java/forge/game/combat/CombatUtil.java
+index b35de2bb..84dc0751 100644
+--- a/forge-game/src/main/java/forge/game/combat/CombatUtil.java
++++ b/forge-game/src/main/java/forge/game/combat/CombatUtil.java
+@@ -824,7 +824,7 @@ public class CombatUtil {
+         final Player defender = blocker.getController();
+         for (final Card attacker : attackers) {
+             // the lure check reads the attacker's own keywords; getBlockCost walks every card in the game
+-            if (attackerLureSatisfied(attacker, blocker, combat.getBlockers(attacker))) {
++            if (!mayHaveLureKeyword(attacker) || attackerLureSatisfied(attacker, blocker, combat.getBlockers(attacker))) {
+                 continue;
+             }
+ 
+@@ -898,7 +898,32 @@ public class CombatUtil {
+         return Collections.disjoint(combat.getAttackersBlockedBy(blocker), requirementCards);
+     }
+ 
++    /**
++     * Whether the attacker has any keyword attackerLureSatisfied or canBlock(attacker, blocker, combat) looks for, hidden
++     * or not: one pass over its keywords instead of five. When false, both of them find no lure requirement.
++     */
++    private static boolean mayHaveLureKeyword(final Card attacker) {
++        for (final String s : attacker.getHiddenExtrinsicKeywords()) {
++            if (isLureKeyword(s)) {
++                return true;
++            }
++        }
++        for (final KeywordInterface inst : attacker.getUnhiddenKeywords(attacker.getCurrentState())) {
++            if (isLureKeyword(inst.getOriginal())) {
++                return true;
++            }
++        }
++        return false;
++    }
++    private static boolean isLureKeyword(final String kw) {
++        return kw.startsWith("All creatures able to block CARDNAME do so.") || kw.startsWith("CARDNAME must be blocked")
++                || kw.startsWith("MustBeBlockedBy");
++    }
++
+     private static boolean attackerLureSatisfied(final Card attacker, final Card blocker, final CardCollection blockers) {
++        if (!mayHaveLureKeyword(attacker)) {
++            return true;
++        }
+         if (attacker.hasStartOfKeyword("All creatures able to block CARDNAME do so.")
+                 || (attacker.hasStartOfKeyword("CARDNAME must be blocked if able.")
+                         && blockers.isEmpty())
+@@ -990,6 +1015,14 @@ public class CombatUtil {
+             return false;
+         }
+ 
++        if (!mayHaveLureKeyword(attacker)) {
++            // none of the lure checks below can hold for this attacker
++            if (!blocker.getMustBlockCards().contains(attacker) && mustBlockAnAttacker(blocker, combat, null)) {
++                return false;
++            }
++            return canBlock(attacker, blocker);
++        }
++
+         // TODO remove with HiddenKeyword or Static Ability
+         boolean mustBeBlockedBy = false;
+         for (KeywordInterface inst : attacker.getKeywords()) {

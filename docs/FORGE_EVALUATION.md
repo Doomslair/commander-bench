@@ -327,6 +327,19 @@ Verify mode recomputed every reused answer: 0 mismatches in 846,126 reuses on th
 
 This round cut a constant factor, not the growth rate. Most of the remaining time is in deciding which creatures can block which attackers (`CombatUtil.canBlock`, and inside it the check for attackers that must be blocked), which the next round targets.
 
+## Ninth round: one pass for lure keywords (patch 0011)
+
+After 0010, the largest remaining cost of choosing attackers was deciding which creatures can block which attackers. For every attacker and blocker pair, `CombatUtil.canBlock` asks whether the blocker must instead block some other attacker with a lure effect ("must be blocked if able", "all creatures able to block it do so", MustBeBlockedBy...). That check visits every attacker, and for each it searched the attacker's keywords five separate times, once per lure wording. Patch 0011 first makes one pass over the attacker's keywords, hidden or not, for anything that starts like a lure keyword. Only when one is found do the original checks run. The prefixes cover every wording the checks test, so the result is the same: exact by construction, and the quick suite played identically.
+
+| | 0010 | 0011 |
+|---|---:|---:|
+| AI chooses attackers, 258 permanents | 2.6 s | 2.0 s |
+| AI chooses attackers, 508 permanents | 23.1 s | 15.3 s |
+| Growth of choosing attackers (time ~ N^k, 108–508 permanents) | k = 3.2 | k = 2.95 |
+| Quick suite (5 games), identical games | 312 s | 304 s (2.5% less), 5 of 5 identical |
+
+(Paired runs, one each. The 0010 numbers differ slightly from the previous round's because these runs were made at another time.)
+
 ## Known limits of the reuse
 
 - **Speed.** Forge re-evaluates static abilities and state-based actions often. Games with large boards (many tokens) slow down sharply late in the game; profiling showed the time is inside Forge's rules engine. This is why a 100-trial run takes hours rather than minutes.
