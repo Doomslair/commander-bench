@@ -301,7 +301,7 @@ One caveat, as with 0007: listing a land's abilities for the first time creates 
 | AI predicts blocks against 10 attackers, 508 permanents | 1.0 s | 0.72 s |
 | Quick suite (5 games): total, identical games | 352 s | 337 s (4% less), 5 of 5 identical |
 
-Real games gain less than large boards, because choosing attackers is a smaller share of their time. The full 22-game suite will be run once over this and the next patches together.
+Real games gain less than large boards, because choosing attackers is a smaller share of their time. The full 22-game suite was run once over this and the next three patches together; see [Full-suite check of patches 0009–0012](#full-suite-check-of-patches-00090012).
 
 ## Eighth round: combat triggers and first strike (patch 0010)
 
@@ -359,6 +359,20 @@ Both use the same rule as before: an answer is kept only if computing it drew no
 | 0012 | 7.2 / 6.9 ms | 23 / 21 ms | 112 / 117 ms | 1.37 / 1.55 s | 10.5 / 12.1 s |
 
 Quick suite: identical games, total 311 s → 315 s (+1.4%, within the suite's run-to-run noise of about 2.5%). Real games are mostly small boards, where these questions are cheap.
+
+## Full-suite check of patches 0009–0012
+
+Patches 0009–0012 were each accepted on the 5-game quick suite and the board benchmark. All four were then checked together on the full 22-game suite: 0008 (with the JIT flag) against 0012, run at the same time, two games at once each. For the 0008 side, the 0008 versions of the twelve files these patches change were compiled and put ahead of the jar.
+
+| | 0008 | 0012 |
+|---|---:|---:|
+| Identical game logs | | 22 of 22 |
+| Expensive games (8), total | 446 s | 380 s (−15%) |
+| Pathological games (4), total | 363 s | 317 s (−13%) |
+| Ordinary games (10), total, run alone | 239 s | 234 s (−2%) |
+| All 22 games, total | 928 s | 844 s (−9%) |
+
+In the mixed run the ordinary games came out 24% slower (118 s → 147 s). That is the end-of-suite artifact seen before: the short ordinary games run last, and whether they overlap a long game depends on scheduling. Run on their own (`--only ordinary`), they were 2% faster and identical.
 
 ## Known limits of the reuse
 
