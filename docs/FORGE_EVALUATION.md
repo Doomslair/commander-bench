@@ -245,6 +245,16 @@ Every game played byte-identically in all four runs. In the full-suite run the o
 
 One risk is not ruled out by these 22 games. Forge creates a counter's replacement effects when it first lists that card's effects, and creating one takes a game id. Skipping a lookup that would have listed them can move that creation later, which shifts the ids of what is created after it and can change later choices, as the first gang-block cache did. Placing the counter notes its events, so the lookups that matter still happen. A shift can only come from a skipped lookup of another event type, made between the counter being placed and the next lookup that visits the card. Zone changes visit every card, and they are never skipped. No game in the suite differed.
 
+## Fifth round: cached trigger lists (patch 0008)
+
+Combat prediction asks, for every attacker and blocker pair it considers, which triggers on the battlefield could pump either creature. To answer, it collects every trigger of every card in play, and each card built its trigger list anew on every call: a copy of its own triggers plus those granted by keywords and other cards' effects. On a 1,008-permanent board this was about a third of the AI's block prediction.
+
+Patch 0008 caches each card's trigger list the way patch 0005 already caches its static abilities. The two lists are built from the same inputs (the card's own list, its split halves, the trait-change tables, its keywords, and whether its abilities have been removed). The cached list is reused only while every one of those inputs is unchanged, checked on every read, so no caller has to invalidate anything.
+
+Measured against 0007 (two copies of each build at once, as before): 1,299 s → 1,260 s and 1,299 s → 1,252 s (**3.0–3.7% less**), with same-build controls of 0.0% and −0.6%. All 22 games were identical in every run. The AI's block prediction against 10 attackers on 1,008 permanents went from 8.6 s to 7.4 s.
+
+This was also the first comparison the quick suite ([`bench/speed-suite-quick.json`](../bench/speed-suite-quick.json)) was not chosen to fit. Its five games predicted 0.976 and 0.964 where the full suite measured 0.970 and 0.963. Its same-build control, though, drifted 2.5% (the full suite's: 0.0%), so the quick suite reliably flags a change of a few percent but cannot measure it.
+
 ## Known limits of the reuse
 
 - **Speed.** Forge re-evaluates static abilities and state-based actions often. Games with large boards (many tokens) slow down sharply late in the game; profiling showed the time is inside Forge's rules engine. This is why a 100-trial run takes hours rather than minutes.

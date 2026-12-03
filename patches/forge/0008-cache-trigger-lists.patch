@@ -1,0 +1,117 @@
+diff --git a/forge-game/src/main/java/forge/game/card/CardState.java b/forge-game/src/main/java/forge/game/card/CardState.java
+index 129e3c21..90e89891 100644
+--- a/forge-game/src/main/java/forge/game/card/CardState.java
++++ b/forge-game/src/main/java/forge/game/card/CardState.java
+@@ -84,6 +84,9 @@ public class CardState implements GameObject, IHasSVars, ITranslatable {
+ 
+     private final FCollection<SpellAbility> abilities = new FCollection<>();
+     private FCollection<Trigger> triggers = new FCollection<>();
++    // bumped after every change of triggers (see getTriggers)
++    private int triggersVersion = 0;
++    private volatile TriggersCache triggerCache = null;
+     private FCollection<ReplacementEffect> replacementEffects = new FCollection<>();
+     private FCollection<StaticAbility> staticAbilities = new FCollection<>();
+     // bumped after every change of staticAbilities (see getStaticAbilities)
+@@ -695,7 +698,75 @@ public class CardState implements GameObject, IHasSVars, ITranslatable {
+         return abilities.add(a);
+     }
+ 
++    /**
++     * Cached and re-validated on every read, like getStaticAbilities: the list is built from the same inputs
++     * (Card.updateTriggers and Card.updateStaticAbilities apply the same trait changes and keywords).
++     */
+     public final FCollectionView<Trigger> getTriggers() {
++        final Object traits = FSnapshotTable.versionOf(card.getChangedCardTraits());
++        final Object traitsByText = FSnapshotTable.versionOf(card.getChangedCardTraitsByText());
++        if (traits == null || traitsByText == null) {
++            return buildTriggers(); // unknown table implementation: never cache
++        }
++
++        CardState left = null;
++        CardState right = null;
++        if (getStateName().equals(CardStateName.Original)) {
++            if (getCard().hasState(CardStateName.LeftSplit))
++                left = getCard().getState(CardStateName.LeftSplit);
++            if (getCard().hasState(CardStateName.RightSplit))
++                right = getCard().getState(CardStateName.RightSplit);
++        }
++        final int leftVersion = left == null ? -1 : left.triggersStamp();
++        final int rightVersion = right == null ? -1 : right.triggersStamp();
++        final int ownVersion = triggersStamp();
++        final boolean removeIntrinsic = card.hasRemoveIntrinsic();
++        final KeywordCollection keywords = cachedKeywords;
++
++        final TriggersCache cache = triggerCache;
++        if (cache != null && cache.traits == traits && cache.traitsByText == traitsByText
++                && cache.keywords == keywords && cache.removeIntrinsic == removeIntrinsic
++                && cache.ownVersion == ownVersion
++                && cache.leftVersion == leftVersion && cache.rightVersion == rightVersion) {
++            return cache.value.shareCopy();
++        }
++
++        // the stamps above were taken before building, so a change during the build is caught on the next read
++        final FCollection<Trigger> result = buildTriggers();
++        triggerCache = new TriggersCache(result, traits, traitsByText, keywords, removeIntrinsic,
++                ownVersion, leftVersion, rightVersion);
++        return result.shareCopy();
++    }
++
++    /** Same as staticAbilitiesStamp(), for the trigger list. */
++    private int triggersStamp() {
++        return triggersVersion + triggers.version();
++    }
++
++    private static final class TriggersCache {
++        final FCollection<Trigger> value;
++        final Object traits;
++        final Object traitsByText;
++        final KeywordCollection keywords;
++        final boolean removeIntrinsic;
++        final int ownVersion;
++        final int leftVersion;
++        final int rightVersion;
++
++        TriggersCache(FCollection<Trigger> value, Object traits, Object traitsByText,
++                      KeywordCollection keywords, boolean removeIntrinsic, int ownVersion, int leftVersion, int rightVersion) {
++            this.value = value;
++            this.traits = traits;
++            this.traitsByText = traitsByText;
++            this.keywords = keywords;
++            this.removeIntrinsic = removeIntrinsic;
++            this.ownVersion = ownVersion;
++            this.leftVersion = leftVersion;
++            this.rightVersion = rightVersion;
++        }
++    }
++
++    private FCollection<Trigger> buildTriggers() {
+         FCollection<Trigger> result = new FCollection<>(triggers);
+         if (getStateName().equals(CardStateName.Original)) {
+             if (getCard().hasState(CardStateName.LeftSplit))
+@@ -721,7 +792,9 @@ public class CardState implements GameObject, IHasSVars, ITranslatable {
+     }
+ 
+     public final boolean addTrigger(final Trigger t) {
+-        return triggers.add(t);
++        final boolean changed = triggers.add(t);
++        triggersVersion++;
++        return changed;
+     }
+ 
+     /**
+@@ -1118,6 +1191,7 @@ public class CardState implements GameObject, IHasSVars, ITranslatable {
+                 triggers.add(tr.copy(card, lki, false, tr.hasParam("Execute") ? abilityForTrigger.get(tr.getParam("Execute")) : null));
+             }
+         }
++        triggersVersion++;
+         ReplacementEffect runRE = null;
+         if (ctb instanceof SpellAbility sp && sp.isReplacementAbility()
+             && source.getCard().equals(ctb.getHostCard())) {
+@@ -1196,6 +1270,7 @@ public class CardState implements GameObject, IHasSVars, ITranslatable {
+                 triggers.add(tr.copy(card, lki));
+             }
+         }
++        triggersVersion++;
+ 
+         for (ReplacementEffect re : source.replacementEffects) {
+             if (re.isIntrinsic()) {
