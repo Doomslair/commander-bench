@@ -31,6 +31,8 @@ final class PreconTab extends JPanel {
     private final JSpinner threads = new JSpinner(new SpinnerNumberModel(Ui.defaultThreads(), 1, 16, 1));
     private final JSpinner rounds = new JSpinner(new SpinnerNumberModel(25, 5, 200, 1));
     private final JSpinner minutes = new JSpinner(new SpinnerNumberModel(10, 1, 120, 1));
+    private final JCheckBox flaggedCards = new JCheckBox("AI plays cards Forge marks as hard for it", true);
+    private final JCheckBox aiSearch = new JCheckBox("Forge's full AI search (stronger, slower, NOT reproducible)", false);
     private final JButton run = new JButton("Run games");
     private final JButton stop = new JButton("Stop");
     private final JProgressBar progress = new JProgressBar();
@@ -39,6 +41,7 @@ final class PreconTab extends JPanel {
     private final Ui.Rows gameRows = new Ui.Rows("Seed", "Your seat", "Opponents", "Result", "Winner", "Your turns", "How it ended", "Seconds");
     private final Ui.Rows oppRows = new Ui.Rows("Precon", "Games", "Your wins", "Your win %");
     private final Ui.Rows turnRows = new Ui.Rows("End of your turn", "Your life (median)", "Damage you dealt (median)", "Your board power (median)", "Opponents still alive (mean)", "Games reaching it");
+    private final Ui.Rows flaggedRows = new Ui.Rows("Card in your deck", "Used for", "Times", "Games used in", "Per game");
     private final Ui.Rows seatRows = new Ui.Rows("Your seat (1 = first)", "Games", "Your wins", "Your win %");
     private final JTextArea notes = Ui.textArea(false);
     private final JButton openFolder = new JButton("Open results folder");
@@ -68,7 +71,13 @@ final class PreconTab extends JPanel {
                 .field("Opponent AI", profile)
                 .field("Games at once", threads)
                 .field("Turn limit (rounds)", rounds)
-                .field("Safety limit (minutes per game)", minutes);
+                .field("Safety limit (minutes per game)", minutes)
+                .field("AI", flaggedCards)
+                .field("", aiSearch);
+        flaggedCards.setToolTipText("<html>Forge marks some cards AI:RemoveDeck:All. Stock Forge lets only its Monte Carlo search play them,<br>"
+                + "so without this they are never cast or activated by any seat (your deck or the precons).</html>");
+        aiSearch.setToolTipText("<html>Forge's Monte Carlo rollouts, as in Forge's own games. Its budget is wall-clock time,<br>"
+                + "so the same seed can play differently on another run or machine.</html>");
         form.setBorder(BorderFactory.createTitledBorder("Opponents and games"));
         stop.setEnabled(false);
         openFolder.setEnabled(false);
@@ -109,6 +118,7 @@ final class PreconTab extends JPanel {
         results.add("By opponent", new JScrollPane(Ui.table(oppRows)));
         results.add("By turn", new JScrollPane(Ui.table(turnRows)));
         results.add("By seat", new JScrollPane(Ui.table(seatRows)));
+        results.add("Hard-for-AI cards", new JScrollPane(Ui.table(flaggedRows)));
         results.add("How it was run", new JScrollPane(notes));
         right.add(results, BorderLayout.CENTER);
 
@@ -167,6 +177,8 @@ final class PreconTab extends JPanel {
         cfg.opponentProfile = (String) profile.getSelectedItem();
         cfg.threads = (Integer) threads.getValue();
         cfg.maxRounds = (Integer) rounds.getValue();
+        cfg.aiPlaysFlaggedCards = flaggedCards.isSelected();
+        cfg.aiSearch = aiSearch.isSelected();
         cfg.gameTimeoutSeconds = (Integer) minutes.getValue() * 60;
         if (PodRunner.pool(cfg.poolFilter).size() < cfg.opponents) {
             Ui.error(this, "The precon filter matches fewer decks than a pod needs.");
@@ -310,6 +322,20 @@ final class PreconTab extends JPanel {
             se.add(new Object[] {e.getKey(), (int) v[1], (int) v[0], v[1] == 0 ? "" : Ui.pct(v[0] / v[1])});
         }
         seatRows.set(se);
+        List<Object[]> fl = new ArrayList<>();
+        int played = Math.max(1, s.games);
+        for (Map.Entry<String, int[]> e : s.flaggedUse.entrySet()) {
+            String[] kv = e.getKey().split(" — ", 2);
+            fl.add(new Object[] {kv[0], kv.length > 1 ? kv[1] : "", e.getValue()[0], e.getValue()[1], String.format("%.2f", e.getValue()[0] / (double) played)});
+        }
+        if (r.deck != null && r.deck.aiLimited != null) {
+            for (String c : r.deck.aiLimited) {
+                if (s.flaggedUse.keySet().stream().noneMatch(k -> k.startsWith(c + " — "))) {
+                    fl.add(new Object[] {c, "never used", 0, 0, "0.00"});
+                }
+            }
+        }
+        flaggedRows.set(fl);
         StringBuilder n = new StringBuilder();
         for (String a : r.assumptions) {
             n.append("• ").append(a).append('\n');

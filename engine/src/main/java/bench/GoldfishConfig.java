@@ -25,6 +25,17 @@ public class GoldfishConfig {
     public String unsupportedPolicy = "block";
     /** Optional commander name(s) when the list has no commander section. */
     public String commander;
+    /**
+     * Let Forge's heuristic AI play cards marked AI:RemoveDeck:All ("hard for the AI"). Stock Forge only lets its
+     * Monte Carlo search play them, and that search is off in the bench (it is time-budgeted), so without this such
+     * cards are never cast or activated (patches/forge/0004).
+     */
+    public boolean aiPlaysFlaggedCards = true;
+    /**
+     * Forge's full AI search (flat Monte Carlo rollouts), as in Forge's own games. Stronger, but its budget is
+     * wall-clock time, so results depend on machine load and are NOT reproducible. Off by default.
+     */
+    public boolean aiSearch = false;
     /** Stop request from the caller (not saved with results). */
     public transient Cancel cancel;
 

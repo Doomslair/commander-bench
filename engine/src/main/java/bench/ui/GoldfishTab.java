@@ -27,6 +27,7 @@ final class GoldfishTab extends JPanel {
     private final JSpinner threads = new JSpinner(new SpinnerNumberModel(Ui.defaultThreads(), 1, 16, 1));
     private final JComboBox<String> baseline = new JComboBox<>();
     private final List<Path> baselineFiles = new ArrayList<>();
+    private final JCheckBox flaggedCards = new JCheckBox("AI plays cards Forge marks as hard for it", true);
     private final JButton run = new JButton("Run goldfish");
     private final JButton stop = new JButton("Stop");
     private final JButton openFolder = new JButton("Open results folder");
@@ -55,6 +56,7 @@ final class GoldfishTab extends JPanel {
                 .field("Objectives", objs)
                 .field("Steer from turns", switchTurns)
                 .field("Games at once", threads)
+                .field("AI", flaggedCards)
                 .field("Compare with", Ui.row(baseline, reload));
         form.setBorder(BorderFactory.createTitledBorder("Goldfish settings"));
         stop.setEnabled(false);
@@ -175,6 +177,9 @@ final class GoldfishTab extends JPanel {
             return;
         }
         cfg.unsupportedPolicy = "block";
+        if (base == null) {
+            cfg.aiPlaysFlaggedCards = flaggedCards.isSelected();
+        }
         cfg.threads = (Integer) threads.getValue();
         cancel = new Cancel();
         cfg.cancel = cancel;

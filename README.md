@@ -101,7 +101,9 @@ On Forge's home screen, under **How to Play**, click **Commander Bench**. A wind
    - Headline: games won out of finished games, the win rate with a 95% range, and the even share for the pod size (25% for 4 players).
    - **Games:** seed, your seat, opponents, result, winner, your turns, how it ended. Double-click a game to read its full play log.
    - **By opponent**, **By turn** (your life, damage you dealt, board power and opponents still alive at the end of your turns 1, 3, 5, 10, 20), **By seat**.
+   - **Hard-for-AI cards:** each card in your deck that Forge tags as hard for its AI, and how often it was actually cast or activated.
    - **How it was run:** every assumption, and the cards in your deck that Forge's AI is known to play poorly.
+   - **AI plays cards Forge marks as hard for it** (on by default) lets every seat's AI play those cards. Stock Forge only plays them with its Monte Carlo search, which isn't reproducible. See patch 0004 below. **Forge's full AI search** turns that search on: the AI is stronger but slower, and the same seed no longer replays the same game.
    - Results are saved to `runs/pods-<date>-<time>/` (`result.json` plus logs). **Open results folder** opens it.
 
 A 4-player game takes 20–60 s of computer time here (decks that make many tokens are slower), so 20 games take a few minutes with 3 at once.
@@ -201,13 +203,14 @@ A Standard run (100 trials, 2 variants, to turn 20) is about 1,000 games, roughl
 
 ## Changes to Forge
 
-Forge's rules and AI decisions are not changed. `setup.sh` applies three small patches from `patches/forge/`:
+Forge's rules are not changed. `setup.sh` applies four small patches from `patches/forge/`; only 0004 changes AI decisions, and the bench can switch that change off:
 
 | Patch | What it does |
 |---|---|
 | `0001` deck importer | In Forge's own **Deck Editor > Import**, a `// Category` heading after `// Commander` starts the main deck. Before, the next legendary creatures stayed in the Commander section (5 commanders for the Ghave list). |
 | `0002` home-screen button | Adds the **Commander Bench** button. It only appears when the bench is on the classpath, as with `scripts/forge.sh`. |
 | `0003` per-game state | Forge numbered spell abilities, triggers and effects with counters shared by every game in the program, compared abilities by those numbers, and kept one AI cache that every AI decision cleared. Games running side by side therefore changed each other's play, so the same seed gave different games in the window (3 at once) and on the command line (1 at a time). Each game now gets its own numbering and AI cache. |
+| `0004` AI plays hard cards | Forge tags 2,423 card scripts `AI:RemoveDeck:All` ("the AI plays this poorly"). With Forge's Monte Carlo search off, which reproducible runs need, its AI dropped **every** play of those cards, for every seat. In the Ghave deck that meant the commander was never cast, and Saproling Burst, Nemata and Beast Within were never used. Now the heuristic AI plays them when **AI plays cards Forge marks as hard for it** is on (the default). The patch also fixes Ghave-style costs ("remove a +1/+1 counter from a creature you control"): the AI refused any such cost on a creature other than the source. Now it takes the counter from the creature that can best spare it and never kills a creature to pay. |
 
 Nothing is deployed, and no paid resources are created by this repo.
 

@@ -46,10 +46,11 @@ Pinned commit: `154fbc3cae08ba640b6d909ba9f4ccc023d0bc2b` (Forge 2.0.17-SNAPSHOT
 | Official Commander precon decklists (`res/quest/commanderprecons`, 184 decks at this commit) | `MetricsTracker`, `StateMetrics`: the metric definitions |
 | Event bus, game log | `GoldfishRunner`, `PodRunner`, `Report`; the in-game window (`bench.ui`) |
 
-Forge's rules and AI decisions are not modified. `scripts/setup.sh` applies three small patches from `patches/forge/`:
+Forge's rules are not modified. `scripts/setup.sh` applies four small patches from `patches/forge/`; only 0004 changes AI decisions, and it has an off switch:
 - **0001, deck importer.** Before: a `// Category` heading after `// Commander` (as in Moxfield/Archidekt exports) was skipped as a comment, so the following legendary creatures stayed in the Commander section. After: such a heading starts the main deck.
 - **0002, home-screen button.** A "Commander Bench" button that opens the bench window inside Forge's desktop game, shown only when the bench classes are on the classpath.
 - **0003, per-game state.** See "Games side by side" below.
+- **0004, AI plays hard cards.** See "Cards the AI dropped" below.
 
 Forge is built from source by `scripts/setup.sh` and used as a jar. `scripts/forge.sh` starts Forge's desktop game with `-Dsentry.enabled=false`, which switches off its crash reporter entirely.
 
@@ -75,6 +76,38 @@ Output on this machine (4 vCPU, Java 21):
     play log excerpt: ...
 [4] Re-ran seed 42: identical log and metrics
 ```
+
+## Cards the AI dropped
+
+Forge tags 2,423 card scripts `AI:RemoveDeck:All`, meaning "the AI may play this poorly". `AiController` filters out every play of such a card unless the Flat Monte Carlo search is active. That search is on in Forge's desktop games, but its budget is wall-clock time, so the bench keeps it off for reproducibility. The result was that these cards were dead for **every** seat: the deck under test and the precon opponents alike.
+
+What we saw with the Ghave list (`decks/ghave-saprolings.txt`):
+- Across 189 pilot turns, the AI never cast Ghave, Guru of Spores (its commander), Saproling Burst, Nemata or Beast Within.
+- It never activated Phyrexian Tower's sacrifice ability.
+
+Patch 0004 has two parts:
+- **Plays the flagged cards.** `Game.AI_PLAY_FLAGGED_CARDS` lets the heuristic AI play these cards. The bench turns it on by default, with a checkbox and config field `aiPlaysFlaggedCards` to turn it off.
+- **Fixes counter-removal costs.** `ComputerUtilCost.checkRemoveCounterCost` refused any "remove a +1/+1 counter from a creature you control" cost on a creature other than the source, so Ghave could never activate. Now `AiCostDecision` picks the creature with the most counters that survives losing one (or has undying). It never kills a creature to pay.
+
+Same 24 seeds, 4-player pods, Ghave deck against 3 precons, with only that switch changed:
+
+| | Stock (`aiPlaysFlaggedCards: false`) | Patched |
+|---|---|---|
+| Ghave cast | 0 | 27 |
+| Ghave activations | 0 | 100 |
+| Saproling Burst cast / activated | 0 / 0 | 4 / 7 |
+| Beast Within cast | 0 | 9 |
+| Nemata activations | 0 | 3 |
+| Phyrexian Tower sacrifice | 0 | 0 |
+| Pilot wins (games decided) | 4 of 21 | 7 of 21 |
+
+The patched run was cut off after 22 of its 24 games, so it is missing seeds 17 and 21. In the stock run those two seeds hit the wall-clock limit, so both runs have the same 21 decided seeds. Each run also had one more timeout, on seed 3, which counts as undecided.
+
+The win counts come from 21 games each. 5 seeds were won only by the patched AI and 2 only by the stock AI, which is not statistically significant (two-sided sign test p ≈ 0.45). The clear change is that the deck's key cards are now played. In a game we checked, Ghave entered with 10 counters (doubled), made 9 Saprolings, and stayed alive at 1/1.
+
+Precon opponents get the same change, so tournament and pod results are comparable across decks.
+
+Still not handled: Forge's mana payment never chooses sacrifice-as-cost mana abilities (Phyrexian Tower), and cards tagged because their AI logic is missing can still be misplayed. The per-card use counts in **Test vs precons → Hard-for-AI cards** show what was actually played.
 
 ## Known limits of the reuse
 

@@ -1,0 +1,91 @@
+diff --git a/forge-ai/src/main/java/forge/ai/AiController.java b/forge-ai/src/main/java/forge/ai/AiController.java
+index 19b43862..a308535d 100644
+--- a/forge-ai/src/main/java/forge/ai/AiController.java
++++ b/forge-ai/src/main/java/forge/ai/AiController.java
+@@ -2450,7 +2450,7 @@ public class AiController {
+                 return true;
+             }
+             final Card h = spellAbility.getHostCard();
+-            return h != null && ((ComputerUtilCard.isCardRemAIDeck(h) && !flatMc
++            return h != null && ((ComputerUtilCard.isCardRemAIDeck(h) && !flatMc && !game.AI_PLAY_FLAGGED_CARDS
+                     && !("Scapeshift".equals(h.getName()) && RampPlan.valakutAccessible(player) && RampPlan.scapeshiftLethal(player)))
+                     || ("Scapeshift".equals(h.getName()) && RampPlan.scapeshiftMustWait(player))
+                     || (ComboAssembly.deadOnArrival(player, spellAbility) && vetoed(spellAbility, "dead-on-arrival"))
+diff --git a/forge-ai/src/main/java/forge/ai/AiCostDecision.java b/forge-ai/src/main/java/forge/ai/AiCostDecision.java
+index a1a744e1..82532566 100644
+--- a/forge-ai/src/main/java/forge/ai/AiCostDecision.java
++++ b/forge-ai/src/main/java/forge/ai/AiCostDecision.java
+@@ -843,6 +843,28 @@ public class AiCostDecision extends CostDecisionMakerBase {
+             } else {
+                 typeList = CardLists.getValidCards(player.getCardsIn(cost.zone), type.split(";"), player, source, ability);
+             }
++            if (cost.counter.is(CounterEnumType.P1P1)) {
++                // +1/+1 counters from another permanent: never from a creature that the removal would kill, and
++                // preferably from the one with the most counters to spare (the first match could be a 0/0 with one)
++                Card best = null;
++                for (Card card : typeList) {
++                    if (card.getCounters(cost.counter) < c) {
++                        continue;
++                    }
++                    if (card.isCreature() && card.getNetToughness() - c - card.getDamage() < 1
++                            && !card.hasKeyword(Keyword.UNDYING)) {
++                        continue;
++                    }
++                    if (best == null || card.getCounters(cost.counter) > best.getCounters(cost.counter)) {
++                        best = card;
++                    }
++                }
++                if (best == null) {
++                    return null;
++                }
++                counterTable.put(null, best, cost.counter, c);
++                return PaymentDecision.counters(counterTable);
++            }
+             for (Card card : typeList) {
+                 if (card.getCounters(cost.counter) >= c) {
+                     counterTable.put(null, card, cost.counter, c);
+diff --git a/forge-ai/src/main/java/forge/ai/ComputerUtilCost.java b/forge-ai/src/main/java/forge/ai/ComputerUtilCost.java
+index 863fb89d..b9f937dc 100644
+--- a/forge-ai/src/main/java/forge/ai/ComputerUtilCost.java
++++ b/forge-ai/src/main/java/forge/ai/ComputerUtilCost.java
+@@ -209,7 +209,12 @@ public class ComputerUtilCost {
+                 final CounterType type = remCounter.counter;
+                 if (!part.payCostFromSource()) {
+                     if (type.is(CounterEnumType.P1P1)) {
+-                        return false;
++                        // "Remove a +1/+1 counter from a creature you control" (Ghave, Guru of Spores): fine when a
++                        // creature can give the counters up and live; AiCostDecision picks that creature
++                        final PaymentDecision pay = decision.visit(remCounter);
++                        if (pay == null || pay.counterTable.totalValues() <= 0) {
++                            return false;
++                        }
+                     }
+                     continue;
+                 }
+diff --git a/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java b/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java
+index bd4f2b2a..1479e57a 100644
+--- a/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java
++++ b/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java
+@@ -283,6 +283,7 @@ public class GameCopier {
+         newGame.dangerouslySyncCardIdCounters(origGame);
+         newGame.EXPERIMENTAL_RESTORE_SNAPSHOT = origGame.EXPERIMENTAL_RESTORE_SNAPSHOT;
+         newGame.AI_TIMEOUT = origGame.AI_TIMEOUT;
++        newGame.AI_PLAY_FLAGGED_CARDS = origGame.AI_PLAY_FLAGGED_CARDS;
+         newGame.setAge(origGame.getAge());
+ 
+         // TODO countersAddedThisTurn
+diff --git a/forge-game/src/main/java/forge/game/Game.java b/forge-game/src/main/java/forge/game/Game.java
+index 90e80e71..7360fe57 100644
+--- a/forge-game/src/main/java/forge/game/Game.java
++++ b/forge-game/src/main/java/forge/game/Game.java
+@@ -110,6 +110,10 @@ public class Game {
+     // Whether Monte Carlo uses the phone/tablet settings: attack search and a cheap look at the opponent's next turn on
+     // top of the conservative profile values. Set by the Match on mobile ports; ignored when MAX is on. Never inherited.
+     public boolean AI_FLAT_MONTE_CARLO_LITE = false;
++    // Whether the heuristic AI may play cards whose script says AI:RemoveDeck:All. Normally only Monte Carlo rollouts
++    // may: with Monte Carlo off, such a card is never cast or activated, not even a commander in the command zone.
++    // Their abilities still go through the usual per-ability AI logic. Off by default; copies inherit it.
++    public boolean AI_PLAY_FLAGGED_CARDS = false;
+ 
+     public boolean EXPERIMENTAL_RESTORE_SNAPSHOT = false;
+ 

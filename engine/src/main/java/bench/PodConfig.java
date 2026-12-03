@@ -30,6 +30,10 @@ public class PodConfig {
     public int threads = 1;
     public boolean keepLogs = true;
     public String commander;
+    /** See {@link GoldfishConfig#aiPlaysFlaggedCards}; applies to every seat. */
+    public boolean aiPlaysFlaggedCards = true;
+    /** See {@link GoldfishConfig#aiSearch}; applies to every seat. Not reproducible. */
+    public boolean aiSearch = false;
     /** Stop request from the caller (not saved with results). */
     public transient Cancel cancel;
 

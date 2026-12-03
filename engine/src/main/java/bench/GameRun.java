@@ -90,7 +90,10 @@ public final class GameRun {
                 // so far, which makes decisions depend on machine load. A deadline far above any real decision keeps
                 // games reproducible; the bench's own per-game timeout still stops runaway games (reported as timeouts).
                 g.AI_TIMEOUT = Math.max(g.AI_TIMEOUT, Math.max(600, timeoutSeconds));
-                g.AI_FLAT_MONTE_CARLO = false; // time-budgeted rollouts would also depend on load
+                // Forge's rollout search is time-budgeted, so it depends on load too: off unless asked for
+                g.AI_FLAT_MONTE_CARLO = ctx.config.aiSearch;
+                g.AI_FLAT_MONTE_CARLO_MAX = ctx.config.aiSearch; // the desktop game's setting
+                g.AI_PLAY_FLAGGED_CARDS = ctx.config.aiPlaysFlaggedCards;
                 gameRef.set(g);
                 created.countDown();
                 match.startGame(g);

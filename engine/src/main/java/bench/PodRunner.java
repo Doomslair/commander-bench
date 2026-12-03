@@ -42,6 +42,8 @@ public final class PodRunner {
         public Map<Integer, Map<String, Double>> checkpoints = new TreeMap<>();
         public long millis;
         public String log;
+        /** Uses of the deck's "hard for the AI" cards in this game: "Card — cast/ability/mana ability" -> count. */
+        public Map<String, Integer> flaggedUse = new TreeMap<>();
     }
 
     public static final class OpponentRecord {
@@ -66,6 +68,8 @@ public final class PodRunner {
         public Map<String, Map<Integer, Stats>> checkpoints = new LinkedHashMap<>();
         public Map<Integer, double[]> winsBySeat = new TreeMap<>();
         public List<OpponentRecord> byOpponent = new ArrayList<>();
+        /** "Card — kind" -> {total uses, games with at least one use}. */
+        public Map<String, int[]> flaggedUse = new TreeMap<>();
     }
 
     public static final class PodResult {
@@ -132,6 +136,12 @@ public final class PodRunner {
         a.add("A game with no winner after " + cfg.maxRounds + " rounds ends at the turn limit (shown separately, not as a loss or a win). "
                 + "Games that run longer than " + cfg.gameTimeoutSeconds + " s of computer time are stopped as timeouts (also separate); "
                 + "unlike the turn limit, where that stops a game depends on the machine.");
+        a.add(cfg.aiPlaysFlaggedCards
+                ? "Cards Forge marks as hard for its AI (AI:RemoveDeck:All) are played by Forge's heuristic AI, for every seat (patches/forge/0004). Stock Forge plays them only with its Monte Carlo search."
+                : "Cards Forge marks as hard for its AI are never cast or activated by any seat (stock Forge behaviour with its Monte Carlo search off).");
+        a.add(cfg.aiSearch
+                ? "Forge's full AI search (Monte Carlo rollouts) is ON: stronger play, but its budget is wall-clock time, so these results are NOT reproducible."
+                : "Forge's Monte Carlo search is off (it is time-budgeted); every decision comes from Forge's deterministic heuristics.");
         a.add("Win rate: wins / finished games (won, lost or drawn). Interval: Wilson 95%.");
         return a;
     }
@@ -172,6 +182,7 @@ public final class PodRunner {
             return r;
         }
         Deck pilotDeck = DeckImport.toForgeDeck(deck);
+        Set<String> flagged = new HashSet<>(deck.aiLimited);
         Map<String, Deck> precons = new HashMap<>();
         for (File f : pool) {
             precons.put(f.getName(), DeckSerializer.fromFile(f));
@@ -196,7 +207,7 @@ public final class PodRunner {
                         t.result = "cancelled";
                         return null;
                     }
-                    playOne(t, pilotDeck, precons, cfg, logs);
+                    playOne(t, pilotDeck, precons, cfg, logs, flagged);
                     synchronized (r) {
                         r.progress.done++;
                         r.progress.current = "seed " + t.seed + ": " + t.result + (t.winner != null ? " (" + t.winner + ")" : "");
@@ -231,12 +242,15 @@ public final class PodRunner {
         return r;
     }
 
-    static void playOne(PodTrial t, Deck pilotDeck, Map<String, Deck> precons, PodConfig cfg, Path logs) throws IOException {
+    static void playOne(PodTrial t, Deck pilotDeck, Map<String, Deck> precons, PodConfig cfg, Path logs, Set<String> flagged)
+            throws IOException {
         GoldfishConfig gc = new GoldfishConfig();
         gc.checkpoints = new ArrayList<>(cfg.checkpoints);
         gc.gameTimeoutSeconds = cfg.gameTimeoutSeconds;
         gc.loopCap = 60;
         gc.cancel = cfg.cancel;
+        gc.aiPlaysFlaggedCards = cfg.aiPlaysFlaggedCards;
+        gc.aiSearch = cfg.aiSearch;
         TrialContext ctx = new TrialContext(gc, null, Integer.MAX_VALUE, t.seed, null, false, cfg.pilot);
         ctx.podMode = true;
         ctx.startingSeat = 0;
@@ -254,7 +268,7 @@ public final class PodRunner {
             }
             players.add(rp);
         }
-        PodTracker tracker = new PodTracker(ctx, cfg.checkpoints, cfg.maxRounds * t.seats.size());
+        PodTracker tracker = new PodTracker(ctx, cfg.checkpoints, cfg.maxRounds * t.seats.size(), flagged);
         ctx.podTracker = tracker;
         GameRun.Result g = GameRun.play(players, ctx, cfg.gameTimeoutSeconds, cfg.keepLogs);
         t.millis = g.millis;
@@ -263,6 +277,7 @@ public final class PodRunner {
         t.damageDealtByPilot = tracker.damage;
         tracker.finish();
         t.checkpoints = tracker.checkpoints;
+        t.flaggedUse = tracker.flaggedUse;
         Game game = ctx.game;
         if (ctx.turnLimitReached) {
             t.result = "turn limit";
@@ -322,6 +337,11 @@ public final class PodRunner {
                 default:
                     s.timeoutsOrErrors++;
             }
+            t.flaggedUse.forEach((k, v) -> {
+                int[] u = s.flaggedUse.computeIfAbsent(k, x -> new int[2]);
+                u[0] += v;
+                u[1] += v > 0 ? 1 : 0;
+            });
             if (t.result.equals("win") || t.result.equals("loss") || t.result.equals("draw")) {
                 lengths.add((double) t.pilotTurns);
                 double[] seat = s.winsBySeat.computeIfAbsent(t.pilotSeat, k -> new double[2]);
@@ -391,11 +411,27 @@ public final class PodRunner {
         final Map<Integer, Map<String, Double>> checkpoints = new TreeMap<>();
 
         private final int maxGameTurns;
+        private final Set<String> flagged;
+        final Map<String, Integer> flaggedUse = new TreeMap<>();
 
-        PodTracker(TrialContext ctx, List<Integer> checkpoints, int maxGameTurns) {
+        PodTracker(TrialContext ctx, List<Integer> checkpoints, int maxGameTurns, Set<String> flagged) {
             this.ctx = ctx;
             this.checkpointsList = checkpoints;
             this.maxGameTurns = maxGameTurns;
+            this.flagged = flagged == null ? Set.of() : flagged;
+        }
+
+        private boolean pilotControls(String name) {
+            for (forge.game.card.Card c : ctx.pilot.getCardsIn(forge.game.zone.ZoneType.Battlefield)) {
+                if (c.getName().equals(name)) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private void used(String card, String kind) {
+            flaggedUse.merge(card + " — " + kind, 1, Integer::sum);
         }
 
         void bind(Game g) {
@@ -408,6 +444,20 @@ public final class PodRunner {
 
         @Subscribe
         public void onEvent(GameEvent ev) {
+            if (!flagged.isEmpty() && ev instanceof forge.game.event.GameEventSpellAbilityCast c && c.sa() != null
+                    && c.sa().getHostCard() != null && flagged.contains(c.sa().getHostCard().getName())
+                    && c.si() != null && !c.si().isTrigger() && isPilot(c.si().getActivatingPlayer())) {
+                used(c.sa().getHostCard().getName(), c.sa().isSpell() ? "cast" : "ability");
+            } else if (!flagged.isEmpty() && ev instanceof forge.game.event.GameEventAddLog l
+                    && l.type() == forge.game.GameLogEntryType.MANA && ctx.pilot != null) {
+                // mana abilities skip the stack: "Phyrexian Tower (54) - Add {B}{B}."
+                String m = l.message();
+                for (String name : flagged) {
+                    if (m.startsWith(name + " (") && pilotControls(name)) {
+                        used(name, "mana ability");
+                    }
+                }
+            }
             if (ev instanceof GameEventPlayerDamaged d && d.source() != null && isPilot(d.source().getController())
                     && !isPilot(d.target())) {
                 damage += d.amount();
