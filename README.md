@@ -163,7 +163,7 @@ Every game's seed is recorded:
 
 Every game can be replayed exactly, and running more games at once doesn't change any result. Both are checked by the tests, including that a watched, paused replay ends exactly like the recorded game.
 
-Time: a four-player game usually takes 20–60 s (median 40 s in the run below), so the full 16-deck tournament (1,840 games) takes most of a day on 4 cores. A sampled tournament with 200 qualification pods (220 games) took 74 minutes with `--threads 4`. The tab shows the pod count and a rough time estimate before you start. Lower **Most qualification pods** for a quicker, sampled tournament; the report then says it was sampled.
+Time: a four-player game usually takes 10–90 s (median 27 s in the run below), so the full 16-deck tournament (1,840 games) takes most of a day on 4 cores. A sampled tournament with 200 qualification pods (220 games) took 52 minutes with `--threads 4`. The tab shows the pod count and a rough time estimate before you start. Lower **Most qualification pods** for a quicker, sampled tournament; the report then says it was sampled.
 
 ```bash
 scripts/run.sh tournament --precons 15 --lists decks/ghave-saprolings.txt --threads 4
@@ -173,7 +173,7 @@ scripts/run.sh tournament --precons 15 --lists decks/ghave-saprolings.txt --thre
 
 ### Results of a real run
 
-[docs/TOURNAMENT_RESULTS.md](docs/TOURNAMENT_RESULTS.md) has the results of one real tournament: the Ghave deck and 15 precons, 200 qualification pods, 4 games per playoff pod, seed 1. **First Flight [SCD] [2022]** was champion and **Enhanced Evolution [C20] [2020]** topped qualification. Ghave qualified 14th of 16 and was 7th overall. It won 2 of its 4 semifinal games but lost the pod on points. The page has the standings, every playoff game, the five games that ended without a winner, and the limits of a 50-game sample. The run's own report and CSVs are in [docs/results/tournament-ghave-final/](docs/results/tournament-ghave-final/), with its config so it can be run again.
+[docs/TOURNAMENT_RESULTS.md](docs/TOURNAMENT_RESULTS.md) has the results of one real tournament: the Ghave deck and 15 precons, 200 qualification pods, 4 games per playoff pod, seed 1. **First Flight [SCD] [2022]** was champion, winning 3 of the 4 final games, and **Enhanced Evolution [C20] [2020]** topped qualification. Ghave qualified 14th of 16, won its semifinal pod with 3 wins in 4 games, and finished 4th. The page has the standings, every playoff game, the two games that ended without a winner, a comparison with an earlier run of the same tournament, and the limits of a 50-game sample. The run's own report and CSVs are in [docs/results/tournament-ghave-v2/](docs/results/tournament-ghave-v2/), with its config so it can be run again.
 
 ## Benchmark from the command line
 
