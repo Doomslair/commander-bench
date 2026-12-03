@@ -162,13 +162,17 @@ Every game's seed is recorded:
 
 Every game can be replayed exactly, and running more games at once doesn't change any result. Both are checked by the tests, including that a watched, paused replay ends exactly like the recorded game.
 
-Time: a four-player game takes about 20–40 s of computer time, so the full 16-deck tournament (1,840 games) takes many hours. The tab shows the pod count and a rough time estimate before you start. Lower **Most qualification pods** for a quicker, sampled tournament; the report then says it was sampled.
+Time: a four-player game usually takes 20–60 s (median 40 s in the run below), so the full 16-deck tournament (1,840 games) takes most of a day on 4 cores. A sampled tournament with 200 qualification pods (220 games) took 74 minutes with `--threads 4`. The tab shows the pod count and a rough time estimate before you start. Lower **Most qualification pods** for a quicker, sampled tournament; the report then says it was sampled.
 
 ```bash
 scripts/run.sh tournament --precons 15 --lists decks/ghave-saprolings.txt --threads 4
 ```
 
 `--precons all|N|filter,...`, `--lists` (files or a folder of `.txt` lists), `--pods`, `--playoff-games`, `--seed`, `--rounds`, `--threads`, `--config tournament.json`, `--resume RUN_DIR`.
+
+### Results of a real run
+
+[docs/TOURNAMENT_RESULTS.md](docs/TOURNAMENT_RESULTS.md) has the results of one real tournament: the Ghave deck and 15 precons, 200 qualification pods, 4 games per playoff pod, seed 1. **First Flight [SCD] [2022]** was champion and **Enhanced Evolution [C20] [2020]** topped qualification. Ghave qualified 14th of 16 and was 7th overall. It won 2 of its 4 semifinal games but lost the pod on points. The page has the standings, every playoff game, the five games that ended without a winner, and the limits of a 50-game sample. The run's own report and CSVs are in [docs/results/tournament-ghave-final/](docs/results/tournament-ghave-final/), with its config so it can be run again.
 
 ## Benchmark from the command line
 
@@ -281,7 +285,7 @@ Licensing: Forge is GPL-3.0 and this code links against it, so Commander Bench i
 ```
 engine/      Java 17 bench engine (Maven); the in-game window is engine/src/main/java/bench/ui; tests in engine/src/test
 decks/       example decklists (Ghave saprolings, two official precons, a 3-card revision)
-docs/        Forge evaluation and speed profile; img/ holds README screenshots
+docs/        Forge evaluation and speed profile, tournament results (results/ holds the run's report and CSVs); img/ holds README screenshots
 patches/     small Forge patches (applied by setup.sh)
 scripts/     setup.sh, import-deck.sh, forge.sh, run.sh, test.sh
 vendor/      Forge checkout (created by setup.sh, not committed)

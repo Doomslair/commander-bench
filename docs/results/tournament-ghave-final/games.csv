@@ -1,0 +1,881 @@
+stage,pod,game,seed,end,game_turns,seat,deck,points,placement,eliminated_on_turn,winner,seconds,log
+qualification,1,1,1,win,32,1,Draconic Destruction [SCD] [2022],1.0,3.0,30,0,25.2,qualification-1-g1-seed1.txt.gz
+qualification,1,1,1,win,32,2,Fae Dominion [WOC] [2023],3.0,1.0,,1,25.2,qualification-1-g1-seed1.txt.gz
+qualification,1,1,1,win,32,3,Mishra's Burnished Banner [BRC] [2022],2.0,2.0,32,0,25.2,qualification-1-g1-seed1.txt.gz
+qualification,1,1,1,win,32,4,Scions & Spellcraft [FIC] [2025],0.0,4.0,29,0,25.2,qualification-1-g1-seed1.txt.gz
+qualification,2,1,2,win,49,1,Abzan Armor [TDC] [2025],2.0,2.0,49,0,50.5,qualification-2-g1-seed2.txt.gz
+qualification,2,1,2,win,49,2,Quantum Quandrix [C21] [2021],3.0,1.0,,1,50.5,qualification-2-g1-seed2.txt.gz
+qualification,2,1,2,win,49,3,Landing Party [TRC] [2026],1.0,3.0,47,0,50.5,qualification-2-g1-seed2.txt.gz
+qualification,2,1,2,win,49,4,Blight Curse [ECC] [2026],0.0,4.0,25,0,50.5,qualification-2-g1-seed2.txt.gz
+qualification,3,1,3,win,53,1,ghave-saprolings,2.0,2.0,53,0,210.9,qualification-3-g1-seed3.txt.gz
+qualification,3,1,3,win,53,2,Cabaretti Cacophony [NCC] [2022],0.0,4.0,45,0,210.9,qualification-3-g1-seed3.txt.gz
+qualification,3,1,3,win,53,3,Counter Intelligence [EOC] [2025],3.0,1.0,,1,210.9,qualification-3-g1-seed3.txt.gz
+qualification,3,1,3,win,53,4,Draconic Rage [AFC] [2021],1.0,3.0,48,0,210.9,qualification-3-g1-seed3.txt.gz
+qualification,4,1,4,win,81,1,Spirit Squadron [VOC] [2021],2.0,2.0,81,0,94.2,qualification-4-g1-seed4.txt.gz
+qualification,4,1,4,win,81,2,Enhanced Evolution [C20] [2020],0.0,4.0,67,0,94.2,qualification-4-g1-seed4.txt.gz
+qualification,4,1,4,win,81,3,First Flight [SCD] [2022],3.0,1.0,,1,94.2,qualification-4-g1-seed4.txt.gz
+qualification,4,1,4,win,81,4,Grand Larceny [OTC] [2024],1.0,3.0,79,0,94.2,qualification-4-g1-seed4.txt.gz
+qualification,5,1,5,win,50,1,Cabaretti Cacophony [NCC] [2022],2.0,2.0,50,0,27.0,qualification-5-g1-seed5.txt.gz
+qualification,5,1,5,win,50,2,First Flight [SCD] [2022],3.0,1.0,,1,27.0,qualification-5-g1-seed5.txt.gz
+qualification,5,1,5,win,50,3,Quantum Quandrix [C21] [2021],1.0,3.0,44,0,27.0,qualification-5-g1-seed5.txt.gz
+qualification,5,1,5,win,50,4,Draconic Destruction [SCD] [2022],0.0,4.0,39,0,27.0,qualification-5-g1-seed5.txt.gz
+qualification,6,1,6,win,38,1,Scions & Spellcraft [FIC] [2025],3.0,1.0,,1,56.9,qualification-6-g1-seed6.txt.gz
+qualification,6,1,6,win,38,2,Counter Intelligence [EOC] [2025],0.0,4.0,31,0,56.9,qualification-6-g1-seed6.txt.gz
+qualification,6,1,6,win,38,3,Abzan Armor [TDC] [2025],1.0,3.0,35,0,56.9,qualification-6-g1-seed6.txt.gz
+qualification,6,1,6,win,38,4,Spirit Squadron [VOC] [2021],2.0,2.0,38,0,56.9,qualification-6-g1-seed6.txt.gz
+qualification,7,1,7,win,59,1,Fae Dominion [WOC] [2023],1.0,3.0,55,0,442.7,qualification-7-g1-seed7.txt.gz
+qualification,7,1,7,win,59,2,ghave-saprolings,0.0,4.0,53,0,442.7,qualification-7-g1-seed7.txt.gz
+qualification,7,1,7,win,59,3,Blight Curse [ECC] [2026],2.0,2.0,59,0,442.7,qualification-7-g1-seed7.txt.gz
+qualification,7,1,7,win,59,4,Enhanced Evolution [C20] [2020],3.0,1.0,,1,442.7,qualification-7-g1-seed7.txt.gz
+qualification,8,1,8,win,62,1,Grand Larceny [OTC] [2024],1.0,3.0,50,0,69.4,qualification-8-g1-seed8.txt.gz
+qualification,8,1,8,win,62,2,Landing Party [TRC] [2026],0.0,4.0,43,0,69.4,qualification-8-g1-seed8.txt.gz
+qualification,8,1,8,win,62,3,Draconic Rage [AFC] [2021],2.0,2.0,62,0,69.4,qualification-8-g1-seed8.txt.gz
+qualification,8,1,8,win,62,4,Mishra's Burnished Banner [BRC] [2022],3.0,1.0,,1,69.4,qualification-8-g1-seed8.txt.gz
+qualification,9,1,9,win,77,1,Landing Party [TRC] [2026],0.0,4.0,67,0,163.6,qualification-9-g1-seed9.txt.gz
+qualification,9,1,9,win,77,2,Spirit Squadron [VOC] [2021],3.0,1.0,,1,163.6,qualification-9-g1-seed9.txt.gz
+qualification,9,1,9,win,77,3,Cabaretti Cacophony [NCC] [2022],2.0,2.0,77,0,163.6,qualification-9-g1-seed9.txt.gz
+qualification,9,1,9,win,77,4,Fae Dominion [WOC] [2023],1.0,3.0,75,0,163.6,qualification-9-g1-seed9.txt.gz
+qualification,10,1,10,win,46,1,Mishra's Burnished Banner [BRC] [2022],2.0,2.0,46,0,48.8,qualification-10-g1-seed10.txt.gz
+qualification,10,1,10,win,46,2,Abzan Armor [TDC] [2025],1.0,3.0,42,0,48.8,qualification-10-g1-seed10.txt.gz
+qualification,10,1,10,win,46,3,ghave-saprolings,0.0,4.0,38,0,48.8,qualification-10-g1-seed10.txt.gz
+qualification,10,1,10,win,46,4,First Flight [SCD] [2022],3.0,1.0,,1,48.8,qualification-10-g1-seed10.txt.gz
+qualification,11,1,11,win,41,1,Counter Intelligence [EOC] [2025],2.0,2.0,41,0,27.3,qualification-11-g1-seed11.txt.gz
+qualification,11,1,11,win,41,2,Draconic Destruction [SCD] [2022],0.0,4.0,36,0,27.3,qualification-11-g1-seed11.txt.gz
+qualification,11,1,11,win,41,3,Grand Larceny [OTC] [2024],1.0,3.0,39,0,27.3,qualification-11-g1-seed11.txt.gz
+qualification,11,1,11,win,41,4,Quantum Quandrix [C21] [2021],3.0,1.0,,1,27.3,qualification-11-g1-seed11.txt.gz
+qualification,12,1,12,win,46,1,Blight Curse [ECC] [2026],3.0,1.0,,1,25.4,qualification-12-g1-seed12.txt.gz
+qualification,12,1,12,win,46,2,Draconic Rage [AFC] [2021],0.0,4.0,37,0,25.4,qualification-12-g1-seed12.txt.gz
+qualification,12,1,12,win,46,3,Scions & Spellcraft [FIC] [2025],1.0,3.0,40,0,25.4,qualification-12-g1-seed12.txt.gz
+qualification,12,1,12,win,46,4,Enhanced Evolution [C20] [2020],2.0,2.0,46,0,25.4,qualification-12-g1-seed12.txt.gz
+qualification,13,1,13,win,51,1,Draconic Rage [AFC] [2021],0.0,4.0,32,0,34.3,qualification-13-g1-seed13.txt.gz
+qualification,13,1,13,win,51,2,Grand Larceny [OTC] [2024],2.0,2.0,51,0,34.3,qualification-13-g1-seed13.txt.gz
+qualification,13,1,13,win,51,3,Fae Dominion [WOC] [2023],3.0,1.0,,1,34.3,qualification-13-g1-seed13.txt.gz
+qualification,13,1,13,win,51,4,Abzan Armor [TDC] [2025],1.0,3.0,42,0,34.3,qualification-13-g1-seed13.txt.gz
+qualification,14,1,14,win,50,1,Quantum Quandrix [C21] [2021],3.0,1.0,,1,43.3,qualification-14-g1-seed14.txt.gz
+qualification,14,1,14,win,50,2,Mishra's Burnished Banner [BRC] [2022],1.0,3.0,48,0,43.3,qualification-14-g1-seed14.txt.gz
+qualification,14,1,14,win,50,3,Enhanced Evolution [C20] [2020],2.0,2.0,50,0,43.3,qualification-14-g1-seed14.txt.gz
+qualification,14,1,14,win,50,4,Spirit Squadron [VOC] [2021],0.0,4.0,45,0,43.3,qualification-14-g1-seed14.txt.gz
+qualification,15,1,15,win,46,1,First Flight [SCD] [2022],3.0,1.0,,1,30.4,qualification-15-g1-seed15.txt.gz
+qualification,15,1,15,win,46,2,Scions & Spellcraft [FIC] [2025],2.0,2.0,46,0,30.4,qualification-15-g1-seed15.txt.gz
+qualification,15,1,15,win,46,3,Landing Party [TRC] [2026],1.0,3.0,40,0,30.4,qualification-15-g1-seed15.txt.gz
+qualification,15,1,15,win,46,4,ghave-saprolings,0.0,4.0,38,0,30.4,qualification-15-g1-seed15.txt.gz
+qualification,16,1,16,win,39,1,Counter Intelligence [EOC] [2025],1.0,3.0,37,0,18.4,qualification-16-g1-seed16.txt.gz
+qualification,16,1,16,win,39,2,Blight Curse [ECC] [2026],0.0,4.0,27,0,18.4,qualification-16-g1-seed16.txt.gz
+qualification,16,1,16,win,39,3,Draconic Destruction [SCD] [2022],2.0,2.0,39,0,18.4,qualification-16-g1-seed16.txt.gz
+qualification,16,1,16,win,39,4,Cabaretti Cacophony [NCC] [2022],3.0,1.0,,1,18.4,qualification-16-g1-seed16.txt.gz
+qualification,17,1,17,win,55,1,Enhanced Evolution [C20] [2020],2.0,2.0,55,0,31.8,qualification-17-g1-seed17.txt.gz
+qualification,17,1,17,win,55,2,Abzan Armor [TDC] [2025],3.0,1.0,,1,31.8,qualification-17-g1-seed17.txt.gz
+qualification,17,1,17,win,55,3,Counter Intelligence [EOC] [2025],1.0,3.0,50,0,31.8,qualification-17-g1-seed17.txt.gz
+qualification,17,1,17,win,55,4,Landing Party [TRC] [2026],0.0,4.0,42,0,31.8,qualification-17-g1-seed17.txt.gz
+qualification,18,1,18,win,52,1,Blight Curse [ECC] [2026],0.0,4.0,49,0,32.7,qualification-18-g1-seed18.txt.gz
+qualification,18,1,18,win,52,2,Draconic Destruction [SCD] [2022],2.0,2.0,52,0,32.7,qualification-18-g1-seed18.txt.gz
+qualification,18,1,18,win,52,3,Spirit Squadron [VOC] [2021],1.0,3.0,52,0,32.7,qualification-18-g1-seed18.txt.gz
+qualification,18,1,18,win,52,4,Draconic Rage [AFC] [2021],3.0,1.0,,1,32.7,qualification-18-g1-seed18.txt.gz
+qualification,19,1,19,win,54,1,Quantum Quandrix [C21] [2021],2.0,2.0,54,0,138.8,qualification-19-g1-seed19.txt.gz
+qualification,19,1,19,win,54,2,Scions & Spellcraft [FIC] [2025],3.0,1.0,,1,138.8,qualification-19-g1-seed19.txt.gz
+qualification,19,1,19,win,54,3,Grand Larceny [OTC] [2024],1.0,3.0,54,0,138.8,qualification-19-g1-seed19.txt.gz
+qualification,19,1,19,win,54,4,Fae Dominion [WOC] [2023],0.0,4.0,53,0,138.8,qualification-19-g1-seed19.txt.gz
+qualification,20,1,20,win,38,1,ghave-saprolings,3.0,1.0,,1,56.9,qualification-20-g1-seed20.txt.gz
+qualification,20,1,20,win,38,2,First Flight [SCD] [2022],1.0,3.0,36,0,56.9,qualification-20-g1-seed20.txt.gz
+qualification,20,1,20,win,38,3,Cabaretti Cacophony [NCC] [2022],2.0,2.0,38,0,56.9,qualification-20-g1-seed20.txt.gz
+qualification,20,1,20,win,38,4,Mishra's Burnished Banner [BRC] [2022],0.0,4.0,34,0,56.9,qualification-20-g1-seed20.txt.gz
+qualification,21,1,21,win,47,1,Draconic Destruction [SCD] [2022],3.0,1.0,,1,65.4,qualification-21-g1-seed21.txt.gz
+qualification,21,1,21,win,47,2,Spirit Squadron [VOC] [2021],1.0,3.0,45,0,65.4,qualification-21-g1-seed21.txt.gz
+qualification,21,1,21,win,47,3,Abzan Armor [TDC] [2025],0.0,4.0,33,0,65.4,qualification-21-g1-seed21.txt.gz
+qualification,21,1,21,win,47,4,ghave-saprolings,2.0,2.0,47,0,65.4,qualification-21-g1-seed21.txt.gz
+qualification,22,1,22,win,41,1,First Flight [SCD] [2022],2.0,2.0,41,0,41.7,qualification-22-g1-seed22.txt.gz
+qualification,22,1,22,win,41,2,Fae Dominion [WOC] [2023],3.0,1.0,,1,41.7,qualification-22-g1-seed22.txt.gz
+qualification,22,1,22,win,41,3,Draconic Rage [AFC] [2021],1.0,3.0,40,0,41.7,qualification-22-g1-seed22.txt.gz
+qualification,22,1,22,win,41,4,Counter Intelligence [EOC] [2025],0.0,4.0,27,0,41.7,qualification-22-g1-seed22.txt.gz
+qualification,23,1,23,win,45,1,Cabaretti Cacophony [NCC] [2022],3.0,1.0,,1,124.0,qualification-23-g1-seed23.txt.gz
+qualification,23,1,23,win,45,2,Mishra's Burnished Banner [BRC] [2022],0.0,4.0,33,0,124.0,qualification-23-g1-seed23.txt.gz
+qualification,23,1,23,win,45,3,Blight Curse [ECC] [2026],1.0,3.0,44,0,124.0,qualification-23-g1-seed23.txt.gz
+qualification,23,1,23,win,45,4,Grand Larceny [OTC] [2024],2.0,2.0,45,0,124.0,qualification-23-g1-seed23.txt.gz
+qualification,24,1,24,win,41,1,Landing Party [TRC] [2026],1.0,3.0,37,0,164.9,qualification-24-g1-seed24.txt.gz
+qualification,24,1,24,win,41,2,Enhanced Evolution [C20] [2020],2.0,2.0,41,0,164.9,qualification-24-g1-seed24.txt.gz
+qualification,24,1,24,win,41,3,Quantum Quandrix [C21] [2021],0.0,4.0,29,0,164.9,qualification-24-g1-seed24.txt.gz
+qualification,24,1,24,win,41,4,Scions & Spellcraft [FIC] [2025],3.0,1.0,,1,164.9,qualification-24-g1-seed24.txt.gz
+qualification,25,1,25,win,45,1,Draconic Rage [AFC] [2021],3.0,1.0,,1,61.3,qualification-25-g1-seed25.txt.gz
+qualification,25,1,25,win,45,2,ghave-saprolings,0.0,4.0,40,0,61.3,qualification-25-g1-seed25.txt.gz
+qualification,25,1,25,win,45,3,Spirit Squadron [VOC] [2021],2.0,2.0,45,0,61.3,qualification-25-g1-seed25.txt.gz
+qualification,25,1,25,win,45,4,Quantum Quandrix [C21] [2021],1.0,3.0,42,0,61.3,qualification-25-g1-seed25.txt.gz
+qualification,26,1,26,win,62,1,Fae Dominion [WOC] [2023],2.0,2.0,62,0,40.4,qualification-26-g1-seed26.txt.gz
+qualification,26,1,26,win,62,2,Landing Party [TRC] [2026],0.0,4.0,35,0,40.4,qualification-26-g1-seed26.txt.gz
+qualification,26,1,26,win,62,3,First Flight [SCD] [2022],1.0,3.0,55,0,40.4,qualification-26-g1-seed26.txt.gz
+qualification,26,1,26,win,62,4,Blight Curse [ECC] [2026],3.0,1.0,,1,40.4,qualification-26-g1-seed26.txt.gz
+qualification,27,1,27,win,35,1,Abzan Armor [TDC] [2025],1.0,3.0,35,0,22.4,qualification-27-g1-seed27.txt.gz
+qualification,27,1,27,win,35,2,Grand Larceny [OTC] [2024],2.0,2.0,35,0,22.4,qualification-27-g1-seed27.txt.gz
+qualification,27,1,27,win,35,3,Enhanced Evolution [C20] [2020],3.0,1.0,,1,22.4,qualification-27-g1-seed27.txt.gz
+qualification,27,1,27,win,35,4,Cabaretti Cacophony [NCC] [2022],0.0,4.0,33,0,22.4,qualification-27-g1-seed27.txt.gz
+qualification,28,1,28,win,50,1,Scions & Spellcraft [FIC] [2025],1.0,3.0,49,0,25.7,qualification-28-g1-seed28.txt.gz
+qualification,28,1,28,win,50,2,Counter Intelligence [EOC] [2025],0.0,4.0,39,0,25.7,qualification-28-g1-seed28.txt.gz
+qualification,28,1,28,win,50,3,Mishra's Burnished Banner [BRC] [2022],3.0,1.0,,1,25.7,qualification-28-g1-seed28.txt.gz
+qualification,28,1,28,win,50,4,Draconic Destruction [SCD] [2022],2.0,2.0,50,0,25.7,qualification-28-g1-seed28.txt.gz
+qualification,29,1,29,win,58,1,Enhanced Evolution [C20] [2020],3.0,1.0,,1,32.1,qualification-29-g1-seed29.txt.gz
+qualification,29,1,29,win,58,2,Fae Dominion [WOC] [2023],2.0,2.0,58,0,32.1,qualification-29-g1-seed29.txt.gz
+qualification,29,1,29,win,58,3,ghave-saprolings,0.0,4.0,45,0,32.1,qualification-29-g1-seed29.txt.gz
+qualification,29,1,29,win,58,4,Draconic Destruction [SCD] [2022],1.0,3.0,54,0,32.1,qualification-29-g1-seed29.txt.gz
+qualification,30,1,30,win,83,1,Grand Larceny [OTC] [2024],0.0,4.0,79,0,150.4,qualification-30-g1-seed30.txt.gz
+qualification,30,1,30,win,83,2,Blight Curse [ECC] [2026],1.0,3.0,82,0,150.4,qualification-30-g1-seed30.txt.gz
+qualification,30,1,30,win,83,3,First Flight [SCD] [2022],2.0,2.0,83,0,150.4,qualification-30-g1-seed30.txt.gz
+qualification,30,1,30,win,83,4,Counter Intelligence [EOC] [2025],3.0,1.0,,1,150.4,qualification-30-g1-seed30.txt.gz
+qualification,31,1,31,win,46,1,Spirit Squadron [VOC] [2021],1.0,3.0,42,0,219.1,qualification-31-g1-seed31.txt.gz
+qualification,31,1,31,win,46,2,Cabaretti Cacophony [NCC] [2022],0.0,4.0,37,0,219.1,qualification-31-g1-seed31.txt.gz
+qualification,31,1,31,win,46,3,Scions & Spellcraft [FIC] [2025],2.0,2.0,46,0,219.1,qualification-31-g1-seed31.txt.gz
+qualification,31,1,31,win,46,4,Abzan Armor [TDC] [2025],3.0,1.0,,1,219.1,qualification-31-g1-seed31.txt.gz
+qualification,32,1,32,win,49,1,Mishra's Burnished Banner [BRC] [2022],3.0,1.0,,1,32.3,qualification-32-g1-seed32.txt.gz
+qualification,32,1,32,win,49,2,Draconic Rage [AFC] [2021],0.0,4.0,43,0,32.3,qualification-32-g1-seed32.txt.gz
+qualification,32,1,32,win,49,3,Quantum Quandrix [C21] [2021],1.0,3.0,45,0,32.3,qualification-32-g1-seed32.txt.gz
+qualification,32,1,32,win,49,4,Landing Party [TRC] [2026],2.0,2.0,49,0,32.3,qualification-32-g1-seed32.txt.gz
+qualification,33,1,33,win,54,1,Enhanced Evolution [C20] [2020],3.0,1.0,,1,30.3,qualification-33-g1-seed33.txt.gz
+qualification,33,1,33,win,54,2,Draconic Rage [AFC] [2021],2.0,2.0,54,0,30.3,qualification-33-g1-seed33.txt.gz
+qualification,33,1,33,win,54,3,Scions & Spellcraft [FIC] [2025],0.0,4.0,40,0,30.3,qualification-33-g1-seed33.txt.gz
+qualification,33,1,33,win,54,4,First Flight [SCD] [2022],1.0,3.0,50,0,30.3,qualification-33-g1-seed33.txt.gz
+qualification,34,1,34,win,45,1,Abzan Armor [TDC] [2025],2.0,2.0,45,0,36.7,qualification-34-g1-seed34.txt.gz
+qualification,34,1,34,win,45,2,Quantum Quandrix [C21] [2021],0.0,4.0,40,0,36.7,qualification-34-g1-seed34.txt.gz
+qualification,34,1,34,win,45,3,Mishra's Burnished Banner [BRC] [2022],1.0,3.0,43,0,36.7,qualification-34-g1-seed34.txt.gz
+qualification,34,1,34,win,45,4,Blight Curse [ECC] [2026],3.0,1.0,,1,36.7,qualification-34-g1-seed34.txt.gz
+qualification,35,1,35,win,60,1,Cabaretti Cacophony [NCC] [2022],0.0,4.0,28,0,101.9,qualification-35-g1-seed35.txt.gz
+qualification,35,1,35,win,60,2,Counter Intelligence [EOC] [2025],1.0,3.0,48,0,101.9,qualification-35-g1-seed35.txt.gz
+qualification,35,1,35,win,60,3,Fae Dominion [WOC] [2023],3.0,1.0,,1,101.9,qualification-35-g1-seed35.txt.gz
+qualification,35,1,35,win,60,4,Spirit Squadron [VOC] [2021],2.0,2.0,60,0,101.9,qualification-35-g1-seed35.txt.gz
+qualification,36,1,36,win,27,1,ghave-saprolings,3.0,1.0,,1,16.5,qualification-36-g1-seed36.txt.gz
+qualification,36,1,36,win,27,2,Landing Party [TRC] [2026],2.0,2.0,27,0,16.5,qualification-36-g1-seed36.txt.gz
+qualification,36,1,36,win,27,3,Draconic Destruction [SCD] [2022],0.0,4.0,26,0,16.5,qualification-36-g1-seed36.txt.gz
+qualification,36,1,36,win,27,4,Grand Larceny [OTC] [2024],1.0,3.0,27,0,16.5,qualification-36-g1-seed36.txt.gz
+qualification,37,1,37,win,55,1,Spirit Squadron [VOC] [2021],1.0,3.0,53,0,33.6,qualification-37-g1-seed37.txt.gz
+qualification,37,1,37,win,55,2,First Flight [SCD] [2022],2.0,2.0,55,0,33.6,qualification-37-g1-seed37.txt.gz
+qualification,37,1,37,win,55,3,Blight Curse [ECC] [2026],3.0,1.0,,1,33.6,qualification-37-g1-seed37.txt.gz
+qualification,37,1,37,win,55,4,Quantum Quandrix [C21] [2021],0.0,4.0,45,0,33.6,qualification-37-g1-seed37.txt.gz
+qualification,38,1,38,win,55,1,Fae Dominion [WOC] [2023],1.0,3.0,50,0,22.4,qualification-38-g1-seed38.txt.gz
+qualification,38,1,38,win,55,2,Abzan Armor [TDC] [2025],0.0,4.0,33,0,22.4,qualification-38-g1-seed38.txt.gz
+qualification,38,1,38,win,55,3,Draconic Destruction [SCD] [2022],3.0,1.0,,1,22.4,qualification-38-g1-seed38.txt.gz
+qualification,38,1,38,win,55,4,Draconic Rage [AFC] [2021],2.0,2.0,55,0,22.4,qualification-38-g1-seed38.txt.gz
+qualification,39,1,39,win,46,1,Landing Party [TRC] [2026],1.0,3.0,36,0,41.5,qualification-39-g1-seed39.txt.gz
+qualification,39,1,39,win,46,2,Enhanced Evolution [C20] [2020],3.0,1.0,,1,41.5,qualification-39-g1-seed39.txt.gz
+qualification,39,1,39,win,46,3,Cabaretti Cacophony [NCC] [2022],2.0,2.0,46,0,41.5,qualification-39-g1-seed39.txt.gz
+qualification,39,1,39,win,46,4,Mishra's Burnished Banner [BRC] [2022],0.0,4.0,28,0,41.5,qualification-39-g1-seed39.txt.gz
+qualification,40,1,40,win,33,1,Grand Larceny [OTC] [2024],0.0,4.0,28,0,22.0,qualification-40-g1-seed40.txt.gz
+qualification,40,1,40,win,33,2,Scions & Spellcraft [FIC] [2025],2.0,2.0,33,0,22.0,qualification-40-g1-seed40.txt.gz
+qualification,40,1,40,win,33,3,ghave-saprolings,3.0,1.0,,1,22.0,qualification-40-g1-seed40.txt.gz
+qualification,40,1,40,win,33,4,Counter Intelligence [EOC] [2025],1.0,3.0,32,0,22.0,qualification-40-g1-seed40.txt.gz
+qualification,41,1,41,win,38,1,Counter Intelligence [EOC] [2025],1.0,3.0,34,0,25.7,qualification-41-g1-seed41.txt.gz
+qualification,41,1,41,win,38,2,Quantum Quandrix [C21] [2021],0.0,4.0,29,0,25.7,qualification-41-g1-seed41.txt.gz
+qualification,41,1,41,win,38,3,Fae Dominion [WOC] [2023],2.0,2.0,38,0,25.7,qualification-41-g1-seed41.txt.gz
+qualification,41,1,41,win,38,4,Enhanced Evolution [C20] [2020],3.0,1.0,,1,25.7,qualification-41-g1-seed41.txt.gz
+qualification,42,1,42,win,57,1,Blight Curse [ECC] [2026],1.0,3.0,52,0,47.7,qualification-42-g1-seed42.txt.gz
+qualification,42,1,42,win,57,2,Cabaretti Cacophony [NCC] [2022],3.0,1.0,,1,47.7,qualification-42-g1-seed42.txt.gz
+qualification,42,1,42,win,57,3,Draconic Rage [AFC] [2021],2.0,2.0,57,0,47.7,qualification-42-g1-seed42.txt.gz
+qualification,42,1,42,win,57,4,Scions & Spellcraft [FIC] [2025],0.0,4.0,43,0,47.7,qualification-42-g1-seed42.txt.gz
+qualification,43,1,43,win,56,1,First Flight [SCD] [2022],2.0,2.0,56,0,40.3,qualification-43-g1-seed43.txt.gz
+qualification,43,1,43,win,56,2,Draconic Destruction [SCD] [2022],1.0,3.0,52,0,40.3,qualification-43-g1-seed43.txt.gz
+qualification,43,1,43,win,56,3,Landing Party [TRC] [2026],0.0,4.0,41,0,40.3,qualification-43-g1-seed43.txt.gz
+qualification,43,1,43,win,56,4,Abzan Armor [TDC] [2025],3.0,1.0,,1,40.3,qualification-43-g1-seed43.txt.gz
+qualification,44,1,44,win,36,1,Mishra's Burnished Banner [BRC] [2022],0.0,4.0,28,0,38.5,qualification-44-g1-seed44.txt.gz
+qualification,44,1,44,win,36,2,Spirit Squadron [VOC] [2021],3.0,1.0,,1,38.5,qualification-44-g1-seed44.txt.gz
+qualification,44,1,44,win,36,3,Grand Larceny [OTC] [2024],2.0,2.0,36,0,38.5,qualification-44-g1-seed44.txt.gz
+qualification,44,1,44,win,36,4,ghave-saprolings,1.0,3.0,32,0,38.5,qualification-44-g1-seed44.txt.gz
+qualification,45,1,45,win,43,1,Quantum Quandrix [C21] [2021],2.0,2.0,43,0,127.3,qualification-45-g1-seed45.txt.gz
+qualification,45,1,45,win,43,2,ghave-saprolings,0.0,4.0,31,0,127.3,qualification-45-g1-seed45.txt.gz
+qualification,45,1,45,win,43,3,Abzan Armor [TDC] [2025],3.0,1.0,,1,127.3,qualification-45-g1-seed45.txt.gz
+qualification,45,1,45,win,43,4,Cabaretti Cacophony [NCC] [2022],1.0,3.0,42,0,127.3,qualification-45-g1-seed45.txt.gz
+qualification,46,1,46,win,61,1,Spirit Squadron [VOC] [2021],2.0,2.0,61,0,159.9,qualification-46-g1-seed46.txt.gz
+qualification,46,1,46,win,61,2,Blight Curse [ECC] [2026],3.0,1.0,,1,159.9,qualification-46-g1-seed46.txt.gz
+qualification,46,1,46,win,61,3,Counter Intelligence [EOC] [2025],1.0,3.0,60,0,159.9,qualification-46-g1-seed46.txt.gz
+qualification,46,1,46,win,61,4,Landing Party [TRC] [2026],0.0,4.0,46,0,159.9,qualification-46-g1-seed46.txt.gz
+qualification,47,1,47,win,41,1,Scions & Spellcraft [FIC] [2025],3.0,1.0,,1,33.7,qualification-47-g1-seed47.txt.gz
+qualification,47,1,47,win,41,2,Grand Larceny [OTC] [2024],0.0,4.0,33,0,33.7,qualification-47-g1-seed47.txt.gz
+qualification,47,1,47,win,41,3,Fae Dominion [WOC] [2023],1.0,3.0,39,0,33.7,qualification-47-g1-seed47.txt.gz
+qualification,47,1,47,win,41,4,First Flight [SCD] [2022],2.0,2.0,41,0,33.7,qualification-47-g1-seed47.txt.gz
+qualification,48,1,48,win,38,1,Draconic Rage [AFC] [2021],0.0,4.0,28,0,17.6,qualification-48-g1-seed48.txt.gz
+qualification,48,1,48,win,38,2,Mishra's Burnished Banner [BRC] [2022],3.0,1.0,,1,17.6,qualification-48-g1-seed48.txt.gz
+qualification,48,1,48,win,38,3,Enhanced Evolution [C20] [2020],2.0,2.0,38,0,17.6,qualification-48-g1-seed48.txt.gz
+qualification,48,1,48,win,38,4,Draconic Destruction [SCD] [2022],1.0,3.0,32,0,17.6,qualification-48-g1-seed48.txt.gz
+qualification,49,1,49,win,61,1,Enhanced Evolution [C20] [2020],3.0,1.0,,1,31.2,qualification-49-g1-seed49.txt.gz
+qualification,49,1,49,win,61,2,Blight Curse [ECC] [2026],2.0,2.0,61,0,31.2,qualification-49-g1-seed49.txt.gz
+qualification,49,1,49,win,61,3,Abzan Armor [TDC] [2025],0.0,4.0,45,0,31.2,qualification-49-g1-seed49.txt.gz
+qualification,49,1,49,win,61,4,Grand Larceny [OTC] [2024],1.0,3.0,52,0,31.2,qualification-49-g1-seed49.txt.gz
+qualification,50,1,50,win,49,1,Counter Intelligence [EOC] [2025],3.0,1.0,,1,35.0,qualification-50-g1-seed50.txt.gz
+qualification,50,1,50,win,49,2,Mishra's Burnished Banner [BRC] [2022],1.0,3.0,47,0,35.0,qualification-50-g1-seed50.txt.gz
+qualification,50,1,50,win,49,3,First Flight [SCD] [2022],0.0,4.0,29,0,35.0,qualification-50-g1-seed50.txt.gz
+qualification,50,1,50,win,49,4,Quantum Quandrix [C21] [2021],2.0,2.0,49,0,35.0,qualification-50-g1-seed50.txt.gz
+qualification,51,1,51,win,40,1,Draconic Destruction [SCD] [2022],3.0,1.0,,1,39.1,qualification-51-g1-seed51.txt.gz
+qualification,51,1,51,win,40,2,Landing Party [TRC] [2026],0.0,4.0,33,0,39.1,qualification-51-g1-seed51.txt.gz
+qualification,51,1,51,win,40,3,Spirit Squadron [VOC] [2021],1.0,3.0,36,0,39.1,qualification-51-g1-seed51.txt.gz
+qualification,51,1,51,win,40,4,Fae Dominion [WOC] [2023],2.0,2.0,40,0,39.1,qualification-51-g1-seed51.txt.gz
+qualification,52,1,52,win,48,1,Scions & Spellcraft [FIC] [2025],1.0,3.0,46,0,125.6,qualification-52-g1-seed52.txt.gz
+qualification,52,1,52,win,48,2,Draconic Rage [AFC] [2021],2.0,2.0,48,0,125.6,qualification-52-g1-seed52.txt.gz
+qualification,52,1,52,win,48,3,ghave-saprolings,3.0,1.0,,1,125.6,qualification-52-g1-seed52.txt.gz
+qualification,52,1,52,win,48,4,Cabaretti Cacophony [NCC] [2022],0.0,4.0,42,0,125.6,qualification-52-g1-seed52.txt.gz
+qualification,53,1,53,win,46,1,Cabaretti Cacophony [NCC] [2022],0.0,4.0,34,0,25.7,qualification-53-g1-seed53.txt.gz
+qualification,53,1,53,win,46,2,First Flight [SCD] [2022],1.0,3.0,41,0,25.7,qualification-53-g1-seed53.txt.gz
+qualification,53,1,53,win,46,3,Draconic Destruction [SCD] [2022],2.0,2.0,46,0,25.7,qualification-53-g1-seed53.txt.gz
+qualification,53,1,53,win,46,4,Enhanced Evolution [C20] [2020],3.0,1.0,,1,25.7,qualification-53-g1-seed53.txt.gz
+qualification,54,1,54,win,53,1,Fae Dominion [WOC] [2023],1.0,3.0,51,0,46.3,qualification-54-g1-seed54.txt.gz
+qualification,54,1,54,win,53,2,Abzan Armor [TDC] [2025],2.0,2.0,53,0,46.3,qualification-54-g1-seed54.txt.gz
+qualification,54,1,54,win,53,3,Scions & Spellcraft [FIC] [2025],3.0,1.0,,1,46.3,qualification-54-g1-seed54.txt.gz
+qualification,54,1,54,win,53,4,Mishra's Burnished Banner [BRC] [2022],0.0,4.0,51,0,46.3,qualification-54-g1-seed54.txt.gz
+qualification,55,1,55,win,37,1,Landing Party [TRC] [2026],1.0,3.0,35,0,20.5,qualification-55-g1-seed55.txt.gz
+qualification,55,1,55,win,37,2,Spirit Squadron [VOC] [2021],0.0,4.0,32,0,20.5,qualification-55-g1-seed55.txt.gz
+qualification,55,1,55,win,37,3,Grand Larceny [OTC] [2024],2.0,2.0,37,0,20.5,qualification-55-g1-seed55.txt.gz
+qualification,55,1,55,win,37,4,Draconic Rage [AFC] [2021],3.0,1.0,,1,20.5,qualification-55-g1-seed55.txt.gz
+qualification,56,1,56,win,47,1,ghave-saprolings,0.0,4.0,34,0,69.2,qualification-56-g1-seed56.txt.gz
+qualification,56,1,56,win,47,2,Quantum Quandrix [C21] [2021],3.0,1.0,,1,69.2,qualification-56-g1-seed56.txt.gz
+qualification,56,1,56,win,47,3,Counter Intelligence [EOC] [2025],1.0,3.0,43,0,69.2,qualification-56-g1-seed56.txt.gz
+qualification,56,1,56,win,47,4,Blight Curse [ECC] [2026],2.0,2.0,47,0,69.2,qualification-56-g1-seed56.txt.gz
+qualification,57,1,57,win,45,1,Mishra's Burnished Banner [BRC] [2022],1.0,3.0,41,0,231.0,qualification-57-g1-seed57.txt.gz
+qualification,57,1,57,win,45,2,ghave-saprolings,2.0,2.0,45,0,231.0,qualification-57-g1-seed57.txt.gz
+qualification,57,1,57,win,45,3,Enhanced Evolution [C20] [2020],0.0,4.0,32,0,231.0,qualification-57-g1-seed57.txt.gz
+qualification,57,1,57,win,45,4,Spirit Squadron [VOC] [2021],3.0,1.0,,1,231.0,qualification-57-g1-seed57.txt.gz
+qualification,58,1,58,win,47,1,Grand Larceny [OTC] [2024],0.0,4.0,30,0,18.9,qualification-58-g1-seed58.txt.gz
+qualification,58,1,58,win,47,2,Draconic Destruction [SCD] [2022],2.0,2.0,47,0,18.9,qualification-58-g1-seed58.txt.gz
+qualification,58,1,58,win,47,3,Quantum Quandrix [C21] [2021],3.0,1.0,,1,18.9,qualification-58-g1-seed58.txt.gz
+qualification,58,1,58,win,47,4,Scions & Spellcraft [FIC] [2025],1.0,3.0,36,0,18.9,qualification-58-g1-seed58.txt.gz
+qualification,59,1,59,win,51,1,Fae Dominion [WOC] [2023],2.0,2.0,51,0,63.2,qualification-59-g1-seed59.txt.gz
+qualification,59,1,59,win,51,2,Counter Intelligence [EOC] [2025],0.0,4.0,44,0,63.2,qualification-59-g1-seed59.txt.gz
+qualification,59,1,59,win,51,3,Cabaretti Cacophony [NCC] [2022],3.0,1.0,,1,63.2,qualification-59-g1-seed59.txt.gz
+qualification,59,1,59,win,51,4,Landing Party [TRC] [2026],1.0,3.0,49,0,63.2,qualification-59-g1-seed59.txt.gz
+qualification,60,1,60,win,39,1,Draconic Rage [AFC] [2021],2.0,2.0,39,0,18.5,qualification-60-g1-seed60.txt.gz
+qualification,60,1,60,win,39,2,Abzan Armor [TDC] [2025],0.0,4.0,28,0,18.5,qualification-60-g1-seed60.txt.gz
+qualification,60,1,60,win,39,3,Blight Curse [ECC] [2026],1.0,3.0,37,0,18.5,qualification-60-g1-seed60.txt.gz
+qualification,60,1,60,win,39,4,First Flight [SCD] [2022],3.0,1.0,,1,18.5,qualification-60-g1-seed60.txt.gz
+qualification,61,1,61,win,41,1,First Flight [SCD] [2022],0.0,4.0,31,0,71.4,qualification-61-g1-seed61.txt.gz
+qualification,61,1,61,win,41,2,Scions & Spellcraft [FIC] [2025],3.0,1.0,,1,71.4,qualification-61-g1-seed61.txt.gz
+qualification,61,1,61,win,41,3,Spirit Squadron [VOC] [2021],2.0,2.0,41,0,71.4,qualification-61-g1-seed61.txt.gz
+qualification,61,1,61,win,41,4,Abzan Armor [TDC] [2025],1.0,3.0,40,0,71.4,qualification-61-g1-seed61.txt.gz
+qualification,62,1,62,win,35,1,Counter Intelligence [EOC] [2025],1.0,3.0,31,0,26.9,qualification-62-g1-seed62.txt.gz
+qualification,62,1,62,win,35,2,Enhanced Evolution [C20] [2020],2.0,2.0,35,0,26.9,qualification-62-g1-seed62.txt.gz
+qualification,62,1,62,win,35,3,Draconic Rage [AFC] [2021],3.0,1.0,,1,26.9,qualification-62-g1-seed62.txt.gz
+qualification,62,1,62,win,35,4,ghave-saprolings,0.0,4.0,31,0,26.9,qualification-62-g1-seed62.txt.gz
+qualification,63,1,63,timeout,58,1,Quantum Quandrix [C21] [2021],2.0,2.0,,0,600.0,qualification-63-g1-seed63.txt.gz
+qualification,63,1,63,timeout,58,2,Cabaretti Cacophony [NCC] [2022],1.0,3.0,,0,600.0,qualification-63-g1-seed63.txt.gz
+qualification,63,1,63,timeout,58,3,Landing Party [TRC] [2026],0.0,4.0,,0,600.0,qualification-63-g1-seed63.txt.gz
+qualification,63,1,63,timeout,58,4,Grand Larceny [OTC] [2024],3.0,1.0,,0,600.0,qualification-63-g1-seed63.txt.gz
+qualification,64,1,64,win,38,1,Draconic Destruction [SCD] [2022],2.0,2.0,38,0,18.6,qualification-64-g1-seed64.txt.gz
+qualification,64,1,64,win,38,2,Blight Curse [ECC] [2026],3.0,1.0,,1,18.6,qualification-64-g1-seed64.txt.gz
+qualification,64,1,64,win,38,3,Mishra's Burnished Banner [BRC] [2022],1.0,3.0,35,0,18.6,qualification-64-g1-seed64.txt.gz
+qualification,64,1,64,win,38,4,Fae Dominion [WOC] [2023],0.0,4.0,30,0,18.6,qualification-64-g1-seed64.txt.gz
+qualification,65,1,65,win,63,1,Abzan Armor [TDC] [2025],1.0,3.0,51,0,52.0,qualification-65-g1-seed65.txt.gz
+qualification,65,1,65,win,63,2,Landing Party [TRC] [2026],3.0,1.0,,1,52.0,qualification-65-g1-seed65.txt.gz
+qualification,65,1,65,win,63,3,Mishra's Burnished Banner [BRC] [2022],2.0,2.0,63,0,52.0,qualification-65-g1-seed65.txt.gz
+qualification,65,1,65,win,63,4,Counter Intelligence [EOC] [2025],0.0,4.0,41,0,52.0,qualification-65-g1-seed65.txt.gz
+qualification,66,1,66,win,37,1,Blight Curse [ECC] [2026],0.0,4.0,31,0,21.4,qualification-66-g1-seed66.txt.gz
+qualification,66,1,66,win,37,2,ghave-saprolings,2.0,2.0,37,0,21.4,qualification-66-g1-seed66.txt.gz
+qualification,66,1,66,win,37,3,Draconic Destruction [SCD] [2022],1.0,3.0,35,0,21.4,qualification-66-g1-seed66.txt.gz
+qualification,66,1,66,win,37,4,Scions & Spellcraft [FIC] [2025],3.0,1.0,,1,21.4,qualification-66-g1-seed66.txt.gz
+qualification,67,1,67,win,43,1,Quantum Quandrix [C21] [2021],1.0,3.0,39,0,43.0,qualification-67-g1-seed67.txt.gz
+qualification,67,1,67,win,43,2,Fae Dominion [WOC] [2023],0.0,4.0,36,0,43.0,qualification-67-g1-seed67.txt.gz
+qualification,67,1,67,win,43,3,Spirit Squadron [VOC] [2021],2.0,2.0,43,0,43.0,qualification-67-g1-seed67.txt.gz
+qualification,67,1,67,win,43,4,Draconic Rage [AFC] [2021],3.0,1.0,,1,43.0,qualification-67-g1-seed67.txt.gz
+qualification,68,1,68,win,48,1,Cabaretti Cacophony [NCC] [2022],2.0,2.0,48,0,78.6,qualification-68-g1-seed68.txt.gz
+qualification,68,1,68,win,48,2,Grand Larceny [OTC] [2024],0.0,4.0,43,0,78.6,qualification-68-g1-seed68.txt.gz
+qualification,68,1,68,win,48,3,Enhanced Evolution [C20] [2020],3.0,1.0,,1,78.6,qualification-68-g1-seed68.txt.gz
+qualification,68,1,68,win,48,4,First Flight [SCD] [2022],1.0,3.0,46,0,78.6,qualification-68-g1-seed68.txt.gz
+qualification,69,1,69,win,66,1,Blight Curse [ECC] [2026],3.0,1.0,,1,64.5,qualification-69-g1-seed69.txt.gz
+qualification,69,1,69,win,66,2,Grand Larceny [OTC] [2024],2.0,2.0,66,0,64.5,qualification-69-g1-seed69.txt.gz
+qualification,69,1,69,win,66,3,Fae Dominion [WOC] [2023],1.0,3.0,48,0,64.5,qualification-69-g1-seed69.txt.gz
+qualification,69,1,69,win,66,4,ghave-saprolings,0.0,4.0,35,0,64.5,qualification-69-g1-seed69.txt.gz
+qualification,70,1,70,win,41,1,Enhanced Evolution [C20] [2020],2.0,2.0,41,0,18.7,qualification-70-g1-seed70.txt.gz
+qualification,70,1,70,win,41,2,Draconic Destruction [SCD] [2022],0.0,4.0,36,0,18.7,qualification-70-g1-seed70.txt.gz
+qualification,70,1,70,win,41,3,Counter Intelligence [EOC] [2025],1.0,3.0,39,0,18.7,qualification-70-g1-seed70.txt.gz
+qualification,70,1,70,win,41,4,Abzan Armor [TDC] [2025],3.0,1.0,,1,18.7,qualification-70-g1-seed70.txt.gz
+qualification,71,1,71,win,37,1,Draconic Rage [AFC] [2021],3.0,1.0,,1,30.5,qualification-71-g1-seed71.txt.gz
+qualification,71,1,71,win,37,2,First Flight [SCD] [2022],2.0,2.0,37,0,30.5,qualification-71-g1-seed71.txt.gz
+qualification,71,1,71,win,37,3,Landing Party [TRC] [2026],0.0,4.0,29,0,30.5,qualification-71-g1-seed71.txt.gz
+qualification,71,1,71,win,37,4,Quantum Quandrix [C21] [2021],1.0,3.0,35,0,30.5,qualification-71-g1-seed71.txt.gz
+qualification,72,1,72,win,44,1,Spirit Squadron [VOC] [2021],3.0,1.0,,1,29.0,qualification-72-g1-seed72.txt.gz
+qualification,72,1,72,win,44,2,Mishra's Burnished Banner [BRC] [2022],1.0,3.0,40,0,29.0,qualification-72-g1-seed72.txt.gz
+qualification,72,1,72,win,44,3,Scions & Spellcraft [FIC] [2025],0.0,4.0,38,0,29.0,qualification-72-g1-seed72.txt.gz
+qualification,72,1,72,win,44,4,Cabaretti Cacophony [NCC] [2022],2.0,2.0,44,0,29.0,qualification-72-g1-seed72.txt.gz
+qualification,73,1,73,win,37,1,ghave-saprolings,1.0,3.0,34,0,75.3,qualification-73-g1-seed73.txt.gz
+qualification,73,1,73,win,37,2,Scions & Spellcraft [FIC] [2025],2.0,2.0,37,0,75.3,qualification-73-g1-seed73.txt.gz
+qualification,73,1,73,win,37,3,Blight Curse [ECC] [2026],3.0,1.0,,1,75.3,qualification-73-g1-seed73.txt.gz
+qualification,73,1,73,win,37,4,Landing Party [TRC] [2026],0.0,4.0,34,0,75.3,qualification-73-g1-seed73.txt.gz
+qualification,74,1,74,win,47,1,Abzan Armor [TDC] [2025],2.0,2.0,47,0,38.1,qualification-74-g1-seed74.txt.gz
+qualification,74,1,74,win,47,2,Cabaretti Cacophony [NCC] [2022],3.0,1.0,,1,38.1,qualification-74-g1-seed74.txt.gz
+qualification,74,1,74,win,47,3,Quantum Quandrix [C21] [2021],0.0,4.0,34,0,38.1,qualification-74-g1-seed74.txt.gz
+qualification,74,1,74,win,47,4,Fae Dominion [WOC] [2023],1.0,3.0,43,0,38.1,qualification-74-g1-seed74.txt.gz
+qualification,75,1,75,timeout,47,1,Mishra's Burnished Banner [BRC] [2022],1.0,3.0,,0,600.0,qualification-75-g1-seed75.txt.gz
+qualification,75,1,75,timeout,47,2,Counter Intelligence [EOC] [2025],3.0,1.0,,0,600.0,qualification-75-g1-seed75.txt.gz
+qualification,75,1,75,timeout,47,3,Grand Larceny [OTC] [2024],2.0,2.0,,0,600.0,qualification-75-g1-seed75.txt.gz
+qualification,75,1,75,timeout,47,4,Spirit Squadron [VOC] [2021],0.0,4.0,,0,600.0,qualification-75-g1-seed75.txt.gz
+qualification,76,1,76,win,34,1,Draconic Destruction [SCD] [2022],3.0,1.0,,1,12.5,qualification-76-g1-seed76.txt.gz
+qualification,76,1,76,win,34,2,Draconic Rage [AFC] [2021],2.0,2.0,34,0,12.5,qualification-76-g1-seed76.txt.gz
+qualification,76,1,76,win,34,3,First Flight [SCD] [2022],0.0,4.0,29,0,12.5,qualification-76-g1-seed76.txt.gz
+qualification,76,1,76,win,34,4,Enhanced Evolution [C20] [2020],1.0,3.0,32,0,12.5,qualification-76-g1-seed76.txt.gz
+qualification,77,1,77,win,55,1,First Flight [SCD] [2022],3.0,1.0,,1,21.9,qualification-77-g1-seed77.txt.gz
+qualification,77,1,77,win,55,2,Spirit Squadron [VOC] [2021],1.0,3.0,53,0,21.9,qualification-77-g1-seed77.txt.gz
+qualification,77,1,77,win,55,3,Cabaretti Cacophony [NCC] [2022],0.0,4.0,40,0,21.9,qualification-77-g1-seed77.txt.gz
+qualification,77,1,77,win,55,4,Draconic Destruction [SCD] [2022],2.0,2.0,55,0,21.9,qualification-77-g1-seed77.txt.gz
+qualification,78,1,78,win,42,1,Grand Larceny [OTC] [2024],3.0,1.0,,1,21.4,qualification-78-g1-seed78.txt.gz
+qualification,78,1,78,win,42,2,Draconic Rage [AFC] [2021],0.0,4.0,31,0,21.4,qualification-78-g1-seed78.txt.gz
+qualification,78,1,78,win,42,3,ghave-saprolings,2.0,2.0,42,0,21.4,qualification-78-g1-seed78.txt.gz
+qualification,78,1,78,win,42,4,Abzan Armor [TDC] [2025],1.0,3.0,35,0,21.4,qualification-78-g1-seed78.txt.gz
+qualification,79,1,79,win,58,1,Mishra's Burnished Banner [BRC] [2022],0.0,4.0,38,0,41.7,qualification-79-g1-seed79.txt.gz
+qualification,79,1,79,win,58,2,Fae Dominion [WOC] [2023],2.0,2.0,58,0,41.7,qualification-79-g1-seed79.txt.gz
+qualification,79,1,79,win,58,3,Enhanced Evolution [C20] [2020],1.0,3.0,56,0,41.7,qualification-79-g1-seed79.txt.gz
+qualification,79,1,79,win,58,4,Blight Curse [ECC] [2026],3.0,1.0,,1,41.7,qualification-79-g1-seed79.txt.gz
+qualification,80,1,80,win,43,1,Landing Party [TRC] [2026],1.0,3.0,41,0,30.5,qualification-80-g1-seed80.txt.gz
+qualification,80,1,80,win,43,2,Quantum Quandrix [C21] [2021],3.0,1.0,,1,30.5,qualification-80-g1-seed80.txt.gz
+qualification,80,1,80,win,43,3,Scions & Spellcraft [FIC] [2025],2.0,2.0,43,0,30.5,qualification-80-g1-seed80.txt.gz
+qualification,80,1,80,win,43,4,Counter Intelligence [EOC] [2025],0.0,4.0,37,0,30.5,qualification-80-g1-seed80.txt.gz
+qualification,81,1,81,win,47,1,ghave-saprolings,1.0,3.0,43,0,78.0,qualification-81-g1-seed81.txt.gz
+qualification,81,1,81,win,47,2,Enhanced Evolution [C20] [2020],2.0,2.0,47,0,78.0,qualification-81-g1-seed81.txt.gz
+qualification,81,1,81,win,47,3,Fae Dominion [WOC] [2023],0.0,4.0,41,0,78.0,qualification-81-g1-seed81.txt.gz
+qualification,81,1,81,win,47,4,Landing Party [TRC] [2026],3.0,1.0,,1,78.0,qualification-81-g1-seed81.txt.gz
+qualification,82,1,82,win,33,1,Scions & Spellcraft [FIC] [2025],0.0,4.0,26,0,25.1,qualification-82-g1-seed82.txt.gz
+qualification,82,1,82,win,33,2,Abzan Armor [TDC] [2025],2.0,2.0,33,0,25.1,qualification-82-g1-seed82.txt.gz
+qualification,82,1,82,win,33,3,Draconic Rage [AFC] [2021],1.0,3.0,32,0,25.1,qualification-82-g1-seed82.txt.gz
+qualification,82,1,82,win,33,4,Counter Intelligence [EOC] [2025],3.0,1.0,,1,25.1,qualification-82-g1-seed82.txt.gz
+qualification,83,1,83,win,54,1,Grand Larceny [OTC] [2024],0.0,4.0,46,0,38.0,qualification-83-g1-seed83.txt.gz
+qualification,83,1,83,win,54,2,Quantum Quandrix [C21] [2021],2.0,2.0,54,0,38.0,qualification-83-g1-seed83.txt.gz
+qualification,83,1,83,win,54,3,Draconic Destruction [SCD] [2022],1.0,3.0,49,0,38.0,qualification-83-g1-seed83.txt.gz
+qualification,83,1,83,win,54,4,Mishra's Burnished Banner [BRC] [2022],3.0,1.0,,1,38.0,qualification-83-g1-seed83.txt.gz
+qualification,84,1,84,win,55,1,Cabaretti Cacophony [NCC] [2022],0.0,4.0,35,0,40.3,qualification-84-g1-seed84.txt.gz
+qualification,84,1,84,win,55,2,Spirit Squadron [VOC] [2021],1.0,3.0,42,0,40.3,qualification-84-g1-seed84.txt.gz
+qualification,84,1,84,win,55,3,First Flight [SCD] [2022],3.0,1.0,,1,40.3,qualification-84-g1-seed84.txt.gz
+qualification,84,1,84,win,55,4,Blight Curse [ECC] [2026],2.0,2.0,55,0,40.3,qualification-84-g1-seed84.txt.gz
+qualification,85,1,85,win,59,1,Blight Curse [ECC] [2026],2.0,2.0,59,0,40.0,qualification-85-g1-seed85.txt.gz
+qualification,85,1,85,win,59,2,Cabaretti Cacophony [NCC] [2022],3.0,1.0,,1,40.0,qualification-85-g1-seed85.txt.gz
+qualification,85,1,85,win,59,3,Mishra's Burnished Banner [BRC] [2022],0.0,4.0,56,0,40.0,qualification-85-g1-seed85.txt.gz
+qualification,85,1,85,win,59,4,Draconic Rage [AFC] [2021],1.0,3.0,57,0,40.0,qualification-85-g1-seed85.txt.gz
+qualification,86,1,86,win,47,1,Counter Intelligence [EOC] [2025],1.0,3.0,45,0,81.3,qualification-86-g1-seed86.txt.gz
+qualification,86,1,86,win,47,2,Fae Dominion [WOC] [2023],2.0,2.0,47,0,81.3,qualification-86-g1-seed86.txt.gz
+qualification,86,1,86,win,47,3,ghave-saprolings,3.0,1.0,,1,81.3,qualification-86-g1-seed86.txt.gz
+qualification,86,1,86,win,47,4,First Flight [SCD] [2022],0.0,4.0,44,0,81.3,qualification-86-g1-seed86.txt.gz
+qualification,87,1,87,win,59,1,Spirit Squadron [VOC] [2021],0.0,4.0,50,0,125.1,qualification-87-g1-seed87.txt.gz
+qualification,87,1,87,win,59,2,Scions & Spellcraft [FIC] [2025],1.0,3.0,55,0,125.1,qualification-87-g1-seed87.txt.gz
+qualification,87,1,87,win,59,3,Quantum Quandrix [C21] [2021],2.0,2.0,59,0,125.1,qualification-87-g1-seed87.txt.gz
+qualification,87,1,87,win,59,4,Enhanced Evolution [C20] [2020],3.0,1.0,,1,125.1,qualification-87-g1-seed87.txt.gz
+qualification,88,1,88,win,44,1,Draconic Destruction [SCD] [2022],3.0,1.0,,1,25.4,qualification-88-g1-seed88.txt.gz
+qualification,88,1,88,win,44,2,Landing Party [TRC] [2026],1.0,3.0,42,0,25.4,qualification-88-g1-seed88.txt.gz
+qualification,88,1,88,win,44,3,Abzan Armor [TDC] [2025],0.0,4.0,34,0,25.4,qualification-88-g1-seed88.txt.gz
+qualification,88,1,88,win,44,4,Grand Larceny [OTC] [2024],2.0,2.0,44,0,25.4,qualification-88-g1-seed88.txt.gz
+qualification,89,1,89,win,39,1,Landing Party [TRC] [2026],0.0,4.0,34,0,36.2,qualification-89-g1-seed89.txt.gz
+qualification,89,1,89,win,39,2,Draconic Destruction [SCD] [2022],3.0,1.0,,1,36.2,qualification-89-g1-seed89.txt.gz
+qualification,89,1,89,win,39,3,Cabaretti Cacophony [NCC] [2022],2.0,2.0,39,0,36.2,qualification-89-g1-seed89.txt.gz
+qualification,89,1,89,win,39,4,ghave-saprolings,1.0,3.0,37,0,36.2,qualification-89-g1-seed89.txt.gz
+qualification,90,1,90,win,57,1,Blight Curse [ECC] [2026],3.0,1.0,,1,82.7,qualification-90-g1-seed90.txt.gz
+qualification,90,1,90,win,57,2,Counter Intelligence [EOC] [2025],0.0,4.0,49,0,82.7,qualification-90-g1-seed90.txt.gz
+qualification,90,1,90,win,57,3,Grand Larceny [OTC] [2024],2.0,2.0,57,0,82.7,qualification-90-g1-seed90.txt.gz
+qualification,90,1,90,win,57,4,Spirit Squadron [VOC] [2021],1.0,3.0,55,0,82.7,qualification-90-g1-seed90.txt.gz
+qualification,91,1,91,win,38,1,Fae Dominion [WOC] [2023],3.0,1.0,,1,20.2,qualification-91-g1-seed91.txt.gz
+qualification,91,1,91,win,38,2,First Flight [SCD] [2022],1.0,3.0,35,0,20.2,qualification-91-g1-seed91.txt.gz
+qualification,91,1,91,win,38,3,Abzan Armor [TDC] [2025],2.0,2.0,38,0,20.2,qualification-91-g1-seed91.txt.gz
+qualification,91,1,91,win,38,4,Mishra's Burnished Banner [BRC] [2022],0.0,4.0,33,0,20.2,qualification-91-g1-seed91.txt.gz
+qualification,92,1,92,win,56,1,Quantum Quandrix [C21] [2021],3.0,1.0,,1,46.1,qualification-92-g1-seed92.txt.gz
+qualification,92,1,92,win,56,2,Enhanced Evolution [C20] [2020],1.0,3.0,54,0,46.1,qualification-92-g1-seed92.txt.gz
+qualification,92,1,92,win,56,3,Draconic Rage [AFC] [2021],2.0,2.0,56,0,46.1,qualification-92-g1-seed92.txt.gz
+qualification,92,1,92,win,56,4,Scions & Spellcraft [FIC] [2025],0.0,4.0,45,0,46.1,qualification-92-g1-seed92.txt.gz
+qualification,93,1,93,win,51,1,Scions & Spellcraft [FIC] [2025],2.0,2.0,51,0,209.4,qualification-93-g1-seed93.txt.gz
+qualification,93,1,93,win,51,2,Grand Larceny [OTC] [2024],3.0,1.0,,1,209.4,qualification-93-g1-seed93.txt.gz
+qualification,93,1,93,win,51,3,Mishra's Burnished Banner [BRC] [2022],0.0,4.0,38,0,209.4,qualification-93-g1-seed93.txt.gz
+qualification,93,1,93,win,51,4,First Flight [SCD] [2022],1.0,3.0,46,0,209.4,qualification-93-g1-seed93.txt.gz
+qualification,94,1,94,win,42,1,Abzan Armor [TDC] [2025],3.0,1.0,,1,78.8,qualification-94-g1-seed94.txt.gz
+qualification,94,1,94,win,42,2,ghave-saprolings,1.0,3.0,34,0,78.8,qualification-94-g1-seed94.txt.gz
+qualification,94,1,94,win,42,3,Spirit Squadron [VOC] [2021],0.0,4.0,25,0,78.8,qualification-94-g1-seed94.txt.gz
+qualification,94,1,94,win,42,4,Quantum Quandrix [C21] [2021],2.0,2.0,42,0,78.8,qualification-94-g1-seed94.txt.gz
+qualification,95,1,95,win,44,1,Enhanced Evolution [C20] [2020],1.0,3.0,42,0,167.9,qualification-95-g1-seed95.txt.gz
+qualification,95,1,95,win,44,2,Blight Curse [ECC] [2026],2.0,2.0,44,0,167.9,qualification-95-g1-seed95.txt.gz
+qualification,95,1,95,win,44,3,Landing Party [TRC] [2026],0.0,4.0,38,0,167.9,qualification-95-g1-seed95.txt.gz
+qualification,95,1,95,win,44,4,Cabaretti Cacophony [NCC] [2022],3.0,1.0,,1,167.9,qualification-95-g1-seed95.txt.gz
+qualification,96,1,96,win,67,1,Draconic Rage [AFC] [2021],0.0,4.0,62,0,33.4,qualification-96-g1-seed96.txt.gz
+qualification,96,1,96,win,67,2,Draconic Destruction [SCD] [2022],3.0,1.0,,1,33.4,qualification-96-g1-seed96.txt.gz
+qualification,96,1,96,win,67,3,Counter Intelligence [EOC] [2025],2.0,2.0,67,0,33.4,qualification-96-g1-seed96.txt.gz
+qualification,96,1,96,win,67,4,Fae Dominion [WOC] [2023],1.0,3.0,65,0,33.4,qualification-96-g1-seed96.txt.gz
+qualification,97,1,97,win,51,1,Grand Larceny [OTC] [2024],2.0,2.0,51,0,63.4,qualification-97-g1-seed97.txt.gz
+qualification,97,1,97,win,51,2,Scions & Spellcraft [FIC] [2025],3.0,1.0,,1,63.4,qualification-97-g1-seed97.txt.gz
+qualification,97,1,97,win,51,3,Cabaretti Cacophony [NCC] [2022],0.0,4.0,41,0,63.4,qualification-97-g1-seed97.txt.gz
+qualification,97,1,97,win,51,4,Fae Dominion [WOC] [2023],1.0,3.0,51,0,63.4,qualification-97-g1-seed97.txt.gz
+qualification,98,1,98,win,37,1,First Flight [SCD] [2022],3.0,1.0,,1,33.0,qualification-98-g1-seed98.txt.gz
+qualification,98,1,98,win,37,2,Mishra's Burnished Banner [BRC] [2022],1.0,3.0,35,0,33.0,qualification-98-g1-seed98.txt.gz
+qualification,98,1,98,win,37,3,Quantum Quandrix [C21] [2021],0.0,4.0,29,0,33.0,qualification-98-g1-seed98.txt.gz
+qualification,98,1,98,win,37,4,ghave-saprolings,2.0,2.0,37,0,33.0,qualification-98-g1-seed98.txt.gz
+qualification,99,1,99,win,45,1,Enhanced Evolution [C20] [2020],1.0,3.0,41,0,17.0,qualification-99-g1-seed99.txt.gz
+qualification,99,1,99,win,45,2,Spirit Squadron [VOC] [2021],0.0,4.0,33,0,17.0,qualification-99-g1-seed99.txt.gz
+qualification,99,1,99,win,45,3,Counter Intelligence [EOC] [2025],2.0,2.0,45,0,17.0,qualification-99-g1-seed99.txt.gz
+qualification,99,1,99,win,45,4,Draconic Destruction [SCD] [2022],3.0,1.0,,1,17.0,qualification-99-g1-seed99.txt.gz
+qualification,100,1,100,win,38,1,Abzan Armor [TDC] [2025],1.0,3.0,37,0,43.9,qualification-100-g1-seed100.txt.gz
+qualification,100,1,100,win,38,2,Landing Party [TRC] [2026],3.0,1.0,,1,43.9,qualification-100-g1-seed100.txt.gz
+qualification,100,1,100,win,38,3,Blight Curse [ECC] [2026],0.0,4.0,28,0,43.9,qualification-100-g1-seed100.txt.gz
+qualification,100,1,100,win,38,4,Draconic Rage [AFC] [2021],2.0,2.0,38,0,43.9,qualification-100-g1-seed100.txt.gz
+qualification,101,1,101,win,49,1,ghave-saprolings,1.0,3.0,44,0,63.9,qualification-101-g1-seed101.txt.gz
+qualification,101,1,101,win,49,2,Grand Larceny [OTC] [2024],0.0,4.0,36,0,63.9,qualification-101-g1-seed101.txt.gz
+qualification,101,1,101,win,49,3,Abzan Armor [TDC] [2025],2.0,2.0,49,0,63.9,qualification-101-g1-seed101.txt.gz
+qualification,101,1,101,win,49,4,Enhanced Evolution [C20] [2020],3.0,1.0,,1,63.9,qualification-101-g1-seed101.txt.gz
+qualification,102,1,102,win,43,1,Scions & Spellcraft [FIC] [2025],0.0,4.0,32,0,32.9,qualification-102-g1-seed102.txt.gz
+qualification,102,1,102,win,43,2,First Flight [SCD] [2022],2.0,2.0,43,0,32.9,qualification-102-g1-seed102.txt.gz
+qualification,102,1,102,win,43,3,Landing Party [TRC] [2026],1.0,3.0,41,0,32.9,qualification-102-g1-seed102.txt.gz
+qualification,102,1,102,win,43,4,Counter Intelligence [EOC] [2025],3.0,1.0,,1,32.9,qualification-102-g1-seed102.txt.gz
+qualification,103,1,103,win,57,1,Fae Dominion [WOC] [2023],2.0,2.0,57,0,31.6,qualification-103-g1-seed103.txt.gz
+qualification,103,1,103,win,57,2,Mishra's Burnished Banner [BRC] [2022],0.0,4.0,39,0,31.6,qualification-103-g1-seed103.txt.gz
+qualification,103,1,103,win,57,3,Draconic Rage [AFC] [2021],1.0,3.0,55,0,31.6,qualification-103-g1-seed103.txt.gz
+qualification,103,1,103,win,57,4,Spirit Squadron [VOC] [2021],3.0,1.0,,1,31.6,qualification-103-g1-seed103.txt.gz
+qualification,104,1,104,win,37,1,Draconic Destruction [SCD] [2022],1.0,3.0,35,0,14.4,qualification-104-g1-seed104.txt.gz
+qualification,104,1,104,win,37,2,Quantum Quandrix [C21] [2021],2.0,2.0,37,0,14.4,qualification-104-g1-seed104.txt.gz
+qualification,104,1,104,win,37,3,Blight Curse [ECC] [2026],0.0,4.0,32,0,14.4,qualification-104-g1-seed104.txt.gz
+qualification,104,1,104,win,37,4,Cabaretti Cacophony [NCC] [2022],3.0,1.0,,1,14.4,qualification-104-g1-seed104.txt.gz
+qualification,105,1,105,win,48,1,Spirit Squadron [VOC] [2021],0.0,4.0,36,0,17.5,qualification-105-g1-seed105.txt.gz
+qualification,105,1,105,win,48,2,Abzan Armor [TDC] [2025],1.0,3.0,38,0,17.5,qualification-105-g1-seed105.txt.gz
+qualification,105,1,105,win,48,3,First Flight [SCD] [2022],3.0,1.0,,1,17.5,qualification-105-g1-seed105.txt.gz
+qualification,105,1,105,win,48,4,Draconic Destruction [SCD] [2022],2.0,2.0,48,0,17.5,qualification-105-g1-seed105.txt.gz
+qualification,106,1,106,win,47,1,Draconic Rage [AFC] [2021],3.0,1.0,,1,26.1,qualification-106-g1-seed106.txt.gz
+qualification,106,1,106,win,47,2,Cabaretti Cacophony [NCC] [2022],1.0,3.0,38,0,26.1,qualification-106-g1-seed106.txt.gz
+qualification,106,1,106,win,47,3,Counter Intelligence [EOC] [2025],0.0,4.0,33,0,26.1,qualification-106-g1-seed106.txt.gz
+qualification,106,1,106,win,47,4,Mishra's Burnished Banner [BRC] [2022],2.0,2.0,47,0,26.1,qualification-106-g1-seed106.txt.gz
+qualification,107,1,107,win,45,1,ghave-saprolings,2.0,2.0,45,0,35.5,qualification-107-g1-seed107.txt.gz
+qualification,107,1,107,win,45,2,Blight Curse [ECC] [2026],0.0,4.0,40,0,35.5,qualification-107-g1-seed107.txt.gz
+qualification,107,1,107,win,45,3,Fae Dominion [WOC] [2023],1.0,3.0,43,0,35.5,qualification-107-g1-seed107.txt.gz
+qualification,107,1,107,win,45,4,Scions & Spellcraft [FIC] [2025],3.0,1.0,,1,35.5,qualification-107-g1-seed107.txt.gz
+qualification,108,1,108,win,67,1,Quantum Quandrix [C21] [2021],0.0,4.0,56,0,78.0,qualification-108-g1-seed108.txt.gz
+qualification,108,1,108,win,67,2,Enhanced Evolution [C20] [2020],2.0,2.0,67,0,78.0,qualification-108-g1-seed108.txt.gz
+qualification,108,1,108,win,67,3,Grand Larceny [OTC] [2024],3.0,1.0,,1,78.0,qualification-108-g1-seed108.txt.gz
+qualification,108,1,108,win,67,4,Landing Party [TRC] [2026],1.0,3.0,66,0,78.0,qualification-108-g1-seed108.txt.gz
+qualification,109,1,109,win,55,1,Mishra's Burnished Banner [BRC] [2022],0.0,4.0,35,0,63.4,qualification-109-g1-seed109.txt.gz
+qualification,109,1,109,win,55,2,Landing Party [TRC] [2026],2.0,2.0,55,0,63.4,qualification-109-g1-seed109.txt.gz
+qualification,109,1,109,win,55,3,Draconic Destruction [SCD] [2022],3.0,1.0,,1,63.4,qualification-109-g1-seed109.txt.gz
+qualification,109,1,109,win,55,4,Scions & Spellcraft [FIC] [2025],1.0,3.0,53,0,63.4,qualification-109-g1-seed109.txt.gz
+qualification,110,1,110,win,50,1,Cabaretti Cacophony [NCC] [2022],0.0,4.0,32,0,37.2,qualification-110-g1-seed110.txt.gz
+qualification,110,1,110,win,50,2,Fae Dominion [WOC] [2023],1.0,3.0,41,0,37.2,qualification-110-g1-seed110.txt.gz
+qualification,110,1,110,win,50,3,Enhanced Evolution [C20] [2020],3.0,1.0,,1,37.2,qualification-110-g1-seed110.txt.gz
+qualification,110,1,110,win,50,4,Abzan Armor [TDC] [2025],2.0,2.0,50,0,37.2,qualification-110-g1-seed110.txt.gz
+qualification,111,1,111,win,48,1,Counter Intelligence [EOC] [2025],2.0,2.0,48,0,22.7,qualification-111-g1-seed111.txt.gz
+qualification,111,1,111,win,48,2,Blight Curse [ECC] [2026],1.0,3.0,46,0,22.7,qualification-111-g1-seed111.txt.gz
+qualification,111,1,111,win,48,3,Quantum Quandrix [C21] [2021],3.0,1.0,,1,22.7,qualification-111-g1-seed111.txt.gz
+qualification,111,1,111,win,48,4,Grand Larceny [OTC] [2024],0.0,4.0,43,0,22.7,qualification-111-g1-seed111.txt.gz
+qualification,112,1,112,timeout,87,1,First Flight [SCD] [2022],3.0,1.0,,0,605.0,qualification-112-g1-seed112.txt.gz
+qualification,112,1,112,timeout,87,2,Draconic Rage [AFC] [2021],0.0,4.0,68,0,605.0,qualification-112-g1-seed112.txt.gz
+qualification,112,1,112,timeout,87,3,ghave-saprolings,2.0,2.0,,0,605.0,qualification-112-g1-seed112.txt.gz
+qualification,112,1,112,timeout,87,4,Spirit Squadron [VOC] [2021],1.0,3.0,,0,605.0,qualification-112-g1-seed112.txt.gz
+qualification,113,1,113,win,56,1,Enhanced Evolution [C20] [2020],2.0,2.0,56,0,50.5,qualification-113-g1-seed113.txt.gz
+qualification,113,1,113,win,56,2,Mishra's Burnished Banner [BRC] [2022],0.0,4.0,35,0,50.5,qualification-113-g1-seed113.txt.gz
+qualification,113,1,113,win,56,3,First Flight [SCD] [2022],3.0,1.0,,1,50.5,qualification-113-g1-seed113.txt.gz
+qualification,113,1,113,win,56,4,Blight Curse [ECC] [2026],1.0,3.0,49,0,50.5,qualification-113-g1-seed113.txt.gz
+qualification,114,1,114,win,66,1,Landing Party [TRC] [2026],3.0,1.0,,1,89.9,qualification-114-g1-seed114.txt.gz
+qualification,114,1,114,win,66,2,Grand Larceny [OTC] [2024],0.0,4.0,53,0,89.9,qualification-114-g1-seed114.txt.gz
+qualification,114,1,114,win,66,3,Spirit Squadron [VOC] [2021],2.0,2.0,66,0,89.9,qualification-114-g1-seed114.txt.gz
+qualification,114,1,114,win,66,4,Fae Dominion [WOC] [2023],1.0,3.0,57,0,89.9,qualification-114-g1-seed114.txt.gz
+qualification,115,1,115,win,37,1,Cabaretti Cacophony [NCC] [2022],0.0,4.0,30,0,104.8,qualification-115-g1-seed115.txt.gz
+qualification,115,1,115,win,37,2,Draconic Rage [AFC] [2021],3.0,1.0,,1,104.8,qualification-115-g1-seed115.txt.gz
+qualification,115,1,115,win,37,3,Draconic Destruction [SCD] [2022],1.0,3.0,36,0,104.8,qualification-115-g1-seed115.txt.gz
+qualification,115,1,115,win,37,4,Quantum Quandrix [C21] [2021],2.0,2.0,37,0,104.8,qualification-115-g1-seed115.txt.gz
+qualification,116,1,116,win,46,1,Abzan Armor [TDC] [2025],2.0,2.0,46,0,38.5,qualification-116-g1-seed116.txt.gz
+qualification,116,1,116,win,46,2,Counter Intelligence [EOC] [2025],1.0,3.0,40,0,38.5,qualification-116-g1-seed116.txt.gz
+qualification,116,1,116,win,46,3,Scions & Spellcraft [FIC] [2025],3.0,1.0,,1,38.5,qualification-116-g1-seed116.txt.gz
+qualification,116,1,116,win,46,4,ghave-saprolings,0.0,4.0,29,0,38.5,qualification-116-g1-seed116.txt.gz
+qualification,117,1,117,win,36,1,Grand Larceny [OTC] [2024],2.0,2.0,36,0,72.1,qualification-117-g1-seed117.txt.gz
+qualification,117,1,117,win,36,2,Cabaretti Cacophony [NCC] [2022],0.0,4.0,31,0,72.1,qualification-117-g1-seed117.txt.gz
+qualification,117,1,117,win,36,3,Scions & Spellcraft [FIC] [2025],3.0,1.0,,1,72.1,qualification-117-g1-seed117.txt.gz
+qualification,117,1,117,win,36,4,Abzan Armor [TDC] [2025],1.0,3.0,34,0,72.1,qualification-117-g1-seed117.txt.gz
+qualification,118,1,118,win,63,1,Quantum Quandrix [C21] [2021],2.0,2.0,63,0,77.7,qualification-118-g1-seed118.txt.gz
+qualification,118,1,118,win,63,2,ghave-saprolings,0.0,4.0,41,0,77.7,qualification-118-g1-seed118.txt.gz
+qualification,118,1,118,win,63,3,Fae Dominion [WOC] [2023],1.0,3.0,55,0,77.7,qualification-118-g1-seed118.txt.gz
+qualification,118,1,118,win,63,4,First Flight [SCD] [2022],3.0,1.0,,1,77.7,qualification-118-g1-seed118.txt.gz
+qualification,119,1,119,win,36,1,Draconic Rage [AFC] [2021],2.0,2.0,36,0,18.6,qualification-119-g1-seed119.txt.gz
+qualification,119,1,119,win,36,2,Spirit Squadron [VOC] [2021],3.0,1.0,,1,18.6,qualification-119-g1-seed119.txt.gz
+qualification,119,1,119,win,36,3,Enhanced Evolution [C20] [2020],1.0,3.0,32,0,18.6,qualification-119-g1-seed119.txt.gz
+qualification,119,1,119,win,36,4,Landing Party [TRC] [2026],0.0,4.0,26,0,18.6,qualification-119-g1-seed119.txt.gz
+qualification,120,1,120,win,42,1,Mishra's Burnished Banner [BRC] [2022],3.0,1.0,,1,16.2,qualification-120-g1-seed120.txt.gz
+qualification,120,1,120,win,42,2,Counter Intelligence [EOC] [2025],1.0,3.0,36,0,16.2,qualification-120-g1-seed120.txt.gz
+qualification,120,1,120,win,42,3,Blight Curse [ECC] [2026],2.0,2.0,42,0,16.2,qualification-120-g1-seed120.txt.gz
+qualification,120,1,120,win,42,4,Draconic Destruction [SCD] [2022],0.0,4.0,33,0,16.2,qualification-120-g1-seed120.txt.gz
+qualification,121,1,121,win,34,1,Scions & Spellcraft [FIC] [2025],3.0,1.0,,1,14.1,qualification-121-g1-seed121.txt.gz
+qualification,121,1,121,win,34,2,Draconic Destruction [SCD] [2022],0.0,4.0,29,0,14.1,qualification-121-g1-seed121.txt.gz
+qualification,121,1,121,win,34,3,Spirit Squadron [VOC] [2021],2.0,2.0,34,0,14.1,qualification-121-g1-seed121.txt.gz
+qualification,121,1,121,win,34,4,Blight Curse [ECC] [2026],1.0,3.0,32,0,14.1,qualification-121-g1-seed121.txt.gz
+qualification,122,1,122,win,38,1,Counter Intelligence [EOC] [2025],2.0,2.0,38,0,18.4,qualification-122-g1-seed122.txt.gz
+qualification,122,1,122,win,38,2,Enhanced Evolution [C20] [2020],3.0,1.0,,1,18.4,qualification-122-g1-seed122.txt.gz
+qualification,122,1,122,win,38,3,ghave-saprolings,1.0,3.0,32,0,18.4,qualification-122-g1-seed122.txt.gz
+qualification,122,1,122,win,38,4,Cabaretti Cacophony [NCC] [2022],0.0,4.0,26,0,18.4,qualification-122-g1-seed122.txt.gz
+qualification,123,1,123,win,63,1,Fae Dominion [WOC] [2023],3.0,1.0,,1,69.2,qualification-123-g1-seed123.txt.gz
+qualification,123,1,123,win,63,2,First Flight [SCD] [2022],0.0,4.0,36,0,69.2,qualification-123-g1-seed123.txt.gz
+qualification,123,1,123,win,63,3,Landing Party [TRC] [2026],1.0,3.0,61,0,69.2,qualification-123-g1-seed123.txt.gz
+qualification,123,1,123,win,63,4,Draconic Rage [AFC] [2021],2.0,2.0,63,0,69.2,qualification-123-g1-seed123.txt.gz
+qualification,124,1,124,win,39,1,Quantum Quandrix [C21] [2021],1.0,3.0,34,0,33.4,qualification-124-g1-seed124.txt.gz
+qualification,124,1,124,win,39,2,Abzan Armor [TDC] [2025],3.0,1.0,,1,33.4,qualification-124-g1-seed124.txt.gz
+qualification,124,1,124,win,39,3,Mishra's Burnished Banner [BRC] [2022],2.0,2.0,39,0,33.4,qualification-124-g1-seed124.txt.gz
+qualification,124,1,124,win,39,4,Grand Larceny [OTC] [2024],0.0,4.0,31,0,33.4,qualification-124-g1-seed124.txt.gz
+qualification,125,1,125,win,47,1,Blight Curse [ECC] [2026],0.0,4.0,34,0,22.1,qualification-125-g1-seed125.txt.gz
+qualification,125,1,125,win,47,2,Fae Dominion [WOC] [2023],3.0,1.0,,1,22.1,qualification-125-g1-seed125.txt.gz
+qualification,125,1,125,win,47,3,Abzan Armor [TDC] [2025],1.0,3.0,43,0,22.1,qualification-125-g1-seed125.txt.gz
+qualification,125,1,125,win,47,4,Enhanced Evolution [C20] [2020],2.0,2.0,47,0,22.1,qualification-125-g1-seed125.txt.gz
+qualification,126,1,126,win,42,1,Spirit Squadron [VOC] [2021],3.0,1.0,,1,90.5,qualification-126-g1-seed126.txt.gz
+qualification,126,1,126,win,42,2,ghave-saprolings,1.0,3.0,40,0,90.5,qualification-126-g1-seed126.txt.gz
+qualification,126,1,126,win,42,3,Landing Party [TRC] [2026],2.0,2.0,42,0,90.5,qualification-126-g1-seed126.txt.gz
+qualification,126,1,126,win,42,4,Mishra's Burnished Banner [BRC] [2022],0.0,4.0,37,0,90.5,qualification-126-g1-seed126.txt.gz
+qualification,127,1,127,win,49,1,First Flight [SCD] [2022],1.0,3.0,44,0,39.3,qualification-127-g1-seed127.txt.gz
+qualification,127,1,127,win,49,2,Draconic Rage [AFC] [2021],3.0,1.0,,1,39.3,qualification-127-g1-seed127.txt.gz
+qualification,127,1,127,win,49,3,Grand Larceny [OTC] [2024],0.0,4.0,33,0,39.3,qualification-127-g1-seed127.txt.gz
+qualification,127,1,127,win,49,4,Counter Intelligence [EOC] [2025],2.0,2.0,49,0,39.3,qualification-127-g1-seed127.txt.gz
+qualification,128,1,128,win,40,1,Draconic Destruction [SCD] [2022],3.0,1.0,,1,40.5,qualification-128-g1-seed128.txt.gz
+qualification,128,1,128,win,40,2,Scions & Spellcraft [FIC] [2025],1.0,3.0,36,0,40.5,qualification-128-g1-seed128.txt.gz
+qualification,128,1,128,win,40,3,Cabaretti Cacophony [NCC] [2022],0.0,4.0,34,0,40.5,qualification-128-g1-seed128.txt.gz
+qualification,128,1,128,win,40,4,Quantum Quandrix [C21] [2021],2.0,2.0,40,0,40.5,qualification-128-g1-seed128.txt.gz
+qualification,129,1,129,win,34,1,ghave-saprolings,0.0,4.0,28,0,14.9,qualification-129-g1-seed129.txt.gz
+qualification,129,1,129,win,34,2,Grand Larceny [OTC] [2024],2.0,2.0,34,0,14.9,qualification-129-g1-seed129.txt.gz
+qualification,129,1,129,win,34,3,Draconic Rage [AFC] [2021],3.0,1.0,,1,14.9,qualification-129-g1-seed129.txt.gz
+qualification,129,1,129,win,34,4,Draconic Destruction [SCD] [2022],1.0,3.0,30,0,14.9,qualification-129-g1-seed129.txt.gz
+qualification,130,1,130,win,51,1,Spirit Squadron [VOC] [2021],0.0,4.0,46,0,98.5,qualification-130-g1-seed130.txt.gz
+qualification,130,1,130,win,51,2,Quantum Quandrix [C21] [2021],3.0,1.0,,1,98.5,qualification-130-g1-seed130.txt.gz
+qualification,130,1,130,win,51,3,Counter Intelligence [EOC] [2025],2.0,2.0,51,0,98.5,qualification-130-g1-seed130.txt.gz
+qualification,130,1,130,win,51,4,Enhanced Evolution [C20] [2020],1.0,3.0,49,0,98.5,qualification-130-g1-seed130.txt.gz
+qualification,131,1,131,win,51,1,Mishra's Burnished Banner [BRC] [2022],1.0,3.0,49,0,38.0,qualification-131-g1-seed131.txt.gz
+qualification,131,1,131,win,51,2,Fae Dominion [WOC] [2023],0.0,4.0,43,0,38.0,qualification-131-g1-seed131.txt.gz
+qualification,131,1,131,win,51,3,Scions & Spellcraft [FIC] [2025],3.0,1.0,,1,38.0,qualification-131-g1-seed131.txt.gz
+qualification,131,1,131,win,51,4,Cabaretti Cacophony [NCC] [2022],2.0,2.0,51,0,38.0,qualification-131-g1-seed131.txt.gz
+qualification,132,1,132,win,56,1,Landing Party [TRC] [2026],0.0,4.0,40,0,34.2,qualification-132-g1-seed132.txt.gz
+qualification,132,1,132,win,56,2,First Flight [SCD] [2022],2.0,2.0,56,0,34.2,qualification-132-g1-seed132.txt.gz
+qualification,132,1,132,win,56,3,Abzan Armor [TDC] [2025],3.0,1.0,,1,34.2,qualification-132-g1-seed132.txt.gz
+qualification,132,1,132,win,56,4,Blight Curse [ECC] [2026],1.0,3.0,53,0,34.2,qualification-132-g1-seed132.txt.gz
+qualification,133,1,133,win,52,1,Landing Party [TRC] [2026],3.0,1.0,,1,58.7,qualification-133-g1-seed133.txt.gz
+qualification,133,1,133,win,52,2,Counter Intelligence [EOC] [2025],0.0,4.0,43,0,58.7,qualification-133-g1-seed133.txt.gz
+qualification,133,1,133,win,52,3,Mishra's Burnished Banner [BRC] [2022],2.0,2.0,52,0,58.7,qualification-133-g1-seed133.txt.gz
+qualification,133,1,133,win,52,4,ghave-saprolings,1.0,3.0,49,0,58.7,qualification-133-g1-seed133.txt.gz
+qualification,134,1,134,win,45,1,Draconic Rage [AFC] [2021],2.0,2.0,45,0,28.9,qualification-134-g1-seed134.txt.gz
+qualification,134,1,134,win,45,2,Abzan Armor [TDC] [2025],0.0,4.0,41,0,28.9,qualification-134-g1-seed134.txt.gz
+qualification,134,1,134,win,45,3,Blight Curse [ECC] [2026],3.0,1.0,,1,28.9,qualification-134-g1-seed134.txt.gz
+qualification,134,1,134,win,45,4,Quantum Quandrix [C21] [2021],1.0,3.0,45,0,28.9,qualification-134-g1-seed134.txt.gz
+qualification,135,1,135,win,43,1,First Flight [SCD] [2022],1.0,3.0,41,0,20.7,qualification-135-g1-seed135.txt.gz
+qualification,135,1,135,win,43,2,Draconic Destruction [SCD] [2022],2.0,2.0,43,0,20.7,qualification-135-g1-seed135.txt.gz
+qualification,135,1,135,win,43,3,Enhanced Evolution [C20] [2020],3.0,1.0,,1,20.7,qualification-135-g1-seed135.txt.gz
+qualification,135,1,135,win,43,4,Grand Larceny [OTC] [2024],0.0,4.0,35,0,20.7,qualification-135-g1-seed135.txt.gz
+qualification,136,1,136,win,55,1,Cabaretti Cacophony [NCC] [2022],0.0,4.0,36,0,98.3,qualification-136-g1-seed136.txt.gz
+qualification,136,1,136,win,55,2,Spirit Squadron [VOC] [2021],3.0,1.0,,1,98.3,qualification-136-g1-seed136.txt.gz
+qualification,136,1,136,win,55,3,Fae Dominion [WOC] [2023],2.0,2.0,55,0,98.3,qualification-136-g1-seed136.txt.gz
+qualification,136,1,136,win,55,4,Scions & Spellcraft [FIC] [2025],1.0,3.0,43,0,98.3,qualification-136-g1-seed136.txt.gz
+qualification,137,1,137,win,57,1,Blight Curse [ECC] [2026],3.0,1.0,,1,90.1,qualification-137-g1-seed137.txt.gz
+qualification,137,1,137,win,57,2,Scions & Spellcraft [FIC] [2025],0.0,4.0,54,0,90.1,qualification-137-g1-seed137.txt.gz
+qualification,137,1,137,win,57,3,Enhanced Evolution [C20] [2020],1.0,3.0,56,0,90.1,qualification-137-g1-seed137.txt.gz
+qualification,137,1,137,win,57,4,Mishra's Burnished Banner [BRC] [2022],2.0,2.0,57,0,90.1,qualification-137-g1-seed137.txt.gz
+qualification,138,1,138,win,35,1,Landing Party [TRC] [2026],0.0,4.0,32,0,19.9,qualification-138-g1-seed138.txt.gz
+qualification,138,1,138,win,35,2,Cabaretti Cacophony [NCC] [2022],1.0,3.0,35,0,19.9,qualification-138-g1-seed138.txt.gz
+qualification,138,1,138,win,35,3,ghave-saprolings,3.0,1.0,,1,19.9,qualification-138-g1-seed138.txt.gz
+qualification,138,1,138,win,35,4,First Flight [SCD] [2022],2.0,2.0,35,0,19.9,qualification-138-g1-seed138.txt.gz
+qualification,139,1,139,win,59,1,Fae Dominion [WOC] [2023],0.0,4.0,46,0,61.2,qualification-139-g1-seed139.txt.gz
+qualification,139,1,139,win,59,2,Spirit Squadron [VOC] [2021],1.0,3.0,54,0,61.2,qualification-139-g1-seed139.txt.gz
+qualification,139,1,139,win,59,3,Draconic Destruction [SCD] [2022],3.0,1.0,,1,61.2,qualification-139-g1-seed139.txt.gz
+qualification,139,1,139,win,59,4,Abzan Armor [TDC] [2025],2.0,2.0,59,0,61.2,qualification-139-g1-seed139.txt.gz
+qualification,140,1,140,win,67,1,Grand Larceny [OTC] [2024],0.0,4.0,46,0,41.6,qualification-140-g1-seed140.txt.gz
+qualification,140,1,140,win,67,2,Quantum Quandrix [C21] [2021],2.0,2.0,67,0,41.6,qualification-140-g1-seed140.txt.gz
+qualification,140,1,140,win,67,3,Draconic Rage [AFC] [2021],3.0,1.0,,1,41.6,qualification-140-g1-seed140.txt.gz
+qualification,140,1,140,win,67,4,Counter Intelligence [EOC] [2025],1.0,3.0,58,0,41.6,qualification-140-g1-seed140.txt.gz
+qualification,141,1,141,win,45,1,Counter Intelligence [EOC] [2025],1.0,3.0,41,0,57.5,qualification-141-g1-seed141.txt.gz
+qualification,141,1,141,win,45,2,First Flight [SCD] [2022],3.0,1.0,,1,57.5,qualification-141-g1-seed141.txt.gz
+qualification,141,1,141,win,45,3,Cabaretti Cacophony [NCC] [2022],2.0,2.0,45,0,57.5,qualification-141-g1-seed141.txt.gz
+qualification,141,1,141,win,45,4,Abzan Armor [TDC] [2025],0.0,4.0,38,0,57.5,qualification-141-g1-seed141.txt.gz
+qualification,142,1,142,win,49,1,Scions & Spellcraft [FIC] [2025],2.0,2.0,49,0,45.7,qualification-142-g1-seed142.txt.gz
+qualification,142,1,142,win,49,2,Enhanced Evolution [C20] [2020],1.0,3.0,47,0,45.7,qualification-142-g1-seed142.txt.gz
+qualification,142,1,142,win,49,3,Landing Party [TRC] [2026],0.0,4.0,46,0,45.7,qualification-142-g1-seed142.txt.gz
+qualification,142,1,142,win,49,4,Draconic Rage [AFC] [2021],3.0,1.0,,1,45.7,qualification-142-g1-seed142.txt.gz
+qualification,143,1,143,win,88,1,ghave-saprolings,1.0,3.0,79,0,153.5,qualification-143-g1-seed143.txt.gz
+qualification,143,1,143,win,88,2,Blight Curse [ECC] [2026],3.0,1.0,,1,153.5,qualification-143-g1-seed143.txt.gz
+qualification,143,1,143,win,88,3,Grand Larceny [OTC] [2024],0.0,4.0,77,0,153.5,qualification-143-g1-seed143.txt.gz
+qualification,143,1,143,win,88,4,Spirit Squadron [VOC] [2021],2.0,2.0,88,0,153.5,qualification-143-g1-seed143.txt.gz
+qualification,144,1,144,win,58,1,Draconic Destruction [SCD] [2022],1.0,3.0,45,0,20.9,qualification-144-g1-seed144.txt.gz
+qualification,144,1,144,win,58,2,Mishra's Burnished Banner [BRC] [2022],2.0,2.0,58,0,20.9,qualification-144-g1-seed144.txt.gz
+qualification,144,1,144,win,58,3,Quantum Quandrix [C21] [2021],0.0,4.0,41,0,20.9,qualification-144-g1-seed144.txt.gz
+qualification,144,1,144,win,58,4,Fae Dominion [WOC] [2023],3.0,1.0,,1,20.9,qualification-144-g1-seed144.txt.gz
+qualification,145,1,145,win,55,1,Grand Larceny [OTC] [2024],0.0,4.0,47,0,86.8,qualification-145-g1-seed145.txt.gz
+qualification,145,1,145,win,55,2,Landing Party [TRC] [2026],1.0,3.0,53,0,86.8,qualification-145-g1-seed145.txt.gz
+qualification,145,1,145,win,55,3,Blight Curse [ECC] [2026],3.0,1.0,,1,86.8,qualification-145-g1-seed145.txt.gz
+qualification,145,1,145,win,55,4,Fae Dominion [WOC] [2023],2.0,2.0,55,0,86.8,qualification-145-g1-seed145.txt.gz
+qualification,146,1,146,win,40,1,Abzan Armor [TDC] [2025],0.0,4.0,36,0,68.8,qualification-146-g1-seed146.txt.gz
+qualification,146,1,146,win,40,2,Mishra's Burnished Banner [BRC] [2022],2.0,2.0,40,0,68.8,qualification-146-g1-seed146.txt.gz
+qualification,146,1,146,win,40,3,Cabaretti Cacophony [NCC] [2022],1.0,3.0,37,0,68.8,qualification-146-g1-seed146.txt.gz
+qualification,146,1,146,win,40,4,Draconic Rage [AFC] [2021],3.0,1.0,,1,68.8,qualification-146-g1-seed146.txt.gz
+qualification,147,1,147,win,58,1,Quantum Quandrix [C21] [2021],2.0,2.0,58,0,49.9,qualification-147-g1-seed147.txt.gz
+qualification,147,1,147,win,58,2,Scions & Spellcraft [FIC] [2025],1.0,3.0,54,0,49.9,qualification-147-g1-seed147.txt.gz
+qualification,147,1,147,win,58,3,First Flight [SCD] [2022],0.0,4.0,48,0,49.9,qualification-147-g1-seed147.txt.gz
+qualification,147,1,147,win,58,4,Spirit Squadron [VOC] [2021],3.0,1.0,,1,49.9,qualification-147-g1-seed147.txt.gz
+qualification,148,1,148,win,37,1,Enhanced Evolution [C20] [2020],2.0,2.0,37,0,132.9,qualification-148-g1-seed148.txt.gz
+qualification,148,1,148,win,37,2,ghave-saprolings,3.0,1.0,,1,132.9,qualification-148-g1-seed148.txt.gz
+qualification,148,1,148,win,37,3,Counter Intelligence [EOC] [2025],1.0,3.0,33,0,132.9,qualification-148-g1-seed148.txt.gz
+qualification,148,1,148,win,37,4,Draconic Destruction [SCD] [2022],0.0,4.0,30,0,132.9,qualification-148-g1-seed148.txt.gz
+qualification,149,1,149,win,26,1,Cabaretti Cacophony [NCC] [2022],3.0,1.0,,1,14.7,qualification-149-g1-seed149.txt.gz
+qualification,149,1,149,win,26,2,Grand Larceny [OTC] [2024],1.0,3.0,24,0,14.7,qualification-149-g1-seed149.txt.gz
+qualification,149,1,149,win,26,3,Spirit Squadron [VOC] [2021],0.0,4.0,22,0,14.7,qualification-149-g1-seed149.txt.gz
+qualification,149,1,149,win,26,4,Enhanced Evolution [C20] [2020],2.0,2.0,26,0,14.7,qualification-149-g1-seed149.txt.gz
+qualification,150,1,150,win,37,1,Draconic Rage [AFC] [2021],3.0,1.0,,1,58.5,qualification-150-g1-seed150.txt.gz
+qualification,150,1,150,win,37,2,ghave-saprolings,0.0,4.0,31,0,58.5,qualification-150-g1-seed150.txt.gz
+qualification,150,1,150,win,37,3,Draconic Destruction [SCD] [2022],2.0,2.0,37,0,58.5,qualification-150-g1-seed150.txt.gz
+qualification,150,1,150,win,37,4,Blight Curse [ECC] [2026],1.0,3.0,34,0,58.5,qualification-150-g1-seed150.txt.gz
+qualification,151,1,151,win,49,1,First Flight [SCD] [2022],3.0,1.0,,1,37.8,qualification-151-g1-seed151.txt.gz
+qualification,151,1,151,win,49,2,Counter Intelligence [EOC] [2025],1.0,3.0,43,0,37.8,qualification-151-g1-seed151.txt.gz
+qualification,151,1,151,win,49,3,Fae Dominion [WOC] [2023],0.0,4.0,37,0,37.8,qualification-151-g1-seed151.txt.gz
+qualification,151,1,151,win,49,4,Quantum Quandrix [C21] [2021],2.0,2.0,49,0,37.8,qualification-151-g1-seed151.txt.gz
+qualification,152,1,152,win,55,1,Scions & Spellcraft [FIC] [2025],3.0,1.0,,1,71.2,qualification-152-g1-seed152.txt.gz
+qualification,152,1,152,win,55,2,Abzan Armor [TDC] [2025],1.0,3.0,51,0,71.2,qualification-152-g1-seed152.txt.gz
+qualification,152,1,152,win,55,3,Mishra's Burnished Banner [BRC] [2022],2.0,2.0,55,0,71.2,qualification-152-g1-seed152.txt.gz
+qualification,152,1,152,win,55,4,Landing Party [TRC] [2026],0.0,4.0,46,0,71.2,qualification-152-g1-seed152.txt.gz
+qualification,153,1,153,win,48,1,Spirit Squadron [VOC] [2021],2.0,2.0,48,0,23.8,qualification-153-g1-seed153.txt.gz
+qualification,153,1,153,win,48,2,Blight Curse [ECC] [2026],1.0,3.0,44,0,23.8,qualification-153-g1-seed153.txt.gz
+qualification,153,1,153,win,48,3,Scions & Spellcraft [FIC] [2025],3.0,1.0,,1,23.8,qualification-153-g1-seed153.txt.gz
+qualification,153,1,153,win,48,4,Counter Intelligence [EOC] [2025],0.0,4.0,35,0,23.8,qualification-153-g1-seed153.txt.gz
+qualification,154,1,154,win,55,1,Abzan Armor [TDC] [2025],0.0,4.0,30,0,414.0,qualification-154-g1-seed154.txt.gz
+qualification,154,1,154,win,55,2,Enhanced Evolution [C20] [2020],2.0,2.0,55,0,414.0,qualification-154-g1-seed154.txt.gz
+qualification,154,1,154,win,55,3,Quantum Quandrix [C21] [2021],1.0,3.0,53,0,414.0,qualification-154-g1-seed154.txt.gz
+qualification,154,1,154,win,55,4,ghave-saprolings,3.0,1.0,,1,414.0,qualification-154-g1-seed154.txt.gz
+qualification,155,1,155,win,36,1,Fae Dominion [WOC] [2023],3.0,1.0,,1,21.7,qualification-155-g1-seed155.txt.gz
+qualification,155,1,155,win,36,2,Draconic Rage [AFC] [2021],2.0,2.0,36,0,21.7,qualification-155-g1-seed155.txt.gz
+qualification,155,1,155,win,36,3,Grand Larceny [OTC] [2024],0.0,4.0,29,0,21.7,qualification-155-g1-seed155.txt.gz
+qualification,155,1,155,win,36,4,Mishra's Burnished Banner [BRC] [2022],1.0,3.0,32,0,21.7,qualification-155-g1-seed155.txt.gz
+qualification,156,1,156,win,50,1,Draconic Destruction [SCD] [2022],1.0,3.0,44,0,31.6,qualification-156-g1-seed156.txt.gz
+qualification,156,1,156,win,50,2,Landing Party [TRC] [2026],0.0,4.0,37,0,31.6,qualification-156-g1-seed156.txt.gz
+qualification,156,1,156,win,50,3,First Flight [SCD] [2022],3.0,1.0,,1,31.6,qualification-156-g1-seed156.txt.gz
+qualification,156,1,156,win,50,4,Cabaretti Cacophony [NCC] [2022],2.0,2.0,50,0,31.6,qualification-156-g1-seed156.txt.gz
+qualification,157,1,157,win,47,1,Mishra's Burnished Banner [BRC] [2022],2.0,2.0,47,0,82.5,qualification-157-g1-seed157.txt.gz
+qualification,157,1,157,win,47,2,Enhanced Evolution [C20] [2020],1.0,3.0,43,0,82.5,qualification-157-g1-seed157.txt.gz
+qualification,157,1,157,win,47,3,Spirit Squadron [VOC] [2021],0.0,4.0,41,0,82.5,qualification-157-g1-seed157.txt.gz
+qualification,157,1,157,win,47,4,First Flight [SCD] [2022],3.0,1.0,,1,82.5,qualification-157-g1-seed157.txt.gz
+qualification,158,1,158,win,47,1,Grand Larceny [OTC] [2024],1.0,3.0,45,0,23.8,qualification-158-g1-seed158.txt.gz
+qualification,158,1,158,win,47,2,Draconic Destruction [SCD] [2022],0.0,4.0,39,0,23.8,qualification-158-g1-seed158.txt.gz
+qualification,158,1,158,win,47,3,Draconic Rage [AFC] [2021],3.0,1.0,,1,23.8,qualification-158-g1-seed158.txt.gz
+qualification,158,1,158,win,47,4,Scions & Spellcraft [FIC] [2025],2.0,2.0,47,0,23.8,qualification-158-g1-seed158.txt.gz
+qualification,159,1,159,win,49,1,Quantum Quandrix [C21] [2021],0.0,4.0,46,0,132.2,qualification-159-g1-seed159.txt.gz
+qualification,159,1,159,win,49,2,Fae Dominion [WOC] [2023],1.0,3.0,48,0,132.2,qualification-159-g1-seed159.txt.gz
+qualification,159,1,159,win,49,3,ghave-saprolings,3.0,1.0,,1,132.2,qualification-159-g1-seed159.txt.gz
+qualification,159,1,159,win,49,4,Cabaretti Cacophony [NCC] [2022],2.0,2.0,49,0,132.2,qualification-159-g1-seed159.txt.gz
+qualification,160,1,160,win,50,1,Blight Curse [ECC] [2026],1.0,3.0,46,0,25.3,qualification-160-g1-seed160.txt.gz
+qualification,160,1,160,win,50,2,Counter Intelligence [EOC] [2025],0.0,4.0,40,0,25.3,qualification-160-g1-seed160.txt.gz
+qualification,160,1,160,win,50,3,Abzan Armor [TDC] [2025],2.0,2.0,50,0,25.3,qualification-160-g1-seed160.txt.gz
+qualification,160,1,160,win,50,4,Landing Party [TRC] [2026],3.0,1.0,,1,25.3,qualification-160-g1-seed160.txt.gz
+qualification,161,1,161,win,32,1,Blight Curse [ECC] [2026],2.0,2.0,32,0,16.1,qualification-161-g1-seed161.txt.gz
+qualification,161,1,161,win,32,2,Scions & Spellcraft [FIC] [2025],0.0,4.0,24,0,16.1,qualification-161-g1-seed161.txt.gz
+qualification,161,1,161,win,32,3,ghave-saprolings,1.0,3.0,30,0,16.1,qualification-161-g1-seed161.txt.gz
+qualification,161,1,161,win,32,4,First Flight [SCD] [2022],3.0,1.0,,1,16.1,qualification-161-g1-seed161.txt.gz
+qualification,162,1,162,win,44,1,Counter Intelligence [EOC] [2025],1.0,3.0,41,0,32.8,qualification-162-g1-seed162.txt.gz
+qualification,162,1,162,win,44,2,Cabaretti Cacophony [NCC] [2022],2.0,2.0,44,0,32.8,qualification-162-g1-seed162.txt.gz
+qualification,162,1,162,win,44,3,Draconic Rage [AFC] [2021],3.0,1.0,,1,32.8,qualification-162-g1-seed162.txt.gz
+qualification,162,1,162,win,44,4,Spirit Squadron [VOC] [2021],0.0,4.0,38,0,32.8,qualification-162-g1-seed162.txt.gz
+qualification,163,1,163,win,35,1,Abzan Armor [TDC] [2025],3.0,1.0,,1,16.3,qualification-163-g1-seed163.txt.gz
+qualification,163,1,163,win,35,2,Mishra's Burnished Banner [BRC] [2022],0.0,4.0,25,0,16.3,qualification-163-g1-seed163.txt.gz
+qualification,163,1,163,win,35,3,Draconic Destruction [SCD] [2022],1.0,3.0,31,0,16.3,qualification-163-g1-seed163.txt.gz
+qualification,163,1,163,win,35,4,Grand Larceny [OTC] [2024],2.0,2.0,35,0,16.3,qualification-163-g1-seed163.txt.gz
+qualification,164,1,164,win,71,1,Enhanced Evolution [C20] [2020],3.0,1.0,,1,68.3,qualification-164-g1-seed164.txt.gz
+qualification,164,1,164,win,71,2,Quantum Quandrix [C21] [2021],2.0,2.0,71,0,68.3,qualification-164-g1-seed164.txt.gz
+qualification,164,1,164,win,71,3,Landing Party [TRC] [2026],0.0,4.0,64,0,68.3,qualification-164-g1-seed164.txt.gz
+qualification,164,1,164,win,71,4,Fae Dominion [WOC] [2023],1.0,3.0,66,0,68.3,qualification-164-g1-seed164.txt.gz
+qualification,165,1,165,win,28,1,Draconic Rage [AFC] [2021],3.0,1.0,,1,9.8,qualification-165-g1-seed165.txt.gz
+qualification,165,1,165,win,28,2,Spirit Squadron [VOC] [2021],1.0,3.0,24,0,9.8,qualification-165-g1-seed165.txt.gz
+qualification,165,1,165,win,28,3,Abzan Armor [TDC] [2025],0.0,4.0,22,0,9.8,qualification-165-g1-seed165.txt.gz
+qualification,165,1,165,win,28,4,Quantum Quandrix [C21] [2021],2.0,2.0,28,0,9.8,qualification-165-g1-seed165.txt.gz
+qualification,166,1,166,win,37,1,First Flight [SCD] [2022],3.0,1.0,,1,17.5,qualification-166-g1-seed166.txt.gz
+qualification,166,1,166,win,37,2,Grand Larceny [OTC] [2024],2.0,2.0,37,0,17.5,qualification-166-g1-seed166.txt.gz
+qualification,166,1,166,win,37,3,Fae Dominion [WOC] [2023],0.0,4.0,29,0,17.5,qualification-166-g1-seed166.txt.gz
+qualification,166,1,166,win,37,4,Counter Intelligence [EOC] [2025],1.0,3.0,35,0,17.5,qualification-166-g1-seed166.txt.gz
+qualification,167,1,167,win,45,1,Enhanced Evolution [C20] [2020],3.0,1.0,,1,24.6,qualification-167-g1-seed167.txt.gz
+qualification,167,1,167,win,45,2,Cabaretti Cacophony [NCC] [2022],1.0,3.0,41,0,24.6,qualification-167-g1-seed167.txt.gz
+qualification,167,1,167,win,45,3,Mishra's Burnished Banner [BRC] [2022],0.0,4.0,40,0,24.6,qualification-167-g1-seed167.txt.gz
+qualification,167,1,167,win,45,4,Blight Curse [ECC] [2026],2.0,2.0,45,0,24.6,qualification-167-g1-seed167.txt.gz
+qualification,168,1,168,win,55,1,ghave-saprolings,0.0,4.0,50,0,80.6,qualification-168-g1-seed168.txt.gz
+qualification,168,1,168,win,55,2,Draconic Destruction [SCD] [2022],1.0,3.0,51,0,80.6,qualification-168-g1-seed168.txt.gz
+qualification,168,1,168,win,55,3,Scions & Spellcraft [FIC] [2025],3.0,1.0,,1,80.6,qualification-168-g1-seed168.txt.gz
+qualification,168,1,168,win,55,4,Landing Party [TRC] [2026],2.0,2.0,55,0,80.6,qualification-168-g1-seed168.txt.gz
+qualification,169,1,169,win,46,1,Scions & Spellcraft [FIC] [2025],0.0,4.0,36,0,52.9,qualification-169-g1-seed169.txt.gz
+qualification,169,1,169,win,46,2,Fae Dominion [WOC] [2023],2.0,2.0,46,0,52.9,qualification-169-g1-seed169.txt.gz
+qualification,169,1,169,win,46,3,Counter Intelligence [EOC] [2025],1.0,3.0,42,0,52.9,qualification-169-g1-seed169.txt.gz
+qualification,169,1,169,win,46,4,Enhanced Evolution [C20] [2020],3.0,1.0,,1,52.9,qualification-169-g1-seed169.txt.gz
+qualification,170,1,170,win,45,1,Mishra's Burnished Banner [BRC] [2022],1.0,3.0,35,0,14.2,qualification-170-g1-seed170.txt.gz
+qualification,170,1,170,win,45,2,ghave-saprolings,0.0,4.0,32,0,14.2,qualification-170-g1-seed170.txt.gz
+qualification,170,1,170,win,45,3,First Flight [SCD] [2022],2.0,2.0,45,0,14.2,qualification-170-g1-seed170.txt.gz
+qualification,170,1,170,win,45,4,Draconic Rage [AFC] [2021],3.0,1.0,,1,14.2,qualification-170-g1-seed170.txt.gz
+qualification,171,1,171,win,85,1,Cabaretti Cacophony [NCC] [2022],2.0,2.0,85,0,302.9,qualification-171-g1-seed171.txt.gz
+qualification,171,1,171,win,85,2,Landing Party [TRC] [2026],0.0,4.0,40,0,302.9,qualification-171-g1-seed171.txt.gz
+qualification,171,1,171,win,85,3,Spirit Squadron [VOC] [2021],3.0,1.0,,1,302.9,qualification-171-g1-seed171.txt.gz
+qualification,171,1,171,win,85,4,Grand Larceny [OTC] [2024],1.0,3.0,69,0,302.9,qualification-171-g1-seed171.txt.gz
+qualification,172,1,172,win,57,1,Draconic Destruction [SCD] [2022],3.0,1.0,,1,21.6,qualification-172-g1-seed172.txt.gz
+qualification,172,1,172,win,57,2,Quantum Quandrix [C21] [2021],0.0,4.0,33,0,21.6,qualification-172-g1-seed172.txt.gz
+qualification,172,1,172,win,57,3,Blight Curse [ECC] [2026],1.0,3.0,51,0,21.6,qualification-172-g1-seed172.txt.gz
+qualification,172,1,172,win,57,4,Abzan Armor [TDC] [2025],2.0,2.0,57,0,21.6,qualification-172-g1-seed172.txt.gz
+qualification,173,1,173,board limit,26,1,Counter Intelligence [EOC] [2025],1.5,2.5,,0,532.3,qualification-173-g1-seed173.txt.gz
+qualification,173,1,173,board limit,26,2,Landing Party [TRC] [2026],0.0,4.0,,0,532.3,qualification-173-g1-seed173.txt.gz
+qualification,173,1,173,board limit,26,3,Quantum Quandrix [C21] [2021],3.0,1.0,,0,532.3,qualification-173-g1-seed173.txt.gz
+qualification,173,1,173,board limit,26,4,Mishra's Burnished Banner [BRC] [2022],1.5,2.5,,0,532.3,qualification-173-g1-seed173.txt.gz
+qualification,174,1,174,win,37,1,Fae Dominion [WOC] [2023],1.0,3.0,34,0,18.4,qualification-174-g1-seed174.txt.gz
+qualification,174,1,174,win,37,2,Blight Curse [ECC] [2026],0.0,4.0,32,0,18.4,qualification-174-g1-seed174.txt.gz
+qualification,174,1,174,win,37,3,Cabaretti Cacophony [NCC] [2022],2.0,2.0,37,0,18.4,qualification-174-g1-seed174.txt.gz
+qualification,174,1,174,win,37,4,Draconic Rage [AFC] [2021],3.0,1.0,,1,18.4,qualification-174-g1-seed174.txt.gz
+qualification,175,1,175,win,75,1,Abzan Armor [TDC] [2025],0.0,4.0,48,0,91.5,qualification-175-g1-seed175.txt.gz
+qualification,175,1,175,win,75,2,First Flight [SCD] [2022],2.0,2.0,75,0,91.5,qualification-175-g1-seed175.txt.gz
+qualification,175,1,175,win,75,3,Enhanced Evolution [C20] [2020],1.0,3.0,69,0,91.5,qualification-175-g1-seed175.txt.gz
+qualification,175,1,175,win,75,4,Scions & Spellcraft [FIC] [2025],3.0,1.0,,1,91.5,qualification-175-g1-seed175.txt.gz
+qualification,176,1,176,win,41,1,Spirit Squadron [VOC] [2021],0.0,4.0,30,0,27.5,qualification-176-g1-seed176.txt.gz
+qualification,176,1,176,win,41,2,Draconic Destruction [SCD] [2022],3.0,1.0,,1,27.5,qualification-176-g1-seed176.txt.gz
+qualification,176,1,176,win,41,3,Grand Larceny [OTC] [2024],1.0,3.0,39,0,27.5,qualification-176-g1-seed176.txt.gz
+qualification,176,1,176,win,41,4,ghave-saprolings,2.0,2.0,41,0,27.5,qualification-176-g1-seed176.txt.gz
+qualification,177,1,177,win,71,1,Landing Party [TRC] [2026],0.0,4.0,58,0,172.2,qualification-177-g1-seed177.txt.gz
+qualification,177,1,177,win,71,2,Abzan Armor [TDC] [2025],2.0,2.0,71,0,172.2,qualification-177-g1-seed177.txt.gz
+qualification,177,1,177,win,71,3,Fae Dominion [WOC] [2023],1.0,3.0,64,0,172.2,qualification-177-g1-seed177.txt.gz
+qualification,177,1,177,win,71,4,Spirit Squadron [VOC] [2021],3.0,1.0,,1,172.2,qualification-177-g1-seed177.txt.gz
+qualification,178,1,178,win,42,1,Blight Curse [ECC] [2026],2.0,2.0,42,0,17.7,qualification-178-g1-seed178.txt.gz
+qualification,178,1,178,win,42,2,Grand Larceny [OTC] [2024],0.0,4.0,27,0,17.7,qualification-178-g1-seed178.txt.gz
+qualification,178,1,178,win,42,3,First Flight [SCD] [2022],3.0,1.0,,1,17.7,qualification-178-g1-seed178.txt.gz
+qualification,178,1,178,win,42,4,Quantum Quandrix [C21] [2021],1.0,3.0,36,0,17.7,qualification-178-g1-seed178.txt.gz
+qualification,179,1,179,win,38,1,ghave-saprolings,0.0,4.0,28,0,17.0,qualification-179-g1-seed179.txt.gz
+qualification,179,1,179,win,38,2,Counter Intelligence [EOC] [2025],3.0,1.0,,1,17.0,qualification-179-g1-seed179.txt.gz
+qualification,179,1,179,win,38,3,Mishra's Burnished Banner [BRC] [2022],1.0,3.0,32,0,17.0,qualification-179-g1-seed179.txt.gz
+qualification,179,1,179,win,38,4,Cabaretti Cacophony [NCC] [2022],2.0,2.0,38,0,17.0,qualification-179-g1-seed179.txt.gz
+qualification,180,1,180,win,39,1,Scions & Spellcraft [FIC] [2025],1.0,3.0,34,0,14.1,qualification-180-g1-seed180.txt.gz
+qualification,180,1,180,win,39,2,Draconic Rage [AFC] [2021],2.0,2.0,39,0,14.1,qualification-180-g1-seed180.txt.gz
+qualification,180,1,180,win,39,3,Enhanced Evolution [C20] [2020],0.0,4.0,34,0,14.1,qualification-180-g1-seed180.txt.gz
+qualification,180,1,180,win,39,4,Draconic Destruction [SCD] [2022],3.0,1.0,,1,14.1,qualification-180-g1-seed180.txt.gz
+qualification,181,1,181,win,41,1,Cabaretti Cacophony [NCC] [2022],0.5,3.5,39,0,73.8,qualification-181-g1-seed181.txt.gz
+qualification,181,1,181,win,41,2,Quantum Quandrix [C21] [2021],2.0,2.0,41,0,73.8,qualification-181-g1-seed181.txt.gz
+qualification,181,1,181,win,41,3,Scions & Spellcraft [FIC] [2025],3.0,1.0,,1,73.8,qualification-181-g1-seed181.txt.gz
+qualification,181,1,181,win,41,4,Grand Larceny [OTC] [2024],0.5,3.5,39,0,73.8,qualification-181-g1-seed181.txt.gz
+qualification,182,1,182,win,52,1,Spirit Squadron [VOC] [2021],0.0,4.0,39,0,567.2,qualification-182-g1-seed182.txt.gz
+qualification,182,1,182,win,52,2,First Flight [SCD] [2022],3.0,1.0,,1,567.2,qualification-182-g1-seed182.txt.gz
+qualification,182,1,182,win,52,3,Blight Curse [ECC] [2026],2.0,2.0,52,0,567.2,qualification-182-g1-seed182.txt.gz
+qualification,182,1,182,win,52,4,Mishra's Burnished Banner [BRC] [2022],1.0,3.0,50,0,567.2,qualification-182-g1-seed182.txt.gz
+qualification,183,1,183,win,51,1,Enhanced Evolution [C20] [2020],3.0,1.0,,1,28.8,qualification-183-g1-seed183.txt.gz
+qualification,183,1,183,win,51,2,ghave-saprolings,0.0,4.0,43,0,28.8,qualification-183-g1-seed183.txt.gz
+qualification,183,1,183,win,51,3,Abzan Armor [TDC] [2025],2.0,2.0,51,0,28.8,qualification-183-g1-seed183.txt.gz
+qualification,183,1,183,win,51,4,Fae Dominion [WOC] [2023],1.0,3.0,46,0,28.8,qualification-183-g1-seed183.txt.gz
+qualification,184,1,184,win,51,1,Landing Party [TRC] [2026],0.0,4.0,34,0,20.4,qualification-184-g1-seed184.txt.gz
+qualification,184,1,184,win,51,2,Draconic Rage [AFC] [2021],1.0,3.0,47,0,20.4,qualification-184-g1-seed184.txt.gz
+qualification,184,1,184,win,51,3,Draconic Destruction [SCD] [2022],3.0,1.0,,1,20.4,qualification-184-g1-seed184.txt.gz
+qualification,184,1,184,win,51,4,Counter Intelligence [EOC] [2025],2.0,2.0,51,0,20.4,qualification-184-g1-seed184.txt.gz
+qualification,185,1,185,win,77,1,Draconic Destruction [SCD] [2022],0.0,4.0,58,0,71.0,qualification-185-g1-seed185.txt.gz
+qualification,185,1,185,win,77,2,Fae Dominion [WOC] [2023],2.0,2.0,77,0,71.0,qualification-185-g1-seed185.txt.gz
+qualification,185,1,185,win,77,3,Counter Intelligence [EOC] [2025],1.0,3.0,76,0,71.0,qualification-185-g1-seed185.txt.gz
+qualification,185,1,185,win,77,4,First Flight [SCD] [2022],3.0,1.0,,1,71.0,qualification-185-g1-seed185.txt.gz
+qualification,186,1,186,win,67,1,Quantum Quandrix [C21] [2021],2.0,2.0,67,0,66.0,qualification-186-g1-seed186.txt.gz
+qualification,186,1,186,win,67,2,Draconic Rage [AFC] [2021],0.0,4.0,55,0,66.0,qualification-186-g1-seed186.txt.gz
+qualification,186,1,186,win,67,3,Landing Party [TRC] [2026],1.0,3.0,60,0,66.0,qualification-186-g1-seed186.txt.gz
+qualification,186,1,186,win,67,4,ghave-saprolings,3.0,1.0,,1,66.0,qualification-186-g1-seed186.txt.gz
+qualification,187,1,187,win,59,1,Grand Larceny [OTC] [2024],0.0,4.0,36,0,41.8,qualification-187-g1-seed187.txt.gz
+qualification,187,1,187,win,59,2,Blight Curse [ECC] [2026],3.0,1.0,,1,41.8,qualification-187-g1-seed187.txt.gz
+qualification,187,1,187,win,59,3,Cabaretti Cacophony [NCC] [2022],2.0,2.0,59,0,41.8,qualification-187-g1-seed187.txt.gz
+qualification,187,1,187,win,59,4,Enhanced Evolution [C20] [2020],1.0,3.0,55,0,41.8,qualification-187-g1-seed187.txt.gz
+qualification,188,1,188,win,53,1,Mishra's Burnished Banner [BRC] [2022],1.0,3.0,52,0,217.9,qualification-188-g1-seed188.txt.gz
+qualification,188,1,188,win,53,2,Abzan Armor [TDC] [2025],2.0,2.0,53,0,217.9,qualification-188-g1-seed188.txt.gz
+qualification,188,1,188,win,53,3,Spirit Squadron [VOC] [2021],0.0,4.0,40,0,217.9,qualification-188-g1-seed188.txt.gz
+qualification,188,1,188,win,53,4,Scions & Spellcraft [FIC] [2025],3.0,1.0,,1,217.9,qualification-188-g1-seed188.txt.gz
+qualification,189,1,189,win,57,1,Draconic Destruction [SCD] [2022],1.0,3.0,55,0,68.3,qualification-189-g1-seed189.txt.gz
+qualification,189,1,189,win,57,2,Spirit Squadron [VOC] [2021],3.0,1.0,,1,68.3,qualification-189-g1-seed189.txt.gz
+qualification,189,1,189,win,57,3,Enhanced Evolution [C20] [2020],2.0,2.0,57,0,68.3,qualification-189-g1-seed189.txt.gz
+qualification,189,1,189,win,57,4,Landing Party [TRC] [2026],0.0,4.0,45,0,68.3,qualification-189-g1-seed189.txt.gz
+qualification,190,1,190,win,50,1,Fae Dominion [WOC] [2023],1.0,3.0,48,0,45.2,qualification-190-g1-seed190.txt.gz
+qualification,190,1,190,win,50,2,Scions & Spellcraft [FIC] [2025],3.0,1.0,,1,45.2,qualification-190-g1-seed190.txt.gz
+qualification,190,1,190,win,50,3,Draconic Rage [AFC] [2021],2.0,2.0,50,0,45.2,qualification-190-g1-seed190.txt.gz
+qualification,190,1,190,win,50,4,Blight Curse [ECC] [2026],0.0,4.0,42,0,45.2,qualification-190-g1-seed190.txt.gz
+qualification,191,1,191,win,55,1,First Flight [SCD] [2022],1.0,3.0,54,0,64.3,qualification-191-g1-seed191.txt.gz
+qualification,191,1,191,win,55,2,Cabaretti Cacophony [NCC] [2022],2.0,2.0,55,0,64.3,qualification-191-g1-seed191.txt.gz
+qualification,191,1,191,win,55,3,Quantum Quandrix [C21] [2021],3.0,1.0,,1,64.3,qualification-191-g1-seed191.txt.gz
+qualification,191,1,191,win,55,4,Abzan Armor [TDC] [2025],0.0,4.0,43,0,64.3,qualification-191-g1-seed191.txt.gz
+qualification,192,1,192,win,68,1,Counter Intelligence [EOC] [2025],2.0,2.0,68,0,74.5,qualification-192-g1-seed192.txt.gz
+qualification,192,1,192,win,68,2,Mishra's Burnished Banner [BRC] [2022],3.0,1.0,,1,74.5,qualification-192-g1-seed192.txt.gz
+qualification,192,1,192,win,68,3,ghave-saprolings,0.0,4.0,38,0,74.5,qualification-192-g1-seed192.txt.gz
+qualification,192,1,192,win,68,4,Grand Larceny [OTC] [2024],1.0,3.0,62,0,74.5,qualification-192-g1-seed192.txt.gz
+qualification,193,1,193,win,54,1,Fae Dominion [WOC] [2023],3.0,1.0,,1,36.5,qualification-193-g1-seed193.txt.gz
+qualification,193,1,193,win,54,2,Mishra's Burnished Banner [BRC] [2022],2.0,2.0,54,0,36.5,qualification-193-g1-seed193.txt.gz
+qualification,193,1,193,win,54,3,Grand Larceny [OTC] [2024],0.0,4.0,37,0,36.5,qualification-193-g1-seed193.txt.gz
+qualification,193,1,193,win,54,4,Draconic Destruction [SCD] [2022],1.0,3.0,52,0,36.5,qualification-193-g1-seed193.txt.gz
+qualification,194,1,194,win,59,1,Cabaretti Cacophony [NCC] [2022],3.0,1.0,,1,92.3,qualification-194-g1-seed194.txt.gz
+qualification,194,1,194,win,59,2,Landing Party [TRC] [2026],1.0,3.0,57,0,92.3,qualification-194-g1-seed194.txt.gz
+qualification,194,1,194,win,59,3,Blight Curse [ECC] [2026],0.0,4.0,46,0,92.3,qualification-194-g1-seed194.txt.gz
+qualification,194,1,194,win,59,4,Counter Intelligence [EOC] [2025],2.0,2.0,59,0,92.3,qualification-194-g1-seed194.txt.gz
+qualification,195,1,195,win,44,1,Scions & Spellcraft [FIC] [2025],3.0,1.0,,1,100.2,qualification-195-g1-seed195.txt.gz
+qualification,195,1,195,win,44,2,Quantum Quandrix [C21] [2021],2.0,2.0,44,0,100.2,qualification-195-g1-seed195.txt.gz
+qualification,195,1,195,win,44,3,ghave-saprolings,0.0,4.0,34,0,100.2,qualification-195-g1-seed195.txt.gz
+qualification,195,1,195,win,44,4,Spirit Squadron [VOC] [2021],1.0,3.0,43,0,100.2,qualification-195-g1-seed195.txt.gz
+qualification,196,1,196,win,57,1,Draconic Rage [AFC] [2021],1.0,3.0,51,0,22.1,qualification-196-g1-seed196.txt.gz
+qualification,196,1,196,win,57,2,Enhanced Evolution [C20] [2020],3.0,1.0,,1,22.1,qualification-196-g1-seed196.txt.gz
+qualification,196,1,196,win,57,3,Abzan Armor [TDC] [2025],2.0,2.0,57,0,22.1,qualification-196-g1-seed196.txt.gz
+qualification,196,1,196,win,57,4,First Flight [SCD] [2022],0.0,4.0,31,0,22.1,qualification-196-g1-seed196.txt.gz
+qualification,197,1,197,win,43,1,ghave-saprolings,1.0,3.0,42,0,38.3,qualification-197-g1-seed197.txt.gz
+qualification,197,1,197,win,43,2,Draconic Destruction [SCD] [2022],0.0,4.0,41,0,38.3,qualification-197-g1-seed197.txt.gz
+qualification,197,1,197,win,43,3,Cabaretti Cacophony [NCC] [2022],2.0,2.0,43,0,38.3,qualification-197-g1-seed197.txt.gz
+qualification,197,1,197,win,43,4,Abzan Armor [TDC] [2025],3.0,1.0,,1,38.3,qualification-197-g1-seed197.txt.gz
+qualification,198,1,198,win,61,1,Grand Larceny [OTC] [2024],0.0,4.0,52,0,106.0,qualification-198-g1-seed198.txt.gz
+qualification,198,1,198,win,61,2,First Flight [SCD] [2022],3.0,1.0,,1,106.0,qualification-198-g1-seed198.txt.gz
+qualification,198,1,198,win,61,3,Scions & Spellcraft [FIC] [2025],1.0,3.0,59,0,106.0,qualification-198-g1-seed198.txt.gz
+qualification,198,1,198,win,61,4,Landing Party [TRC] [2026],2.0,2.0,61,0,106.0,qualification-198-g1-seed198.txt.gz
+qualification,199,1,199,win,43,1,Mishra's Burnished Banner [BRC] [2022],1.0,3.0,42,0,26.1,qualification-199-g1-seed199.txt.gz
+qualification,199,1,199,win,43,2,Enhanced Evolution [C20] [2020],3.0,1.0,,1,26.1,qualification-199-g1-seed199.txt.gz
+qualification,199,1,199,win,43,3,Quantum Quandrix [C21] [2021],0.0,4.0,36,0,26.1,qualification-199-g1-seed199.txt.gz
+qualification,199,1,199,win,43,4,Draconic Rage [AFC] [2021],2.0,2.0,43,0,26.1,qualification-199-g1-seed199.txt.gz
+qualification,200,1,200,win,45,1,Blight Curse [ECC] [2026],1.0,3.0,43,0,22.7,qualification-200-g1-seed200.txt.gz
+qualification,200,1,200,win,45,2,Counter Intelligence [EOC] [2025],0.0,4.0,40,0,22.7,qualification-200-g1-seed200.txt.gz
+qualification,200,1,200,win,45,3,Spirit Squadron [VOC] [2021],2.0,2.0,45,0,22.7,qualification-200-g1-seed200.txt.gz
+qualification,200,1,200,win,45,4,Fae Dominion [WOC] [2023],3.0,1.0,,1,22.7,qualification-200-g1-seed200.txt.gz
+semifinal,A,1,10000001,win,48,1,Enhanced Evolution [C20] [2020],3.0,1.0,,1,31.2,semifinal-A-g1-seed10000001.txt.gz
+semifinal,A,1,10000001,win,48,2,Fae Dominion [WOC] [2023],2.0,2.0,48,0,31.2,semifinal-A-g1-seed10000001.txt.gz
+semifinal,A,1,10000001,win,48,3,Abzan Armor [TDC] [2025],1.0,3.0,46,0,31.2,semifinal-A-g1-seed10000001.txt.gz
+semifinal,A,1,10000001,win,48,4,Landing Party [TRC] [2026],0.0,4.0,37,0,31.2,semifinal-A-g1-seed10000001.txt.gz
+semifinal,A,2,10000002,win,49,1,Fae Dominion [WOC] [2023],1.0,3.0,47,0,44.3,semifinal-A-g2-seed10000002.txt.gz
+semifinal,A,2,10000002,win,49,2,Abzan Armor [TDC] [2025],2.0,2.0,49,0,44.3,semifinal-A-g2-seed10000002.txt.gz
+semifinal,A,2,10000002,win,49,3,Landing Party [TRC] [2026],0.0,4.0,44,0,44.3,semifinal-A-g2-seed10000002.txt.gz
+semifinal,A,2,10000002,win,49,4,Enhanced Evolution [C20] [2020],3.0,1.0,,1,44.3,semifinal-A-g2-seed10000002.txt.gz
+semifinal,A,3,10000003,win,49,1,Abzan Armor [TDC] [2025],3.0,1.0,,1,149.0,semifinal-A-g3-seed10000003.txt.gz
+semifinal,A,3,10000003,win,49,2,Landing Party [TRC] [2026],0.0,4.0,40,0,149.0,semifinal-A-g3-seed10000003.txt.gz
+semifinal,A,3,10000003,win,49,3,Enhanced Evolution [C20] [2020],2.0,2.0,49,0,149.0,semifinal-A-g3-seed10000003.txt.gz
+semifinal,A,3,10000003,win,49,4,Fae Dominion [WOC] [2023],1.0,3.0,41,0,149.0,semifinal-A-g3-seed10000003.txt.gz
+semifinal,A,4,10000004,win,43,1,Landing Party [TRC] [2026],0.0,4.0,32,0,25.6,semifinal-A-g4-seed10000004.txt.gz
+semifinal,A,4,10000004,win,43,2,Enhanced Evolution [C20] [2020],3.0,1.0,,1,25.6,semifinal-A-g4-seed10000004.txt.gz
+semifinal,A,4,10000004,win,43,3,Fae Dominion [WOC] [2023],1.0,3.0,38,0,25.6,semifinal-A-g4-seed10000004.txt.gz
+semifinal,A,4,10000004,win,43,4,Abzan Armor [TDC] [2025],2.0,2.0,43,0,25.6,semifinal-A-g4-seed10000004.txt.gz
+semifinal,B,1,10001001,win,45,1,First Flight [SCD] [2022],0.0,4.0,40,0,236.6,semifinal-B-g1-seed10001001.txt.gz
+semifinal,B,1,10001001,win,45,2,Quantum Quandrix [C21] [2021],1.0,3.0,43,0,236.6,semifinal-B-g1-seed10001001.txt.gz
+semifinal,B,1,10001001,win,45,3,Cabaretti Cacophony [NCC] [2022],2.0,2.0,45,0,236.6,semifinal-B-g1-seed10001001.txt.gz
+semifinal,B,1,10001001,win,45,4,Grand Larceny [OTC] [2024],3.0,1.0,,1,236.6,semifinal-B-g1-seed10001001.txt.gz
+semifinal,B,2,10001002,win,37,1,Quantum Quandrix [C21] [2021],3.0,1.0,,1,36.6,semifinal-B-g2-seed10001002.txt.gz
+semifinal,B,2,10001002,win,37,2,Cabaretti Cacophony [NCC] [2022],1.0,3.0,30,0,36.6,semifinal-B-g2-seed10001002.txt.gz
+semifinal,B,2,10001002,win,37,3,Grand Larceny [OTC] [2024],0.0,4.0,24,0,36.6,semifinal-B-g2-seed10001002.txt.gz
+semifinal,B,2,10001002,win,37,4,First Flight [SCD] [2022],2.0,2.0,37,0,36.6,semifinal-B-g2-seed10001002.txt.gz
+semifinal,B,3,10001003,win,49,1,Cabaretti Cacophony [NCC] [2022],0.0,4.0,34,0,42.2,semifinal-B-g3-seed10001003.txt.gz
+semifinal,B,3,10001003,win,49,2,Grand Larceny [OTC] [2024],1.0,3.0,47,0,42.2,semifinal-B-g3-seed10001003.txt.gz
+semifinal,B,3,10001003,win,49,3,First Flight [SCD] [2022],3.0,1.0,,1,42.2,semifinal-B-g3-seed10001003.txt.gz
+semifinal,B,3,10001003,win,49,4,Quantum Quandrix [C21] [2021],2.0,2.0,49,0,42.2,semifinal-B-g3-seed10001003.txt.gz
+semifinal,B,4,10001004,timeout,62,1,Grand Larceny [OTC] [2024],1.0,3.0,,0,600.0,semifinal-B-g4-seed10001004.txt.gz
+semifinal,B,4,10001004,timeout,62,2,First Flight [SCD] [2022],2.0,2.0,,0,600.0,semifinal-B-g4-seed10001004.txt.gz
+semifinal,B,4,10001004,timeout,62,3,Quantum Quandrix [C21] [2021],0.0,4.0,,0,600.0,semifinal-B-g4-seed10001004.txt.gz
+semifinal,B,4,10001004,timeout,62,4,Cabaretti Cacophony [NCC] [2022],3.0,1.0,,0,600.0,semifinal-B-g4-seed10001004.txt.gz
+semifinal,C,1,10002001,win,57,1,Draconic Rage [AFC] [2021],3.0,1.0,,1,41.8,semifinal-C-g1-seed10002001.txt.gz
+semifinal,C,1,10002001,win,57,2,Draconic Destruction [SCD] [2022],1.0,3.0,56,0,41.8,semifinal-C-g1-seed10002001.txt.gz
+semifinal,C,1,10002001,win,57,3,Spirit Squadron [VOC] [2021],2.0,2.0,57,0,41.8,semifinal-C-g1-seed10002001.txt.gz
+semifinal,C,1,10002001,win,57,4,ghave-saprolings,0.0,4.0,41,0,41.8,semifinal-C-g1-seed10002001.txt.gz
+semifinal,C,2,10002002,win,45,1,Draconic Destruction [SCD] [2022],3.0,1.0,,1,90.3,semifinal-C-g2-seed10002002.txt.gz
+semifinal,C,2,10002002,win,45,2,Spirit Squadron [VOC] [2021],2.0,2.0,45,0,90.3,semifinal-C-g2-seed10002002.txt.gz
+semifinal,C,2,10002002,win,45,3,ghave-saprolings,0.0,4.0,30,0,90.3,semifinal-C-g2-seed10002002.txt.gz
+semifinal,C,2,10002002,win,45,4,Draconic Rage [AFC] [2021],1.0,3.0,36,0,90.3,semifinal-C-g2-seed10002002.txt.gz
+semifinal,C,3,10002003,win,44,1,Spirit Squadron [VOC] [2021],1.0,3.0,42,0,18.2,semifinal-C-g3-seed10002003.txt.gz
+semifinal,C,3,10002003,win,44,2,ghave-saprolings,3.0,1.0,,1,18.2,semifinal-C-g3-seed10002003.txt.gz
+semifinal,C,3,10002003,win,44,3,Draconic Rage [AFC] [2021],0.0,4.0,28,0,18.2,semifinal-C-g3-seed10002003.txt.gz
+semifinal,C,3,10002003,win,44,4,Draconic Destruction [SCD] [2022],2.0,2.0,44,0,18.2,semifinal-C-g3-seed10002003.txt.gz
+semifinal,C,4,10002004,win,34,1,ghave-saprolings,3.0,1.0,,1,25.8,semifinal-C-g4-seed10002004.txt.gz
+semifinal,C,4,10002004,win,34,2,Draconic Rage [AFC] [2021],1.0,3.0,31,0,25.8,semifinal-C-g4-seed10002004.txt.gz
+semifinal,C,4,10002004,win,34,3,Draconic Destruction [SCD] [2022],2.0,2.0,34,0,25.8,semifinal-C-g4-seed10002004.txt.gz
+semifinal,C,4,10002004,win,34,4,Spirit Squadron [VOC] [2021],0.0,4.0,30,0,25.8,semifinal-C-g4-seed10002004.txt.gz
+semifinal,D,1,10003001,win,65,1,Scions & Spellcraft [FIC] [2025],3.0,1.0,,1,84.4,semifinal-D-g1-seed10003001.txt.gz
+semifinal,D,1,10003001,win,65,2,Blight Curse [ECC] [2026],2.0,2.0,65,0,84.4,semifinal-D-g1-seed10003001.txt.gz
+semifinal,D,1,10003001,win,65,3,Counter Intelligence [EOC] [2025],1.0,3.0,65,0,84.4,semifinal-D-g1-seed10003001.txt.gz
+semifinal,D,1,10003001,win,65,4,Mishra's Burnished Banner [BRC] [2022],0.0,4.0,55,0,84.4,semifinal-D-g1-seed10003001.txt.gz
+semifinal,D,2,10003002,win,47,1,Blight Curse [ECC] [2026],2.0,2.0,47,0,28.1,semifinal-D-g2-seed10003002.txt.gz
+semifinal,D,2,10003002,win,47,2,Counter Intelligence [EOC] [2025],3.0,1.0,,1,28.1,semifinal-D-g2-seed10003002.txt.gz
+semifinal,D,2,10003002,win,47,3,Mishra's Burnished Banner [BRC] [2022],1.0,3.0,45,0,28.1,semifinal-D-g2-seed10003002.txt.gz
+semifinal,D,2,10003002,win,47,4,Scions & Spellcraft [FIC] [2025],0.0,4.0,30,0,28.1,semifinal-D-g2-seed10003002.txt.gz
+semifinal,D,3,10003003,win,54,1,Counter Intelligence [EOC] [2025],0.0,4.0,46,0,25.5,semifinal-D-g3-seed10003003.txt.gz
+semifinal,D,3,10003003,win,54,2,Mishra's Burnished Banner [BRC] [2022],3.0,1.0,,1,25.5,semifinal-D-g3-seed10003003.txt.gz
+semifinal,D,3,10003003,win,54,3,Scions & Spellcraft [FIC] [2025],2.0,2.0,54,0,25.5,semifinal-D-g3-seed10003003.txt.gz
+semifinal,D,3,10003003,win,54,4,Blight Curse [ECC] [2026],1.0,3.0,49,0,25.5,semifinal-D-g3-seed10003003.txt.gz
+semifinal,D,4,10003004,win,48,1,Mishra's Burnished Banner [BRC] [2022],1.0,3.0,46,0,48.5,semifinal-D-g4-seed10003004.txt.gz
+semifinal,D,4,10003004,win,48,2,Scions & Spellcraft [FIC] [2025],3.0,1.0,,1,48.5,semifinal-D-g4-seed10003004.txt.gz
+semifinal,D,4,10003004,win,48,3,Blight Curse [ECC] [2026],2.0,2.0,48,0,48.5,semifinal-D-g4-seed10003004.txt.gz
+semifinal,D,4,10003004,win,48,4,Counter Intelligence [EOC] [2025],0.0,4.0,35,0,48.5,semifinal-D-g4-seed10003004.txt.gz
+final,1,1,20000001,win,43,1,Enhanced Evolution [C20] [2020],2.0,2.0,43,0,15.6,final-1-g1-seed20000001.txt.gz
+final,1,1,20000001,win,43,2,First Flight [SCD] [2022],1.0,3.0,37,0,15.6,final-1-g1-seed20000001.txt.gz
+final,1,1,20000001,win,43,3,Draconic Destruction [SCD] [2022],3.0,1.0,,1,15.6,final-1-g1-seed20000001.txt.gz
+final,1,1,20000001,win,43,4,Scions & Spellcraft [FIC] [2025],0.0,4.0,31,0,15.6,final-1-g1-seed20000001.txt.gz
+final,1,2,20000002,win,52,1,First Flight [SCD] [2022],2.0,2.0,52,0,51.0,final-1-g2-seed20000002.txt.gz
+final,1,2,20000002,win,52,2,Draconic Destruction [SCD] [2022],1.0,3.0,50,0,51.0,final-1-g2-seed20000002.txt.gz
+final,1,2,20000002,win,52,3,Scions & Spellcraft [FIC] [2025],3.0,1.0,,1,51.0,final-1-g2-seed20000002.txt.gz
+final,1,2,20000002,win,52,4,Enhanced Evolution [C20] [2020],0.0,4.0,47,0,51.0,final-1-g2-seed20000002.txt.gz
+final,1,3,20000003,win,53,1,Draconic Destruction [SCD] [2022],2.0,2.0,53,0,21.6,final-1-g3-seed20000003.txt.gz
+final,1,3,20000003,win,53,2,Scions & Spellcraft [FIC] [2025],0.0,4.0,36,0,21.6,final-1-g3-seed20000003.txt.gz
+final,1,3,20000003,win,53,3,Enhanced Evolution [C20] [2020],1.0,3.0,52,0,21.6,final-1-g3-seed20000003.txt.gz
+final,1,3,20000003,win,53,4,First Flight [SCD] [2022],3.0,1.0,,1,21.6,final-1-g3-seed20000003.txt.gz
+final,1,4,20000004,win,31,1,Scions & Spellcraft [FIC] [2025],0.0,4.0,24,0,11.3,final-1-g4-seed20000004.txt.gz
+final,1,4,20000004,win,31,2,Enhanced Evolution [C20] [2020],3.0,1.0,,1,11.3,final-1-g4-seed20000004.txt.gz
+final,1,4,20000004,win,31,3,First Flight [SCD] [2022],2.0,2.0,31,0,11.3,final-1-g4-seed20000004.txt.gz
+final,1,4,20000004,win,31,4,Draconic Destruction [SCD] [2022],1.0,3.0,26,0,11.3,final-1-g4-seed20000004.txt.gz

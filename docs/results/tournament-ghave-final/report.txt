@@ -1,0 +1,108 @@
+COMMANDER TOURNAMENT  tournament-ghave-final  (done)
+16 decks, 220 games played (1 board limit, 4 timeout, 215 win), 1h 13m of computer time
+
+CHAMPION: First Flight [SCD] [2022]  (grand final decided by points)
+
+QUALIFICATION  200 pods (balanced sample of 1820 combinations), each deck in 50 pods
+Rank Deck                                         Points Games  AvgPl   Win%   1st%   2nd%   3rd%   4th%  Result
+   1 Enhanced Evolution [C20] [2020]               102.0    50   1.96   40.0   40.0   30.0   24.0    6.0  finalist (#3)
+   2 First Flight [SCD] [2022]                      98.0    50   2.04   42.0   44.0   22.0   20.0   14.0  CHAMPION
+   3 Draconic Rage [AFC] [2021]                     96.0    50   2.08   38.0   38.0   32.0   14.0   16.0  out in semifinal
+   4 Scions & Spellcraft [FIC] [2025]               90.0    50   2.20   42.0   42.0   16.0   22.0   20.0  finalist (#4)
+   5 Blight Curse [ECC] [2026]                      80.0    50   2.40   30.0   30.0   22.0   26.0   22.0  out in semifinal
+   6 Draconic Destruction [SCD] [2022]              80.0    50   2.40   30.0   30.0   20.0   30.0   20.0  finalist (#2)
+   7 Quantum Quandrix [C21] [2021]                  80.0    50   2.40   20.0   22.0   38.0   18.0   22.0  out in semifinal
+   8 Fae Dominion [WOC] [2023]                      76.0    50   2.48   22.0   22.0   24.0   38.0   16.0  out in semifinal
+   9 Abzan Armor [TDC] [2025]                       74.0    50   2.52   20.0   20.0   32.0   24.0   24.0  out in semifinal
+  10 Cabaretti Cacophony [NCC] [2022]               72.5    50   2.55   20.0   20.0   36.0   13.0   31.0  out in semifinal
+  11 Spirit Squadron [VOC] [2021]                   72.0    50   2.56   24.0   24.0   24.0   24.0   28.0  out in semifinal
+  12 Counter Intelligence [EOC] [2025]              62.5    50   2.75   12.0   14.0   21.0   41.0   24.0  out in semifinal
+  13 Mishra's Burnished Banner [BRC] [2022]         61.5    50   2.77   14.0   14.0   25.0   31.0   30.0  out in semifinal
+  14 ghave-saprolings                               60.0    50   2.80   20.0   20.0   18.0   24.0   38.0  out in semifinal
+  15 Grand Larceny [OTC] [2024]                     51.5    50   2.97    6.0    8.0   28.0   23.0   41.0  out in semifinal
+  16 Landing Party [TRC] [2026]                     44.0    50   3.12   12.0   12.0   12.0   28.0   48.0  out in semifinal
+
+SEMIFINAL A  winner: Enhanced Evolution [C20] [2020] (points)
+  seed  1  Enhanced Evolution [C20] [2020]               11.0 pts  3 win(s)  avg place 1.25
+  seed  8  Fae Dominion [WOC] [2023]                      5.0 pts  0 win(s)  avg place 2.75
+  seed  9  Abzan Armor [TDC] [2025]                       8.0 pts  1 win(s)  avg place 2.00
+  seed 16  Landing Party [TRC] [2026]                     0.0 pts  0 win(s)  avg place 4.00
+    game 1  seed 10000001  win: Enhanced Evolution [C20] [2020] won on game turn 48  | #1 Enhanced Evolution [C20…; #2 Fae Dominion [WOC] [202…; #3 Abzan Armor [TDC] [2025]; #4 Landing Party [TRC] [20…
+    game 2  seed 10000002  win: Enhanced Evolution [C20] [2020] won on game turn 49  | #1 Enhanced Evolution [C20…; #2 Abzan Armor [TDC] [2025]; #3 Fae Dominion [WOC] [202…; #4 Landing Party [TRC] [20…
+    game 3  seed 10000003  win: Abzan Armor [TDC] [2025] won on game turn 49  | #1 Abzan Armor [TDC] [2025]; #2 Enhanced Evolution [C20…; #3 Fae Dominion [WOC] [202…; #4 Landing Party [TRC] [20…
+    game 4  seed 10000004  win: Enhanced Evolution [C20] [2020] won on game turn 43  | #1 Enhanced Evolution [C20…; #2 Abzan Armor [TDC] [2025]; #3 Fae Dominion [WOC] [202…; #4 Landing Party [TRC] [20…
+
+SEMIFINAL B  winner: First Flight [SCD] [2022] (points)
+  seed  2  First Flight [SCD] [2022]                      7.0 pts  1 win(s)  avg place 2.25
+  seed  7  Quantum Quandrix [C21] [2021]                  6.0 pts  1 win(s)  avg place 2.50
+  seed 10  Cabaretti Cacophony [NCC] [2022]               6.0 pts  0 win(s)  avg place 2.50
+  seed 15  Grand Larceny [OTC] [2024]                     5.0 pts  1 win(s)  avg place 2.75
+    game 1  seed 10001001  win: Grand Larceny [OTC] [2024] won on game turn 45  | #1 Grand Larceny [OTC] [20…; #2 Cabaretti Cacophony [NC…; #3 Quantum Quandrix [C21] …; #4 First Flight [SCD] [202…
+    game 2  seed 10001002  win: Quantum Quandrix [C21] [2021] won on game turn 37  | #1 Quantum Quandrix [C21] …; #2 First Flight [SCD] [202…; #3 Cabaretti Cacophony [NC…; #4 Grand Larceny [OTC] [20…
+    game 3  seed 10001003  win: First Flight [SCD] [2022] won on game turn 49  | #1 First Flight [SCD] [202…; #2 Quantum Quandrix [C21] …; #3 Grand Larceny [OTC] [20…; #4 Cabaretti Cacophony [NC…
+    game 4  seed 10001004  timeout on game turn 62  | #1 Cabaretti Cacophony [NC…; #2 First Flight [SCD] [202…; #3 Grand Larceny [OTC] [20…; #4 Quantum Quandrix [C21] …
+
+SEMIFINAL C  winner: Draconic Destruction [SCD] [2022] (points)
+  seed  3  Draconic Rage [AFC] [2021]                     5.0 pts  1 win(s)  avg place 2.75
+  seed  6  Draconic Destruction [SCD] [2022]              8.0 pts  1 win(s)  avg place 2.00
+  seed 11  Spirit Squadron [VOC] [2021]                   5.0 pts  0 win(s)  avg place 2.75
+  seed 14  ghave-saprolings                               6.0 pts  2 win(s)  avg place 2.50
+    game 1  seed 10002001  win: Draconic Rage [AFC] [2021] won on game turn 57  | #1 Draconic Rage [AFC] [20…; #2 Spirit Squadron [VOC] […; #3 Draconic Destruction [S…; #4 ghave-saprolings
+    game 2  seed 10002002  win: Draconic Destruction [SCD] [2022] won on game turn 45  | #1 Draconic Destruction [S…; #2 Spirit Squadron [VOC] […; #3 Draconic Rage [AFC] [20…; #4 ghave-saprolings
+    game 3  seed 10002003  win: ghave-saprolings won on game turn 44  | #1 ghave-saprolings; #2 Draconic Destruction [S…; #3 Spirit Squadron [VOC] […; #4 Draconic Rage [AFC] [20…
+    game 4  seed 10002004  win: ghave-saprolings won on game turn 34  | #1 ghave-saprolings; #2 Draconic Destruction [S…; #3 Draconic Rage [AFC] [20…; #4 Spirit Squadron [VOC] […
+
+SEMIFINAL D  winner: Scions & Spellcraft [FIC] [2025] (points)
+  seed  4  Scions & Spellcraft [FIC] [2025]               8.0 pts  2 win(s)  avg place 2.00
+  seed  5  Blight Curse [ECC] [2026]                      7.0 pts  0 win(s)  avg place 2.25
+  seed 12  Counter Intelligence [EOC] [2025]              4.0 pts  1 win(s)  avg place 3.00
+  seed 13  Mishra's Burnished Banner [BRC] [2022]         5.0 pts  1 win(s)  avg place 2.75
+    game 1  seed 10003001  win: Scions & Spellcraft [FIC] [2025] won on game turn 65  | #1 Scions & Spellcraft [FI…; #2 Blight Curse [ECC] [202…; #3 Counter Intelligence [E…; #4 Mishra's Burnished Bann…
+    game 2  seed 10003002  win: Counter Intelligence [EOC] [2025] won on game turn 47  | #1 Counter Intelligence [E…; #2 Blight Curse [ECC] [202…; #3 Mishra's Burnished Bann…; #4 Scions & Spellcraft [FI…
+    game 3  seed 10003003  win: Mishra's Burnished Banner [BRC] [2022] won on game turn 54  | #1 Mishra's Burnished Bann…; #2 Scions & Spellcraft [FI…; #3 Blight Curse [ECC] [202…; #4 Counter Intelligence [E…
+    game 4  seed 10003004  win: Scions & Spellcraft [FIC] [2025] won on game turn 48  | #1 Scions & Spellcraft [FI…; #2 Blight Curse [ECC] [202…; #3 Mishra's Burnished Bann…; #4 Counter Intelligence [E…
+
+GRAND FINAL  winner: First Flight [SCD] [2022] (points)
+  seed  1  Enhanced Evolution [C20] [2020]                6.0 pts  1 win(s)  avg place 2.50
+  seed  2  First Flight [SCD] [2022]                      8.0 pts  1 win(s)  avg place 2.00
+  seed  6  Draconic Destruction [SCD] [2022]              7.0 pts  1 win(s)  avg place 2.25
+  seed  4  Scions & Spellcraft [FIC] [2025]               3.0 pts  1 win(s)  avg place 3.25
+    game 1  seed 20000001  win: Draconic Destruction [SCD] [2022] won on game turn 43  | #1 Draconic Destruction [S…; #2 Enhanced Evolution [C20…; #3 First Flight [SCD] [202…; #4 Scions & Spellcraft [FI…
+    game 2  seed 20000002  win: Scions & Spellcraft [FIC] [2025] won on game turn 52  | #1 Scions & Spellcraft [FI…; #2 First Flight [SCD] [202…; #3 Draconic Destruction [S…; #4 Enhanced Evolution [C20…
+    game 3  seed 20000003  win: First Flight [SCD] [2022] won on game turn 53  | #1 First Flight [SCD] [202…; #2 Draconic Destruction [S…; #3 Enhanced Evolution [C20…; #4 Scions & Spellcraft [FI…
+    game 4  seed 20000004  win: Enhanced Evolution [C20] [2020] won on game turn 31  | #1 Enhanced Evolution [C20…; #2 First Flight [SCD] [202…; #3 Draconic Destruction [S…; #4 Scions & Spellcraft [FI…
+
+FINAL RANKING
+   1  First Flight [SCD] [2022]                    CHAMPION
+   2  Draconic Destruction [SCD] [2022]            finalist (#2)
+   3  Enhanced Evolution [C20] [2020]              finalist (#3)
+   4  Scions & Spellcraft [FIC] [2025]             finalist (#4)
+   5  Abzan Armor [TDC] [2025]                     out in semifinal
+   6  Blight Curse [ECC] [2026]                    out in semifinal
+   7  ghave-saprolings                             out in semifinal
+   8  Quantum Quandrix [C21] [2021]                out in semifinal
+   9  Cabaretti Cacophony [NCC] [2022]             out in semifinal
+  10  Draconic Rage [AFC] [2021]                   out in semifinal
+  11  Mishra's Burnished Banner [BRC] [2022]       out in semifinal
+  12  Grand Larceny [OTC] [2024]                   out in semifinal
+  13  Fae Dominion [WOC] [2023]                    out in semifinal
+  14  Spirit Squadron [VOC] [2021]                 out in semifinal
+  15  Counter Intelligence [EOC] [2025]            out in semifinal
+  16  Landing Party [TRC] [2026]                   out in semifinal
+  17+  ranked by qualification
+
+HOW IT WAS RUN
+ - Every seat is piloted by Forge's AI (Default profile); all decks are evaluated the same way. These are results between these decks under Forge's AI, not predictions of real-table play.
+ - Qualification: Balanced sample: C(16,4) = 1820 combinations is more than the limit of 200 pods, so 200 pods were drawn greedily (seeded, best of 16 draws): each pod takes the decks that have played least, then avoids repeating a combination already drawn, then prefers decks that have met the chosen decks least, so every deck plays exactly 50 pods. Seats are assigned so each deck's seat counts stay even (seat 1 takes the first turn); per-deck seat counts range 12–13. Pairs of decks met 8–11 times (mean 10.00).
+ - Scoring: 3/2/1/0 points for 1st/2nd/3rd/4th. 1st is the winner; then players still in the game, by life total; then eliminated players, last out first. Players who drop out at the same moment, or end with the same life, share the places they span (two tied for 2nd and 3rd get 1.5 points each).
+ - Ranking: qualification points, then average placement (lower is better), then win rate, then a seeded lottery.
+ - Semifinals: pods A (1, 8, 9, 16), B (2, 7, 10, 15), C (3, 6, 11, 14), D (4, 5, 12, 13). Each semifinal and the grand final play 4 game(s) with the seats rotated each game (every deck sits in every seat equally often); the pod winner has the most points, then most wins, then the best average placement, then the higher qualification seed.
+ - Game end: a game with no winner after 25 rounds (100 game turns) stops at the turn limit and is scored as above (survivors by life). So does a game whose battlefield passes 1000 permanents (runaway token loops would otherwise exhaust memory). A game over 600 s of computer time is stopped as a timeout and scored the same way; unlike the turn and board limits, where that happens depends on the machine. Games that crash are void (no points) and listed.
+ - Seeds: qualification pod i uses seed 1 + i; semifinal pod p game g uses 1 + 10,000,000 + 1000p + g; final game g uses 1 + 20,000,000 + g. The seed sets the shuffles and every random choice, so any game can be replayed exactly.
+ - Cards Forge marks as hard for its AI are played by its heuristic AI for every deck (patches/forge/0004).
+
+LIMITATIONS
+ - Not exhaustive: 200 of 1820 possible pods were played (11.0%), 200 of them distinct. Every deck played the same number of pods, but not every combination of opponents.
+ - One game per qualification pod: Commander games have high variance, so small differences in points are not meaningful. The per-deck placement distribution and win rate show how consistent a result is.
+ - 5 game(s) had no winner (turn limit, board limit or timeout) and were scored by life total.
+ - Precon lists are Forge's community transcriptions, used unmodified.
