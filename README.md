@@ -217,6 +217,7 @@ All file paths are relative to where you run the command. Results go to `runs/<i
 | Precon pods | `scripts/run.sh pods --deck decks/arcane-maelstrom-precon.txt --trials 100 --opponents 2` (`--config pod.json` for every `PodConfig` field: `threads`, `maxRounds`, `poolFilter`, `opponentProfile`…) |
 
 | Speed benchmark (replays fixed tournament games; times and exactness) | `scripts/run.sh speed --baseline runs/speed-before` (see [Runtime](#runtime)) |
+| Board-size scaling (times rules and AI operations on 10 to 1,000 permanents) | `scripts/run.sh scale --sizes 10,100,1000 --out runs/scale` (results: [docs/FORGE_EVALUATION.md](docs/FORGE_EVALUATION.md#scaling-with-board-size)) |
 
 Other goldfish options: `--seed`, `--opponents 2|3`, `--objectives damage,mana`, `--switch 1,5`, `--checkpoints 1,3,5,10,20`, `--verify 3`, `--remove-unsupported`, `--config file.json` (all fields of `GoldfishConfig`, including test fixtures).
 

@@ -197,6 +197,24 @@ Measured one change at a time against 0005 (same setup, one run each): the index
 
 Tried and changed before it went in: the first version of the gang-block cache also computed "can the attacker get first strike?" once per attacker. That changed two of the 22 games. Switching each cached value on separately (a debug build, one game) showed why: the question can ask whether an ability's cost could be paid, and Forge's cost check takes game ids. Asking it fewer times shifted the ids of everything created later, and with them the order of some choices. It is asked as often as before, and only values whose computation has no side effects are cached.
 
+## Scaling with board size
+
+`scripts/run.sh scale` builds boards of 10 to 1,000 permanents and times the rules engine's and the AI's common operations on each. Every board has the same 8 rules-relevant cards (two anthems, Ghostly Prison, Propaganda, Doubling Season, Soul Warden, a flyer, a deathtouch creature); the rest are Grizzly Bears and Forests split over four players, which interact with nothing. An operation whose time grows with the number of permanents is therefore doing work for cards that can't affect its answer. Measured on the 0006 build ([`docs/results/scale-0006`](results/scale-0006/scale.txt); part of the run shared the machine with a benchmark, so the times are approximate):
+
+| Operation | 108 permanents | 508 | 1,008 | Growth (time ~ N^k) |
+|---|---:|---:|---:|---:|
+| AI chooses attackers | 1.4 s | 506 s | not run | k = 3.8 |
+| AI predicts the blocks against 10 attackers | 0.11 s | 3.0 s | 20.6 s | k = 2.4 |
+| Recompute static abilities (layers) | 66 µs | 517 µs | 2.4 ms | k = 1.6 |
+| State-based actions | 111 µs | 919 µs | 2.5 ms | k = 1.4 |
+| Value of one creature | 13 µs | 120 µs | 310 µs | k = 1.5 |
+| Can one creature block another? | 7.6 µs | 39 µs | 96 µs | k = 1.1 |
+| Can one creature attack? | 0.1 µs | 0.1 µs | 0.2 µs | k = 0.1 |
+
+- **Choosing attackers is the extreme case.** For each creature it might attack with, strongest first, the AI predicts the opponents' whole next combat again with that creature tapped (`AiAttackController.notNeededAsBlockers`). That is N block predictions, each about N^2.4. Making this loop itself cheaper (for example, stopping early) would change the AI's decisions and is not done.
+- **Questions about one card should not depend on the board**, but valuing a creature and "can this creature block that one?" both grow with it, because each asks whether any card in play has a rule that changes the answer. These questions run inside every block prediction, so they multiply into the two AI lines above. Removing that growth is the exact way to make the big numbers smaller.
+- Recomputing layers and state-based actions over all cards is inherently at least linear; the growth above linear is the next thing to look at.
+
 ## Known limits of the reuse
 
 - **Speed.** Forge re-evaluates static abilities and state-based actions often. Games with large boards (many tokens) slow down sharply late in the game; profiling showed the time is inside Forge's rules engine. This is why a 100-trial run takes hours rather than minutes.
