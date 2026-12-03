@@ -1,0 +1,9 @@
+Microseconds per operation by permanents on the battlefield (8 rules-relevant cards, the rest plain creatures and lands)
+operation                                                    18         58        108        258        508       1008   growth k (time ~ N^k, N >= 100)
+rules: recompute static abilities (layers)                 28.2       53.1       87.8      164.6      722.0     2091.4   1.47
+rules: state-based actions                                 41.5       75.8      143.7      404.7     1623.9     2248.8   1.31
+rules: can this creature attack? (one creature)             0.3        0.1        0.1        0.2        0.2        0.1   0.04
+rules: can this creature block that one? (one pair)         2.6        4.3        4.5        5.9       14.6       24.0   0.80
+ai: value of one creature                                   4.6        2.7        3.4        2.4        2.5        2.5   -0.13
+ai: predict blocks against 10 attackers                  1490.2    15728.1    70030.2   304977.8  1218118.5 13784201.6   2.31
+ai: choose attackers                                     3720.6   115671.7  1015109.7 20507293.8 236214839.3          -   3.52

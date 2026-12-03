@@ -199,21 +199,21 @@ Tried and changed before it went in: the first version of the gang-block cache a
 
 ## Scaling with board size
 
-`scripts/run.sh scale` builds boards of 10 to 1,000 permanents and times the rules engine's and the AI's common operations on each. Every board has the same 8 rules-relevant cards (two anthems, Ghostly Prison, Propaganda, Doubling Season, Soul Warden, a flyer, a deathtouch creature); the rest are Grizzly Bears and Forests split over four players, which interact with nothing. An operation whose time grows with the number of permanents is therefore doing work for cards that can't affect its answer. Measured on the 0006 build ([`docs/results/scale-0006`](results/scale-0006/scale.txt); part of the run shared the machine with a benchmark, so the times are approximate):
+`scripts/run.sh scale` builds boards of 10 to 1,000 permanents and times the rules engine's and the AI's common operations on each. Every board has the same 8 rules-relevant cards (two anthems, Ghostly Prison, Propaganda, Doubling Season, Soul Warden, a flyer, a deathtouch creature); the rest are Grizzly Bears and Forests split over four players, which interact with nothing. An operation whose time grows with the number of permanents is therefore doing work for cards that can't affect its answer. Measured on the 0006 build ([`docs/results/scale-0006`](results/scale-0006/scale.txt); part of that run shared the machine with a benchmark, so its times are approximate) and on the 0007 build ([`docs/results/scale-0007`](results/scale-0007/scale.txt), run alone):
 
-| Operation | 108 permanents | 508 | 1,008 | Growth (time ~ N^k) |
-|---|---:|---:|---:|---:|
-| AI chooses attackers | 1.4 s | 506 s | not run | k = 3.8 |
-| AI predicts the blocks against 10 attackers | 0.11 s | 3.0 s | 20.6 s | k = 2.4 |
-| Recompute static abilities (layers) | 66 µs | 517 µs | 2.4 ms | k = 1.6 |
-| State-based actions | 111 µs | 919 µs | 2.5 ms | k = 1.4 |
-| Value of one creature | 13 µs | 120 µs | 310 µs | k = 1.5 |
-| Can one creature block another? | 7.6 µs | 39 µs | 96 µs | k = 1.1 |
-| Can one creature attack? | 0.1 µs | 0.1 µs | 0.2 µs | k = 0.1 |
+| Operation | 508 permanents: 0006 → 0007 | 1,008 permanents: 0006 → 0007 | Growth k (time ~ N^k): 0006 → 0007 |
+|---|---:|---:|---:|
+| AI chooses attackers | 506 s → 236 s | not run | 3.8 → 3.5 |
+| AI predicts the blocks against 10 attackers | 3.0 s → 1.2 s | 20.6 s → 13.8 s | 2.4 → 2.3 |
+| Recompute static abilities (layers) | 517 µs → 722 µs | 2.4 ms → 2.1 ms | 1.6 → 1.5 |
+| State-based actions | 919 µs → 1,624 µs | 2.5 ms → 2.2 ms | 1.4 → 1.3 |
+| Value of one creature | 120 µs → 2.5 µs | 310 µs → 2.5 µs | 1.5 → constant |
+| Can one creature block another? | 39 µs → 15 µs | 96 µs → 24 µs | 1.1 → 0.8 |
+| Can one creature attack? | 0.1 µs → 0.2 µs | 0.2 µs → 0.1 µs | constant |
 
-- **Choosing attackers is the extreme case.** For each creature it might attack with, strongest first, the AI predicts the opponents' whole next combat again with that creature tapped (`AiAttackController.notNeededAsBlockers`). That is N block predictions, each about N^2.4. Making this loop itself cheaper (for example, stopping early) would change the AI's decisions and is not done.
-- **Questions about one card should not depend on the board**, but valuing a creature and "can this creature block that one?" both grow with it, because each asks whether any card in play has a rule that changes the answer. These questions run inside every block prediction, so they multiply into the two AI lines above. Removing that growth is the exact way to make the big numbers smaller.
-- Recomputing layers and state-based actions over all cards is inherently at least linear; the growth above linear is the next thing to look at.
+- **Choosing attackers is the extreme case.** For each creature it might attack with, strongest first, the AI predicts the opponents' whole next combat again with that creature tapped (`AiAttackController.notNeededAsBlockers`). That is N block predictions, each about N^2.3. Making this loop itself cheaper (for example, stopping early) would change the AI's decisions and is not done.
+- **Questions about one card should not depend on the board.** On 0006, valuing a creature and "can this creature block that one?" both grew with it, because each asked whether any card in play has a rule that changes the answer. Patch 0007 made valuing a creature constant (2.5 µs on any board). The blocking check still grows a little, because it still asks for every card whether a static ability forbids the block. These questions run inside every block prediction, so the two AI lines fell with them, without any change to what the AI decides.
+- Patch 0007 does not touch layers or state-based actions. Their times moved in both directions between the two runs, which is the run-to-run spread of single-board timings. Recomputing them over all cards is inherently at least linear; the growth above linear is the next thing to look at.
 
 ## Fourth round: rules no card has (patch 0007)
 
