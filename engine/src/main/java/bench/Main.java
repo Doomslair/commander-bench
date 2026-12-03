@@ -127,12 +127,12 @@ public final class Main {
                 break;
             }
             case "scale": {
-                // board-size scaling: --sizes 10,50,100,250,500,1000 --seconds 1 [--config tournament config] [--out DIR]
+                // board-size scaling: --sizes 10,50,100,250,500,1000 --seconds 1 [--ops TEXT,... (operations whose name contains one)] [--config tournament config] [--out DIR]
                 ForgeRuntime.init();
                 TournamentConfig cfg = Json.read(path(opt.getOrDefault("config", "docs/results/tournament-ghave-v2/config.json")),
                         TournamentConfig.class);
                 int[] sizes = Arrays.stream(opt.getOrDefault("sizes", "10,50,100,250,500,1000").split(",")).mapToInt(Integer::parseInt).toArray();
-                List<ScaleBench.Row> rows = ScaleBench.run(cfg, sizes, Double.parseDouble(opt.getOrDefault("seconds", "1")));
+                List<ScaleBench.Row> rows = ScaleBench.run(cfg, sizes, Double.parseDouble(opt.getOrDefault("seconds", "1")), opt.get("ops"));
                 String rep = ScaleBench.report(rows);
                 System.out.print(rep);
                 if (opt.containsKey("out")) {
@@ -288,6 +288,6 @@ public final class Main {
                 + "  speed    [--suite bench/speed-suite.json] [--threads 4] [--only LABEL,...] [--baseline RUN_DIR] [--out DIR]\n"
                 + "                                                           replay fixed games; time them and check they play the same\n"
                 + "  speed-compare --a BASELINE_RUN --b RUN                   compare two speed runs (times, identical game logs)\n"
-                + "  scale    [--sizes 10,50,...,1000] [--seconds 1] [--out DIR]  time rules and AI operations by board size");
+                + "  scale    [--sizes 10,50,...,1000] [--seconds 1] [--ops TEXT,...] [--out DIR]  time rules and AI operations by board size");
     }
 }

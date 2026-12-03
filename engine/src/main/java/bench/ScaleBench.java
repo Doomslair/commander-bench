@@ -54,7 +54,7 @@ public final class ScaleBench {
         void run();
     }
 
-    public static List<Row> run(TournamentConfig cfg, int[] sizes, double secondsPerOp) throws Exception {
+    public static List<Row> run(TournamentConfig cfg, int[] sizes, double secondsPerOp, String only) throws Exception {
         List<TournamentRunner.Entrant> ents = TournamentRunner.loadEntrants(cfg);
         List<Row> rows = Collections.synchronizedList(new ArrayList<>());
         Throwable[] failure = new Throwable[1];
@@ -64,7 +64,7 @@ public final class ScaleBench {
             try {
                 Set<String> tooSlow = new HashSet<>();
                 for (int n : sizes) {
-                    rows.addAll(measure(ents, n, secondsPerOp, tooSlow));
+                    rows.addAll(measure(ents, n, secondsPerOp, tooSlow, only));
                 }
             } catch (Throwable e) {
                 failure[0] = e;
@@ -80,7 +80,7 @@ public final class ScaleBench {
         return rows;
     }
 
-    static List<Row> measure(List<TournamentRunner.Entrant> ents, int n, double secondsPerOp, Set<String> tooSlow) {
+    static List<Row> measure(List<TournamentRunner.Entrant> ents, int n, double secondsPerOp, Set<String> tooSlow, String only) {
         MyRandom.setRandom(new Random(1));
         GoldfishConfig gc = new GoldfishConfig();
         TrialContext ctx = new TrialContext(gc, null, Integer.MAX_VALUE, 1, null, false, PodConfig.defaultPilot());
@@ -137,6 +137,9 @@ public final class ScaleBench {
 
         List<Row> out = new ArrayList<>();
         for (Map.Entry<String, Op> e : ops.entrySet()) {
+            if (only != null && Arrays.stream(only.split(",")).noneMatch(o -> e.getKey().contains(o))) {
+                continue;
+            }
             if (tooSlow.contains(e.getKey())) {
                 System.out.printf(Locale.ROOT, "%5d permanents  %-52s skipped: over %.0f s per run on a smaller board%n", perms, e.getKey(), MAX_SECONDS_PER_RUN);
                 continue;
