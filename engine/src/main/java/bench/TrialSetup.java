@@ -41,6 +41,11 @@ public final class TrialSetup {
                 passive.add(p);
             }
         }
+        if (pilot == null && ctx.allAiBinder != null) {
+            ctx.allAiBinder.accept(game);
+            ctx.startingPlayer = game.getPlayers().get(Math.max(0, ctx.startingSeat) % game.getPlayers().size());
+            return ctx.startingPlayer;
+        }
         if (pilot == null) {
             throw new IllegalStateException("no pilot seated");
         }

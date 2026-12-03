@@ -211,6 +211,63 @@ class EngineTest {
         }
     }
 
+    @Test
+    void tournamentScheduleIsExhaustiveWhenItFitsAndBalancedWhenSampled() {
+        TournamentRunner.Design d = new TournamentRunner.Design();
+        List<int[]> all = TournamentRunner.schedule(16, 1820, 1, d);
+        assertTrue(d.exhaustive);
+        assertEquals(1820, all.size());
+        assertEquals(1820, d.distinctPods, "every combination exactly once");
+        assertEquals(455, d.podsPerDeckMin);
+        assertEquals(455, d.podsPerDeckMax);
+        assertEquals(91, d.pairMeetingsMin);
+        assertEquals(91, d.pairMeetingsMax);
+        assertTrue(d.seatGamesMax - d.seatGamesMin <= 1, "seats balanced per deck");
+        TournamentRunner.Design s = new TournamentRunner.Design();
+        List<int[]> sample = TournamentRunner.schedule(40, 500, 7, s);
+        assertFalse(s.exhaustive);
+        assertEquals(500, sample.size());
+        assertEquals(500, s.distinctPods, "no repeated pod while unplayed combinations remain");
+        assertEquals(50, s.podsPerDeckMin);
+        assertEquals(50, s.podsPerDeckMax);
+        assertTrue(s.pairMeetingsMax - s.pairMeetingsMin <= 3);
+        assertTrue(s.seatGamesMax - s.seatGamesMin <= 2);
+        // same seed, same schedule
+        List<int[]> again = TournamentRunner.schedule(40, 500, 7, new TournamentRunner.Design());
+        for (int i = 0; i < sample.size(); i++) {
+            assertEquals(java.util.Arrays.toString(sample.get(i)), java.util.Arrays.toString(again.get(i)));
+        }
+    }
+
+    @Test
+    void tournamentSeedsSemifinalsAndReplaysIdenticallyWithMoreThreads(@TempDir Path tmp) throws Exception {
+        TournamentConfig cfg = new TournamentConfig();
+        for (java.io.File f : PodRunner.pool(null).subList(0, 16)) {
+            cfg.entrants.add(TournamentConfig.Entry.precon(f.getName().replace(".dck", "")));
+        }
+        cfg.maxQualificationPods = 4;
+        cfg.playoffGames = 1;
+        cfg.maxRounds = 2;
+        cfg.baseSeed = 3;
+        cfg.threads = 1;
+        TournamentRunner.TournamentResult a = TournamentRunner.run(cfg, tmp.resolve("a"), new TournamentRunner.TournamentResult(), null, r -> { });
+        cfg.threads = 4;
+        TournamentRunner.TournamentResult b = TournamentRunner.run(cfg, tmp.resolve("b"), new TournamentRunner.TournamentResult(), null, r -> { });
+        assertEquals("done", a.status);
+        assertEquals(4 + 4 + 1, a.totalGames);
+        int[][] seeds = {{1, 8, 9, 16}, {2, 7, 10, 15}, {3, 6, 11, 14}, {4, 5, 12, 13}};
+        for (int p = 0; p < 4; p++) {
+            for (int k = 0; k < 4; k++) {
+                assertEquals(a.standings.get(seeds[p][k] - 1).id, a.semifinals.get(p).entrants.get(k));
+            }
+            assertEquals(a.semifinals.get(p).winner, a.grandFinal.entrants.get(p));
+        }
+        assertEquals(TournamentReport.standingsCsv(a), TournamentReport.standingsCsv(b));
+        assertEquals(TournamentReport.gamesCsv(a).replaceAll(",[0-9.]+,([^,]*)\\n", ",$1\n"),
+                TournamentReport.gamesCsv(b).replaceAll(",[0-9.]+,([^,]*)\\n", ",$1\n"), "same games apart from timings");
+        assertEquals(a.champion, b.champion);
+    }
+
     private static String gunzip(Path p) throws Exception {
         try (GZIPInputStream in = new GZIPInputStream(Files.newInputStream(p))) {
             return new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);

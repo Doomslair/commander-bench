@@ -1,0 +1,475 @@
+package bench.ui;
+
+import java.awt.*;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.io.File;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.*;
+import java.util.List;
+
+import javax.swing.*;
+
+import bench.*;
+import bench.TournamentRunner.GameRecord;
+import bench.TournamentRunner.Playoff;
+import bench.TournamentRunner.Standing;
+import bench.TournamentRunner.TournamentResult;
+import forge.ai.AiProfileUtil;
+
+/**
+ * "Tournament": four-player Commander pods between precons and your own decks, every seat piloted by Forge's AI.
+ * Qualification round robin (or a balanced sample), top 16 into semifinal pods A-D, pod winners into a grand final.
+ */
+final class TournamentTab extends JPanel {
+    private final DefaultListModel<TournamentConfig.Entry> entrants = new DefaultListModel<>();
+    private final JList<TournamentConfig.Entry> entrantList = new JList<>(entrants);
+    private final JLabel entrantInfo = new JLabel(" ");
+    private final JSpinner maxPods = new JSpinner(new SpinnerNumberModel(1820, 4, 1_000_000, 10));
+    private final JSpinner playoffGames = new JSpinner(new SpinnerNumberModel(4, 1, 100, 1));
+    private final JSpinner seed = new JSpinner(new SpinnerNumberModel(1, 1, Integer.MAX_VALUE, 1));
+    private final JComboBox<String> profile = new JComboBox<>();
+    private final JSpinner threads = new JSpinner(new SpinnerNumberModel(Ui.defaultThreads(), 1, 16, 1));
+    private final JSpinner rounds = new JSpinner(new SpinnerNumberModel(25, 5, 200, 1));
+    private final JSpinner minutes = new JSpinner(new SpinnerNumberModel(10, 1, 120, 1));
+    private final JCheckBox flaggedCards = new JCheckBox("AI plays cards Forge marks as hard for it", true);
+    private final JCheckBox aiSearch = new JCheckBox("Forge's full AI search (stronger, slower, NOT reproducible)", false);
+    private final JButton run = new JButton("Run tournament");
+    private final JButton resume = new JButton("Resume…");
+    private final JButton stop = new JButton("Stop");
+    private final JButton openFolder = new JButton("Open results folder");
+    private final JProgressBar progress = new JProgressBar();
+    private final JLabel progressText = new JLabel(" ");
+    private final JLabel headline = new JLabel("<html>Add at least 16 decks, then <b>Run tournament</b>.</html>");
+    private final Ui.Rows standingRows = new Ui.Rows("Rank", "Deck", "Points", "Games", "Avg place", "Win %", "1st %", "2nd %", "3rd %", "4th %", "Result");
+    private final Ui.Rows gameRows = new Ui.Rows("Stage", "Pod", "Game", "Seed", "Seats (seat 1 first)", "End", "Winner", "Game turns", "Placements", "Seconds");
+    private final JTextArea playoffs = Ui.textArea(false);
+    private final JTextArea report = Ui.textArea(false);
+
+    private volatile Cancel cancel;
+    private Path runDir;
+    private List<GameRecord> shownGames = List.of();
+
+    TournamentTab() {
+        super(new BorderLayout());
+        for (String p : AiProfileUtil.getProfilesArray()) {
+            profile.addItem(p);
+        }
+        profile.setSelectedItem("Default");
+        entrantList.setCellRenderer(new DefaultListCellRenderer() {
+            @Override
+            public Component getListCellRendererComponent(JList<?> l, Object v, int i, boolean sel, boolean focus) {
+                TournamentConfig.Entry e = (TournamentConfig.Entry) v;
+                return super.getListCellRendererComponent(l, (i + 1) + ". " + e.name + ("list".equals(e.kind) ? "   (your list)" : ""), i, sel, focus);
+            }
+        });
+        JButton addPrecons = new JButton("Add precons…");
+        addPrecons.addActionListener(e -> addPrecons());
+        JButton addDeck = new JButton("Add a deck…");
+        addDeck.addActionListener(e -> addDeck());
+        JButton remove = new JButton("Remove");
+        remove.addActionListener(e -> {
+            for (TournamentConfig.Entry x : entrantList.getSelectedValuesList()) {
+                entrants.removeElement(x);
+            }
+            updateInfo();
+        });
+        JButton clear = new JButton("Clear");
+        clear.addActionListener(e -> {
+            entrants.clear();
+            updateInfo();
+        });
+        JPanel left = new JPanel(new BorderLayout(4, 4));
+        left.setBorder(BorderFactory.createTitledBorder("Decks"));
+        JPanel lbtn = new JPanel(new GridLayout(0, 1));
+        lbtn.add(Ui.row(addPrecons, addDeck));
+        lbtn.add(Ui.row(remove, clear));
+        left.add(lbtn, BorderLayout.NORTH);
+        left.add(new JScrollPane(entrantList), BorderLayout.CENTER);
+        entrantInfo.setVerticalAlignment(SwingConstants.TOP);
+        left.add(entrantInfo, BorderLayout.SOUTH);
+
+        Ui.Form form = new Ui.Form();
+        form.field("Most qualification pods", maxPods)
+                .field("Games per playoff pod", playoffGames)
+                .field("Seed", seed)
+                .field("AI for every deck", profile)
+                .field("Games at once", threads)
+                .field("Turn limit (rounds)", rounds)
+                .field("Safety limit (minutes per game)", minutes)
+                .field("AI", flaggedCards)
+                .field("", aiSearch);
+        maxPods.setToolTipText("<html>If every combination of 4 decks fits under this number the qualification is exhaustive (16 decks = 1820 pods).<br>"
+                + "Otherwise this many pods are drawn so every deck plays equally often and meets the others as evenly as possible.</html>");
+        playoffGames.setToolTipText("Games in each semifinal pod and in the final; seats rotate each game, so 4 = every deck sits in every seat once.");
+        form.setBorder(BorderFactory.createTitledBorder("Tournament"));
+        javax.swing.event.ChangeListener upd = e -> updateInfo();
+        maxPods.addChangeListener(upd);
+        playoffGames.addChangeListener(upd);
+        threads.addChangeListener(upd);
+        stop.setEnabled(false);
+        openFolder.setEnabled(false);
+        run.addActionListener(e -> start(null));
+        resume.setToolTipText("Continue a stopped tournament from its results folder; finished games are kept");
+        resume.addActionListener(e -> pickResume());
+        stop.addActionListener(e -> {
+            if (cancel != null) {
+                cancel.request();
+                progressText.setText("Stopping: finishing up the games in progress…");
+            }
+        });
+        openFolder.addActionListener(e -> Ui.openFolder(this, runDir));
+        progress.setStringPainted(true);
+        JPanel controls = new JPanel(new BorderLayout());
+        controls.add(Ui.row(run, resume, stop, openFolder), BorderLayout.WEST);
+        controls.add(progress, BorderLayout.CENTER);
+        controls.add(progressText, BorderLayout.SOUTH);
+
+        JPanel right = new JPanel(new BorderLayout(4, 4));
+        JPanel north = new JPanel(new BorderLayout());
+        north.add(form, BorderLayout.NORTH);
+        north.add(controls, BorderLayout.CENTER);
+        headline.setBorder(BorderFactory.createEmptyBorder(8, 6, 8, 6));
+        north.add(headline, BorderLayout.SOUTH);
+        right.add(north, BorderLayout.NORTH);
+
+        JTabbedPane results = new JTabbedPane();
+        results.add("Standings", new JScrollPane(Ui.table(standingRows)));
+        results.add("Semifinals & final", new JScrollPane(playoffs));
+        JTable gt = Ui.table(gameRows);
+        gt.setToolTipText("Double-click a game to read its play log");
+        gt.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                if (e.getClickCount() == 2 && gt.getSelectedRow() >= 0) {
+                    openLog(gt.convertRowIndexToModel(gt.getSelectedRow()));
+                }
+            }
+        });
+        results.add("Games", new JScrollPane(gt));
+        results.add("Report", new JScrollPane(report));
+        right.add(results, BorderLayout.CENTER);
+
+        JSplitPane split = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, left, right);
+        split.setResizeWeight(0.3);
+        add(split, BorderLayout.CENTER);
+        updateInfo();
+    }
+
+    private void updateInfo() {
+        int n = entrants.size();
+        if (n < 16) {
+            entrantInfo.setText("<html>" + n + " deck(s). A tournament needs at least 16.</html>");
+            return;
+        }
+        long combos = (long) n * (n - 1) * (n - 2) * (n - 3) / 24;
+        int max = (Integer) maxPods.getValue();
+        long pods;
+        String how;
+        if (combos <= max) {
+            pods = combos;
+            how = "every combination";
+        } else {
+            long p = max;
+            while (p > 0 && (4 * p) % n != 0) {
+                p--;
+            }
+            pods = p;
+            how = "a balanced sample of the " + String.format("%,d", combos) + " combinations";
+        }
+        long games = pods + 5L * (Integer) playoffGames.getValue();
+        int t = (Integer) threads.getValue();
+        entrantInfo.setText("<html>" + n + " decks. Qualification: <b>" + String.format("%,d", pods) + " pods</b> (" + how + "), "
+                + (n == 0 ? 0 : 4 * pods / n) + " per deck.<br>Total about <b>" + String.format("%,d", games) + " games</b>. "
+                + "Four-player games took roughly 20–40 s each per thread on a 4-core test machine, so expect very roughly "
+                + Ui.duration(games * 30_000L / t) + " with " + t + " at once.</html>");
+    }
+
+    private void addPrecons() {
+        JTextField filter = new JTextField(20);
+        JSpinner count = new JSpinner(new SpinnerNumberModel(16, 1, 1000, 1));
+        JCheckBox random = new JCheckBox("Pick a seeded random selection of this many (otherwise all matches)", false);
+        JPanel p = new JPanel(new GridLayout(0, 1));
+        p.add(new JLabel("Title contains (comma-separated; empty = all " + PodRunner.pool(null).size() + " precons):"));
+        p.add(filter);
+        p.add(random);
+        p.add(Ui.row(new JLabel("How many"), count));
+        if (JOptionPane.showConfirmDialog(this, p, "Add official precons", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE) != JOptionPane.OK_OPTION) {
+            return;
+        }
+        List<String> terms = new ArrayList<>();
+        for (String s : filter.getText().split(",")) {
+            if (!s.isBlank()) {
+                terms.add(s.trim());
+            }
+        }
+        List<File> pool = new ArrayList<>(PodRunner.pool(terms));
+        Set<String> have = new HashSet<>();
+        for (int i = 0; i < entrants.size(); i++) {
+            have.add(entrants.get(i).name);
+        }
+        pool.removeIf(f -> have.contains(f.getName().replace(".dck", "")));
+        if (random.isSelected()) {
+            Collections.shuffle(pool, new Random(((Integer) seed.getValue()).longValue()));
+            pool = new ArrayList<>(pool.subList(0, Math.min((Integer) count.getValue(), pool.size())));
+            pool.sort(Comparator.comparing(File::getName));
+        }
+        for (File f : pool) {
+            entrants.addElement(TournamentConfig.Entry.precon(f.getName().replace(".dck", "")));
+        }
+        updateInfo();
+    }
+
+    private void addDeck() {
+        DeckPicker picker = new DeckPicker();
+        picker.setPreferredSize(new Dimension(560, 560));
+        if (JOptionPane.showConfirmDialog(this, picker, "Add a deck", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE) != JOptionPane.OK_OPTION) {
+            return;
+        }
+        DeckImport.Result d = picker.resolve();
+        if (d == null) {
+            return;
+        }
+        if (!d.unsupported.isEmpty() || d.commanders.isEmpty()) {
+            Ui.error(this, d.commanders.isEmpty() ? "No commander found. Put it under a '// Commander' line."
+                    : d.unsupported.size() + " card(s) are not in Forge, e.g. '" + d.unsupported.get(0).text() + "'. Fix the list first.");
+            return;
+        }
+        String name = d.name;
+        Set<String> have = new HashSet<>();
+        for (int i = 0; i < entrants.size(); i++) {
+            have.add(entrants.get(i).name);
+        }
+        for (int k = 2; have.contains(name); k++) {
+            name = d.name + " (" + k + ")";
+        }
+        entrants.addElement(TournamentConfig.Entry.list(name, picker.listText()));
+        updateInfo();
+    }
+
+    private void pickResume() {
+        JFileChooser fc = new JFileChooser(Ui.runsDir().toFile());
+        fc.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
+        fc.setDialogTitle("Pick a tournament results folder");
+        if (fc.showOpenDialog(this) != JFileChooser.APPROVE_OPTION) {
+            return;
+        }
+        Path f = fc.getSelectedFile().toPath().resolve("result.json");
+        try {
+            TournamentResult prev = Json.read(f, TournamentResult.class);
+            if (!"tournament".equals(prev.kind) || prev.config == null) {
+                Ui.error(this, "That folder does not hold a tournament.");
+                return;
+            }
+            start(prev);
+        } catch (Exception e) {
+            Ui.error(this, "Cannot read " + f + ": " + e.getMessage());
+        }
+    }
+
+    private void start(TournamentResult prev) {
+        TournamentConfig cfg;
+        if (prev != null) {
+            cfg = prev.config;
+            runDir = Ui.runsDir().resolve(prev.id);
+            if (!Files.isDirectory(runDir)) {
+                runDir = null;
+            }
+        } else {
+            cfg = new TournamentConfig();
+            for (int i = 0; i < entrants.size(); i++) {
+                cfg.entrants.add(entrants.get(i));
+            }
+            cfg.maxQualificationPods = (Integer) maxPods.getValue();
+            cfg.playoffGames = (Integer) playoffGames.getValue();
+            cfg.baseSeed = ((Integer) seed.getValue()).longValue();
+            cfg.aiProfile = (String) profile.getSelectedItem();
+            cfg.maxRounds = (Integer) rounds.getValue();
+            cfg.gameTimeoutSeconds = (Integer) minutes.getValue() * 60;
+            cfg.aiPlaysFlaggedCards = flaggedCards.isSelected();
+            cfg.aiSearch = aiSearch.isSelected();
+            runDir = null;
+        }
+        cfg.threads = (Integer) threads.getValue();
+        try {
+            cfg.validate();
+        } catch (IllegalArgumentException e) {
+            Ui.error(this, e.getMessage());
+            return;
+        }
+        cancel = new Cancel();
+        cfg.cancel = cancel;
+        try {
+            if (runDir == null) {
+                runDir = Ui.newRunDir("tournament");
+            }
+        } catch (Exception e) {
+            Ui.error(this, "Cannot create a results folder: " + e.getMessage());
+            return;
+        }
+        TournamentResult r = new TournamentResult();
+        r.id = runDir.getFileName().toString();
+        r.label = cfg.entrants.size() + "-deck tournament";
+        r.created = Instant.now().toString();
+        run.setEnabled(false);
+        resume.setEnabled(false);
+        stop.setEnabled(true);
+        openFolder.setEnabled(true);
+        progress.setValue(0);
+        progressText.setText(prev != null ? "Resuming…" : "Starting…");
+        headline.setText("<html>Running a <b>" + cfg.entrants.size() + "-deck</b> tournament…</html>");
+        long t0 = System.currentTimeMillis();
+        long[] lastSave = {0};
+        Path dir = runDir;
+        Thread t = new Thread(() -> {
+            String err = null;
+            try {
+                TournamentRunner.run(cfg, dir, r, prev, p -> {
+                    int n;
+                    int total;
+                    String cur;
+                    List<Standing> st;
+                    List<GameRecord> games;
+                    synchronized (p) {
+                        n = p.progress.done;
+                        total = p.progress.total;
+                        cur = p.progress.current;
+                        games = new ArrayList<>();
+                        for (GameRecord g : TournamentRunner.allGames(p)) {
+                            if (g.end != null && !g.end.equals("cancelled")) {
+                                games.add(g);
+                            }
+                        }
+                        st = p.semifinals.isEmpty() ? TournamentRunner.standings(p.entrants, p.qualification, cfg.baseSeed) : p.standings;
+                        if (System.currentTimeMillis() - lastSave[0] > 60_000) {
+                            lastSave[0] = System.currentTimeMillis();
+                            try {
+                                Json.write(dir.resolve("result.json"), p);
+                            } catch (Exception ignored) {
+                                // saved again at the end
+                            }
+                        }
+                    }
+                    long el = System.currentTimeMillis() - t0;
+                    String eta = n == 0 ? "" : " · about " + Ui.duration(el * Math.max(0, total - n) / Math.max(1, n)) + " left";
+                    SwingUtilities.invokeLater(() -> {
+                        progress.setMaximum(total);
+                        progress.setValue(n);
+                        progress.setString(n + " / " + total);
+                        progressText.setText("Last: " + cur + eta);
+                        showStandings(r, st);
+                        showGames(r, games);
+                    });
+                });
+                Json.write(dir.resolve("result.json"), r);
+                Files.writeString(dir.resolve("standings.csv"), TournamentReport.standingsCsv(r));
+                Files.writeString(dir.resolve("games.csv"), TournamentReport.gamesCsv(r));
+                Files.writeString(dir.resolve("report.txt"), TournamentReport.text(r));
+            } catch (Exception e) {
+                err = e.toString();
+            }
+            String error = err;
+            SwingUtilities.invokeLater(() -> finished(r, error));
+        }, "bench-tournament");
+        t.setDaemon(true);
+        t.start();
+    }
+
+    private void finished(TournamentResult r, String err) {
+        run.setEnabled(true);
+        resume.setEnabled(true);
+        stop.setEnabled(false);
+        if (err != null || "blocked".equals(r.status)) {
+            headline.setText("<html><font color='#c0392b'><b>Not run:</b> " + Ui.esc(err != null ? err : r.error) + "</font></html>");
+            progressText.setText(" ");
+            return;
+        }
+        progressText.setText(("cancelled".equals(r.status) ? "Stopped (use Resume… to continue). " : "Done. ") + r.totalGames + " games in "
+                + Ui.duration(r.elapsedMs) + ". Saved to " + runDir);
+        List<GameRecord> games = new ArrayList<>();
+        for (GameRecord g : TournamentRunner.allGames(r)) {
+            if (g.end != null && !g.end.equals("cancelled")) {
+                games.add(g);
+            }
+        }
+        showStandings(r, r.standings);
+        showGames(r, games);
+        StringBuilder pl = new StringBuilder();
+        String full = TournamentReport.text(r);
+        int i = full.indexOf("\nSEMIFINAL A");
+        int j = full.indexOf("\nHOW IT WAS RUN");
+        pl.append(i >= 0 && j > i ? full.substring(i + 1, j) : "The semifinals were not reached.");
+        playoffs.setText(pl.toString());
+        playoffs.setCaretPosition(0);
+        report.setText(full);
+        report.setCaretPosition(0);
+        if (r.champion != null) {
+            String champ = r.entrants.get(r.champion).name;
+            headline.setText("<html><span style='font-size:13pt'>Champion: <b>" + Ui.esc(champ) + "</b></span> — " + r.totalGames
+                    + " games. Results between these decks under Forge's AI, not a real-table prediction.</html>");
+        } else {
+            headline.setText("<html>Tournament stopped after " + r.totalGames + " games; the standings below are provisional.</html>");
+        }
+    }
+
+    private void showStandings(TournamentResult r, List<Standing> st) {
+        List<Object[]> rows = new ArrayList<>();
+        for (Standing s : st) {
+            rows.add(new Object[] {s.qualificationRank, s.name, String.format("%.1f", s.points), s.games, String.format("%.2f", s.avgPlacement),
+                    Ui.pct(s.winRate), Ui.pct(s.placements[0]), Ui.pct(s.placements[1]), Ui.pct(s.placements[2]), Ui.pct(s.placements[3]),
+                    resultText(s, r)});
+        }
+        standingRows.set(rows);
+    }
+
+    private static String resultText(Standing s, TournamentResult r) {
+        if (r.champion == null) {
+            return s.qualificationRank <= 16 && !r.semifinals.isEmpty() ? "semifinalist" : "";
+        }
+        switch (s.eliminatedIn) {
+            case "champion":
+                return "CHAMPION";
+            case "final":
+                return "finalist (#" + s.finalRank + ")";
+            case "semifinal":
+                return "semifinal";
+            default:
+                return "qualification";
+        }
+    }
+
+    private void showGames(TournamentResult r, List<GameRecord> games) {
+        shownGames = games;
+        Map<Integer, String> name = new HashMap<>();
+        r.entrants.forEach(e -> name.put(e.id, e.name));
+        List<Object[]> rows = new ArrayList<>();
+        for (GameRecord g : games) {
+            List<String> seats = new ArrayList<>();
+            for (int id : g.seats) {
+                seats.add(name.get(id));
+            }
+            StringBuilder pl = new StringBuilder();
+            if (g.placement != null) {
+                for (int i = 0; i < g.seats.size(); i++) {
+                    pl.append(i == 0 ? "" : " · ").append(TournamentReport.place(g.placement[i]));
+                }
+            }
+            rows.add(new Object[] {g.stage, g.stage.equals("semifinal") ? TournamentRunner.POD_NAMES[g.pod] : g.stage.equals("final") ? "" : g.pod + 1,
+                    g.game + 1, g.seed, String.join(" · ", seats), g.end, g.winner == null ? "" : name.get(g.winner), g.gameTurns, pl.toString(),
+                    Math.round(g.millis / 1000.0)});
+        }
+        gameRows.set(rows);
+    }
+
+    private void openLog(int row) {
+        if (row >= shownGames.size() || runDir == null) {
+            return;
+        }
+        GameRecord g = shownGames.get(row);
+        if (g.log != null) {
+            Ui.showLog(this, runDir.resolve("logs").resolve(g.log), "Game log, seed " + g.seed + " (" + g.end + ")");
+        }
+    }
+}

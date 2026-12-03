@@ -98,6 +98,11 @@ final class DeckPicker extends JPanel {
         return r;
     }
 
+    /** The decklist text as pasted or loaded. */
+    String listText() {
+        return text.getText();
+    }
+
     DeckImport.Result check() {
         return resolve();
     }

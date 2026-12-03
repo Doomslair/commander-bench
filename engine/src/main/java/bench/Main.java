@@ -110,6 +110,75 @@ public final class Main {
                 System.out.println(Json.PRETTY.toJson(r.summary));
                 break;
             }
+            case "tournament": {
+                // Decks: --precons all | <count> | comma-separated title filters; --lists dir-or-file(s) (comma-separated)
+                ForgeRuntime.init();
+                Path out = path(opt.getOrDefault("out", "runs/tournament-" + System.currentTimeMillis()));
+                TournamentRunner.TournamentResult resume = null;
+                TournamentConfig cfg;
+                if (opt.containsKey("resume")) {
+                    resume = Json.read(runFile(opt.get("resume")), TournamentRunner.TournamentResult.class);
+                    cfg = resume.config;
+                    if (!opt.containsKey("out")) out = runFile(opt.get("resume")).getParent();
+                } else {
+                    cfg = opt.containsKey("config") ? Json.read(path(opt.get("config")), TournamentConfig.class) : new TournamentConfig();
+                }
+                if (opt.containsKey("seed")) cfg.baseSeed = Long.parseLong(opt.get("seed"));
+                if (opt.containsKey("pods")) cfg.maxQualificationPods = Integer.parseInt(opt.get("pods"));
+                if (opt.containsKey("playoff-games")) cfg.playoffGames = Integer.parseInt(opt.get("playoff-games"));
+                if (opt.containsKey("threads")) cfg.threads = Integer.parseInt(opt.get("threads"));
+                if (opt.containsKey("rounds")) cfg.maxRounds = Integer.parseInt(opt.get("rounds"));
+                if (opt.containsKey("no-flagged")) cfg.aiPlaysFlaggedCards = false;
+                if (opt.containsKey("precons")) {
+                    String sel = opt.get("precons");
+                    List<java.io.File> pool = PodRunner.pool(null);
+                    if (sel.matches("\\d+")) {
+                        // a seeded draw of that many precons
+                        List<java.io.File> l = new ArrayList<>(pool);
+                        Collections.shuffle(l, new Random(cfg.baseSeed));
+                        pool = l.subList(0, Math.min(Integer.parseInt(sel), l.size()));
+                        pool.sort(Comparator.comparing(java.io.File::getName));
+                    } else if (!sel.equals("all")) {
+                        pool = PodRunner.pool(List.of(sel.split(",")));
+                    }
+                    for (java.io.File f : pool) cfg.entrants.add(TournamentConfig.Entry.precon(f.getName().replace(".dck", "")));
+                }
+                if (opt.containsKey("lists")) {
+                    for (String s : opt.get("lists").split(",")) {
+                        Path p = path(s);
+                        List<Path> files = new ArrayList<>();
+                        if (Files.isDirectory(p)) {
+                            try (var st = Files.list(p)) { st.filter(f -> f.toString().endsWith(".txt")).sorted().forEach(files::add); }
+                        } else {
+                            files.add(p);
+                        }
+                        for (Path f : files) cfg.entrants.add(TournamentConfig.Entry.list(deckName(f.toString()), Files.readString(f, StandardCharsets.UTF_8)));
+                    }
+                }
+                Files.createDirectories(out);
+                TournamentRunner.TournamentResult r = new TournamentRunner.TournamentResult();
+                r.id = out.getFileName().toString();
+                r.created = java.time.Instant.now().toString();
+                final Path dir = out;
+                final long[] lastSave = {0};
+                TournamentRunner.run(cfg, out, r, resume, p -> {
+                    synchronized (p) {
+                        System.err.printf("[%d/%d] %s%n", p.progress.done, p.progress.total, p.progress.current);
+                        if (System.currentTimeMillis() - lastSave[0] > 60_000) {
+                            lastSave[0] = System.currentTimeMillis();
+                            try { Json.write(dir.resolve("result.json"), p); } catch (java.io.IOException e) { System.err.println("save failed: " + e); }
+                        }
+                    }
+                });
+                Json.write(out.resolve("result.json"), r);
+                Files.writeString(out.resolve("standings.csv"), TournamentReport.standingsCsv(r));
+                Files.writeString(out.resolve("games.csv"), TournamentReport.gamesCsv(r));
+                String report = TournamentReport.text(r);
+                Files.writeString(out.resolve("report.txt"), report);
+                System.out.println(report);
+                System.out.println("Wrote " + out.toAbsolutePath());
+                break;
+            }
             default:
                 usage();
         }
@@ -168,6 +237,8 @@ public final class Main {
                 + "  goldfish --deck FILE [--trials 100] [--seed 1] [--opponents 3] [--switch 1,5] [--checkpoints 1,3,5,10,20]\n"
                 + "           [--objectives damage,mana,cards,interaction,board] [--threads N] [--align-to RUN_DIR] [--out DIR]\n"
                 + "  compare  --a RUN_DIR --b RUN_DIR [--out diff.csv]\n"
-                + "  pods     --deck FILE [--trials 100] [--opponents 2|3] [--config pod.json] [--out DIR]");
+                + "  pods     --deck FILE [--trials 100] [--opponents 2|3] [--config pod.json] [--out DIR]\n"
+                + "  tournament --precons all|N|filter,... [--lists DIR|FILE,...] [--pods 1820] [--playoff-games 4] [--seed 1]\n"
+                + "           [--threads N] [--rounds 25] [--config tournament.json] [--out DIR] [--resume RUN_DIR]");
     }
 }

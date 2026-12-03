@@ -1,0 +1,78 @@
+package bench;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** Settings of a tournament. Field names are the JSON format of result.json. */
+public class TournamentConfig {
+    /** Every recorded game seed is derived from this (see TournamentRunner seeds). */
+    public long baseSeed = 1;
+    /**
+     * Most qualification pods to play. When every 4-deck combination fits (C(n,4) <= this), the qualification is
+     * exhaustive; otherwise a balanced sample of this many pods is played (rounded down so every deck plays the same
+     * number of pods).
+     */
+    public int maxQualificationPods = 1820;
+    /** Games per semifinal pod and in the final: seats rotate each game, so 4 = every deck sits in every seat once. */
+    public int playoffGames = 4;
+    /** A game with no winner after this many rounds ends at the turn limit; survivors are ranked by life. */
+    public int maxRounds = 25;
+    /** Wall-clock safety net per game (load dependent; reported separately). */
+    public int gameTimeoutSeconds = 600;
+    public int threads = 1;
+    public boolean keepLogs = true;
+    /** See {@link GoldfishConfig#aiPlaysFlaggedCards}. */
+    public boolean aiPlaysFlaggedCards = true;
+    /** See {@link GoldfishConfig#aiSearch}. Not reproducible. */
+    public boolean aiSearch = false;
+    /** Forge AI profile for every deck. */
+    public String aiProfile = "Default";
+    /** The decks, in entry order. */
+    public List<Entry> entrants = new ArrayList<>();
+    /** Stop request from the caller (not saved). */
+    public transient Cancel cancel;
+
+    /** A deck in the tournament: an official precon (by title) or a decklist. */
+    public static class Entry {
+        public String name;
+        /** "precon" (title of a deck in Forge's res/quest/commanderprecons) or "list" (decklist text). */
+        public String kind;
+        public String precon;
+        public String list;
+
+        public static Entry precon(String title) {
+            Entry e = new Entry();
+            e.kind = "precon";
+            e.precon = title;
+            e.name = title;
+            return e;
+        }
+
+        public static Entry list(String name, String text) {
+            Entry e = new Entry();
+            e.kind = "list";
+            e.name = name;
+            e.list = text;
+            return e;
+        }
+    }
+
+    public void validate() {
+        if (entrants.size() < 16) {
+            throw new IllegalArgumentException("A tournament needs at least 16 decks (16 advance to the semifinals); got " + entrants.size() + ".");
+        }
+        if (maxQualificationPods < 1) {
+            throw new IllegalArgumentException("maxQualificationPods must be at least 1");
+        }
+        if (playoffGames < 1 || playoffGames > 100) {
+            throw new IllegalArgumentException("playoffGames must be 1..100");
+        }
+        threads = Math.max(1, Math.min(threads, 16));
+        java.util.Set<String> names = new java.util.HashSet<>();
+        for (Entry e : entrants) {
+            if (!names.add(e.name)) {
+                throw new IllegalArgumentException("Two decks are named \"" + e.name + "\"; names must be unique.");
+            }
+        }
+    }
+}

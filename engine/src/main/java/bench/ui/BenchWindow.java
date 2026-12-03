@@ -20,6 +20,7 @@ public final class BenchWindow extends JFrame {
         JTabbedPane tabs = new JTabbedPane();
         tabs.addTab("Test vs precons", new PreconTab());
         tabs.addTab("Goldfish", new GoldfishTab());
+        tabs.addTab("Tournament", new TournamentTab());
         add(tabs, BorderLayout.CENTER);
         setSize(1280, 860);
         setLocationRelativeTo(null);

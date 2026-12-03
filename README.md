@@ -80,7 +80,7 @@ This opens Forge's desktop game. Go to **Constructed**, set **Format: Commander*
 scripts/forge.sh
 ```
 
-On Forge's home screen, under **How to Play**, click **Commander Bench**. A window opens with two tabs. Closing the window doesn't stop a running test; click the button again to bring it back.
+On Forge's home screen, under **How to Play**, click **Commander Bench**. A window opens with three tabs: **Test vs precons**, **Goldfish** and **Tournament**. Closing the window doesn't stop a running test; click the button again to bring it back.
 
 **Test vs precons**
 1. **Your deck.** Paste a decklist into the box, or pick one of your saved Forge Commander decks from the list. **Check list** shows the commander, the card count, and every line Forge doesn't know (with its line number). A deck with unknown cards won't run. **Save to Forge decks** saves the list so you can also play it yourself.
@@ -112,6 +112,48 @@ A 4-player game takes 20–60 s of computer time here (decks that make many toke
 
 **Same results everywhere.** A seed replays the same game in the window and on the command line, alone or alongside other games. This is checked by the tests; it needed a fix to Forge (patch 0003 below).
 
+## Tournament
+
+The **Tournament** tab (and `scripts/run.sh tournament`) plays four-player pods between many decks, every seat piloted by Forge's AI, and crowns a champion.
+
+1. **Decks.** **Add precons…** adds official precons (all of them, the ones whose title matches a filter, or a seeded random selection of N). **Add a deck…** adds your own list (paste it or pick a saved Forge deck). You need at least 16 decks.
+2. **Qualification.** Every combination of four decks plays one game: 16 decks make 1,820 pods, so each deck plays 455 games and meets every other deck 91 times. If the combinations exceed **Most qualification pods** (default 1,820), a balanced sample is played instead. Every deck plays the same number of pods, a combination isn't repeated while unplayed ones remain, and pairs of decks meet as evenly as the greedy draw allows. Seats are assigned so each deck sits in each seat about equally often (seat 1 goes first).
+3. **Scoring.** 3 / 2 / 1 / 0 points for 1st / 2nd / 3rd / 4th. Placement order:
+   - The winner is 1st.
+   - Next come players still in the game (at the turn limit, or after an alternate win), ranked by life total.
+   - Then eliminated players, last out first.
+   - Players who go out at the same moment, or finish on the same life, share the places they span. For example, two players tied for 2nd/3rd get 1.5 points each.
+4. **Ranking.** Points, then average placement, then win rate, then a seeded lottery.
+5. **Semifinals.** The top 16 play in pods A (1, 8, 9, 16), B (2, 7, 10, 15), C (3, 6, 11, 14) and D (4, 5, 12, 13).
+   - Each pod plays **Games per playoff pod** games (default 4), with the seats rotating so every deck goes first once.
+   - The pod winner has the most points, then the most wins, then the best average placement, then the higher seed.
+6. **Grand final.** The four pod winners play under the same rules.
+
+Results:
+- **Standings:** points, games, average placement, win rate and the share of 1st/2nd/3rd/4th finishes per deck, plus how far each deck got.
+- **Semifinals & final:** each game with its placements.
+- **Games:** every game, with its seed and seats. Double-click a game to read its log.
+- **Report:** the full text report, how it was run, and its limitations.
+
+Everything is saved to `runs/tournament-<date>-<time>/`: `result.json`, `standings.csv`, `games.csv` (one row per seat per game), `report.txt` and `logs/`.
+
+**Stop** keeps the finished games. **Resume…** continues from that folder and replays nothing.
+
+Every game's seed is recorded:
+- Qualification pod *i*: base seed + *i*.
+- Semifinal pod *p*, game *g*: base + 10,000,000 + 1000*p* + *g*.
+- Final game *g*: base + 20,000,000 + *g*.
+
+Every game can be replayed exactly, and running more games at once doesn't change any result (checked by the tests).
+
+Time: a four-player game takes about 20–40 s of computer time, so the full 16-deck tournament (1,840 games) takes many hours. The tab shows the pod count and a rough time estimate before you start. Lower **Most qualification pods** for a quicker, sampled tournament; the report then says it was sampled.
+
+```bash
+scripts/run.sh tournament --precons 15 --lists decks/ghave-saprolings.txt --threads 4
+```
+
+`--precons all|N|filter,...`, `--lists` (files or a folder of `.txt` lists), `--pods`, `--playoff-games`, `--seed`, `--rounds`, `--threads`, `--config tournament.json`, `--resume RUN_DIR`.
+
 ## Benchmark from the command line
 
 ```bash
@@ -135,7 +177,7 @@ scripts/test.sh
 ```
 
 - **`proof`** (about 30 s) boots Forge headless, imports a decklist and reports an unsupported card, plays a seeded game against 3 passive opponents, and replays it to show the result is identical.
-- **`test.sh`** runs 15 JUnit tests, including real Forge games, all three import paths, and a check that games running side by side play exactly as they do alone.
+- **`test.sh`** runs 17 JUnit tests, including real Forge games, all three import paths, a check that games running side by side play exactly as they do alone, and a small tournament.
 
 See [docs/FORGE_EVALUATION.md](docs/FORGE_EVALUATION.md) for what was evaluated and what is reused from Forge.
 

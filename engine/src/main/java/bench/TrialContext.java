@@ -35,6 +35,8 @@ public final class TrialContext {
     int startingSeat = -1;
     boolean setupDone;
     boolean finishedNormally;
+    /** Tournament game: every seat is Forge's AI, no pilot; this is bound to the game at set-up. */
+    java.util.function.Consumer<Game> allAiBinder;
     /** Pod game stopped by the turn limit. */
     boolean turnLimitReached;
     int steeredPlays;
