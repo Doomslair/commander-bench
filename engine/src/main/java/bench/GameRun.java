@@ -141,6 +141,20 @@ public final class GameRun {
         }
         r.millis = System.currentTimeMillis() - t0;
         r.endedAtPilotTurn = ctx.pilotTurn();
+        if (ctx.pilot == null) {
+            // all-AI game (tournament): no pilot outcome to read, but cancels, timeouts and crashes still count
+            if (cancelled) {
+                r.end = "cancelled";
+            } else if (timedOut) {
+                r.end = "timeout after " + timeoutSeconds + "s";
+            } else if (failure[0] != null) {
+                r.end = "error: " + failure[0];
+            }
+        }
+        if (failure[0] != null) {
+            System.err.println("[bench] game seed " + ctx.seed + " failed inside Forge:");
+            failure[0].printStackTrace();
+        }
         if (!ctx.finishedNormally && ctx.pilot != null) {
             if (cancelled) {
                 r.end = "cancelled";
@@ -185,7 +199,8 @@ public final class GameRun {
                     continue;
                 }
                 r.log.add(e.type() == GameLogEntryType.INFORMATION ? e.message() : e.type().getCaption() + ": " + e.message());
-                if (ctx.turnLimitReached && e.message().startsWith("[bench] Turn limit reached")) {
+                if ((ctx.turnLimitReached && e.message().startsWith("[bench] Turn limit reached"))
+                        || (ctx.boardLimitReached && e.message().startsWith(BoardLimit.MARKER))) {
                     break; // what follows is Forge's tally of the forced ending, not play
                 }
                 if (!ctx.podMode && ctx.finishedNormally && e.message().startsWith(lastCheckpoint)) {

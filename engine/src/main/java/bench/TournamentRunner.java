@@ -671,6 +671,8 @@ public final class TournamentRunner {
         }
         if (ctx.turnLimitReached) {
             rec.end = "turn limit";
+        } else if (ctx.boardLimitReached) {
+            rec.end = "board limit";
         } else if (g.end.startsWith("timeout")) {
             rec.end = "timeout";
         } else if (g.end.startsWith("error") || game == null || game.getOutcome() == null) {
@@ -784,6 +786,9 @@ public final class TournamentRunner {
 
         @Subscribe
         public void onEvent(GameEvent ev) {
+            if (BoardLimit.check(ctx, game)) {
+                return;
+            }
             if (game == null || game.isGameOver()) {
                 return; // a forced end (turn limit, timeout) must not count as eliminations
             }
@@ -973,8 +978,9 @@ public final class TournamentRunner {
                 + cfg.playoffGames + " game(s) with the seats rotated each game" + (cfg.playoffGames % 4 == 0 ? " (every deck sits in every seat equally often)" : "")
                 + "; the pod winner has the most points, then most wins, then the best average placement, then the higher qualification seed.");
         r.method.add("Game end: a game with no winner after " + cfg.maxRounds + " rounds (" + cfg.maxRounds * 4 + " game turns) stops at the turn limit and is scored "
-                + "as above (survivors by life). A game over " + cfg.gameTimeoutSeconds + " s of computer time is stopped as a timeout and scored the same way; "
-                + "unlike the turn limit, where that happens depends on the machine. Games that crash are void (no points) and listed.");
+                + "as above (survivors by life). So does a game whose battlefield passes " + BoardLimit.MAX_PERMANENTS + " permanents (runaway "
+                + "token loops would otherwise exhaust memory). A game over " + cfg.gameTimeoutSeconds + " s of computer time is stopped as a timeout and scored the same way; "
+                + "unlike the turn and board limits, where that happens depends on the machine. Games that crash are void (no points) and listed.");
         r.method.add("Seeds: qualification pod i uses seed " + cfg.baseSeed + " + i; semifinal pod p game g uses " + cfg.baseSeed
                 + " + 10,000,000 + 1000p + g; final game g uses " + cfg.baseSeed + " + 20,000,000 + g. The seed sets the shuffles and "
                 + "every random choice, so any game can be replayed exactly.");
@@ -996,9 +1002,10 @@ public final class TournamentRunner {
         if (cfg.playoffGames < 4) {
             r.limitations.add("Playoff pods play " + cfg.playoffGames + " game(s), fewer than one per seat: seat order can decide a pod.");
         }
-        int unfinished = r.gamesByEnd.getOrDefault("turn limit", 0) + r.gamesByEnd.getOrDefault("timeout", 0);
+        int unfinished = r.gamesByEnd.getOrDefault("turn limit", 0) + r.gamesByEnd.getOrDefault("timeout", 0)
+                + r.gamesByEnd.getOrDefault("board limit", 0);
         if (unfinished > 0) {
-            r.limitations.add(unfinished + " game(s) had no winner (turn limit or timeout) and were scored by life total.");
+            r.limitations.add(unfinished + " game(s) had no winner (turn limit, board limit or timeout) and were scored by life total.");
         }
         int errors = r.gamesByEnd.getOrDefault("error", 0);
         if (errors > 0) {

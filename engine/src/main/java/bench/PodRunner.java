@@ -282,6 +282,9 @@ public final class PodRunner {
         if (ctx.turnLimitReached) {
             t.result = "turn limit";
             t.reason = "no winner after " + cfg.maxRounds + " rounds";
+        } else if (ctx.boardLimitReached) {
+            t.result = "turn limit";
+            t.reason = "board limit: over " + BoardLimit.MAX_PERMANENTS + " permanents on the battlefield";
         } else if (g.end.startsWith("cancelled")) {
             t.result = "cancelled";
             return;
@@ -444,6 +447,9 @@ public final class PodRunner {
 
         @Subscribe
         public void onEvent(GameEvent ev) {
+            if (BoardLimit.check(ctx, ctx.game)) {
+                return;
+            }
             if (!flagged.isEmpty() && ev instanceof forge.game.event.GameEventSpellAbilityCast c && c.sa() != null
                     && c.sa().getHostCard() != null && flagged.contains(c.sa().getHostCard().getName())
                     && c.si() != null && !c.si().isTrigger() && isPilot(c.si().getActivatingPlayer())) {

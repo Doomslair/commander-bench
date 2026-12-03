@@ -45,11 +45,21 @@ index a1a744e1..82532566 100644
                  if (card.getCounters(cost.counter) >= c) {
                      counterTable.put(null, card, cost.counter, c);
 diff --git a/forge-ai/src/main/java/forge/ai/ComputerUtilCost.java b/forge-ai/src/main/java/forge/ai/ComputerUtilCost.java
-index 863fb89d..b9f937dc 100644
+index 863fb89d..458a5027 100644
 --- a/forge-ai/src/main/java/forge/ai/ComputerUtilCost.java
 +++ b/forge-ai/src/main/java/forge/ai/ComputerUtilCost.java
-@@ -209,7 +209,12 @@ public class ComputerUtilCost {
+@@ -207,9 +207,22 @@ public class ComputerUtilCost {
+         for (final CostPart part : cost.getCostParts()) {
+             if (part instanceof CostRemoveCounter remCounter) {
                  final CounterType type = remCounter.counter;
++                if (type == null) {
++                    // "remove a counter" of any type: stock Forge threw a NullPointerException here (caught and
++                    // logged by the AI's parallel evaluation, so the play was silently dropped)
++                    if (part.payCostFromSource() && !source.hasCounters()) {
++                        return false;
++                    }
++                    continue;
++                }
                  if (!part.payCostFromSource()) {
                      if (type.is(CounterEnumType.P1P1)) {
 -                        return false;

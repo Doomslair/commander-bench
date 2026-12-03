@@ -39,6 +39,9 @@ public final class TrialContext {
     java.util.function.Consumer<Game> allAiBinder;
     /** Pod game stopped by the turn limit. */
     boolean turnLimitReached;
+    /** Game stopped because the battlefield exploded ({@link BoardLimit}). */
+    boolean boardLimitReached;
+    int boardChecks;
     int steeredPlays;
     List<String> openingHand = new ArrayList<>();
     String openingFingerprint = "";
