@@ -1,0 +1,212 @@
+package bench;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.security.MessageDigest;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.zip.GZIPInputStream;
+
+/**
+ * Speed benchmark: replays a fixed suite of recorded tournament games and reports how long they take. Each game's log is
+ * hashed, so comparing a run with a baseline run shows whether a change is exact (every log identical) or changes games.
+ * <p>
+ * Suite file (JSON): {@code {"config": "path/to/tournament config.json", "games": [{"label": "expensive", "stage":
+ * "qualification", "pod": 153, "game": 1, "seed": 154, "seats": [3, 7, 11, 15]}, ...]}}. Pods and seats are as in a
+ * tournament's result.json; the config supplies the decks and settings.
+ */
+public final class SpeedBench {
+    private SpeedBench() { }
+
+    public static final class Suite {
+        public String config;
+        public List<Game> games = new ArrayList<>();
+    }
+
+    public static final class Game {
+        public String label;
+        public String stage;
+        public int pod;
+        public int game;
+        public long seed;
+        public List<Integer> seats = new ArrayList<>();
+    }
+
+    public static final class GameResult {
+        public String key;
+        public String label;
+        public long seed;
+        public double seconds;
+        public String end;
+        public Integer winner;
+        public int gameTurns;
+        /** SHA-256 of the game log: equal hashes mean the same game, decision for decision. */
+        public String logSha256;
+    }
+
+    public static final class Result {
+        public String suite;
+        public int threads;
+        public String javaVersion;
+        public String javaOpts;
+        public double wallSeconds;
+        public List<GameResult> games = new ArrayList<>();
+    }
+
+    static String key(Game g) {
+        return g.stage + "/" + g.pod + "/" + g.game;
+    }
+
+    public static Result run(Path suiteFile, Path out, int threads, String only) throws Exception {
+        Suite suite = Json.read(suiteFile, Suite.class);
+        TournamentConfig cfg = Json.read(Main.path(suite.config), TournamentConfig.class);
+        cfg.keepLogs = true;
+        List<TournamentRunner.Entrant> ents = TournamentRunner.loadEntrants(cfg);
+        Path logs = out.resolve("logs");
+        Files.createDirectories(logs);
+        List<Game> todo = new ArrayList<>();
+        for (Game g : suite.games) {
+            if (only == null || Arrays.asList(only.split(",")).contains(g.label)) {
+                todo.add(g);
+            }
+        }
+        Result r = new Result();
+        r.suite = suiteFile.toString();
+        r.threads = threads;
+        r.javaVersion = System.getProperty("java.version") + " (" + System.getProperty("java.vm.name") + ")";
+        r.javaOpts = String.join(" ", java.lang.management.ManagementFactory.getRuntimeMXBean().getInputArguments());
+        GameResult[] res = new GameResult[todo.size()];
+        ExecutorService pool = Executors.newFixedThreadPool(threads);
+        long t0 = System.nanoTime();
+        List<Future<?>> fs = new ArrayList<>();
+        // games are taken from one queue in suite order (put the longest first), so a free thread always takes the next one
+        for (int i = 0; i < todo.size(); i++) {
+            final int idx = i;
+            fs.add(pool.submit(() -> {
+                Game g = todo.get(idx);
+                TournamentRunner.GameRecord rec = new TournamentRunner.GameRecord();
+                rec.stage = g.stage;
+                rec.pod = g.pod;
+                rec.game = g.game;
+                rec.seed = g.seed;
+                rec.seats = new ArrayList<>(g.seats);
+                TournamentRunner.play(rec, cfg, ents, logs);
+                GameResult gr = new GameResult();
+                gr.key = key(g);
+                gr.label = g.label;
+                gr.seed = g.seed;
+                gr.seconds = rec.millis / 1000.0;
+                gr.end = rec.end;
+                gr.winner = rec.winner;
+                gr.gameTurns = rec.gameTurns;
+                gr.logSha256 = rec.log == null ? null : sha256(logs.resolve(rec.log));
+                res[idx] = gr;
+                synchronized (SpeedBench.class) {
+                    System.out.printf(Locale.ROOT, "%-28s %-12s %8.1f s  %-12s turns %3d%n", gr.key, gr.label, gr.seconds, gr.end, gr.gameTurns);
+                }
+                return null;
+            }));
+        }
+        for (Future<?> f : fs) {
+            f.get();
+        }
+        pool.shutdown();
+        r.wallSeconds = (System.nanoTime() - t0) / 1e9;
+        r.games.addAll(Arrays.asList(res));
+        Json.write(out.resolve("speed.json"), r);
+        return r;
+    }
+
+    static String sha256(Path gz) throws IOException {
+        try (InputStream in = new GZIPInputStream(Files.newInputStream(gz))) {
+            MessageDigest md = MessageDigest.getInstance("SHA-256");
+            byte[] buf = new byte[1 << 16];
+            for (int n; (n = in.read(buf)) > 0; ) {
+                md.update(buf, 0, n);
+            }
+            return HexFormat.of().formatHex(md.digest());
+        } catch (java.security.NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /** Nearest-rank percentile of sorted values. */
+    static double percentile(double[] sorted, double p) {
+        if (sorted.length == 0) {
+            return Double.NaN;
+        }
+        int rank = (int) Math.ceil(p / 100.0 * sorted.length);
+        return sorted[Math.max(0, Math.min(sorted.length - 1, rank - 1))];
+    }
+
+    static String summaryLine(String name, List<GameResult> gs) {
+        double[] s = gs.stream().mapToDouble(g -> g.seconds).sorted().toArray();
+        double total = Arrays.stream(s).sum();
+        return String.format(Locale.ROOT, "%-14s n=%3d  median %7.1f  p90 %7.1f  p95 %7.1f  p99 %7.1f  max %7.1f  total %8.1f s",
+                name, s.length, percentile(s, 50), percentile(s, 90), percentile(s, 95), percentile(s, 99),
+                s.length == 0 ? Double.NaN : s[s.length - 1], total);
+    }
+
+    /** The text report: time percentiles per label and overall, and the comparison with a baseline if one is given. */
+    public static String report(Result r, Result base) {
+        StringBuilder b = new StringBuilder();
+        b.append(String.format(Locale.ROOT, "Speed benchmark: %d games, %d at once, wall time %.1f s, %s%n", r.games.size(), r.threads,
+                r.wallSeconds, r.javaVersion));
+        b.append("Seconds per game (computer time of each game):\n");
+        Map<String, List<GameResult>> byLabel = new TreeMap<>();
+        for (GameResult g : r.games) {
+            byLabel.computeIfAbsent(g.label, k -> new ArrayList<>()).add(g);
+        }
+        for (Map.Entry<String, List<GameResult>> e : byLabel.entrySet()) {
+            b.append("  ").append(summaryLine(e.getKey(), e.getValue())).append('\n');
+        }
+        b.append("  ").append(summaryLine("all", r.games)).append('\n');
+        if (base != null) {
+            Map<String, GameResult> old = new HashMap<>();
+            for (GameResult g : base.games) {
+                old.put(g.key, g);
+            }
+            int same = 0;
+            int compared = 0;
+            double tNew = 0;
+            double tOld = 0;
+            List<String> differ = new ArrayList<>();
+            List<Double> ratios = new ArrayList<>();
+            for (GameResult g : r.games) {
+                GameResult o = old.get(g.key);
+                if (o == null) {
+                    continue;
+                }
+                compared++;
+                boolean identical = Objects.equals(g.logSha256, o.logSha256);
+                if (identical) {
+                    same++;
+                } else {
+                    differ.add(String.format(Locale.ROOT, "%s (%s, turn %d -> %s, turn %d)", g.key, o.end, o.gameTurns, g.end, g.gameTurns));
+                }
+                // time is only comparable when both runs played the game to the same end: the same game, or (for a change
+                // that alters games) the same kind of end with the same winner on the same turn; never a timeout
+                boolean sameEnd = Objects.equals(g.end, o.end) && Objects.equals(g.winner, o.winner) && g.gameTurns == o.gameTurns;
+                if (identical || (sameEnd && !"timeout".equals(g.end))) {
+                    tNew += g.seconds;
+                    tOld += o.seconds;
+                    ratios.add(g.seconds / Math.max(0.001, o.seconds));
+                }
+            }
+            Collections.sort(ratios);
+            double[] rs = ratios.stream().mapToDouble(Double::doubleValue).toArray();
+            b.append(String.format(Locale.ROOT, "Against the baseline (%s):%n", base.suite));
+            b.append(String.format(Locale.ROOT, "  identical game logs: %d of %d%s%n", same, compared,
+                    same == compared ? " (exact: every game played the same)" : " (NOT exact: some games played differently)"));
+            for (String d : differ) {
+                b.append("    differs: ").append(d).append('\n');
+            }
+            b.append(String.format(Locale.ROOT, "  games that ended the same way: %.1f s -> %.1f s (%+.1f%%); per-game time ratio median %.3f, p10 %.3f, p90 %.3f%n",
+                    tOld, tNew, tOld == 0 ? 0 : (tNew / tOld - 1) * 100, percentile(rs, 50), percentile(rs, 10), percentile(rs, 90)));
+            b.append(String.format(Locale.ROOT, "  wall time: %.1f s -> %.1f s%n", base.wallSeconds, r.wallSeconds));
+        }
+        return b.toString();
+    }
+}

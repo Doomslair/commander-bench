@@ -1,0 +1,291 @@
+{
+ "config": "docs/results/tournament-ghave-v2/config.json",
+ "games": [
+  {
+   "label": "pathological",
+   "stage": "qualification",
+   "pod": 172,
+   "game": 0,
+   "seed": 173,
+   "seats": [
+    3,
+    10,
+    12,
+    11
+   ]
+  },
+  {
+   "label": "pathological",
+   "stage": "qualification",
+   "pod": 153,
+   "game": 0,
+   "seed": 154,
+   "seats": [
+    0,
+    6,
+    12,
+    15
+   ]
+  },
+  {
+   "label": "pathological",
+   "stage": "qualification",
+   "pod": 181,
+   "game": 0,
+   "seed": 182,
+   "seats": [
+    14,
+    8,
+    1,
+    11
+   ]
+  },
+  {
+   "label": "pathological",
+   "stage": "qualification",
+   "pod": 62,
+   "game": 0,
+   "seed": 63,
+   "seats": [
+    12,
+    2,
+    10,
+    9
+   ]
+  },
+  {
+   "label": "expensive",
+   "stage": "qualification",
+   "pod": 2,
+   "game": 0,
+   "seed": 3,
+   "seats": [
+    15,
+    2,
+    3,
+    5
+   ]
+  },
+  {
+   "label": "expensive",
+   "stage": "qualification",
+   "pod": 170,
+   "game": 0,
+   "seed": 171,
+   "seats": [
+    2,
+    10,
+    14,
+    9
+   ]
+  },
+  {
+   "label": "expensive",
+   "stage": "qualification",
+   "pod": 74,
+   "game": 0,
+   "seed": 75,
+   "seats": [
+    11,
+    3,
+    9,
+    14
+   ]
+  },
+  {
+   "label": "expensive",
+   "stage": "qualification",
+   "pod": 30,
+   "game": 0,
+   "seed": 31,
+   "seats": [
+    14,
+    2,
+    13,
+    0
+   ]
+  },
+  {
+   "label": "expensive",
+   "stage": "qualification",
+   "pod": 56,
+   "game": 0,
+   "seed": 57,
+   "seats": [
+    11,
+    15,
+    6,
+    14
+   ]
+  },
+  {
+   "label": "expensive",
+   "stage": "qualification",
+   "pod": 92,
+   "game": 0,
+   "seed": 93,
+   "seats": [
+    13,
+    9,
+    11,
+    8
+   ]
+  },
+  {
+   "label": "expensive",
+   "stage": "qualification",
+   "pod": 6,
+   "game": 0,
+   "seed": 7,
+   "seats": [
+    7,
+    15,
+    1,
+    6
+   ]
+  },
+  {
+   "label": "expensive",
+   "stage": "qualification",
+   "pod": 23,
+   "game": 0,
+   "seed": 24,
+   "seats": [
+    10,
+    6,
+    12,
+    13
+   ]
+  },
+  {
+   "label": "ordinary",
+   "stage": "qualification",
+   "pod": 144,
+   "game": 0,
+   "seed": 145,
+   "seats": [
+    9,
+    10,
+    1,
+    7
+   ]
+  },
+  {
+   "label": "ordinary",
+   "stage": "qualification",
+   "pod": 41,
+   "game": 0,
+   "seed": 42,
+   "seats": [
+    1,
+    2,
+    5,
+    13
+   ]
+  },
+  {
+   "label": "ordinary",
+   "stage": "qualification",
+   "pod": 129,
+   "game": 0,
+   "seed": 130,
+   "seats": [
+    14,
+    12,
+    3,
+    6
+   ]
+  },
+  {
+   "label": "ordinary",
+   "stage": "qualification",
+   "pod": 33,
+   "game": 0,
+   "seed": 34,
+   "seats": [
+    0,
+    12,
+    11,
+    1
+   ]
+  },
+  {
+   "label": "ordinary",
+   "stage": "qualification",
+   "pod": 109,
+   "game": 0,
+   "seed": 110,
+   "seats": [
+    2,
+    7,
+    6,
+    0
+   ]
+  },
+  {
+   "label": "ordinary",
+   "stage": "qualification",
+   "pod": 189,
+   "game": 0,
+   "seed": 190,
+   "seats": [
+    7,
+    13,
+    5,
+    1
+   ]
+  },
+  {
+   "label": "ordinary",
+   "stage": "qualification",
+   "pod": 161,
+   "game": 0,
+   "seed": 162,
+   "seats": [
+    3,
+    2,
+    5,
+    14
+   ]
+  },
+  {
+   "label": "ordinary",
+   "stage": "qualification",
+   "pod": 133,
+   "game": 0,
+   "seed": 134,
+   "seats": [
+    5,
+    0,
+    1,
+    12
+   ]
+  },
+  {
+   "label": "ordinary",
+   "stage": "qualification",
+   "pod": 101,
+   "game": 0,
+   "seed": 102,
+   "seats": [
+    13,
+    8,
+    10,
+    3
+   ]
+  },
+  {
+   "label": "ordinary",
+   "stage": "qualification",
+   "pod": 0,
+   "game": 0,
+   "seed": 1,
+   "seats": [
+    4,
+    7,
+    11,
+    13
+   ]
+  }
+ ]
+}

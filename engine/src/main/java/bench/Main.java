@@ -110,6 +110,30 @@ public final class Main {
                 System.out.println(Json.PRETTY.toJson(r.summary));
                 break;
             }
+            case "speed": {
+                // replays a fixed suite of recorded games; --baseline SPEED_JSON compares times and game logs
+                ForgeRuntime.init();
+                Path suite = path(opt.getOrDefault("suite", "bench/speed-suite.json"));
+                Path out = path(opt.getOrDefault("out", "runs/speed-" + System.currentTimeMillis()));
+                int threads = Integer.parseInt(opt.getOrDefault("threads", "4"));
+                SpeedBench.Result r = SpeedBench.run(suite, out, threads, opt.get("only"));
+                SpeedBench.Result base = opt.containsKey("baseline")
+                        ? Json.read(runFile(opt.get("baseline"), "speed.json"), SpeedBench.Result.class) : null;
+                String rep = SpeedBench.report(r, base);
+                Files.writeString(out.resolve("speed.txt"), rep);
+                System.out.print(rep);
+                System.out.println("Results in " + out);
+                System.exit(0);
+                break;
+            }
+            case "speed-compare": {
+                // compares two finished speed runs: --a BASELINE_RUN --b RUN
+                SpeedBench.Result a = Json.read(runFile(opt.get("a"), "speed.json"), SpeedBench.Result.class);
+                SpeedBench.Result b = Json.read(runFile(opt.get("b"), "speed.json"), SpeedBench.Result.class);
+                a.suite = opt.get("a");
+                System.out.print(SpeedBench.report(b, a));
+                break;
+            }
             case "tournament": {
                 // Decks: --precons all | <count> | comma-separated title filters; --lists dir-or-file(s) (comma-separated)
                 ForgeRuntime.init();
@@ -203,8 +227,12 @@ public final class Main {
 
     /** A run given as its directory or its result.json. */
     static Path runFile(String p) {
+        return runFile(p, "result.json");
+    }
+
+    static Path runFile(String p, String name) {
         Path f = path(p);
-        return Files.isDirectory(f) ? f.resolve("result.json") : f;
+        return Files.isDirectory(f) ? f.resolve(name) : f;
     }
 
     static Path path(String p) {
@@ -239,6 +267,9 @@ public final class Main {
                 + "  compare  --a RUN_DIR --b RUN_DIR [--out diff.csv]\n"
                 + "  pods     --deck FILE [--trials 100] [--opponents 2|3] [--config pod.json] [--out DIR]\n"
                 + "  tournament --precons all|N|filter,... [--lists DIR|FILE,...] [--pods 1820] [--playoff-games 4] [--seed 1]\n"
-                + "           [--threads N] [--rounds 25] [--config tournament.json] [--out DIR] [--resume RUN_DIR]");
+                + "           [--threads N] [--rounds 25] [--config tournament.json] [--out DIR] [--resume RUN_DIR]\n"
+                + "  speed    [--suite bench/speed-suite.json] [--threads 4] [--only LABEL,...] [--baseline RUN_DIR] [--out DIR]\n"
+                + "                                                           replay fixed games; time them and check they play the same\n"
+                + "  speed-compare --a BASELINE_RUN --b RUN                   compare two speed runs (times, identical game logs)");
     }
 }

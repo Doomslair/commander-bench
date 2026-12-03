@@ -1,0 +1,18 @@
+{
+ "config": "docs/results/tournament-ghave-v2/config.json",
+ "games": [
+  {
+   "label": "marathon",
+   "stage": "qualification",
+   "pod": 111,
+   "game": 0,
+   "seed": 112,
+   "seats": [
+    8,
+    5,
+    15,
+    14
+   ]
+  }
+ ]
+}

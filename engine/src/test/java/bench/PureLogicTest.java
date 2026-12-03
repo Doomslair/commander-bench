@@ -113,4 +113,41 @@ class PureLogicTest {
         }
         return r;
     }
+
+    @Test
+    void speedBenchPercentilesAndExactness() {
+        double[] v = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10};
+        assertEquals(5, SpeedBench.percentile(v, 50), 1e-9);  // nearest rank
+        assertEquals(9, SpeedBench.percentile(v, 90), 1e-9);
+        assertEquals(10, SpeedBench.percentile(v, 99), 1e-9);
+        assertEquals(1, SpeedBench.percentile(v, 1), 1e-9);
+
+        SpeedBench.Result base = new SpeedBench.Result();
+        SpeedBench.Result run = new SpeedBench.Result();
+        base.games.add(speedGame("q/1/0", 10, "win", 40, "aa"));
+        base.games.add(speedGame("q/2/0", 20, "win", 50, "bb"));
+        run.games.add(speedGame("q/1/0", 5, "win", 40, "aa"));
+        run.games.add(speedGame("q/2/0", 10, "win", 50, "bb"));
+        String exact = SpeedBench.report(run, base);
+        assertTrue(exact.contains("identical game logs: 2 of 2 (exact"), exact);
+        assertTrue(exact.contains("30.0 s -> 15.0 s (-50.0%)"), exact);
+
+        run.games.set(1, speedGame("q/2/0", 10, "win", 51, "cc"));
+        String changed = SpeedBench.report(run, base);
+        assertTrue(changed.contains("identical game logs: 1 of 2 (NOT exact"), changed);
+        assertTrue(changed.contains("differs: q/2/0"), changed);
+        // a game that ended differently is left out of the time comparison
+        assertTrue(changed.contains("10.0 s -> 5.0 s"), changed);
+    }
+
+    private static SpeedBench.GameResult speedGame(String key, double seconds, String end, int turns, String sha) {
+        SpeedBench.GameResult g = new SpeedBench.GameResult();
+        g.key = key;
+        g.label = "x";
+        g.seconds = seconds;
+        g.end = end;
+        g.gameTurns = turns;
+        g.logSha256 = sha;
+        return g;
+    }
 }

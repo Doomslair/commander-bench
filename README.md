@@ -216,6 +216,8 @@ All file paths are relative to where you run the command. Results go to `runs/<i
 | Compare (prints a table, writes CSV) | `scripts/run.sh compare --a runs/stock --b runs/v2 --out runs/stock-vs-v2.csv` |
 | Precon pods | `scripts/run.sh pods --deck decks/arcane-maelstrom-precon.txt --trials 100 --opponents 2` (`--config pod.json` for every `PodConfig` field: `threads`, `maxRounds`, `poolFilter`, `opponentProfile`…) |
 
+| Speed benchmark (replays fixed tournament games; times and exactness) | `scripts/run.sh speed --baseline runs/speed-before` (see [Runtime](#runtime)) |
+
 Other goldfish options: `--seed`, `--opponents 2|3`, `--objectives damage,mana`, `--switch 1,5`, `--checkpoints 1,3,5,10,20`, `--verify 3`, `--remove-unsupported`, `--config file.json` (all fields of `GoldfishConfig`, including test fixtures).
 
 ## What is measured
@@ -264,6 +266,10 @@ Forge's rules engine is the bottleneck: per-game cost grows with board size. Mea
 
 The launch scripts use the Parallel garbage collector, which made the same games about 6% faster with identical results. Patch 0005 makes the AI's most repeated rules checks cheaper: 35% less time on 20 of the slowest tournament games. AI decisions are over half of game time; see [docs/FORGE_EVALUATION.md](docs/FORGE_EVALUATION.md#where-the-time-goes-profiled) for the profile and what was tried.
 
+**Speed benchmark.** `scripts/run.sh speed` replays a fixed suite of 22 games from the tournament run ([`bench/speed-suite.json`](bench/speed-suite.json)): 10 ordinary games from the middle of the time distribution, 8 expensive ones (90th–98th percentile) and 4 pathological ones (the slowest finished games and the action-limit loop). It prints the median, 90th, 95th and 99th percentile, worst and total seconds per group, and writes `speed.json` with a SHA-256 hash of every game's log. With `--baseline RUN_DIR` (or afterwards, `scripts/run.sh speed-compare --a BEFORE --b AFTER`) it reports how many games played exactly the same, and the change in time for the games that ended the same way. A change to Forge that keeps every log identical is exact; anything else changes games. [`bench/speed-suite-marathon.json`](bench/speed-suite-marathon.json) holds the one tournament game that ran into the 30-minute safety net.
+
+Timing on a shared cloud machine is noisy: two runs of the same build, one after the other, differed by 10% here, with every game faster in the second. To compare two builds, run them at the same time with half the threads each, so both see the same machine. `BENCH_EXTRA_CP=DIR scripts/run.sh ...` puts compiled classes ahead of Forge's jar, to try a change to Forge without rebuilding it.
+
 A Standard run (100 trials, 2 variants, to turn 20) is about 1,000 games, roughly **1–3 hours on 4 cores**. Use 10 trials while iterating and 100 for the comparison you keep. Results are identical whatever the number of games at once.
 
 ## Changes to Forge
@@ -288,6 +294,7 @@ Licensing: Forge is GPL-3.0 and this code links against it, so Commander Bench i
 engine/      Java 17 bench engine (Maven); the in-game window is engine/src/main/java/bench/ui; tests in engine/src/test
 decks/       example decklists (Ghave saprolings, two official precons, a 3-card revision)
 docs/        Forge evaluation and speed profile, tournament results (results/ holds the run's report and CSVs); img/ holds README screenshots
+bench/       the speed benchmark's game suites
 patches/     small Forge patches (applied by setup.sh); patches/forge/tools has the script that generates part of 0005
 scripts/     setup.sh, import-deck.sh, forge.sh, run.sh, test.sh
 vendor/      Forge checkout (created by setup.sh, not committed)
