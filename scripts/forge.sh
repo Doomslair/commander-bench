@@ -41,6 +41,6 @@ OPENS=(
   --add-opens java.base/java.net=ALL-UNNAMED
 )
 # Bench runs are saved to runs/ in this repository.
-exec java ${FORGE_JAVA_OPTS:--Xmx6g -XX:+UseParallelGC} -Dsentry.enabled=false -Dfile.encoding=UTF-8 "${OPENS[@]}" \
+exec java ${FORGE_JAVA_OPTS:--Xmx6g -XX:+UseParallelGC} -XX:-DontCompileHugeMethods -Dsentry.enabled=false -Dfile.encoding=UTF-8 "${OPENS[@]}" \
   -Dbench.forgeCommit="$COMMIT" -Dbench.runs="${BENCH_RUNS:-$ROOT/runs}" \
   -cp "$CLASSES:$JAR" forge.view.Main "$@"

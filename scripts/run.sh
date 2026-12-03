@@ -15,6 +15,6 @@ CALLER="$PWD"
 cd "$FORGE/forge-gui"
 # bench.cwd: relative file arguments are resolved against the caller's directory.
 # BENCH_EXTRA_CP (optional): classes put ahead of Forge's jar, to try a change to Forge without rebuilding it.
-exec java ${JAVA_OPTS:--Xmx6g -XX:+UseParallelGC} -XX:+DisableExplicitGC -Djava.awt.headless=true -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8 \
+exec java ${JAVA_OPTS:--Xmx6g -XX:+UseParallelGC} -XX:+DisableExplicitGC -XX:-DontCompileHugeMethods -Djava.awt.headless=true -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8 \
   -Dbench.cwd="$CALLER" -Dbench.forgeCommit="$COMMIT" -Dbench.runs="${BENCH_RUNS:-$ROOT/runs}" \
   -cp "${BENCH_EXTRA_CP:+$BENCH_EXTRA_CP:}$CLASSES:$JAR" bench.Main "$@"
