@@ -120,9 +120,10 @@ The **Tournament** tab (and `scripts/run.sh tournament`) plays four-player pods 
 2. **Qualification.** Every combination of four decks plays one game: 16 decks make 1,820 pods, so each deck plays 455 games and meets every other deck 91 times. If the combinations exceed **Most qualification pods** (default 1,820), a balanced sample is played instead. Every deck plays the same number of pods, a combination isn't repeated while unplayed ones remain, and pairs of decks meet as evenly as the greedy draw allows. Seats are assigned so each deck sits in each seat about equally often (seat 1 goes first).
 3. **Scoring.** 3 / 2 / 1 / 0 points for 1st / 2nd / 3rd / 4th. Placement order:
    - The winner is 1st.
-   - Next come players still in the game (at the turn limit, or after an alternate win), ranked by life total.
+   - Next come players still in the game (the game was stopped at a limit, or ended with an alternate win), ranked by life total.
    - Then eliminated players, last out first.
    - Players who go out at the same moment, or finish on the same life, share the places they span. For example, two players tied for 2nd/3rd get 1.5 points each.
+   - **Limits.** A game with no winner stops at the **Turn limit** (default 25 rounds, 100 game turns), when the battlefield passes 1,000 permanents (a runaway token loop), or after more than 500 spells, abilities and land plays in one turn (a loop). These limits count, so they stop a game at the same point on any machine. In 220 recorded tournament games the busiest turn had 162 actions. A game still running after the **Safety limit** (default 30 minutes of computer time) is stopped as a timeout. That is only a safety net: where it stops a game depends on the machine, and the report lists any game it stopped.
 4. **Ranking.** Points, then average placement, then win rate, then a seeded lottery.
 5. **Semifinals.** The top 16 play in pods A (1, 8, 9, 16), B (2, 7, 10, 15), C (3, 6, 11, 14) and D (4, 5, 12, 13).
    - Each pod plays **Games per playoff pod** games (default 4), with the seats rotating so every deck goes first once.

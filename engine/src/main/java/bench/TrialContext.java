@@ -42,6 +42,10 @@ public final class TrialContext {
     /** Game stopped because the battlefield exploded ({@link BoardLimit}). */
     boolean boardLimitReached;
     int boardChecks;
+    /** Game stopped by too many actions in one turn ({@link BoardLimit#checkActions}). */
+    boolean actionLimitReached;
+    int actionTurn = -1;
+    int actionsThisTurn;
     int steeredPlays;
     List<String> openingHand = new ArrayList<>();
     String openingFingerprint = "";

@@ -17,8 +17,8 @@ public class TournamentConfig {
     public int playoffGames = 4;
     /** A game with no winner after this many rounds ends at the turn limit; survivors are ranked by life. */
     public int maxRounds = 25;
-    /** Wall-clock safety net per game (load dependent; reported separately). */
-    public int gameTimeoutSeconds = 600;
+    /** Wall-clock safety net per game (load dependent; reported separately). The counted limits should stop runaway games first. */
+    public int gameTimeoutSeconds = 1800;
     public int threads = 1;
     public boolean keepLogs = true;
     /** See {@link GoldfishConfig#aiPlaysFlaggedCards}. */

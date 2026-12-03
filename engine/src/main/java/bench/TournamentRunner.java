@@ -60,7 +60,7 @@ public final class TournamentRunner {
         public long seed;
         /** Entrant ids in seat order; seat 1 takes the first turn. */
         public List<Integer> seats = new ArrayList<>();
-        /** "win", "draw", "turn limit", "timeout", "error". */
+        /** "win", "draw", "turn limit", "board limit", "action limit", "timeout", "error". */
         public String end;
         public Integer winner;
         /** Per seat: points (3/2/1/0, ties share) and placement (1-4, ties share). Null for an error (void game). */
@@ -727,6 +727,8 @@ public final class TournamentRunner {
             rec.end = "turn limit";
         } else if (ctx.boardLimitReached) {
             rec.end = "board limit";
+        } else if (ctx.actionLimitReached) {
+            rec.end = "action limit";
         } else if (g.end.startsWith("timeout")) {
             rec.end = "timeout";
         } else if (g.end.startsWith("error") || game == null || game.getOutcome() == null) {
@@ -847,7 +849,7 @@ public final class TournamentRunner {
             if (watch != null && game != null && !game.isGameOver()) {
                 watch.onEvent(game, ev);
             }
-            if (BoardLimit.check(ctx, game)) {
+            if (BoardLimit.check(ctx, game) || BoardLimit.checkActions(ctx, game, ev)) {
                 return;
             }
             if (game == null || game.isGameOver()) {
@@ -1040,8 +1042,10 @@ public final class TournamentRunner {
                 + "; the pod winner has the most points, then most wins, then the best average placement, then the higher qualification seed.");
         r.method.add("Game end: a game with no winner after " + cfg.maxRounds + " rounds (" + cfg.maxRounds * 4 + " game turns) stops at the turn limit and is scored "
                 + "as above (survivors by life). So does a game whose battlefield passes " + BoardLimit.MAX_PERMANENTS + " permanents (runaway "
-                + "token loops would otherwise exhaust memory). A game over " + cfg.gameTimeoutSeconds + " s of computer time is stopped as a timeout and scored the same way; "
-                + "unlike the turn and board limits, where that happens depends on the machine. Games that crash are void (no points) and listed.");
+                + "token loops would otherwise exhaust memory) and one with more than " + BoardLimit.MAX_ACTIONS_PER_TURN + " spells, abilities and "
+                + "land plays in a single turn (a loop). These limits count, so where they stop a game does not depend on the machine. A game "
+                + "over " + cfg.gameTimeoutSeconds + " s of computer time is stopped as a timeout and scored the same way; this is only a safety net, "
+                + "and unlike the limits above, where it stops a game depends on the machine. Games that crash are void (no points) and listed.");
         r.method.add("Seeds: qualification pod i uses seed " + cfg.baseSeed + " + i; semifinal pod p game g uses " + cfg.baseSeed
                 + " + 10,000,000 + 1000p + g; final game g uses " + cfg.baseSeed + " + 20,000,000 + g. The seed sets the shuffles and "
                 + "every random choice, so any game can be replayed exactly.");
@@ -1064,9 +1068,14 @@ public final class TournamentRunner {
             r.limitations.add("Playoff pods play " + cfg.playoffGames + " game(s), fewer than one per seat: seat order can decide a pod.");
         }
         int unfinished = r.gamesByEnd.getOrDefault("turn limit", 0) + r.gamesByEnd.getOrDefault("timeout", 0)
-                + r.gamesByEnd.getOrDefault("board limit", 0);
+                + r.gamesByEnd.getOrDefault("board limit", 0) + r.gamesByEnd.getOrDefault("action limit", 0);
         if (unfinished > 0) {
-            r.limitations.add(unfinished + " game(s) had no winner (turn limit, board limit or timeout) and were scored by life total.");
+            r.limitations.add(unfinished + " game(s) had no winner (turn, board or action limit, or timeout) and were scored by life total.");
+        }
+        int timeouts = r.gamesByEnd.getOrDefault("timeout", 0);
+        if (timeouts > 0) {
+            r.limitations.add(timeouts + " game(s) hit the " + cfg.gameTimeoutSeconds + " s safety net. Where that stops a game depends on the "
+                    + "machine's speed and load, so on another machine those games, and results that depend on them, can differ.");
         }
         int errors = r.gamesByEnd.getOrDefault("error", 0);
         if (errors > 0) {

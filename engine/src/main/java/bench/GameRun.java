@@ -200,7 +200,8 @@ public final class GameRun {
                 }
                 r.log.add(e.type() == GameLogEntryType.INFORMATION ? e.message() : e.type().getCaption() + ": " + e.message());
                 if ((ctx.turnLimitReached && e.message().startsWith("[bench] Turn limit reached"))
-                        || (ctx.boardLimitReached && e.message().startsWith(BoardLimit.MARKER))) {
+                        || (ctx.boardLimitReached && e.message().startsWith(BoardLimit.MARKER))
+                        || (ctx.actionLimitReached && e.message().startsWith(BoardLimit.ACTION_MARKER))) {
                     break; // what follows is Forge's tally of the forced ending, not play
                 }
                 if (!ctx.podMode && ctx.finishedNormally && e.message().startsWith(lastCheckpoint)) {

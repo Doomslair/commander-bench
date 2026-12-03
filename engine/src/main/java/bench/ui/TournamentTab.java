@@ -33,7 +33,7 @@ final class TournamentTab extends JPanel {
     private final JComboBox<String> profile = new JComboBox<>();
     private final JSpinner threads = new JSpinner(new SpinnerNumberModel(Ui.defaultThreads(), 1, 16, 1));
     private final JSpinner rounds = new JSpinner(new SpinnerNumberModel(25, 5, 200, 1));
-    private final JSpinner minutes = new JSpinner(new SpinnerNumberModel(10, 1, 120, 1));
+    private final JSpinner minutes = new JSpinner(new SpinnerNumberModel(30, 1, 120, 1));
     private final JCheckBox flaggedCards = new JCheckBox("AI plays cards Forge marks as hard for it", true);
     private final JCheckBox aiSearch = new JCheckBox("Forge's full AI search (stronger, slower, NOT reproducible)", false);
     private final JButton run = new JButton("Run tournament");

@@ -26,7 +26,7 @@ public class PodConfig {
      */
     public int maxRounds = 25;
     /** Wall-clock safety net per game; a game stopped by it is reported as a timeout (its end point depends on load). */
-    public int gameTimeoutSeconds = 600;
+    public int gameTimeoutSeconds = 1800;
     public int threads = 1;
     public boolean keepLogs = true;
     public String commander;
