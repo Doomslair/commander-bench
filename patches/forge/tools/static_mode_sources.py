@@ -24,6 +24,19 @@ been skipped by the first statement. So a loop is only rewritten when
   - and the collection is taken from a Game (a variable declared as Game, or a getGame() call).
 Every other loop is left as it is and listed.
 
+A second form copies the cards first and adds one more card (usually the card asked about) before the same loop:
+
+    CardCollection list = new CardCollection(card.getGame().getCardsIn(ZoneType.STATIC_ABILITIES_SOURCE_ZONES));
+    list.add(card);
+    for (final Card ca : list) {
+        for (final StaticAbility stAb : ca.getStaticAbilities()) {
+            if (!stAb.checkConditions(StaticAbilityMode.AssignNoCombatDamage)) {
+
+(or "CardCollection list = new CardCollection(card); list.addAll(...getCardsIn(...));"). The copy is then taken from
+getStaticAbilitySourcesFor(X) instead: the added card is still looked at, and any ability of it with mode X would have
+been noted as well. This is only done when every use of the list's name in the file is inside the copy, the additions and
+the loop, so the list can't be used for anything else.
+
 usage: static_mode_sources.py FORGE_DIR [--check]   (--check: report only, change nothing)
 """
 import os
@@ -49,6 +62,70 @@ def skip_modes(src, at, ability):
     if m and m.group(1) == ability and m.group(3) == ability:
         return [m.group(2), m.group(4)]
     return None
+
+
+COPY = re.compile(r'(?:final )?CardCollection (\w+) = new CardCollection\(((?:[\w.]+\.)?getGame\(\)|game)'
+                  r'\.getCardsIn\(ZoneType\.STATIC_ABILITIES_SOURCE_ZONES\)\);')
+ADD_ALL = re.compile(r'(\w+)\.addAll\(((?:[\w.]+\.)?getGame\(\)|game)\.getCardsIn\(ZoneType\.STATIC_ABILITIES_SOURCE_ZONES\)\);')
+
+
+def rewrite_copies(src, path):
+    """The second form (see the module comment): returns the new source and lists of rewritten and skipped places."""
+    done, skipped = [], []
+    edits = []
+    for rx in (COPY, ADD_ALL):
+        for m in rx.finditer(src):
+            lst, recv = m.group(1), m.group(2)
+            line = src.count('\n', 0, m.start()) + 1
+            loop = re.compile(r'for \(final Card (\w+) : ' + lst + r'\) \{').search(src, m.end())
+            why = None
+            if recv == 'game' and not re.search(r'\bGame game\b', src):
+                why = '"game" is not declared as a Game'
+            elif not loop:
+                why = 'no loop over the list follows'
+            else:
+                var = loop.group(1)
+                body_end = block_end(src, loop.end() - 1) - 1
+                inner = INNER.match(src, loop.end())
+                if not inner or inner.group(2) != var:
+                    why = 'loop body does not start with a loop over its getStaticAbilities()'
+                elif src[block_end(src, inner.end() - 1):body_end].strip():
+                    why = 'loop body has more than the inner loop'
+                else:
+                    modes = skip_modes(src, inner.end(), inner.group(1))
+                    if not modes:
+                        why = 'inner loop does not start by skipping abilities without one mode'
+                    elif any(not md.startswith('StaticAbilityMode.') for md in modes):
+                        why = 'mode held in a variable'
+                    else:
+                        # the list's declaration: this statement, or for the addAll form the last one before it
+                        decls = [d for d in re.finditer(r'CardCollection ' + lst + r' = ', src) if d.start() <= m.end()]
+                        # after the loop the name may only come back as a new declaration (another method's list)
+                        after = re.search(r'\b' + lst + r'\b', src[body_end:])
+                        redeclared = after and re.search(r'CardCollection\s+$', src[:body_end + after.start()])
+                        between_decl = src[decls[-1].end():m.start()] if decls and decls[-1].end() < m.start() else ''
+                        if not decls:
+                            why = f'no declaration of {lst} found'
+                        elif after and not redeclared:
+                            why = f'the list {lst} is used after the loop'
+                        elif rx is ADD_ALL and re.search(r'\b' + lst + r'\b(?!\.add\()', between_decl):
+                            why = f'the list {lst} is used before the copy'
+                        else:
+                            between = src[m.end():loop.start()]
+                            for stmt in re.findall(r'[^;{}]*;', between):
+                                if not re.fullmatch(r'\s*' + lst + r'\.add\([\w.()]*\);', stmt):
+                                    why = 'other statements between the copy and the loop'
+                                    break
+            if why:
+                skipped.append(f'{path}:{line}: {why}')
+                continue
+            call = recv + '.getCardsIn(ZoneType.STATIC_ABILITIES_SOURCE_ZONES)'
+            at = src.index(call, m.start())
+            edits.append((at, at + len(call), f'{recv}.getStaticAbilitySourcesFor({", ".join(modes)})'))
+            done.append(f'{path}:{line}: {", ".join(modes)} (copied list)')
+    for a, b, t in sorted(edits, reverse=True):
+        src = src[:a] + t + src[b:]
+    return src, done, skipped
 
 
 def block_end(src, open_brace):
@@ -130,8 +207,10 @@ def main():
                 if 'STATIC_ABILITIES_SOURCE_ZONES' not in src:
                     continue
                 new, done, skipped = rewrite(src, os.path.relpath(path, forge))
+                new, done2, skipped2 = rewrite_copies(new, os.path.relpath(path, forge))
+                done += done2
                 all_done += done
-                all_skipped += skipped
+                all_skipped += skipped + skipped2
                 if done and not check:
                     if 'import forge.game.staticability.StaticAbilityMode;' not in new and 'package forge.game.staticability;' not in new:
                         new = new.replace('\nimport ', '\nimport forge.game.staticability.StaticAbilityMode;\nimport ', 1)
