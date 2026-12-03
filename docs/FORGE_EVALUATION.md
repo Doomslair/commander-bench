@@ -291,7 +291,7 @@ Choosing attackers was the steepest cost on large boards (time ~ N^3.6). For eac
 
 One caveat, as with 0007: listing a land's abilities for the first time creates its basic mana ability, which takes an id, so a skipped scan can only matter if it would have been the first listing. Lands' abilities are listed at nearly every priority pass, long before combat prediction.
 
-**Measured** on the board-size benchmark (one run each, both programs at once), and on the quick suite:
+**Measured** on the board-size benchmark (one run each; the 0008 and 0009 numbers come from two separate paired runs, so they are approximate), and on the quick suite:
 
 | | 0008 | 0009 |
 |---|---:|---:|
