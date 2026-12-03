@@ -255,6 +255,29 @@ Measured against 0007 (two copies of each build at once, as before): 1,299 s →
 
 This was also the first comparison the quick suite ([`bench/speed-suite-quick.json`](../bench/speed-suite-quick.json)) was not chosen to fit. Its five games predicted 0.976 and 0.964 where the full suite measured 0.970 and 0.963. Its same-build control, though, drifted 2.5% (the full suite's: 0.0%), so the quick suite reliably flags a change of a few percent but cannot measure it.
 
+## Sixth round: a method the JIT never compiled, and a cache that can't be exact
+
+A profile of the 0008 build (the quick suite, 5 games) put 19% of all samples in the body of one method, `CardProperty.cardHasProperty`. That method answers every "is this card a creature you control?"-style question. The time was not in any particular branch, and the cause is the JVM, not the code: the method is 16,233 bytes of bytecode, and HotSpot by default never JIT-compiles a method over 8,000 bytes (`DontCompileHugeMethods`). So it ran in the bytecode interpreter for the whole of every game. `AbilityUtils.xCount` (10,696 bytes, computing card-defined amounts such as "the number of creatures you control") had the same problem. Scanning every Forge class found two more methods over the limit, both used only when cards are created.
+
+The launch scripts now pass `-XX:-DontCompileHugeMethods`, after any options set in `JAVA_OPTS` or `FORGE_JAVA_OPTS`, so a custom heap size keeps it. Compilation doesn't change what the code does, and every game played the same:
+
+| | Without the flag | With the flag |
+|---|---:|---:|
+| All 22 games (one run each, two games at a time each) | 1,164 s | 989 s (**15% less**); wall time 584 s → 496 s |
+| Pathological group: median, worst | 80 s, 141 s | 67 s, 131 s |
+| Expensive group: median, worst | 70 s, 120 s | 53 s, 83 s |
+| Ordinary group run on its own (two runs each) | 258 s / 260 s | 249 s / 248 s (4–5% less; controls +0.6%, −0.3%) |
+
+In the mixed run the ordinary group looked 8% slower. As with 0007, those games run last, and the faster program reached them while the other was still playing heavy games. Run on their own they were faster. A few individual games are slower, by up to about 20%, typically the first game in a JVM, which pays for compiling the large method.
+
+**Tried and rejected: reusing board evaluations across decisions.** About 40% of game time is spent scoring board positions (`ComputerUtil.evaluateBoardPosition`), which predicts the opponent's next combat. Forge caches the score within one decision and clears it whenever the AI next chooses a spell. Reusing it while the board is unchanged would only be exact if the computation were a pure function of the board. A debug build counted, on the quick suite, every evaluation, whether it drew random numbers or took game ids, and whether the same board state (a fingerprint of life totals, zone sizes, and every permanent's power, toughness, damage, counters, keywords and status) had been scored before:
+
+- 7,768 evaluations took 163 s of the 410 s played.
+- 6,663 of them, 163 s of the 163, drew random numbers: the block prediction decides some blocks by chance. Reusing such a result skips those draws and changes every later random choice in the game. Only 4 evaluations took ids.
+- Even ignoring that, only 241 evaluations (22 s, 5% of game time) scored a board state already seen in the same game.
+
+So the cache could save at most about 5%, by changing games, which would then need a statistical check of AI strength. It was not built.
+
 ## Known limits of the reuse
 
 - **Speed.** Forge re-evaluates static abilities and state-based actions often. Games with large boards (many tokens) slow down sharply late in the game; profiling showed the time is inside Forge's rules engine. This is why a 100-trial run takes hours rather than minutes.
