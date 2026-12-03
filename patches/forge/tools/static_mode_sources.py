@@ -135,6 +135,10 @@ def main():
                 if done and not check:
                     if 'import forge.game.staticability.StaticAbilityMode;' not in new and 'package forge.game.staticability;' not in new:
                         new = new.replace('\nimport ', '\nimport forge.game.staticability.StaticAbilityMode;\nimport ', 1)
+                    # the rewritten loop may have been the file's only use of ZoneType (Forge's checkstyle rejects unused imports)
+                    imp = 'import forge.game.zone.ZoneType;\n'
+                    if imp in new and not re.search(r'\bZoneType\b', new.replace(imp, '')):
+                        new = new.replace(imp, '')
                     open(path, 'w', encoding='utf-8').write(new)
     print(f'rewritten: {len(all_done)}')
     for d in all_done:

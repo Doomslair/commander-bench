@@ -1,0 +1,1510 @@
+diff --git a/forge-ai/src/main/java/forge/ai/AiAttackController.java b/forge-ai/src/main/java/forge/ai/AiAttackController.java
+index 0665d67e..29fc31be 100644
+--- a/forge-ai/src/main/java/forge/ai/AiAttackController.java
++++ b/forge-ai/src/main/java/forge/ai/AiAttackController.java
+@@ -1117,13 +1117,6 @@ public class AiAttackController {
+             // nextTurn is now only used by effect from Oracle en-Vec, which can skip check must attack,
+             // because creatures not chosen can't attack.
+             if (!nextTurn) {
+-                ExecutorService executor = Executors.newFixedThreadPool(
+-                    Runtime.getRuntime().availableProcessors(), r -> {
+-                        Thread t = Executors.defaultThreadFactory().newThread(r);
+-                        t.setDaemon(true);
+-                        return t;
+-                    }
+-                );
+                 List<Callable<Integer>> tasks = new ArrayList<>();
+                 final long deadline = AITimeoutTracker.deadlineNanos(id, timeoutNanos);
+                 final AtomicBoolean combatClosed = new AtomicBoolean(false);
+@@ -1194,15 +1187,24 @@ public class AiAttackController {
+                     }));
+                 }
+ 
++                // One after another, in attacker order, on this thread. In a thread pool the attackers were added to the
++                // combat in whatever order the threads finished, and each check read the combat while others changed it,
++                // so the same seed could declare attackers in a different order (and so order their triggers differently).
+                 try {
+-                    executor.invokeAll(tasks, Math.max(1L, AITimeoutTracker.remainingNanos(id, timeoutNanos)), TimeUnit.NANOSECONDS);
+-                } catch (InterruptedException e) {
+-                    Thread.currentThread().interrupt();
++                    for (final Callable<Integer> task : tasks) {
++                        if (System.nanoTime() - deadline >= 0 || Thread.currentThread().isInterrupted()) {
++                            break;
++                        }
++                        try {
++                            task.call();
++                        } catch (Exception e) {
++                            // as with the pool before: a check that fails leaves that attacker to the normal logic below
++                        }
++                    }
+                 } finally {
+                     synchronized (combat) {
+-                        combatClosed.set(true); // late workers must not add attackers after we move on
++                        combatClosed.set(true);
+                     }
+-                    executor.shutdownNow();
+                 }
+ 
+                 if (attackersLeft.isEmpty()) {
+diff --git a/forge-ai/src/main/java/forge/ai/AiBlockController.java b/forge-ai/src/main/java/forge/ai/AiBlockController.java
+index 4dfcdd59..40414193 100644
+--- a/forge-ai/src/main/java/forge/ai/AiBlockController.java
++++ b/forge-ai/src/main/java/forge/ai/AiBlockController.java
+@@ -436,6 +436,11 @@ public class AiBlockController {
+             }
+ 
+             blockers = getPossibleBlockers(combat, attacker, blockersLeft, false);
++            // Nothing below changes the game or the combat until a gang is chosen, so values that depend only on the
++            // attacker and one blocker are computed once per blocker (they were recomputed for every pair of blockers).
++            // Only calls without side effects are cached: dealsFirstStrikeDamage can test whether an ability's cost can be
++            // paid, which takes game ids, so it is still called as often as before.
++            final GangValues gv = new GangValues(attacker);
+             // Try to add blockers that could be destroyed, but are worth less than the attacker
+             // Don't use blockers without First Strike or Double Strike if attacker has it
+             List<Card> usableBlockers = CardLists.filter(blockers, c -> {
+@@ -445,7 +450,7 @@ public class AiBlockController {
+                 }
+                 // a blocker destroyed before it deals its damage can't help the gang kill the attacker
+                 return (lifeInDanger || wouldLikeToRandomlyTrade(attacker, c, combat)
+-                        || ComputerUtilCard.evaluateCreature(c) + diff < ComputerUtilCard.evaluateCreature(attacker))
++                        || gv.value(c) + diff < gv.attackerValue())
+                         && !ComputerUtilCombat.canDestroyBlockerBeforeFirstStrike(c, attacker, false);
+             });
+             if (usableBlockers.size() < 2) {
+@@ -456,9 +461,10 @@ public class AiBlockController {
+             final List<Card> blockGang = new ArrayList<>();
+             blockGang.add(leader);
+             usableBlockers.remove(leader);
+-            int absorbedDamage = ComputerUtilCombat.getEnoughDamageToKill(leader, attacker.getNetCombatDamage(), attacker, true);
+-            int currentValue = ComputerUtilCard.evaluateCreature(leader);
+-            int evalAttackerValue = ComputerUtilCard.evaluateCreature(attacker);
++            int absorbedDamage = gv.absorbed(leader);
++            int currentValue = gv.value(leader);
++            int evalAttackerValue = gv.attackerValue();
++            final int minBlockers = CombatUtil.getMinNumBlockersForAttacker(attacker, ai);
+ 
+             boolean foundDoubleBlock = false;
+             // consider a double block
+@@ -467,15 +473,15 @@ public class AiBlockController {
+                 // Add an additional blocker if the current blockers are not
+                 // enough and the new one would deal the remaining damage
+                 final int currentDamage = ComputerUtilCombat.totalDamageOfBlockers(attacker, blockGang);
+-                final int additionalDamage = ComputerUtilCombat.dealsDamageAsBlocker(attacker, blocker);
+-                final int absorbedDamage2 = ComputerUtilCombat.getEnoughDamageToKill(blocker, attacker.getNetCombatDamage(), attacker, true);
+-                final int addedValue = ComputerUtilCard.evaluateCreature(blocker);
++                final int additionalDamage = gv.damage(blocker);
++                final int absorbedDamage2 = gv.absorbed(blocker);
++                final int addedValue = gv.value(blocker);
+                 final int damageNeeded = ComputerUtilCombat.getDamageToKill(attacker, false)
+                         + ComputerUtilCombat.predictToughnessBonusOfAttacker(attacker, blocker, combat, false);
+-                if ((damageNeeded > currentDamage || CombatUtil.getMinNumBlockersForAttacker(attacker, ai) > blockGang.size())
++                if ((damageNeeded > currentDamage || minBlockers > blockGang.size())
+                         && !(damageNeeded > currentDamage + additionalDamage)
+                         // The attacker will be killed
+-                        && (absorbedDamage2 + absorbedDamage > attacker.getNetCombatDamage()
++                        && (absorbedDamage2 + absorbedDamage > gv.netCombatDamage
+                         // only one blocker can be killed
+                         || currentValue + addedValue - 50 <= evalAttackerValue
+                         // or attacker is worth more
+@@ -508,9 +514,9 @@ public class AiBlockController {
+                 AITimeoutTracker.check();
+                 // consider the properties of the second blocker
+                 final int currentDamage = ComputerUtilCombat.totalDamageOfBlockers(attacker, blockGang);
+-                final int additionalDamage2 = ComputerUtilCombat.dealsDamageAsBlocker(attacker, secondBlocker);
+-                final int absorbedDamage2 = ComputerUtilCombat.getEnoughDamageToKill(secondBlocker, attacker.getNetCombatDamage(), attacker, true);
+-                final int addedValue2 = ComputerUtilCard.evaluateCreature(secondBlocker);
++                final int additionalDamage2 = gv.damage(secondBlocker);
++                final int absorbedDamage2 = gv.absorbed(secondBlocker);
++                final int addedValue2 = gv.value(secondBlocker);
+                 final int damageNeeded = ComputerUtilCombat.getDamageToKill(attacker, false)
+                         + ComputerUtilCombat.predictToughnessBonusOfAttacker(attacker, secondBlocker, combat, false);
+ 
+@@ -519,12 +525,12 @@ public class AiBlockController {
+ 
+                 // loop over the remaining blockers in search of a good third blocker candidate
+                 for (Card thirdBlocker : usableBlockersAsThird) {
+-                    final int additionalDamage3 = ComputerUtilCombat.dealsDamageAsBlocker(attacker, thirdBlocker);
+-                    final int absorbedDamage3 = ComputerUtilCombat.getEnoughDamageToKill(thirdBlocker, attacker.getNetCombatDamage(), attacker, true);
+-                    final int addedValue3 = ComputerUtilCard.evaluateCreature(secondBlocker);
+-                    final int netCombatDamage = attacker.getNetCombatDamage();
++                    final int additionalDamage3 = gv.damage(thirdBlocker);
++                    final int absorbedDamage3 = gv.absorbed(thirdBlocker);
++                    final int addedValue3 = gv.value(secondBlocker);
++                    final int netCombatDamage = gv.netCombatDamage;
+ 
+-                    if ((damageNeeded > currentDamage || CombatUtil.getMinNumBlockersForAttacker(attacker, ai) > blockGang.size())
++                    if ((damageNeeded > currentDamage || minBlockers > blockGang.size())
+                             && !(damageNeeded > currentDamage + additionalDamage2 + additionalDamage3)
+                             // The attacker will be killed
+                             && ((absorbedDamage2 + absorbedDamage > netCombatDamage && absorbedDamage3 + absorbedDamage > netCombatDamage
+@@ -556,6 +562,46 @@ public class AiBlockController {
+         attackersLeft = currentAttackers;
+     }
+ 
++    /**
++     * What makeGangBlocks needs to know about one attacker and each of its possible blockers, each computed the first time
++     * it is asked for. Only valid while neither the game nor the combat changes.
++     */
++    private static final class GangValues {
++        final Card attacker;
++        final int netCombatDamage;
++        private int attackerValue = Integer.MIN_VALUE;
++        private final Map<Card, Integer> value = new HashMap<>();
++        private final Map<Card, Integer> damage = new HashMap<>();
++        private final Map<Card, Integer> absorbed = new HashMap<>();
++
++        GangValues(final Card attacker) {
++            this.attacker = attacker;
++            this.netCombatDamage = attacker.getNetCombatDamage();
++        }
++
++        int attackerValue() {
++            if (attackerValue == Integer.MIN_VALUE) {
++                attackerValue = ComputerUtilCard.evaluateCreature(attacker);
++            }
++            return attackerValue;
++        }
++
++        /** ComputerUtilCard.evaluateCreature(blocker) */
++        int value(final Card blocker) {
++            return value.computeIfAbsent(blocker, ComputerUtilCard::evaluateCreature);
++        }
++
++        /** the damage the blocker would deal to the attacker */
++        int damage(final Card blocker) {
++            return damage.computeIfAbsent(blocker, b -> ComputerUtilCombat.dealsDamageAsBlocker(attacker, b));
++        }
++
++        /** the attacker's damage the blocker can absorb before it dies */
++        int absorbed(final Card blocker) {
++            return absorbed.computeIfAbsent(blocker, b -> ComputerUtilCombat.getEnoughDamageToKill(b, netCombatDamage, attacker, true));
++        }
++    }
++
+     private void makeGangNonLethalBlocks(final Combat combat) {
+         AITimeoutTracker.check();
+         List<Card> blockers;
+diff --git a/forge-game/src/main/java/forge/game/Game.java b/forge-game/src/main/java/forge/game/Game.java
+index 7360fe57..6e2628e9 100644
+--- a/forge-game/src/main/java/forge/game/Game.java
++++ b/forge-game/src/main/java/forge/game/Game.java
+@@ -679,6 +679,94 @@ public class Game {
+         }
+     }
+ 
++    /**
++     * The static ability modes that any card of this game has listed among its static abilities (recorded by
++     * {@link forge.game.card.CardState} whenever it builds a card's list). Only ever grows. A mode that is not in it is on
++     * no card of this game, so a rules query for that mode can't find anything and can skip scanning the game's cards.
++     */
++    private final java.util.concurrent.atomic.AtomicLongArray staticAbilityModes =
++            new java.util.concurrent.atomic.AtomicLongArray((forge.game.staticability.StaticAbilityMode.values().length + 63) / 64);
++
++    /** Modes of static abilities whose host card has no game (a card shown outside a game); every game counts them as its own. */
++    private static final java.util.concurrent.atomic.AtomicLongArray STATIC_ABILITY_MODES_WITHOUT_GAME =
++            new java.util.concurrent.atomic.AtomicLongArray((forge.game.staticability.StaticAbilityMode.values().length + 63) / 64);
++
++    private static void setBit(final java.util.concurrent.atomic.AtomicLongArray bits, final int o) {
++        final long bit = 1L << (o & 63);
++        if ((bits.get(o >>> 6) & bit) == 0) {
++            bits.getAndAccumulate(o >>> 6, bit, (a, b) -> a | b);
++        }
++    }
++
++    private static boolean hasBit(final java.util.concurrent.atomic.AtomicLongArray bits, final int o) {
++        return (bits.get(o >>> 6) & (1L << (o & 63))) != 0;
++    }
++
++    public void noteStaticAbilityModes(final java.util.Set<forge.game.staticability.StaticAbilityMode> modes) {
++        noteStaticAbilityModes(this, modes);
++    }
++
++    /** Records the modes of a static ability whose host card belongs to this game (or to no game, when game is null). */
++    public static void noteStaticAbilityModes(final Game game, final java.util.Set<forge.game.staticability.StaticAbilityMode> modes) {
++        if (modes == null) {
++            return;
++        }
++        final java.util.concurrent.atomic.AtomicLongArray bits = game == null ? STATIC_ABILITY_MODES_WITHOUT_GAME : game.staticAbilityModes;
++        for (final forge.game.staticability.StaticAbilityMode m : modes) {
++            setBit(bits, m.ordinal());
++        }
++    }
++
++    /** False only if no static ability with this mode was ever created on, copied to or moved to a card of this game. */
++    public boolean mayHaveStaticAbility(final forge.game.staticability.StaticAbilityMode mode) {
++        return hasBit(staticAbilityModes, mode.ordinal()) || hasBit(STATIC_ABILITY_MODES_WITHOUT_GAME, mode.ordinal());
++    }
++
++    /** The same for replacement effects, by the event they replace. */
++    private final java.util.concurrent.atomic.AtomicLongArray replacementTypes =
++            new java.util.concurrent.atomic.AtomicLongArray((forge.game.replacement.ReplacementType.values().length + 63) / 64);
++    private static final java.util.concurrent.atomic.AtomicLongArray REPLACEMENT_TYPES_WITHOUT_GAME =
++            new java.util.concurrent.atomic.AtomicLongArray((forge.game.replacement.ReplacementType.values().length + 63) / 64);
++
++    /** Records the event of a replacement effect whose host card belongs to this game (or to no game, when game is null). */
++    public static void noteReplacementType(final Game game, final forge.game.replacement.ReplacementType type) {
++        if (type != null) {
++            setBit(game == null ? REPLACEMENT_TYPES_WITHOUT_GAME : game.replacementTypes, type.ordinal());
++        }
++    }
++
++    /**
++     * False only if no replacement effect that can replace this event was ever created on, copied to or moved to a card
++     * of this game. Always true for the events of the replacement effects that Forge creates only while it lists a
++     * card's effects (shield, stun and finality counters in Card.updateReplacementEffects; adventure, omen and vengeance
++     * in CardState): Moved, DamageDone, Destroy and Untap. (An AddCounter replacement also replaces a Moved event.)
++     */
++    public boolean mayHaveReplacementEffect(final forge.game.replacement.ReplacementType event) {
++        switch (event) {
++            case Moved:
++            case DamageDone:
++            case Destroy:
++            case Untap:
++                return true;
++            default:
++                return hasBit(replacementTypes, event.ordinal()) || hasBit(REPLACEMENT_TYPES_WITHOUT_GAME, event.ordinal());
++        }
++    }
++
++    /**
++     * The cards a static ability of one of these modes could come from: those in
++     * {@link ZoneType#STATIC_ABILITIES_SOURCE_ZONES}, or none when no card of this game has had a static ability of any
++     * of these modes.
++     */
++    public CardCollectionView getStaticAbilitySourcesFor(final forge.game.staticability.StaticAbilityMode... modes) {
++        for (final forge.game.staticability.StaticAbilityMode mode : modes) {
++            if (mayHaveStaticAbility(mode)) {
++                return getCardsIn(ZoneType.STATIC_ABILITIES_SOURCE_ZONES);
++            }
++        }
++        return CardCollection.EMPTY;
++    }
++
+     public CardCollectionView getCardsIn(final Iterable<ZoneType> zones) {
+         if (zones == null) {
+             return CardCollection.EMPTY;
+diff --git a/forge-game/src/main/java/forge/game/GameAction.java b/forge-game/src/main/java/forge/game/GameAction.java
+index e22c501c..56f1472a 100644
+--- a/forge-game/src/main/java/forge/game/GameAction.java
++++ b/forge-game/src/main/java/forge/game/GameAction.java
+@@ -1077,7 +1077,7 @@ public class GameAction {
+ 
+     // This doesn't check layers or if the ability gets removed by other effects
+     public boolean hasStaticAbilityAffectingZone(ZoneType zone, StaticAbilityLayer layer) {
+-        for (final Card ca : game.getCardsIn(ZoneType.STATIC_ABILITIES_SOURCE_ZONES)) {
++        for (final Card ca : game.getStaticAbilitySourcesFor(StaticAbilityMode.Continuous)) {
+             for (final StaticAbility stAb : ca.getStaticAbilities()) {
+                 if (!stAb.checkConditions(StaticAbilityMode.Continuous)) {
+                     continue;
+diff --git a/forge-game/src/main/java/forge/game/card/CardState.java b/forge-game/src/main/java/forge/game/card/CardState.java
+index d4fe5ae0..129e3c21 100644
+--- a/forge-game/src/main/java/forge/game/card/CardState.java
++++ b/forge-game/src/main/java/forge/game/card/CardState.java
+@@ -17,6 +17,7 @@
+  */
+ package forge.game.card;
+ 
++import forge.game.Game;
+ import com.google.common.collect.ImmutableList;
+ import com.google.common.collect.Iterables;
+ import com.google.common.collect.Maps;
+@@ -783,6 +784,11 @@ public class CardState implements GameObject, IHasSVars, ITranslatable {
+                 result.addAll(getCard().getState(CardStateName.RightSplit).staticAbilities);
+         }
+         card.updateStaticAbilities(result, this);
++        // every static ability a rules query can see on this card passes through here, so the game learns its modes
++        // before any query could look for them (see Game.mayHaveStaticAbility)
++        for (final StaticAbility stAb : result) {
++            Game.noteStaticAbilityModes(card.getGame(), stAb.getMode());
++        }
+         return result;
+     }
+ 
+@@ -810,6 +816,7 @@ public class CardState implements GameObject, IHasSVars, ITranslatable {
+         }
+     }
+     public final boolean addStaticAbility(StaticAbility stab) {
++        Game.noteStaticAbilityModes(card.getGame(), stab.getMode());
+         final boolean changed = staticAbilities.add(stab);
+         staticAbilitiesVersion++;
+         return changed;
+@@ -902,6 +909,9 @@ public class CardState implements GameObject, IHasSVars, ITranslatable {
+         }
+ 
+         card.updateReplacementEffects(result, this, rulesHost);
++        for (final ReplacementEffect re : result) {
++            Game.noteReplacementType(card.getGame(), re.getMode());
++        }
+ 
+         if (!rulesHost) {
+             return result;
+@@ -954,6 +964,7 @@ public class CardState implements GameObject, IHasSVars, ITranslatable {
+         }
+     }
+     public boolean addReplacementEffect(final ReplacementEffect replacementEffect) {
++        Game.noteReplacementType(card.getGame(), replacementEffect.getMode());
+         final boolean changed = replacementEffects.add(replacementEffect);
+         replacementEffectsVersion++;
+         return changed;
+diff --git a/forge-game/src/main/java/forge/game/combat/CombatUtil.java b/forge-game/src/main/java/forge/game/combat/CombatUtil.java
+index 16edd923..4d317755 100644
+--- a/forge-game/src/main/java/forge/game/combat/CombatUtil.java
++++ b/forge-game/src/main/java/forge/game/combat/CombatUtil.java
+@@ -17,6 +17,7 @@
+  */
+ package forge.game.combat;
+ 
++import forge.game.staticability.StaticAbilityMode;
+ import com.google.common.collect.Lists;
+ import forge.card.mana.ManaCost;
+ import forge.game.Game;
+@@ -337,7 +338,8 @@ public class CombatUtil {
+         final Cost attackCost = new Cost(ManaCost.ZERO, true);
+         boolean hasCost = false;
+         // Sort abilities to apply them in proper order
+-        for (final Card card : game.getCardsIn(ZoneType.STATIC_ABILITIES_SOURCE_ZONES)) {
++        // (getAttackCost is null for an ability with neither mode, so only cards of a game that has one need to be looked at)
++        for (final Card card : game.getStaticAbilitySourcesFor(StaticAbilityMode.CantAttackUnless, StaticAbilityMode.OptionalAttackCost)) {
+             for (final StaticAbility stAb : card.getStaticAbilities()) {
+                 final Cost additionalCost = stAb.getAttackCost(attacker, defender, attackersWithOptionalCost);
+                 if (null != additionalCost) {
+diff --git a/forge-game/src/main/java/forge/game/replacement/ReplacementEffect.java b/forge-game/src/main/java/forge/game/replacement/ReplacementEffect.java
+index 6a469f3c..dce3bd06 100644
+--- a/forge-game/src/main/java/forge/game/replacement/ReplacementEffect.java
++++ b/forge-game/src/main/java/forge/game/replacement/ReplacementEffect.java
+@@ -189,6 +189,7 @@ public abstract class ReplacementEffect extends TriggerReplacementBase {
+         final ReplacementEffect res = (ReplacementEffect) clone();
+ 
+         copyHelper(res, host, lki || keepTextChanges);
++        res.noteMode(); // copyHelper sets the new host without setHostCard
+ 
+         final SpellAbility sa = this.getOverridingAbility();
+         if (sa != null) {
+@@ -315,6 +316,19 @@ public abstract class ReplacementEffect extends TriggerReplacementBase {
+ 
+     void setMode(ReplacementType mode) {
+         this.mode = mode;
++        noteMode();
++    }
++
++    /** Tells the host card's game which event this effect replaces (see Game.mayHaveReplacementEffect). */
++    private void noteMode() {
++        final Card host = getHostCard();
++        Game.noteReplacementType(host == null ? null : host.getGame(), mode);
++    }
++
++    @Override
++    public void setHostCard(final Card c) {
++        super.setHostCard(c);
++        noteMode();
+     }
+ 
+     public SpellAbility ensureAbility() {
+diff --git a/forge-game/src/main/java/forge/game/replacement/ReplacementHandler.java b/forge-game/src/main/java/forge/game/replacement/ReplacementHandler.java
+index cd01aea9..a7497838 100644
+--- a/forge-game/src/main/java/forge/game/replacement/ReplacementHandler.java
++++ b/forge-game/src/main/java/forge/game/replacement/ReplacementHandler.java
+@@ -109,6 +109,11 @@ public class ReplacementHandler {
+         }
+ 
+         final List<ReplacementEffect> possibleReplacers = Lists.newArrayList();
++        // no card of this game has ever had an effect that replaces this event: nothing below could match
++        // (modeCheck is the third test in collectReplacer, after hasRun and the layer, none of which has side effects)
++        if (preList == null && !game.mayHaveReplacementEffect(event)) {
++            return possibleReplacers;
++        }
+ 
+         // Round up Static replacement effects
+         game.forEachCardInGame(crd -> {
+diff --git a/forge-game/src/main/java/forge/game/staticability/StaticAbility.java b/forge-game/src/main/java/forge/game/staticability/StaticAbility.java
+index defaa725..5d71dfb5 100644
+--- a/forge-game/src/main/java/forge/game/staticability/StaticAbility.java
++++ b/forge-game/src/main/java/forge/game/staticability/StaticAbility.java
+@@ -93,6 +93,13 @@ public class StaticAbility extends CardTraitBase implements IIdentifiable, Clone
+     }
+     public void setMode(Set<StaticAbilityMode> modes) {
+         this.modes = modes;
++        noteModes();
++    }
++
++    /** Tells the host card's game which modes this ability has (see Game.mayHaveStaticAbility). */
++    private void noteModes() {
++        final Card host = getHostCard();
++        Game.noteStaticAbilityModes(host == null ? null : host.getGame(), modes);
+     }
+ 
+     public SpellAbility getPayingTrigSA() {
+@@ -593,6 +600,7 @@ public class StaticAbility extends CardTraitBase implements IIdentifiable, Clone
+         if (payingTrigSA != null) {
+             payingTrigSA.setHostCard(host);
+         }
++        noteModes();
+     }
+ 
+     public final StaticAbility copy(Card newHost, boolean lki) {
+diff --git a/forge-game/src/main/java/forge/game/staticability/StaticAbilityActivateAbilityAsIfHaste.java b/forge-game/src/main/java/forge/game/staticability/StaticAbilityActivateAbilityAsIfHaste.java
+index a9fd1bf0..a70bcfa0 100644
+--- a/forge-game/src/main/java/forge/game/staticability/StaticAbilityActivateAbilityAsIfHaste.java
++++ b/forge-game/src/main/java/forge/game/staticability/StaticAbilityActivateAbilityAsIfHaste.java
+@@ -18,7 +18,6 @@
+ package forge.game.staticability;
+ 
+ import forge.game.card.Card;
+-import forge.game.zone.ZoneType;
+ 
+ /**
+  * The Class StaticAbility_ActivateAbilityAsIfHaste.
+@@ -27,7 +26,7 @@ import forge.game.zone.ZoneType;
+ public class StaticAbilityActivateAbilityAsIfHaste {
+ 
+     public static boolean canActivate(final Card card) {
+-        for (final Card ca : card.getGame().getCardsIn(ZoneType.STATIC_ABILITIES_SOURCE_ZONES)) {
++        for (final Card ca : card.getGame().getStaticAbilitySourcesFor(StaticAbilityMode.ActivateAbilityAsIfHaste)) {
+             for (final StaticAbility stAb : ca.getStaticAbilities()) {
+                 if (!stAb.checkConditions(StaticAbilityMode.ActivateAbilityAsIfHaste)) {
+                     continue;
+diff --git a/forge-game/src/main/java/forge/game/staticability/StaticAbilityAdapt.java b/forge-game/src/main/java/forge/game/staticability/StaticAbilityAdapt.java
+index a95c9633..19a59c89 100644
+--- a/forge-game/src/main/java/forge/game/staticability/StaticAbilityAdapt.java
++++ b/forge-game/src/main/java/forge/game/staticability/StaticAbilityAdapt.java
+@@ -3,13 +3,12 @@ package forge.game.staticability;
+ import forge.game.Game;
+ import forge.game.card.Card;
+ import forge.game.spellability.SpellAbility;
+-import forge.game.zone.ZoneType;
+ 
+ public class StaticAbilityAdapt {
+ 
+     public static boolean anyWithAdapt(final SpellAbility sa, final Card card) {
+         final Game game = card.getGame();
+-        for (final Card ca : game.getCardsIn(ZoneType.STATIC_ABILITIES_SOURCE_ZONES)) {
++        for (final Card ca : game.getStaticAbilitySourcesFor(StaticAbilityMode.CanAdapt)) {
+             for (final StaticAbility stAb : ca.getStaticAbilities()) {
+                 if (!stAb.checkConditions(StaticAbilityMode.CanAdapt)) {
+                     continue;
+diff --git a/forge-game/src/main/java/forge/game/staticability/StaticAbilityAdditionalActivations.java b/forge-game/src/main/java/forge/game/staticability/StaticAbilityAdditionalActivations.java
+index 62487a1c..f0d8395d 100644
+--- a/forge-game/src/main/java/forge/game/staticability/StaticAbilityAdditionalActivations.java
++++ b/forge-game/src/main/java/forge/game/staticability/StaticAbilityAdditionalActivations.java
+@@ -4,7 +4,6 @@ import forge.game.ability.AbilityUtils;
+ import forge.game.card.Card;
+ import forge.game.player.Player;
+ import forge.game.spellability.SpellAbility;
+-import forge.game.zone.ZoneType;
+ 
+ public class StaticAbilityAdditionalActivations {
+ 
+@@ -15,7 +14,7 @@ public class StaticAbilityAdditionalActivations {
+     public static int getLimit(final Card card, final SpellAbility sa, Player activator, int def) {
+         int result = def;
+         int additional = 0;
+-        for (final Card ca : card.getGame().getCardsIn(ZoneType.STATIC_ABILITIES_SOURCE_ZONES)) {
++        for (final Card ca : card.getGame().getStaticAbilitySourcesFor(StaticAbilityMode.Activations)) {
+             for (final StaticAbility stAb : ca.getStaticAbilities()) {
+                 if (!stAb.checkConditions(StaticAbilityMode.Activations)) {
+                     continue;
+diff --git a/forge-game/src/main/java/forge/game/staticability/StaticAbilityAssignCombatDamageAsUnblocked.java b/forge-game/src/main/java/forge/game/staticability/StaticAbilityAssignCombatDamageAsUnblocked.java
+index acb4103c..266f3269 100644
+--- a/forge-game/src/main/java/forge/game/staticability/StaticAbilityAssignCombatDamageAsUnblocked.java
++++ b/forge-game/src/main/java/forge/game/staticability/StaticAbilityAssignCombatDamageAsUnblocked.java
+@@ -2,7 +2,6 @@ package forge.game.staticability;
+ 
+ import forge.game.Game;
+ import forge.game.card.Card;
+-import forge.game.zone.ZoneType;
+ 
+ public class StaticAbilityAssignCombatDamageAsUnblocked {
+ 
+@@ -12,7 +11,7 @@ public class StaticAbilityAssignCombatDamageAsUnblocked {
+ 
+     public static boolean assignCombatDamageAsUnblocked(final Card card, final boolean optional)  {
+         final Game game = card.getGame();
+-        for (final Card ca : game.getCardsIn(ZoneType.STATIC_ABILITIES_SOURCE_ZONES)) {
++        for (final Card ca : game.getStaticAbilitySourcesFor(StaticAbilityMode.AssignCombatDamageAsUnblocked)) {
+             for (final StaticAbility stAb : ca.getStaticAbilities()) {
+                 if (!stAb.checkConditions(StaticAbilityMode.AssignCombatDamageAsUnblocked)) {
+                     continue;
+diff --git a/forge-game/src/main/java/forge/game/staticability/StaticAbilityBlockRestrict.java b/forge-game/src/main/java/forge/game/staticability/StaticAbilityBlockRestrict.java
+index ff909a00..8d11d984 100644
+--- a/forge-game/src/main/java/forge/game/staticability/StaticAbilityBlockRestrict.java
++++ b/forge-game/src/main/java/forge/game/staticability/StaticAbilityBlockRestrict.java
+@@ -4,14 +4,13 @@ import forge.game.Game;
+ import forge.game.ability.AbilityUtils;
+ import forge.game.card.Card;
+ import forge.game.player.Player;
+-import forge.game.zone.ZoneType;
+ 
+ public class StaticAbilityBlockRestrict {
+ 
+     static public int blockRestrictNum(Player defender) {
+         final Game game = defender.getGame();
+         int num = Integer.MAX_VALUE;
+-        for (final Card ca : game.getCardsIn(ZoneType.STATIC_ABILITIES_SOURCE_ZONES)) {
++        for (final Card ca : game.getStaticAbilitySourcesFor(StaticAbilityMode.BlockRestrict)) {
+             for (final StaticAbility stAb : ca.getStaticAbilities()) {
+                 if (!stAb.checkConditions(StaticAbilityMode.BlockRestrict)) {
+                     continue;
+diff --git a/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantAttach.java b/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantAttach.java
+index ff0622fa..c23b9d74 100644
+--- a/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantAttach.java
++++ b/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantAttach.java
+@@ -2,12 +2,11 @@ package forge.game.staticability;
+ 
+ import forge.game.GameEntity;
+ import forge.game.card.Card;
+-import forge.game.zone.ZoneType;
+ 
+ public class StaticAbilityCantAttach {
+ 
+     public static StaticAbility cantAttach(final GameEntity target, final Card card, boolean checkSBA) {
+-        for (final Card ca : target.getGame().getCardsIn(ZoneType.STATIC_ABILITIES_SOURCE_ZONES)) {
++        for (final Card ca : target.getGame().getStaticAbilitySourcesFor(StaticAbilityMode.CantAttach)) {
+             for (final StaticAbility stAb : ca.getStaticAbilities()) {
+                 if (!stAb.checkConditions(StaticAbilityMode.CantAttach)) {
+                     continue;
+diff --git a/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantAttackBlock.java b/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantAttackBlock.java
+index 379fb90e..c58404bf 100644
+--- a/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantAttackBlock.java
++++ b/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantAttackBlock.java
+@@ -52,7 +52,7 @@ public class StaticAbilityCantAttackBlock {
+      * @return the first CantAttack static ability preventing attacker from attacking defender, or null
+      */
+     public static StaticAbility findCantAttackAbility(final Card attacker, final GameEntity defender) {
+-        for (final Card ca : attacker.getGame().getCardsIn(ZoneType.STATIC_ABILITIES_SOURCE_ZONES)) {
++        for (final Card ca : attacker.getGame().getStaticAbilitySourcesFor(StaticAbilityMode.CantAttack)) {
+             for (final StaticAbility stAb : ca.getStaticAbilities()) {
+                 if (!stAb.checkConditions(StaticAbilityMode.CantAttack)) {
+                     continue;
+@@ -131,7 +131,7 @@ public class StaticAbilityCantAttackBlock {
+     }
+ 
+     public static boolean canAttackDefender(final Card card, final GameEntity target) {
+-        for (final Card ca : card.getGame().getCardsIn(ZoneType.STATIC_ABILITIES_SOURCE_ZONES)) {
++        for (final Card ca : card.getGame().getStaticAbilitySourcesFor(StaticAbilityMode.CanAttackDefender)) {
+             for (final StaticAbility stAb : ca.getStaticAbilities()) {
+                 if (!stAb.checkConditions(StaticAbilityMode.CanAttackDefender)) {
+                     continue;
+@@ -189,7 +189,7 @@ public class StaticAbilityCantAttackBlock {
+ 
+     public static boolean canBlockTapped(final Card card)  {
+         final Game game = card.getGame();
+-        for (final Card ca : game.getCardsIn(ZoneType.STATIC_ABILITIES_SOURCE_ZONES)) {
++        for (final Card ca : game.getStaticAbilitySourcesFor(StaticAbilityMode.BlockTapped)) {
+             for (final StaticAbility stAb : ca.getStaticAbilities()) {
+                 if (!stAb.checkConditions(StaticAbilityMode.BlockTapped)) {
+                     continue;
+@@ -317,7 +317,7 @@ public class StaticAbilityCantAttackBlock {
+     }
+ 
+     public static boolean canBlockIfReach(final Card attacker, final Card blocker) {
+-        for (final Card ca : attacker.getGame().getCardsIn(ZoneType.STATIC_ABILITIES_SOURCE_ZONES)) {
++        for (final Card ca : attacker.getGame().getStaticAbilitySourcesFor(StaticAbilityMode.CanBlockIfReach)) {
+             for (final StaticAbility stAb : ca.getStaticAbilities()) {
+                 if (!stAb.checkConditions(StaticAbilityMode.CanBlockIfReach)) {
+                     continue;
+@@ -341,7 +341,7 @@ public class StaticAbilityCantAttackBlock {
+     }
+ 
+     public static boolean canBlockIfShadow(final Card attacker, final Card blocker) {
+-        for (final Card ca : attacker.getGame().getCardsIn(ZoneType.STATIC_ABILITIES_SOURCE_ZONES)) {
++        for (final Card ca : attacker.getGame().getStaticAbilitySourcesFor(StaticAbilityMode.CanBlockIfShadow)) {
+             for (final StaticAbility stAb : ca.getStaticAbilities()) {
+                 if (!stAb.checkConditions(StaticAbilityMode.CanBlockIfShadow)) {
+                     continue;
+@@ -441,7 +441,7 @@ public class StaticAbilityCantAttackBlock {
+         if (!attacker.isSick()) {
+             return true;
+         }
+-        for (final Card ca : game.getCardsIn(ZoneType.STATIC_ABILITIES_SOURCE_ZONES)) {
++        for (final Card ca : game.getStaticAbilitySourcesFor(StaticAbilityMode.CanAttackIfHaste)) {
+             for (final StaticAbility stAb : ca.getStaticAbilities()) {
+                 if (!stAb.checkConditions(StaticAbilityMode.CanAttackIfHaste)) {
+                     continue;
+@@ -474,7 +474,7 @@ public class StaticAbilityCantAttackBlock {
+         }
+ 
+         final Game game = attacker.getGame();
+-        for (final Card ca : game.getCardsIn(ZoneType.STATIC_ABILITIES_SOURCE_ZONES)) {
++        for (final Card ca : game.getStaticAbilitySourcesFor(StaticAbilityMode.MinMaxBlocker)) {
+             for (final StaticAbility stAb : ca.getStaticAbilities()) {
+                 if (!stAb.checkConditions(StaticAbilityMode.MinMaxBlocker)) {
+                     continue;
+@@ -508,7 +508,7 @@ public class StaticAbilityCantAttackBlock {
+ 
+     public static boolean attackVigilance(final Card card)  {
+         final Game game = card.getGame();
+-        for (final Card ca : game.getCardsIn(ZoneType.STATIC_ABILITIES_SOURCE_ZONES)) {
++        for (final Card ca : game.getStaticAbilitySourcesFor(StaticAbilityMode.AttackVigilance)) {
+             for (final StaticAbility stAb : ca.getStaticAbilities()) {
+                 if (!stAb.checkConditions(StaticAbilityMode.AttackVigilance)) {
+                     continue;
+diff --git a/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantBeBeamedUp.java b/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantBeBeamedUp.java
+index 627f5674..b4e4958c 100644
+--- a/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantBeBeamedUp.java
++++ b/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantBeBeamedUp.java
+@@ -3,13 +3,12 @@ package forge.game.staticability;
+ import forge.game.CardTraitBase;
+ import forge.game.Game;
+ import forge.game.card.Card;
+-import forge.game.zone.ZoneType;
+ 
+ public class StaticAbilityCantBeBeamedUp {
+ 
+     public static boolean cantBeBeamedUp(final Card card, final CardTraitBase sa)  {
+         final Game game = card.getGame();
+-        for (final Card ca : game.getCardsIn(ZoneType.STATIC_ABILITIES_SOURCE_ZONES)) {
++        for (final Card ca : game.getStaticAbilitySourcesFor(StaticAbilityMode.CantBeBeamedUp)) {
+             for (final StaticAbility stAb : ca.getStaticAbilities()) {
+                 if (!stAb.checkConditions(StaticAbilityMode.CantBeBeamedUp)) {
+                     continue;
+diff --git a/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantBeCast.java b/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantBeCast.java
+index 4b49cb67..b21d3f33 100644
+--- a/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantBeCast.java
++++ b/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantBeCast.java
+@@ -57,7 +57,7 @@ public class StaticAbilityCantBeCast {
+             return false;
+         }
+         final Game game = activator.getGame();
+-        for (final Card ca : game.getCardsIn(ZoneType.STATIC_ABILITIES_SOURCE_ZONES)) {
++        for (final Card ca : game.getStaticAbilitySourcesFor(StaticAbilityMode.CantBeActivated)) {
+             for (final StaticAbility stAb : ca.getStaticAbilities()) {
+                 if (!stAb.checkConditions(StaticAbilityMode.CantBeActivated)) {
+                     continue;
+@@ -72,7 +72,7 @@ public class StaticAbilityCantBeCast {
+ 
+     public static boolean cantPlayLandAbility(final SpellAbility spell, final Card card, final Player activator) {
+         final Game game = activator.getGame();
+-        for (final Card ca : game.getCardsIn(ZoneType.STATIC_ABILITIES_SOURCE_ZONES)) {
++        for (final Card ca : game.getStaticAbilitySourcesFor(StaticAbilityMode.CantPlayLand)) {
+             for (final StaticAbility stAb : ca.getStaticAbilities()) {
+                 if (!stAb.checkConditions(StaticAbilityMode.CantPlayLand)) {
+                     continue;
+diff --git a/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantBeCopied.java b/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantBeCopied.java
+index dd0ef27a..090e457c 100644
+--- a/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantBeCopied.java
++++ b/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantBeCopied.java
+@@ -19,7 +19,6 @@ package forge.game.staticability;
+ 
+ import forge.game.Game;
+ import forge.game.card.Card;
+-import forge.game.zone.ZoneType;
+ 
+ /**
+  * The Class StaticAbility_CantBeCopied.
+@@ -28,7 +27,7 @@ public class StaticAbilityCantBeCopied {
+ 
+     public static boolean cantBeCopied(final Card c) {
+         final Game game = c.getGame();
+-        for (final Card ca : game.getCardsIn(ZoneType.STATIC_ABILITIES_SOURCE_ZONES)) {
++        for (final Card ca : game.getStaticAbilitySourcesFor(StaticAbilityMode.CantBeCopied)) {
+             for (final StaticAbility stAb : ca.getStaticAbilities()) {
+                 if (!stAb.checkConditions(StaticAbilityMode.CantBeCopied)) {
+                     continue;
+diff --git a/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantBeSuspected.java b/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantBeSuspected.java
+index 9602a300..26e57b6e 100644
+--- a/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantBeSuspected.java
++++ b/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantBeSuspected.java
+@@ -2,13 +2,12 @@ package forge.game.staticability;
+ 
+ import forge.game.Game;
+ import forge.game.card.Card;
+-import forge.game.zone.ZoneType;
+ 
+ public class StaticAbilityCantBeSuspected {
+ 
+     public static boolean cantBeSuspected(final Card c) {
+         final Game game = c.getGame();
+-        for (final Card ca : game.getCardsIn(ZoneType.STATIC_ABILITIES_SOURCE_ZONES)) {
++        for (final Card ca : game.getStaticAbilitySourcesFor(StaticAbilityMode.CantBeSuspected)) {
+             for (final StaticAbility stAb : ca.getStaticAbilities()) {
+                 if (!stAb.checkConditions(StaticAbilityMode.CantBeSuspected)) {
+                     continue;
+diff --git a/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantBecomeMonarch.java b/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantBecomeMonarch.java
+index 3a4ebe38..f1430f13 100644
+--- a/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantBecomeMonarch.java
++++ b/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantBecomeMonarch.java
+@@ -3,13 +3,12 @@ package forge.game.staticability;
+ import forge.game.Game;
+ import forge.game.card.Card;
+ import forge.game.player.Player;
+-import forge.game.zone.ZoneType;
+ 
+ public class StaticAbilityCantBecomeMonarch {
+ 
+     public static boolean anyCantBecomeMonarch(final Player player) {
+         final Game game = player.getGame();
+-        for (final Card ca : game.getCardsIn(ZoneType.STATIC_ABILITIES_SOURCE_ZONES)) {
++        for (final Card ca : game.getStaticAbilitySourcesFor(StaticAbilityMode.CantBecomeMonarch)) {
+             for (final StaticAbility stAb : ca.getStaticAbilities()) {
+                 if (!stAb.checkConditions(StaticAbilityMode.CantBecomeMonarch)) {
+                     continue;
+diff --git a/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantChangeDayTime.java b/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantChangeDayTime.java
+index e09edab7..680668a1 100644
+--- a/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantChangeDayTime.java
++++ b/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantChangeDayTime.java
+@@ -2,7 +2,6 @@ package forge.game.staticability;
+ 
+ import forge.game.Game;
+ import forge.game.card.Card;
+-import forge.game.zone.ZoneType;
+ 
+ public class StaticAbilityCantChangeDayTime {
+ 
+@@ -10,7 +9,7 @@ public class StaticAbilityCantChangeDayTime {
+         if (value == null) {
+             return false;
+         }
+-        for (final Card ca : game.getCardsIn(ZoneType.STATIC_ABILITIES_SOURCE_ZONES)) {
++        for (final Card ca : game.getStaticAbilitySourcesFor(StaticAbilityMode.CantChangeDayTime)) {
+             for (final StaticAbility stAb : ca.getStaticAbilities()) {
+                 if (!stAb.checkConditions(StaticAbilityMode.CantChangeDayTime)) {
+                     continue;
+diff --git a/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantDiscard.java b/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantDiscard.java
+index 07a140c2..86ac297c 100644
+--- a/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantDiscard.java
++++ b/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantDiscard.java
+@@ -4,13 +4,12 @@ import forge.game.Game;
+ import forge.game.card.Card;
+ import forge.game.player.Player;
+ import forge.game.spellability.SpellAbility;
+-import forge.game.zone.ZoneType;
+ 
+ public class StaticAbilityCantDiscard {
+ 
+     public static boolean cantDiscard(final Player player, final SpellAbility cause, final boolean effect)  {
+         final Game game = player.getGame();
+-        for (final Card ca : game.getCardsIn(ZoneType.STATIC_ABILITIES_SOURCE_ZONES)) {
++        for (final Card ca : game.getStaticAbilitySourcesFor(StaticAbilityMode.CantDiscard)) {
+             for (final StaticAbility stAb : ca.getStaticAbilities()) {
+                 if (!stAb.checkConditions(StaticAbilityMode.CantDiscard)) {
+                     continue;
+diff --git a/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantDraw.java b/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantDraw.java
+index a8c1c2e7..9c82187f 100644
+--- a/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantDraw.java
++++ b/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantDraw.java
+@@ -3,7 +3,6 @@ package forge.game.staticability;
+ import forge.game.Game;
+ import forge.game.card.Card;
+ import forge.game.player.Player;
+-import forge.game.zone.ZoneType;
+ 
+ public class StaticAbilityCantDraw {
+ 
+@@ -18,7 +17,7 @@ public class StaticAbilityCantDraw {
+         if (startAmount <= 0)
+             return 0;
+         final Game game = player.getGame();
+-        for (final Card ca : game.getCardsIn(ZoneType.STATIC_ABILITIES_SOURCE_ZONES)) {
++        for (final Card ca : game.getStaticAbilitySourcesFor(StaticAbilityMode.CantDraw)) {
+             for (final StaticAbility stAb : ca.getStaticAbilities()) {
+                 if (!stAb.checkConditions(StaticAbilityMode.CantDraw)) {
+                     continue;
+diff --git a/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantExile.java b/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantExile.java
+index 2b81b811..a02e2142 100644
+--- a/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantExile.java
++++ b/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantExile.java
+@@ -3,13 +3,12 @@ package forge.game.staticability;
+ import forge.game.Game;
+ import forge.game.card.Card;
+ import forge.game.spellability.SpellAbility;
+-import forge.game.zone.ZoneType;
+ 
+ public class StaticAbilityCantExile {
+ 
+     public static boolean cantExile(final Card card, final SpellAbility cause, final boolean effect)  {
+         final Game game = card.getGame();
+-        for (final Card ca : game.getCardsIn(ZoneType.STATIC_ABILITIES_SOURCE_ZONES)) {
++        for (final Card ca : game.getStaticAbilitySourcesFor(StaticAbilityMode.CantExile)) {
+             for (final StaticAbility stAb : ca.getStaticAbilities()) {
+                 if (!stAb.checkConditions(StaticAbilityMode.CantExile)) {
+                     continue;
+diff --git a/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantGainControl.java b/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantGainControl.java
+index 52b349c7..7526671a 100644
+--- a/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantGainControl.java
++++ b/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantGainControl.java
+@@ -1,12 +1,11 @@
+ package forge.game.staticability;
+ 
+ import forge.game.card.Card;
+-import forge.game.zone.ZoneType;
+ 
+ public class StaticAbilityCantGainControl {
+ 
+     public static boolean cantGainControl(final Card card) {
+-        for (final Card ca : card.getGame().getCardsIn(ZoneType.STATIC_ABILITIES_SOURCE_ZONES)) {
++        for (final Card ca : card.getGame().getStaticAbilitySourcesFor(StaticAbilityMode.CantGainControl)) {
+             for (final StaticAbility stAb : ca.getStaticAbilities()) {
+                 if (!stAb.checkConditions(StaticAbilityMode.CantGainControl)) {
+                     continue;
+diff --git a/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantGainLosePayLife.java b/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantGainLosePayLife.java
+index 9c3af022..32732a14 100644
+--- a/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantGainLosePayLife.java
++++ b/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantGainLosePayLife.java
+@@ -10,7 +10,7 @@ public class StaticAbilityCantGainLosePayLife {
+ 
+     public static boolean anyCantGainLife(final Player player) {
+         final Game game = player.getGame();
+-        for (final Card ca : game.getCardsIn(ZoneType.STATIC_ABILITIES_SOURCE_ZONES)) {
++        for (final Card ca : game.getStaticAbilitySourcesFor(StaticAbilityMode.CantGainLife, StaticAbilityMode.CantChangeLife)) {
+             for (final StaticAbility stAb : ca.getStaticAbilities()) {
+                 if (!(stAb.checkMode(StaticAbilityMode.CantGainLife) || stAb.checkMode(StaticAbilityMode.CantChangeLife))) {
+                     continue;
+@@ -30,7 +30,7 @@ public class StaticAbilityCantGainLosePayLife {
+ 
+     public static boolean anyCantLoseLife(final Player player)  {
+         final Game game = player.getGame();
+-        for (final Card ca : game.getCardsIn(ZoneType.STATIC_ABILITIES_SOURCE_ZONES)) {
++        for (final Card ca : game.getStaticAbilitySourcesFor(StaticAbilityMode.CantLoseLife, StaticAbilityMode.CantChangeLife)) {
+             for (final StaticAbility stAb : ca.getStaticAbilities()) {
+                 if (!(stAb.checkMode(StaticAbilityMode.CantLoseLife) || stAb.checkMode(StaticAbilityMode.CantChangeLife))) {
+                     continue;
+diff --git a/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantPhase.java b/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantPhase.java
+index 64dbee9b..b9b29eb3 100644
+--- a/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantPhase.java
++++ b/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantPhase.java
+@@ -2,7 +2,6 @@ package forge.game.staticability;
+ 
+ import forge.game.Game;
+ import forge.game.card.Card;
+-import forge.game.zone.ZoneType;
+ 
+ public class StaticAbilityCantPhase {
+     static public boolean cantPhaseIn(Card card) {
+@@ -15,7 +14,7 @@ public class StaticAbilityCantPhase {
+ 
+     static private boolean cantPhase(Card card, StaticAbilityMode mode) {
+         final Game game = card.getGame();
+-        for (final Card ca : game.getCardsIn(ZoneType.STATIC_ABILITIES_SOURCE_ZONES)) {
++        for (final Card ca : game.getStaticAbilitySourcesFor(mode)) {
+             for (final StaticAbility stAb : ca.getStaticAbilities()) {
+                 if (!stAb.checkConditions(mode)) {
+                     continue;
+diff --git a/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantPutCounter.java b/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantPutCounter.java
+index 33f4a421..b0106796 100644
+--- a/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantPutCounter.java
++++ b/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantPutCounter.java
+@@ -6,7 +6,6 @@ import forge.game.card.Card;
+ import forge.game.card.CardZoneTable;
+ import forge.game.card.CounterType;
+ import forge.game.player.Player;
+-import forge.game.zone.ZoneType;
+ 
+ import java.util.Map;
+ 
+@@ -14,7 +13,7 @@ public class StaticAbilityCantPutCounter {
+ 
+     public static boolean anyCantPutCounter(final Card card, final CounterType type, final Map<AbilityKey, Object> params) {
+         final Game game = card.getGame();
+-        for (final Card ca : game.getCardsIn(ZoneType.STATIC_ABILITIES_SOURCE_ZONES)) {
++        for (final Card ca : game.getStaticAbilitySourcesFor(StaticAbilityMode.CantPutCounter)) {
+             for (final StaticAbility stAb : ca.getStaticAbilities()) {
+                 if (!stAb.checkConditions(StaticAbilityMode.CantPutCounter)) {
+                     continue;
+@@ -33,7 +32,7 @@ public class StaticAbilityCantPutCounter {
+ 
+     public static boolean anyCantPutCounter(final Player player, final CounterType type) {
+         final Game game = player.getGame();
+-        for (final Card ca : game.getCardsIn(ZoneType.STATIC_ABILITIES_SOURCE_ZONES)) {
++        for (final Card ca : game.getStaticAbilitySourcesFor(StaticAbilityMode.CantPutCounter)) {
+             for (final StaticAbility stAb : ca.getStaticAbilities()) {
+                 if (!stAb.checkConditions(StaticAbilityMode.CantPutCounter)) {
+                     continue;
+diff --git a/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantRegenerate.java b/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantRegenerate.java
+index 52cf21ae..b49892fd 100644
+--- a/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantRegenerate.java
++++ b/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantRegenerate.java
+@@ -2,13 +2,12 @@ package forge.game.staticability;
+ 
+ import forge.game.Game;
+ import forge.game.card.Card;
+-import forge.game.zone.ZoneType;
+ 
+ public class StaticAbilityCantRegenerate {
+ 
+     public static boolean cantRegenerate(final Card card)  {
+         final Game game = card.getGame();
+-        for (final Card ca : game.getCardsIn(ZoneType.STATIC_ABILITIES_SOURCE_ZONES)) {
++        for (final Card ca : game.getStaticAbilitySourcesFor(StaticAbilityMode.CantRegenerate)) {
+             for (final StaticAbility stAb : ca.getStaticAbilities()) {
+                 if (!stAb.checkConditions(StaticAbilityMode.CantRegenerate)) {
+                     continue;
+diff --git a/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantSacrifice.java b/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantSacrifice.java
+index a929d026..43855940 100644
+--- a/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantSacrifice.java
++++ b/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantSacrifice.java
+@@ -3,13 +3,12 @@ package forge.game.staticability;
+ import forge.game.Game;
+ import forge.game.card.Card;
+ import forge.game.spellability.SpellAbility;
+-import forge.game.zone.ZoneType;
+ 
+ public class StaticAbilityCantSacrifice {
+ 
+     public static boolean cantSacrifice(final Card card, final SpellAbility cause, final boolean effect)  {
+         final Game game = card.getGame();
+-        for (final Card ca : game.getCardsIn(ZoneType.STATIC_ABILITIES_SOURCE_ZONES)) {
++        for (final Card ca : game.getStaticAbilitySourcesFor(StaticAbilityMode.CantSacrifice)) {
+             for (final StaticAbility stAb : ca.getStaticAbilities()) {
+                 if (!stAb.checkConditions(StaticAbilityMode.CantSacrifice)) {
+                     continue;
+diff --git a/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantTarget.java b/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantTarget.java
+index 5330d205..1105cbd0 100644
+--- a/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantTarget.java
++++ b/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantTarget.java
+@@ -36,7 +36,7 @@ public class StaticAbilityCantTarget {
+ 
+     public static StaticAbility cantTarget(final GameEntity entity, final SpellAbility spellAbility)  {
+         final Game game = entity.getGame();
+-        for (final Card ca : game.getCardsIn(ZoneType.STATIC_ABILITIES_SOURCE_ZONES)) {
++        for (final Card ca : game.getStaticAbilitySourcesFor(StaticAbilityMode.CantTarget)) {
+             for (final StaticAbility stAb : ca.getStaticAbilities()) {
+                 if (!stAb.checkConditions(StaticAbilityMode.CantTarget)) {
+                     continue;
+diff --git a/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantTransform.java b/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantTransform.java
+index c1f7c458..802b0113 100644
+--- a/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantTransform.java
++++ b/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantTransform.java
+@@ -3,13 +3,12 @@ package forge.game.staticability;
+ import forge.game.CardTraitBase;
+ import forge.game.Game;
+ import forge.game.card.Card;
+-import forge.game.zone.ZoneType;
+ 
+ public class StaticAbilityCantTransform {
+ 
+     static public boolean cantTransform(Card card, CardTraitBase cause) {
+         final Game game = card.getGame();
+-        for (final Card ca : game.getCardsIn(ZoneType.STATIC_ABILITIES_SOURCE_ZONES)) {
++        for (final Card ca : game.getStaticAbilitySourcesFor(StaticAbilityMode.CantTransform)) {
+             for (final StaticAbility stAb : ca.getStaticAbilities()) {
+                 if (!stAb.checkConditions(StaticAbilityMode.CantTransform)) {
+                     continue;
+diff --git a/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantVenture.java b/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantVenture.java
+index 4eaf474f..0b552b2c 100644
+--- a/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantVenture.java
++++ b/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantVenture.java
+@@ -3,13 +3,12 @@ package forge.game.staticability;
+ import forge.game.Game;
+ import forge.game.card.Card;
+ import forge.game.player.Player;
+-import forge.game.zone.ZoneType;
+ 
+ public class StaticAbilityCantVenture {
+ 
+     static public boolean cantVenture(Player player) {
+         final Game game = player.getGame();
+-        for (final Card ca : game.getCardsIn(ZoneType.STATIC_ABILITIES_SOURCE_ZONES)) {
++        for (final Card ca : game.getStaticAbilitySourcesFor(StaticAbilityMode.CantVenture)) {
+             for (final StaticAbility stAb : ca.getStaticAbilities()) {
+                 if (!stAb.checkConditions(StaticAbilityMode.CantVenture)) {
+                     continue;
+diff --git a/forge-game/src/main/java/forge/game/staticability/StaticAbilityColorlessDamageSource.java b/forge-game/src/main/java/forge/game/staticability/StaticAbilityColorlessDamageSource.java
+index 78ab84ee..9fd86445 100644
+--- a/forge-game/src/main/java/forge/game/staticability/StaticAbilityColorlessDamageSource.java
++++ b/forge-game/src/main/java/forge/game/staticability/StaticAbilityColorlessDamageSource.java
+@@ -2,13 +2,12 @@ package forge.game.staticability;
+ 
+ import forge.game.card.Card;
+ import forge.game.card.CardState;
+-import forge.game.zone.ZoneType;
+ 
+ public class StaticAbilityColorlessDamageSource {
+ 
+     public static boolean colorlessDamageSource(final CardState state) {
+         final Card card = state.getCard();
+-        for (final Card ca : card.getGame().getCardsIn(ZoneType.STATIC_ABILITIES_SOURCE_ZONES)) {
++        for (final Card ca : card.getGame().getStaticAbilitySourcesFor(StaticAbilityMode.ColorlessDamageSource)) {
+             for (final StaticAbility stAb : ca.getStaticAbilities()) {
+                 if (!stAb.checkConditions(StaticAbilityMode.ColorlessDamageSource)) {
+                     continue;
+diff --git a/forge-game/src/main/java/forge/game/staticability/StaticAbilityCombatDamageNegatePower.java b/forge-game/src/main/java/forge/game/staticability/StaticAbilityCombatDamageNegatePower.java
+index a76d8ae7..7f2ff522 100644
+--- a/forge-game/src/main/java/forge/game/staticability/StaticAbilityCombatDamageNegatePower.java
++++ b/forge-game/src/main/java/forge/game/staticability/StaticAbilityCombatDamageNegatePower.java
+@@ -2,12 +2,11 @@ package forge.game.staticability;
+ 
+ import forge.game.Game;
+ import forge.game.card.Card;
+-import forge.game.zone.ZoneType;
+ 
+ public class StaticAbilityCombatDamageNegatePower {
+     public static boolean combatDamageNegatePower(final Card card)  {
+         final Game game = card.getGame();
+-        for (final Card ca : game.getCardsIn(ZoneType.STATIC_ABILITIES_SOURCE_ZONES)) {
++        for (final Card ca : game.getStaticAbilitySourcesFor(StaticAbilityMode.CombatDamageNegatePower)) {
+             for (final StaticAbility stAb : ca.getStaticAbilities()) {
+                 if (!stAb.checkConditions(StaticAbilityMode.CombatDamageNegatePower)) {
+                     continue;
+diff --git a/forge-game/src/main/java/forge/game/staticability/StaticAbilityCombatDamageToughness.java b/forge-game/src/main/java/forge/game/staticability/StaticAbilityCombatDamageToughness.java
+index ddce97b9..3997c000 100644
+--- a/forge-game/src/main/java/forge/game/staticability/StaticAbilityCombatDamageToughness.java
++++ b/forge-game/src/main/java/forge/game/staticability/StaticAbilityCombatDamageToughness.java
+@@ -2,13 +2,12 @@ package forge.game.staticability;
+ 
+ import forge.game.Game;
+ import forge.game.card.Card;
+-import forge.game.zone.ZoneType;
+ 
+ public class StaticAbilityCombatDamageToughness {
+ 
+     public static boolean combatDamageToughness(final Card card)  {
+         final Game game = card.getGame();
+-        for (final Card ca : game.getCardsIn(ZoneType.STATIC_ABILITIES_SOURCE_ZONES)) {
++        for (final Card ca : game.getStaticAbilitySourcesFor(StaticAbilityMode.CombatDamageToughness)) {
+             for (final StaticAbility stAb : ca.getStaticAbilities()) {
+                 if (!stAb.checkConditions(StaticAbilityMode.CombatDamageToughness)) {
+                     continue;
+diff --git a/forge-game/src/main/java/forge/game/staticability/StaticAbilityDevotion.java b/forge-game/src/main/java/forge/game/staticability/StaticAbilityDevotion.java
+index ad321c11..9c65b01a 100644
+--- a/forge-game/src/main/java/forge/game/staticability/StaticAbilityDevotion.java
++++ b/forge-game/src/main/java/forge/game/staticability/StaticAbilityDevotion.java
+@@ -3,14 +3,13 @@ package forge.game.staticability;
+ import forge.game.Game;
+ import forge.game.card.Card;
+ import forge.game.player.Player;
+-import forge.game.zone.ZoneType;
+ 
+ public class StaticAbilityDevotion {
+ 
+     public static int getDevotionMod(final Player player) {
+         int i = 0;
+         final Game game = player.getGame();
+-        for (final Card ca : game.getCardsIn(ZoneType.STATIC_ABILITIES_SOURCE_ZONES)) {
++        for (final Card ca : game.getStaticAbilitySourcesFor(StaticAbilityMode.Devotion)) {
+             for (final StaticAbility stAb : ca.getStaticAbilities()) {
+                 if (!stAb.checkConditions(StaticAbilityMode.Devotion)) {
+                     continue;
+diff --git a/forge-game/src/main/java/forge/game/staticability/StaticAbilityDrawFromBottom.java b/forge-game/src/main/java/forge/game/staticability/StaticAbilityDrawFromBottom.java
+index 5473ef13..f6b7546c 100644
+--- a/forge-game/src/main/java/forge/game/staticability/StaticAbilityDrawFromBottom.java
++++ b/forge-game/src/main/java/forge/game/staticability/StaticAbilityDrawFromBottom.java
+@@ -3,13 +3,12 @@ package forge.game.staticability;
+ import forge.game.Game;
+ import forge.game.card.Card;
+ import forge.game.player.Player;
+-import forge.game.zone.ZoneType;
+ 
+ public class StaticAbilityDrawFromBottom {
+ 
+     public static boolean drawsFromBottom(final Player player) {
+         final Game game = player.getGame();
+-        for (final Card ca : game.getCardsIn(ZoneType.STATIC_ABILITIES_SOURCE_ZONES)) {
++        for (final Card ca : game.getStaticAbilitySourcesFor(StaticAbilityMode.DrawFromBottom)) {
+             for (final StaticAbility stAb : ca.getStaticAbilities()) {
+                 if (!stAb.checkConditions(StaticAbilityMode.DrawFromBottom)) {
+                     continue;
+diff --git a/forge-game/src/main/java/forge/game/staticability/StaticAbilityForetell.java b/forge-game/src/main/java/forge/game/staticability/StaticAbilityForetell.java
+index 8a9e6879..bf638d57 100644
+--- a/forge-game/src/main/java/forge/game/staticability/StaticAbilityForetell.java
++++ b/forge-game/src/main/java/forge/game/staticability/StaticAbilityForetell.java
+@@ -3,13 +3,12 @@ package forge.game.staticability;
+ import forge.game.Game;
+ import forge.game.card.Card;
+ import forge.game.player.Player;
+-import forge.game.zone.ZoneType;
+ 
+ public class StaticAbilityForetell {
+ 
+     public static boolean canForetellAnyTurn(final Player player, final Card card) {
+         final Game game = player.getGame();
+-        for (final Card ca : game.getCardsIn(ZoneType.STATIC_ABILITIES_SOURCE_ZONES)) {
++        for (final Card ca : game.getStaticAbilitySourcesFor(StaticAbilityMode.ForetellAnyTurn)) {
+             for (final StaticAbility stAb : ca.getStaticAbilities()) {
+                 if (!stAb.checkConditions(StaticAbilityMode.ForetellAnyTurn)) {
+                     continue;
+diff --git a/forge-game/src/main/java/forge/game/staticability/StaticAbilityGainLifeRadiation.java b/forge-game/src/main/java/forge/game/staticability/StaticAbilityGainLifeRadiation.java
+index 1b505692..7456bee5 100644
+--- a/forge-game/src/main/java/forge/game/staticability/StaticAbilityGainLifeRadiation.java
++++ b/forge-game/src/main/java/forge/game/staticability/StaticAbilityGainLifeRadiation.java
+@@ -3,13 +3,12 @@ package forge.game.staticability;
+ import forge.game.Game;
+ import forge.game.card.Card;
+ import forge.game.player.Player;
+-import forge.game.zone.ZoneType;
+ 
+ public class StaticAbilityGainLifeRadiation {
+ 
+     static public boolean gainLifeRadiation(Player player) {
+         final Game game = player.getGame();
+-        for (final Card ca : game.getCardsIn(ZoneType.STATIC_ABILITIES_SOURCE_ZONES)) {
++        for (final Card ca : game.getStaticAbilitySourcesFor(StaticAbilityMode.GainLifeRadiation)) {
+             for (final StaticAbility stAb : ca.getStaticAbilities()) {
+                 if (!stAb.checkConditions(StaticAbilityMode.GainLifeRadiation)) {
+                     continue;
+diff --git a/forge-game/src/main/java/forge/game/staticability/StaticAbilityIgnoreLandwalk.java b/forge-game/src/main/java/forge/game/staticability/StaticAbilityIgnoreLandwalk.java
+index 0bac4da0..b1b37d8a 100644
+--- a/forge-game/src/main/java/forge/game/staticability/StaticAbilityIgnoreLandwalk.java
++++ b/forge-game/src/main/java/forge/game/staticability/StaticAbilityIgnoreLandwalk.java
+@@ -3,13 +3,12 @@ package forge.game.staticability;
+ import forge.game.Game;
+ import forge.game.card.Card;
+ import forge.game.keyword.KeywordInterface;
+-import forge.game.zone.ZoneType;
+ 
+ public class StaticAbilityIgnoreLandwalk {
+ 
+     public static boolean ignoreLandWalk(Card attacker, Card blocker, KeywordInterface k) {
+         final Game game = attacker.getGame();
+-        for (final Card ca : game.getCardsIn(ZoneType.STATIC_ABILITIES_SOURCE_ZONES)) {
++        for (final Card ca : game.getStaticAbilitySourcesFor(StaticAbilityMode.IgnoreLandwalk)) {
+             for (final StaticAbility stAb : ca.getStaticAbilities()) {
+                 if (!stAb.checkConditions(StaticAbilityMode.IgnoreLandwalk)) {
+                     continue;
+diff --git a/forge-game/src/main/java/forge/game/staticability/StaticAbilityIgnoreLegendRule.java b/forge-game/src/main/java/forge/game/staticability/StaticAbilityIgnoreLegendRule.java
+index d862d928..301ab214 100644
+--- a/forge-game/src/main/java/forge/game/staticability/StaticAbilityIgnoreLegendRule.java
++++ b/forge-game/src/main/java/forge/game/staticability/StaticAbilityIgnoreLegendRule.java
+@@ -2,13 +2,12 @@ package forge.game.staticability;
+ 
+ import forge.game.Game;
+ import forge.game.card.Card;
+-import forge.game.zone.ZoneType;
+ 
+ public class StaticAbilityIgnoreLegendRule {
+ 
+     public static boolean ignoreLegendRule(final Card card)  {
+         final Game game = card.getGame();
+-        for (final Card ca : game.getCardsIn(ZoneType.STATIC_ABILITIES_SOURCE_ZONES)) {
++        for (final Card ca : game.getStaticAbilitySourcesFor(StaticAbilityMode.IgnoreLegendRule)) {
+             for (final StaticAbility stAb : ca.getStaticAbilities()) {
+                 if (!stAb.checkConditions(StaticAbilityMode.IgnoreLegendRule)) {
+                     continue;
+diff --git a/forge-game/src/main/java/forge/game/staticability/StaticAbilityIgnoreZeroLoyalty.java b/forge-game/src/main/java/forge/game/staticability/StaticAbilityIgnoreZeroLoyalty.java
+index d1c2469f..43ddceea 100644
+--- a/forge-game/src/main/java/forge/game/staticability/StaticAbilityIgnoreZeroLoyalty.java
++++ b/forge-game/src/main/java/forge/game/staticability/StaticAbilityIgnoreZeroLoyalty.java
+@@ -2,12 +2,11 @@ package forge.game.staticability;
+ 
+ import forge.game.Game;
+ import forge.game.card.Card;
+-import forge.game.zone.ZoneType;
+ 
+ public class StaticAbilityIgnoreZeroLoyalty {
+     public static boolean ignorePlaneswalkerZeroLoyaltyRule(final Card card)  {
+         final Game game = card.getGame();
+-        for (final Card ca : game.getCardsIn(ZoneType.STATIC_ABILITIES_SOURCE_ZONES)) {
++        for (final Card ca : game.getStaticAbilitySourcesFor(StaticAbilityMode.IgnorePlaneswalkerZeroLoyaltyRule)) {
+             for (final StaticAbility stAb : ca.getStaticAbilities()) {
+                 if (!stAb.checkConditions(StaticAbilityMode.IgnorePlaneswalkerZeroLoyaltyRule)) {
+                     continue;
+diff --git a/forge-game/src/main/java/forge/game/staticability/StaticAbilityInfectDamage.java b/forge-game/src/main/java/forge/game/staticability/StaticAbilityInfectDamage.java
+index 54ee60d3..f5e81759 100644
+--- a/forge-game/src/main/java/forge/game/staticability/StaticAbilityInfectDamage.java
++++ b/forge-game/src/main/java/forge/game/staticability/StaticAbilityInfectDamage.java
+@@ -3,13 +3,12 @@ package forge.game.staticability;
+ import forge.game.Game;
+ import forge.game.card.Card;
+ import forge.game.player.Player;
+-import forge.game.zone.ZoneType;
+ 
+ public class StaticAbilityInfectDamage {
+ 
+     static public boolean isInfectDamage(Player target) {
+         final Game game = target.getGame();
+-        for (final Card ca : game.getCardsIn(ZoneType.STATIC_ABILITIES_SOURCE_ZONES)) {
++        for (final Card ca : game.getStaticAbilitySourcesFor(StaticAbilityMode.InfectDamage)) {
+             for (final StaticAbility stAb : ca.getStaticAbilities()) {
+                 if (!stAb.checkConditions(StaticAbilityMode.InfectDamage)) {
+                     continue;
+diff --git a/forge-game/src/main/java/forge/game/staticability/StaticAbilityManaConvert.java b/forge-game/src/main/java/forge/game/staticability/StaticAbilityManaConvert.java
+index 87f94552..94abe8c0 100644
+--- a/forge-game/src/main/java/forge/game/staticability/StaticAbilityManaConvert.java
++++ b/forge-game/src/main/java/forge/game/staticability/StaticAbilityManaConvert.java
+@@ -6,14 +6,13 @@ import forge.game.card.Card;
+ import forge.game.mana.ManaConversionMatrix;
+ import forge.game.player.Player;
+ import forge.game.spellability.SpellAbility;
+-import forge.game.zone.ZoneType;
+ 
+ public class StaticAbilityManaConvert {
+ 
+     public static boolean manaConvert(ManaConversionMatrix matrix, Player p, Card card, SpellAbility sa) {
+         final Game game = p.getGame();
+         boolean changed = false;
+-        for (final Card ca : game.getCardsIn(ZoneType.STATIC_ABILITIES_SOURCE_ZONES)) {
++        for (final Card ca : game.getStaticAbilitySourcesFor(StaticAbilityMode.ManaConvert)) {
+             for (final StaticAbility stAb : ca.getStaticAbilities()) {
+                 if (!stAb.checkConditions(StaticAbilityMode.ManaConvert)) {
+                     continue;
+diff --git a/forge-game/src/main/java/forge/game/staticability/StaticAbilityMaxCounter.java b/forge-game/src/main/java/forge/game/staticability/StaticAbilityMaxCounter.java
+index 95929189..c088f37f 100644
+--- a/forge-game/src/main/java/forge/game/staticability/StaticAbilityMaxCounter.java
++++ b/forge-game/src/main/java/forge/game/staticability/StaticAbilityMaxCounter.java
+@@ -4,7 +4,6 @@ import forge.game.Game;
+ import forge.game.ability.AbilityUtils;
+ import forge.game.card.Card;
+ import forge.game.card.CounterType;
+-import forge.game.zone.ZoneType;
+ 
+ public class StaticAbilityMaxCounter {
+ 
+@@ -12,7 +11,7 @@ public class StaticAbilityMaxCounter {
+         final Game game = c.getGame();
+ 
+         Integer result = null;
+-        for (final Card ca : game.getCardsIn(ZoneType.STATIC_ABILITIES_SOURCE_ZONES)) {
++        for (final Card ca : game.getStaticAbilitySourcesFor(StaticAbilityMode.MaxCounter)) {
+             for (final StaticAbility stAb : ca.getStaticAbilities()) {
+                 if (!stAb.checkConditions(StaticAbilityMode.MaxCounter)) {
+                     continue;
+diff --git a/forge-game/src/main/java/forge/game/staticability/StaticAbilityMustAttack.java b/forge-game/src/main/java/forge/game/staticability/StaticAbilityMustAttack.java
+index a143febe..83243717 100644
+--- a/forge-game/src/main/java/forge/game/staticability/StaticAbilityMustAttack.java
++++ b/forge-game/src/main/java/forge/game/staticability/StaticAbilityMustAttack.java
+@@ -5,7 +5,6 @@ import forge.game.GameEntity;
+ import forge.game.ability.AbilityUtils;
+ import forge.game.card.Card;
+ import forge.game.player.Player;
+-import forge.game.zone.ZoneType;
+ import forge.util.collect.FCollectionView;
+ 
+ import java.util.ArrayList;
+@@ -55,7 +54,7 @@ public class StaticAbilityMustAttack {
+      */
+     public static List<StaticAbility> mustAttackSources(final Card attacker) {
+         final List<StaticAbility> result = new ArrayList<>();
+-        for (final Card ca : attacker.getGame().getCardsIn(ZoneType.STATIC_ABILITIES_SOURCE_ZONES)) {
++        for (final Card ca : attacker.getGame().getStaticAbilitySourcesFor(StaticAbilityMode.MustAttack)) {
+             for (final StaticAbility stAb : ca.getStaticAbilities()) {
+                 if (!stAb.checkConditions(StaticAbilityMode.MustAttack)) {
+                     continue;
+@@ -70,7 +69,7 @@ public class StaticAbilityMustAttack {
+ 
+     public static Multimap<GameEntity, StaticAbility> mustAttackSpecific(final Player attackingPlayer, final FCollectionView<GameEntity> possibleDefenders) {
+         Multimap<GameEntity, StaticAbility> result = MultimapBuilder.hashKeys(possibleDefenders.size()).arrayListValues().build();
+-        for (final Card ca : attackingPlayer.getGame().getCardsIn(ZoneType.STATIC_ABILITIES_SOURCE_ZONES)) {
++        for (final Card ca : attackingPlayer.getGame().getStaticAbilitySourcesFor(StaticAbilityMode.PlayerMustAttack)) {
+             for (final StaticAbility stAb : ca.getStaticAbilities()) {
+                 if (!stAb.checkConditions(StaticAbilityMode.PlayerMustAttack)) {
+                     continue;
+@@ -90,7 +89,7 @@ public class StaticAbilityMustAttack {
+ 
+     public static Multimap<Card, StaticAbility> getAttackRequirements(final Card card, Iterable<Card> other) {
+         Multimap<Card, StaticAbility> result = MultimapBuilder.hashKeys().arrayListValues().build();
+-        for (final Card ca : card.getGame().getCardsIn(ZoneType.STATIC_ABILITIES_SOURCE_ZONES)) {
++        for (final Card ca : card.getGame().getStaticAbilitySourcesFor(StaticAbilityMode.AttackRequirement)) {
+             for (final StaticAbility stAb : ca.getStaticAbilities()) {
+                 if (!stAb.checkConditions(StaticAbilityMode.AttackRequirement)) {
+                     continue;
+diff --git a/forge-game/src/main/java/forge/game/staticability/StaticAbilityMustBlock.java b/forge-game/src/main/java/forge/game/staticability/StaticAbilityMustBlock.java
+index fdd42bab..51726381 100644
+--- a/forge-game/src/main/java/forge/game/staticability/StaticAbilityMustBlock.java
++++ b/forge-game/src/main/java/forge/game/staticability/StaticAbilityMustBlock.java
+@@ -2,13 +2,12 @@ package forge.game.staticability;
+ 
+ import forge.game.Game;
+ import forge.game.card.Card;
+-import forge.game.zone.ZoneType;
+ 
+ public class StaticAbilityMustBlock {
+ 
+     public static boolean blocksEachCombatIfAble(final Card creature)  {
+         final Game game = creature.getGame();
+-        for (final Card ca : game.getCardsIn(ZoneType.STATIC_ABILITIES_SOURCE_ZONES)) {
++        for (final Card ca : game.getStaticAbilitySourcesFor(StaticAbilityMode.MustBlock)) {
+             for (final StaticAbility stAb : ca.getStaticAbilities()) {
+                 if (!stAb.checkConditions(StaticAbilityMode.MustBlock)) {
+                     continue;
+diff --git a/forge-game/src/main/java/forge/game/staticability/StaticAbilityNoCleanupDamage.java b/forge-game/src/main/java/forge/game/staticability/StaticAbilityNoCleanupDamage.java
+index 575fb00d..3df19bc7 100644
+--- a/forge-game/src/main/java/forge/game/staticability/StaticAbilityNoCleanupDamage.java
++++ b/forge-game/src/main/java/forge/game/staticability/StaticAbilityNoCleanupDamage.java
+@@ -2,13 +2,12 @@ package forge.game.staticability;
+ 
+ import forge.game.Game;
+ import forge.game.card.Card;
+-import forge.game.zone.ZoneType;
+ 
+ public class StaticAbilityNoCleanupDamage {
+ 
+     static public boolean damageNotRemoved(Card card) {
+         final Game game = card.getGame();
+-        for (final Card ca : game.getCardsIn(ZoneType.STATIC_ABILITIES_SOURCE_ZONES)) {
++        for (final Card ca : game.getStaticAbilitySourcesFor(StaticAbilityMode.NoCleanupDamage)) {
+             for (final StaticAbility stAb : ca.getStaticAbilities()) {
+                 if (!stAb.checkConditions(StaticAbilityMode.NoCleanupDamage)) {
+                     continue;
+diff --git a/forge-game/src/main/java/forge/game/staticability/StaticAbilityNumLoyaltyAct.java b/forge-game/src/main/java/forge/game/staticability/StaticAbilityNumLoyaltyAct.java
+index a2ff5b01..bc3b9ab9 100644
+--- a/forge-game/src/main/java/forge/game/staticability/StaticAbilityNumLoyaltyAct.java
++++ b/forge-game/src/main/java/forge/game/staticability/StaticAbilityNumLoyaltyAct.java
+@@ -3,7 +3,6 @@ package forge.game.staticability;
+ import forge.game.ability.AbilityUtils;
+ import forge.game.card.Card;
+ import forge.game.spellability.SpellAbility;
+-import forge.game.zone.ZoneType;
+ 
+ /**
+  * The Class StaticAbility_NumLoyaltyAct.
+@@ -12,7 +11,7 @@ import forge.game.zone.ZoneType;
+ public class StaticAbilityNumLoyaltyAct {
+ 
+     public static boolean limitIncrease(final Card card) {
+-        for (final Card ca : card.getGame().getCardsIn(ZoneType.STATIC_ABILITIES_SOURCE_ZONES)) {
++        for (final Card ca : card.getGame().getStaticAbilitySourcesFor(StaticAbilityMode.NumLoyaltyAct)) {
+             for (final StaticAbility stAb : ca.getStaticAbilities()) {
+                 if (!stAb.checkConditions(StaticAbilityMode.NumLoyaltyAct)) {
+                     continue;
+@@ -40,7 +39,7 @@ public class StaticAbilityNumLoyaltyAct {
+ 
+     public static int additionalActivations(final Card card, final SpellAbility sa) {
+         int addl = 0;
+-        for (final Card ca : card.getGame().getCardsIn(ZoneType.STATIC_ABILITIES_SOURCE_ZONES)) {
++        for (final Card ca : card.getGame().getStaticAbilitySourcesFor(StaticAbilityMode.NumLoyaltyAct)) {
+             for (final StaticAbility stAb : ca.getStaticAbilities()) {
+                 if (!stAb.checkConditions(StaticAbilityMode.NumLoyaltyAct)) {
+                     continue;
+diff --git a/forge-game/src/main/java/forge/game/staticability/StaticAbilityPlotZone.java b/forge-game/src/main/java/forge/game/staticability/StaticAbilityPlotZone.java
+index 5cd6d676..96db3b22 100644
+--- a/forge-game/src/main/java/forge/game/staticability/StaticAbilityPlotZone.java
++++ b/forge-game/src/main/java/forge/game/staticability/StaticAbilityPlotZone.java
+@@ -2,13 +2,12 @@ package forge.game.staticability;
+ 
+ import forge.game.Game;
+ import forge.game.card.Card;
+-import forge.game.zone.ZoneType;
+ 
+ public class StaticAbilityPlotZone {
+ 
+     public static boolean plotZone(final Card card) {
+         final Game game = card.getGame();
+-        for (final Card ca : game.getCardsIn(ZoneType.STATIC_ABILITIES_SOURCE_ZONES)) {
++        for (final Card ca : game.getStaticAbilitySourcesFor(StaticAbilityMode.PlotZone)) {
+             for (final StaticAbility stAb : ca.getStaticAbilities()) {
+                 if (!stAb.checkConditions(StaticAbilityMode.PlotZone)) {
+                     continue;
+diff --git a/forge-game/src/main/java/forge/game/staticability/StaticAbilitySurveilNum.java b/forge-game/src/main/java/forge/game/staticability/StaticAbilitySurveilNum.java
+index 5660b836..575a48e0 100644
+--- a/forge-game/src/main/java/forge/game/staticability/StaticAbilitySurveilNum.java
++++ b/forge-game/src/main/java/forge/game/staticability/StaticAbilitySurveilNum.java
+@@ -3,14 +3,13 @@ package forge.game.staticability;
+ import forge.game.Game;
+ import forge.game.card.Card;
+ import forge.game.player.Player;
+-import forge.game.zone.ZoneType;
+ 
+ public class StaticAbilitySurveilNum {
+ 
+     public static int surveilNumMod(Player p) {
+         final Game game = p.getGame();
+         int mod = 0;
+-        for (final Card ca : game.getCardsIn(ZoneType.STATIC_ABILITIES_SOURCE_ZONES)) {
++        for (final Card ca : game.getStaticAbilitySourcesFor(StaticAbilityMode.SurveilNum)) {
+             for (final StaticAbility stAb : ca.getStaticAbilities()) {
+                 if (!stAb.checkConditions(StaticAbilityMode.SurveilNum)) {
+                     continue;
+diff --git a/forge-game/src/main/java/forge/game/staticability/StaticAbilityTapPowerValue.java b/forge-game/src/main/java/forge/game/staticability/StaticAbilityTapPowerValue.java
+index c4c32924..744cd344 100644
+--- a/forge-game/src/main/java/forge/game/staticability/StaticAbilityTapPowerValue.java
++++ b/forge-game/src/main/java/forge/game/staticability/StaticAbilityTapPowerValue.java
+@@ -4,13 +4,12 @@ import forge.game.CardTraitBase;
+ import forge.game.Game;
+ import forge.game.ability.AbilityUtils;
+ import forge.game.card.Card;
+-import forge.game.zone.ZoneType;
+ 
+ public class StaticAbilityTapPowerValue {
+ 
+     public static boolean withToughness(final Card card, final CardTraitBase ctb) {
+         final Game game = card.getGame();
+-        for (final Card ca : game.getCardsIn(ZoneType.STATIC_ABILITIES_SOURCE_ZONES)) {
++        for (final Card ca : game.getStaticAbilitySourcesFor(StaticAbilityMode.TapPowerValue)) {
+             for (final StaticAbility stAb : ca.getStaticAbilities()) {
+                 if (!stAb.checkConditions(StaticAbilityMode.TapPowerValue)) {
+                     continue;
+@@ -39,7 +38,7 @@ public class StaticAbilityTapPowerValue {
+     public static int getMod(final Card card, final CardTraitBase ctb) {
+         int i = 0;
+         final Game game = card.getGame();
+-        for (final Card ca : game.getCardsIn(ZoneType.STATIC_ABILITIES_SOURCE_ZONES)) {
++        for (final Card ca : game.getStaticAbilitySourcesFor(StaticAbilityMode.TapPowerValue)) {
+             for (final StaticAbility stAb : ca.getStaticAbilities()) {
+                 if (!stAb.checkConditions(StaticAbilityMode.TapPowerValue)) {
+                     continue;
+diff --git a/forge-game/src/main/java/forge/game/staticability/StaticAbilityTurnPhaseReversed.java b/forge-game/src/main/java/forge/game/staticability/StaticAbilityTurnPhaseReversed.java
+index 4be3d299..9c2abdf8 100644
+--- a/forge-game/src/main/java/forge/game/staticability/StaticAbilityTurnPhaseReversed.java
++++ b/forge-game/src/main/java/forge/game/staticability/StaticAbilityTurnPhaseReversed.java
+@@ -3,7 +3,6 @@ package forge.game.staticability;
+ import forge.game.Game;
+ import forge.game.card.Card;
+ import forge.game.player.Player;
+-import forge.game.zone.ZoneType;
+ 
+ public class StaticAbilityTurnPhaseReversed {
+     public static boolean isTurnReversed(Player player) {
+@@ -16,7 +15,7 @@ public class StaticAbilityTurnPhaseReversed {
+     protected static boolean anyTurnPhaseReversed(Player player, final StaticAbilityMode mode) {
+         boolean result = false;
+         final Game game = player.getGame();
+-        for (final Card ca : game.getCardsIn(ZoneType.STATIC_ABILITIES_SOURCE_ZONES)) {
++        for (final Card ca : game.getStaticAbilitySourcesFor(mode)) {
+             for (final StaticAbility stAb : ca.getStaticAbilities()) {
+                 if (!stAb.checkConditions(mode)) {
+                     continue;
+diff --git a/forge-game/src/main/java/forge/game/staticability/StaticAbilityUnspentMana.java b/forge-game/src/main/java/forge/game/staticability/StaticAbilityUnspentMana.java
+index cec44cd8..0eb22664 100644
+--- a/forge-game/src/main/java/forge/game/staticability/StaticAbilityUnspentMana.java
++++ b/forge-game/src/main/java/forge/game/staticability/StaticAbilityUnspentMana.java
+@@ -10,14 +10,13 @@ import forge.card.mana.ManaAtom;
+ import forge.game.Game;
+ import forge.game.card.Card;
+ import forge.game.player.Player;
+-import forge.game.zone.ZoneType;
+ 
+ public class StaticAbilityUnspentMana {
+ 
+     public static Collection<Byte> getManaToKeep(final Player player) {
+         final Game game = player.getGame();
+         Set<Byte> result = Sets.newHashSet();
+-        for (final Card ca : game.getCardsIn(ZoneType.STATIC_ABILITIES_SOURCE_ZONES)) {
++        for (final Card ca : game.getStaticAbilitySourcesFor(StaticAbilityMode.UnspentMana)) {
+             for (final StaticAbility stAb : ca.getStaticAbilities()) {
+                 if (!stAb.checkConditions(StaticAbilityMode.UnspentMana)) {
+                     continue;
+@@ -30,7 +29,7 @@ public class StaticAbilityUnspentMana {
+ 
+     public static boolean hasManaBurn(final Player player) {
+         final Game game = player.getGame();
+-        for (final Card ca : game.getCardsIn(ZoneType.STATIC_ABILITIES_SOURCE_ZONES)) {
++        for (final Card ca : game.getStaticAbilitySourcesFor(StaticAbilityMode.ManaBurn)) {
+             for (final StaticAbility stAb : ca.getStaticAbilities()) {
+                 if (!stAb.checkConditions(StaticAbilityMode.ManaBurn)) {
+                     continue;
+diff --git a/forge-game/src/main/java/forge/game/staticability/StaticAbilityUntapOtherPlayer.java b/forge-game/src/main/java/forge/game/staticability/StaticAbilityUntapOtherPlayer.java
+index 21f2c02b..1ea4f5a4 100644
+--- a/forge-game/src/main/java/forge/game/staticability/StaticAbilityUntapOtherPlayer.java
++++ b/forge-game/src/main/java/forge/game/staticability/StaticAbilityUntapOtherPlayer.java
+@@ -19,12 +19,11 @@ package forge.game.staticability;
+ 
+ import forge.game.card.Card;
+ import forge.game.player.Player;
+-import forge.game.zone.ZoneType;
+ 
+ public class StaticAbilityUntapOtherPlayer {
+ 
+     public static boolean untap(final Card card, final Player player) {
+-        for (final Card ca : card.getGame().getCardsIn(ZoneType.STATIC_ABILITIES_SOURCE_ZONES)) {
++        for (final Card ca : card.getGame().getStaticAbilitySourcesFor(StaticAbilityMode.UntapOtherPlayer)) {
+             for (final StaticAbility stAb : ca.getStaticAbilities()) {
+                 if (!stAb.checkConditions(StaticAbilityMode.UntapOtherPlayer)) {
+                     continue;
+diff --git a/forge-game/src/main/java/forge/game/staticability/StaticAbilityWitherDamage.java b/forge-game/src/main/java/forge/game/staticability/StaticAbilityWitherDamage.java
+index b4f52244..32d83763 100644
+--- a/forge-game/src/main/java/forge/game/staticability/StaticAbilityWitherDamage.java
++++ b/forge-game/src/main/java/forge/game/staticability/StaticAbilityWitherDamage.java
+@@ -2,13 +2,12 @@ package forge.game.staticability;
+ 
+ import forge.game.Game;
+ import forge.game.card.Card;
+-import forge.game.zone.ZoneType;
+ 
+ public class StaticAbilityWitherDamage {
+ 
+     static public boolean isWitherDamage(Card source) {
+         final Game game = source.getGame();
+-        for (final Card ca : game.getCardsIn(ZoneType.STATIC_ABILITIES_SOURCE_ZONES)) {
++        for (final Card ca : game.getStaticAbilitySourcesFor(StaticAbilityMode.WitherDamage)) {
+             for (final StaticAbility stAb : ca.getStaticAbilities()) {
+                 if (!stAb.checkConditions(StaticAbilityMode.WitherDamage)) {
+                     continue;
