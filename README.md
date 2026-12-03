@@ -94,8 +94,8 @@ On Forge's home screen, under **How to Play**, click **Commander Bench**. A wind
    | Precons | all 184 | Filter by title, comma-separated, e.g. `2024, [C21], Eldrazi`; **List** shows the matches |
    | Opponent AI | Default | Forge's AI profile for the precons |
    | Games at once | cores − 1 (max 4) | Doesn't change results |
-   | Turn limit | 25 rounds | A game with no winner by then ends as "turn limit" (not a win or a loss) |
-   | Safety limit | 10 min | Stops a stuck game; reported separately |
+   | Turn limit | 25 rounds | A game with no winner by then ends as "turn limit" (not a win or a loss). So does one with over 1,000 permanents or over 500 actions in one turn (a loop) |
+   | Safety limit | 30 min | Stops a stuck game; reported separately. Unlike the turn limit, where it stops a game depends on the machine |
 
 3. **Run games.** Results fill in after each game, with an estimate of the time left. **Stop** ends the run early and keeps the games played so far.
    - Headline: games won out of finished games, the win rate with a 95% range, and the even share for the pod size (25% for 4 players).
