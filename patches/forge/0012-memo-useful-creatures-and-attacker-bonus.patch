@@ -1,0 +1,104 @@
+diff --git a/forge-ai/src/main/java/forge/ai/CombatMemo.java b/forge-ai/src/main/java/forge/ai/CombatMemo.java
+index 1f7d9c2f..3594ef71 100644
+--- a/forge-ai/src/main/java/forge/ai/CombatMemo.java
++++ b/forge-ai/src/main/java/forge/ai/CombatMemo.java
+@@ -8,6 +8,7 @@ import java.util.Map;
+ import java.util.Objects;
+ import java.util.concurrent.atomic.AtomicLong;
+ import java.util.function.BooleanSupplier;
++import java.util.function.IntSupplier;
+ import java.util.function.Supplier;
+ 
+ import forge.game.Game;
+@@ -56,7 +57,7 @@ public final class CombatMemo {
+ 
+     private static final ThreadLocal<CombatMemo> CURRENT = new ThreadLocal<>();
+ 
+-    private final Map<Key, Boolean> answers = new HashMap<>();
++    private final Map<Key, Object> answers = new HashMap<>();
+     private final Map<Combat, Integer> combatSignatures = new IdentityHashMap<>();
+     private final Map<ZoneType, List<Trigger>> triggersByZone = new java.util.EnumMap<>(ZoneType.class);
+     private final Map<List<Object>, Integer> signatureIds = new HashMap<>();
+@@ -114,11 +115,39 @@ public final class CombatMemo {
+         return memo.answer(new Key(2, null, combatant, null, withoutAbilities, false, memo.signature(combat), null), compute);
+     }
+ 
++    static int countUsefulCreatures(final Player p, final IntSupplier compute) {
++        final CombatMemo memo = CURRENT.get();
++        if (memo == null || p.getGame() != memo.game) {
++            return compute.getAsInt();
++        }
++        return memo.answer(new Key(3, p, null, null, false, false, -1, null), compute::getAsInt);
++    }
++
++    /**
++     * The power bonus of an attacker with no blocker given. That reads the combat (the one given, or else the game's)
++     * only through which creatures attack whom.
++     */
++    static int powerBonusOfAttacker(final Card attacker, final Combat combat, final boolean withoutAbilities,
++            final boolean withoutCombatStaticAbilities, final IntSupplier compute) {
++        final CombatMemo memo = CURRENT.get();
++        if (memo == null || attacker.getGame() != memo.game) {
++            return compute.getAsInt();
++        }
++        final Combat read = combat != null ? combat : memo.game.getCombat();
++        return memo.answer(new Key(4, null, attacker, null, withoutAbilities, withoutCombatStaticAbilities,
++                memo.signature(read), null), compute::getAsInt);
++    }
++
+     private boolean answer(final Key key, final BooleanSupplier compute) {
+-        final Boolean known = answers.get(key);
++        return answer(key, (Supplier<Boolean>) compute::getAsBoolean);
++    }
++
++    private <T> T answer(final Key key, final Supplier<T> compute) {
++        @SuppressWarnings("unchecked")
++        final T known = (T) answers.get(key);
+         if (known != null) {
+             HITS.incrementAndGet();
+-            if (VERIFY && known != compute.getAsBoolean()) {
++            if (VERIFY && !known.equals(compute.get())) {
+                 MISMATCHES.incrementAndGet();
+             }
+             return known;
+@@ -126,7 +155,7 @@ public final class CombatMemo {
+         final long random = MyRandom.callCount();
+         final long ids = GameScope.idStamp();
+         final long gameIds = game.idStamp();
+-        final boolean value = compute.getAsBoolean();
++        final T value = compute.get();
+         if (random == MyRandom.callCount() && ids == GameScope.idStamp() && gameIds == game.idStamp()) {
+             MISSES.incrementAndGet();
+             answers.put(key, value);
+diff --git a/forge-ai/src/main/java/forge/ai/ComputerUtil.java b/forge-ai/src/main/java/forge/ai/ComputerUtil.java
+index 613e7c77..23e8ea29 100644
+--- a/forge-ai/src/main/java/forge/ai/ComputerUtil.java
++++ b/forge-ai/src/main/java/forge/ai/ComputerUtil.java
+@@ -3232,6 +3232,9 @@ public class ComputerUtil {
+     }
+ 
+     public static int countUsefulCreatures(Player p) {
++        return CombatMemo.countUsefulCreatures(p, () -> countUsefulCreaturesUncached(p));
++    }
++    private static int countUsefulCreaturesUncached(Player p) {
+         int count = 0;
+ 
+         for (Card c : p.getCreaturesInPlay()) {
+diff --git a/forge-ai/src/main/java/forge/ai/ComputerUtilCombat.java b/forge-ai/src/main/java/forge/ai/ComputerUtilCombat.java
+index 0f46b37b..062624dc 100644
+--- a/forge-ai/src/main/java/forge/ai/ComputerUtilCombat.java
++++ b/forge-ai/src/main/java/forge/ai/ComputerUtilCombat.java
+@@ -1211,6 +1211,13 @@ public class ComputerUtilCombat {
+         return predictPowerBonusOfAttacker(attacker, blocker, combat, withoutAbilities, false);
+     }
+     public static int predictPowerBonusOfAttacker(final Card attacker, final Card blocker, final Combat combat, boolean withoutAbilities, boolean withoutCombatStaticAbilities) {
++        if (blocker == null) {
++            return CombatMemo.powerBonusOfAttacker(attacker, combat, withoutAbilities, withoutCombatStaticAbilities,
++                    () -> predictPowerBonusOfAttackerUncached(attacker, null, combat, withoutAbilities, withoutCombatStaticAbilities));
++        }
++        return predictPowerBonusOfAttackerUncached(attacker, blocker, combat, withoutAbilities, withoutCombatStaticAbilities);
++    }
++    private static int predictPowerBonusOfAttackerUncached(final Card attacker, final Card blocker, final Combat combat, boolean withoutAbilities, boolean withoutCombatStaticAbilities) {
+         int power = 0;
+ 
+         // Serene Master switches power with attacker

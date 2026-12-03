@@ -340,6 +340,26 @@ After 0010, the largest remaining cost of choosing attackers was deciding which 
 
 (Paired runs, one each. The 0010 numbers differ slightly from the previous round's because these runs were made at another time.)
 
+## Tenth round: two more answers kept while choosing attackers (patch 0012)
+
+Profiled on 0011 with deeper stacks (JFR keeps 64 frames by default, which hid the outer callers): 83% of choosing attackers is inside `notNeededAsBlockers`, almost all of it predicting the opponents' blocks. Two questions there scanned a whole board and were asked many times on the same board:
+
+| Change | How |
+|---|---|
+| "How many useful creatures does this player have?" | `ComputerUtil.countUsefulCreatures` checks every creature the player controls (listing its abilities). The block AI asks once for each attacker and possible blocker pair while deciding whether to trade. It is now kept in `CombatMemo`, keyed by the player. |
+| An attacker's power bonus with no blocker | `predictPowerBonusOfAttacker(attacker, null, ...)` collects every pump and trigger on the battlefield. The danger checks ask it for every attacker in every prediction. It is now kept, keyed by the attacker, the flags and which creatures attack whom: with no blocker, that is all it reads from the combat (the one passed, or else the game's own). |
+
+Both use the same rule as before: an answer is kept only if computing it drew no random number and took no id or timestamp. Verify mode: 0 mismatches in 892,575 reuses on the quick suite and 2,329,149 on the board benchmark; the quick suite played identically.
+
+**Measured** in two runs of each build, one after the other (choosing attackers, by board size):
+
+| permanents | 33 | 58 | 108 | 258 | 508 |
+|---|---:|---:|---:|---:|---:|
+| 0011 | 8.2 / 7.5 ms | 32 / 24 ms | 123 / 115 ms | 2.02 / 1.84 s | 14.2 / 13.2 s |
+| 0012 | 7.2 / 6.9 ms | 23 / 21 ms | 112 / 117 ms | 1.37 / 1.55 s | 10.5 / 12.1 s |
+
+Quick suite: identical games, total 311 s → 315 s (+1.4%, within the suite's run-to-run noise of about 2.5%). Real games are mostly small boards, where these questions are cheap.
+
 ## Known limits of the reuse
 
 - **Speed.** Forge re-evaluates static abilities and state-based actions often. Games with large boards (many tokens) slow down sharply late in the game; profiling showed the time is inside Forge's rules engine. This is why a 100-trial run takes hours rather than minutes.
