@@ -40,6 +40,8 @@ public final class ScaleBench {
     static final String FILLER_LAND = "Forest";
     /** The AI block prediction is given this many attackers, whatever the board size. */
     static final int ATTACKERS = 10;
+    /** An operation slower than this per run is not timed on larger boards (reported as "-"). */
+    static final double MAX_SECONDS_PER_RUN = 30;
 
     public static final class Row {
         public int permanents;
@@ -60,8 +62,9 @@ public final class ScaleBench {
         Thread t = new Thread(() -> {
             GameScope.begin();
             try {
+                Set<String> tooSlow = new HashSet<>();
                 for (int n : sizes) {
-                    rows.addAll(measure(ents, n, secondsPerOp));
+                    rows.addAll(measure(ents, n, secondsPerOp, tooSlow));
                 }
             } catch (Throwable e) {
                 failure[0] = e;
@@ -77,7 +80,7 @@ public final class ScaleBench {
         return rows;
     }
 
-    static List<Row> measure(List<TournamentRunner.Entrant> ents, int n, double secondsPerOp) {
+    static List<Row> measure(List<TournamentRunner.Entrant> ents, int n, double secondsPerOp, Set<String> tooSlow) {
         MyRandom.setRandom(new Random(1));
         GoldfishConfig gc = new GoldfishConfig();
         TrialContext ctx = new TrialContext(gc, null, Integer.MAX_VALUE, 1, null, false, PodConfig.defaultPilot());
@@ -134,11 +137,18 @@ public final class ScaleBench {
 
         List<Row> out = new ArrayList<>();
         for (Map.Entry<String, Op> e : ops.entrySet()) {
+            if (tooSlow.contains(e.getKey())) {
+                System.out.printf(Locale.ROOT, "%5d permanents  %-52s skipped: over %.0f s per run on a smaller board%n", perms, e.getKey(), MAX_SECONDS_PER_RUN);
+                continue;
+            }
             Row r = new Row();
             r.permanents = perms;
             r.op = e.getKey();
             time(e.getValue(), secondsPerOp, r);
             out.add(r);
+            if (r.microsPerOp > MAX_SECONDS_PER_RUN * 1e6) {
+                tooSlow.add(e.getKey());
+            }
             System.out.printf(Locale.ROOT, "%5d permanents  %-52s %12.1f us  (%d runs)%n", perms, r.op, r.microsPerOp, r.reps);
         }
         return out;
@@ -154,13 +164,17 @@ public final class ScaleBench {
         c.setSickness(false);
     }
 
-    /** Median time of one run, over as many runs as fit in the budget (at least 5, after 2 warm-up runs). */
+    /**
+     * Median time of one run, over as many runs as fit in the budget after one warm-up run: at least 5, or 1 when the
+     * warm-up run alone took longer than the budget.
+     */
     private static void time(Op op, double seconds, Row r) {
+        long w0 = System.nanoTime();
         op.run();
-        op.run();
+        int min = System.nanoTime() - w0 > seconds * 1e9 ? 1 : 5;
         List<Long> ns = new ArrayList<>();
         long end = System.nanoTime() + (long) (seconds * 1e9);
-        while (ns.size() < 5 || (System.nanoTime() < end && ns.size() < 100_000)) {
+        while (ns.size() < min || (System.nanoTime() < end && ns.size() < 100_000)) {
             long t0 = System.nanoTime();
             op.run();
             ns.add(System.nanoTime() - t0);
