@@ -25,6 +25,8 @@ public class GoldfishConfig {
     public String unsupportedPolicy = "block";
     /** Optional commander name(s) when the list has no commander section. */
     public String commander;
+    /** Stop request from the caller (not saved with results). */
+    public transient Cancel cancel;
 
     /** Interaction fixture: what each passive opponent controls in the interaction run. */
     public Dummies dummies = new Dummies();

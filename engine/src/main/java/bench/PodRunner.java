@@ -56,6 +56,8 @@ public final class PodRunner {
         public int losses;
         public int draws;
         public int timeoutsOrErrors;
+        /** Games still going at the turn limit (no winner). */
+        public int turnLimit;
         public double winRate;
         public double winRateLow95;
         public double winRateHigh95;
@@ -127,8 +129,10 @@ public final class PodRunner {
                 + cfg.opponentProfile + " profile).");
         a.add("Seeded: the seed picks the pod, the seating (turn order starts at seat 1) and every shuffle. Re-running the same seed replays the same game.");
         a.add("Pilot (your deck): " + cfg.pilot.describe() + ". Pinger rule: untapped creatures with a damage tap ability are used at the end step before your turn — on a creature they can kill, otherwise on the opponent with the lowest life.");
-        a.add("Games that exceed " + cfg.gameTimeoutSeconds + " s are stopped and counted as timeouts (shown separately, not as losses).");
-        a.add("Win rate interval: Wilson 95% interval over completed games.");
+        a.add("A game with no winner after " + cfg.maxRounds + " rounds ends at the turn limit (shown separately, not as a loss or a win). "
+                + "Games that run longer than " + cfg.gameTimeoutSeconds + " s of computer time are stopped as timeouts (also separate); "
+                + "unlike the turn limit, where that stops a game depends on the machine.");
+        a.add("Win rate: wins / finished games (won, lost or drawn). Interval: Wilson 95%.");
         return a;
     }
 
@@ -188,6 +192,10 @@ public final class PodRunner {
             List<Future<?>> fs = new ArrayList<>();
             for (PodTrial t : r.trials) {
                 fs.add(exec.submit(() -> {
+                    if (Cancel.requested(cfg.cancel)) {
+                        t.result = "cancelled";
+                        return null;
+                    }
                     playOne(t, pilotDeck, precons, cfg, logs);
                     synchronized (r) {
                         r.progress.done++;
@@ -213,9 +221,13 @@ public final class PodRunner {
         } finally {
             exec.shutdownNow();
         }
+        boolean cancelled = r.trials.removeIf(t -> "cancelled".equals(t.result));
         r.summary = summarize(r);
         r.elapsedMs = System.currentTimeMillis() - t0;
-        r.status = "done";
+        r.status = cancelled ? "cancelled" : "done";
+        if (cancelled) {
+            r.assumptions.add("Stopped early: " + r.trials.size() + " of " + cfg.trials + " games were played; results cover those games only.");
+        }
         return r;
     }
 
@@ -224,6 +236,7 @@ public final class PodRunner {
         gc.checkpoints = new ArrayList<>(cfg.checkpoints);
         gc.gameTimeoutSeconds = cfg.gameTimeoutSeconds;
         gc.loopCap = 60;
+        gc.cancel = cfg.cancel;
         TrialContext ctx = new TrialContext(gc, null, Integer.MAX_VALUE, t.seed, null, false, cfg.pilot);
         ctx.podMode = true;
         ctx.startingSeat = 0;
@@ -241,7 +254,7 @@ public final class PodRunner {
             }
             players.add(rp);
         }
-        PodTracker tracker = new PodTracker(ctx, cfg.checkpoints);
+        PodTracker tracker = new PodTracker(ctx, cfg.checkpoints, cfg.maxRounds * t.seats.size());
         ctx.podTracker = tracker;
         GameRun.Result g = GameRun.play(players, ctx, cfg.gameTimeoutSeconds, cfg.keepLogs);
         t.millis = g.millis;
@@ -251,7 +264,13 @@ public final class PodRunner {
         tracker.finish();
         t.checkpoints = tracker.checkpoints;
         Game game = ctx.game;
-        if (g.end.startsWith("timeout")) {
+        if (ctx.turnLimitReached) {
+            t.result = "turn limit";
+            t.reason = "no winner after " + cfg.maxRounds + " rounds";
+        } else if (g.end.startsWith("cancelled")) {
+            t.result = "cancelled";
+            return;
+        } else if (g.end.startsWith("timeout")) {
             t.result = "timeout";
         } else if (g.end.startsWith("error")) {
             t.result = "error";
@@ -276,12 +295,15 @@ public final class PodRunner {
         }
     }
 
-    static PodSummary summarize(PodResult r) {
+    public static PodSummary summarize(PodResult r) {
         PodSummary s = new PodSummary();
         List<Double> lengths = new ArrayList<>();
         List<Double> winTurns = new ArrayList<>();
         Map<String, OpponentRecord> byOpp = new TreeMap<>();
         for (PodTrial t : r.trials) {
+            if (t.result == null || t.result.equals("cancelled")) {
+                continue;
+            }
             s.games++;
             switch (t.result) {
                 case "win":
@@ -293,6 +315,9 @@ public final class PodRunner {
                     break;
                 case "draw":
                     s.draws++;
+                    break;
+                case "turn limit":
+                    s.turnLimit++;
                     break;
                 default:
                     s.timeoutsOrErrors++;
@@ -365,9 +390,12 @@ public final class PodRunner {
         private final List<Integer> checkpointsList;
         final Map<Integer, Map<String, Double>> checkpoints = new TreeMap<>();
 
-        PodTracker(TrialContext ctx, List<Integer> checkpoints) {
+        private final int maxGameTurns;
+
+        PodTracker(TrialContext ctx, List<Integer> checkpoints, int maxGameTurns) {
             this.ctx = ctx;
             this.checkpointsList = checkpoints;
+            this.maxGameTurns = maxGameTurns;
         }
 
         void bind(Game g) {
@@ -384,6 +412,12 @@ public final class PodRunner {
                     && !isPilot(d.target())) {
                 damage += d.amount();
             } else if (ev instanceof GameEventTurnBegan tb) {
+                if (maxGameTurns > 0 && tb.turnNumber() > maxGameTurns && ctx.game != null && !ctx.game.isGameOver()) {
+                    ctx.turnLimitReached = true;
+                    ctx.log("[bench] Turn limit reached: no winner after " + maxGameTurns + " game turns.");
+                    ctx.game.setGameOver(forge.game.GameEndReason.Draw);
+                    return;
+                }
                 gameTurns = tb.turnNumber();
                 if (isPilot(last) && checkpointsList.contains(pilotTurns)) {
                     snapshot(pilotTurns);

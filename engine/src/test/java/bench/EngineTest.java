@@ -187,6 +187,30 @@ class EngineTest {
                 "identical play log");
     }
 
+    @Test
+    void podGamesDoNotDependOnOtherGamesRunningAtTheSameTime(@TempDir Path tmp) throws Exception {
+        // Forge numbers abilities and caches AI results in JVM-wide state; patches/forge/0003 scopes both per game.
+        // Without it, three games side by side play differently from the same three games one at a time.
+        String list = Files.readString(Path.of(System.getProperty("bench.decks", "../decks"), "arcane-maelstrom-precon.txt"));
+        DeckImport.Result deck = DeckImport.parse(list);
+        PodConfig cfg = new PodConfig();
+        cfg.trials = 3;
+        cfg.baseSeed = 5;
+        cfg.opponents = 2;
+        cfg.maxRounds = 6;
+        cfg.threads = 1;
+        PodRunner.PodResult one = PodRunner.run(deck, cfg, tmp.resolve("one"), new PodRunner.PodResult(), r -> { });
+        cfg.threads = 3;
+        PodRunner.PodResult three = PodRunner.run(deck, cfg, tmp.resolve("three"), new PodRunner.PodResult(), r -> { });
+        for (int i = 0; i < cfg.trials; i++) {
+            PodRunner.PodTrial a = one.trials.get(i);
+            PodRunner.PodTrial b = three.trials.get(i);
+            assertEquals(a.result, b.result, "seed " + a.seed);
+            assertEquals(gunzip(tmp.resolve("one").resolve("logs").resolve(a.log)),
+                    gunzip(tmp.resolve("three").resolve("logs").resolve(b.log)), "identical play log, seed " + a.seed);
+        }
+    }
+
     private static String gunzip(Path p) throws Exception {
         try (GZIPInputStream in = new GZIPInputStream(Files.newInputStream(p))) {
             return new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);

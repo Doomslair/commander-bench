@@ -25,12 +25,6 @@ public final class Main {
             case "proof":
                 Proof.main(new String[0]);
                 break;
-            case "server":
-                Server.start(Integer.parseInt(opt.getOrDefault("port", "8787")),
-                        path(opt.getOrDefault("runs", System.getProperty("bench.runs", "runs"))),
-                        path(opt.getOrDefault("dashboard", System.getProperty("bench.dashboard", "dashboard"))),
-                        opt.getOrDefault("host", "127.0.0.1"));
-                break;
             case "import": {
                 // Paste or file -> Forge's Commander deck folder, for playtesting in Forge's desktop game.
                 String file = opt.get("deck");
@@ -167,7 +161,6 @@ public final class Main {
 
     static void usage() {
         System.out.println("usage: run.sh <command> [options]\n"
-                + "  server   [--port 8787] [--host 127.0.0.1] [--runs DIR]   dashboard + JSON API\n"
                 + "  proof                                                    Forge reuse proof example\n"
                 + "  import   [--deck FILE|-] [--name NAME] [--commander NAME] [--allow-missing] [--to DIR]\n"
                 + "                                                           decklist -> Forge's Commander decks (playtest in Forge)\n"

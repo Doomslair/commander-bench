@@ -35,6 +35,8 @@ public final class TrialContext {
     int startingSeat = -1;
     boolean setupDone;
     boolean finishedNormally;
+    /** Pod game stopped by the turn limit. */
+    boolean turnLimitReached;
     int steeredPlays;
     List<String> openingHand = new ArrayList<>();
     String openingFingerprint = "";

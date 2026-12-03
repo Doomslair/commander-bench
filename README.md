@@ -2,8 +2,10 @@
 
 Playtest and benchmark Magic: The Gathering Commander decks with the open-source [Forge](https://github.com/Card-Forge/forge) game (GPL-3.0, ~34,000 cards).
 
-- **Playtest:** paste a plain-text decklist, then play it in Forge's desktop game. No server or browser is involved.
-- **Benchmark (optional):** seeded goldfish and precon-pod runs that show when a deck's engines come online and compare revisions. These are not real-table win rates.
+- **Playtest:** paste a plain-text decklist, then play it in Forge's desktop game.
+- **Test it inside the game:** Forge's home screen has a **Commander Bench** button. Paste a decklist, press **Run games**, and watch how it does against official Commander precons, game by game. A goldfish tab shows when the deck's engines come online. These are results against Forge's AI, not real-table win rates.
+
+There is no server and no browser: everything runs inside Forge's desktop game or from the command line.
 
 Everything runs on your machine in Java. Nothing runs in Google AI Studio and no LLM is involved. Forge's crash reporter (Sentry) stays switched off, so nothing is sent anywhere.
 
@@ -15,7 +17,7 @@ Requirements: git, JDK 17+ (21 recommended), Maven 3.8+, about 3 GB of disk, 8 G
 scripts/setup.sh
 ```
 
-This clones Forge at a pinned commit into `vendor/forge`, applies the patch in `patches/forge/`, and builds Forge and this project. The first run takes about 5–10 minutes; later runs take seconds.
+This clones Forge at a pinned commit into `vendor/forge`, applies the patches in `patches/forge/` (see [Changes to Forge](#changes-to-forge)), and builds Forge and this project. The first run takes about 5–10 minutes; later runs take seconds.
 
 ## Playtest a deck in Forge
 
@@ -72,13 +74,53 @@ This opens Forge's desktop game. Go to **Constructed**, set **Format: Commander*
 
 **Or import inside the game.** In Forge, open **Deck Editor > Commander > Import**, paste the same text, then click **New Deck**. Stock Forge treats `// Saproling production and Fungi` as a comment and leaves those cards in the Commander section, which gave 5 commanders for this list. `patches/forge/0001-*.patch` fixes that, and `setup.sh` applies it, so the importer shows Commander 1 and Main 99.
 
-## Benchmark (optional)
+## Test a deck against precons, inside Forge
+
+```bash
+scripts/forge.sh
+```
+
+On Forge's home screen, under **How to Play**, click **Commander Bench**. A window opens with two tabs. Closing the window doesn't stop a running test; click the button again to bring it back.
+
+**Test vs precons**
+1. **Your deck.** Paste a decklist into the box, or pick one of your saved Forge Commander decks from the list. **Check list** shows the commander, the card count, and every line Forge doesn't know (with its line number). A deck with unknown cards won't run. **Save to Forge decks** saves the list so you can also play it yourself.
+2. **Opponents and games.**
+
+   | Setting | Default | Meaning |
+   |---|---|---|
+   | Pod | 3 players | You + 2 precons, or you + 3 |
+   | Games | 20 | Each game has its own seed: it picks the precons, the seating and every shuffle |
+   | First seed | 1 | Same seeds = same games, so you can rerun a test exactly |
+   | Precons | all 184 | Filter by title, comma-separated, e.g. `2024, [C21], Eldrazi`; **List** shows the matches |
+   | Opponent AI | Default | Forge's AI profile for the precons |
+   | Games at once | cores − 1 (max 4) | Doesn't change results |
+   | Turn limit | 25 rounds | A game with no winner by then ends as "turn limit" (not a win or a loss) |
+   | Safety limit | 10 min | Stops a stuck game; reported separately |
+
+3. **Run games.** Results fill in after each game, with an estimate of the time left. **Stop** ends the run early and keeps the games played so far.
+   - Headline: games won out of finished games, the win rate with a 95% range, and the even share for the pod size (25% for 4 players).
+   - **Games:** seed, your seat, opponents, result, winner, your turns, how it ended. Double-click a game to read its full play log.
+   - **By opponent**, **By turn** (your life, damage you dealt, board power and opponents still alive at the end of your turns 1, 3, 5, 10, 20), **By seat**.
+   - **How it was run:** every assumption, and the cards in your deck that Forge's AI is known to play poorly.
+   - Results are saved to `runs/pods-<date>-<time>/` (`result.json` plus logs). **Open results folder** opens it.
+
+A 4-player game takes 20–60 s of computer time here (decks that make many tokens are slower), so 20 games take a few minutes with 3 at once.
+
+**Goldfish.** Your deck against passive opponents who never act, seeded, with five objective runs (damage, mana, cards, interaction, board) and results at the end of your turns 1, 3, 5, 10 and 20. **Compare with** reruns an earlier goldfish run's seeds and library order with the new list and prints the differences per checkpoint. See [What is measured](#what-is-measured).
+
+**Same results everywhere.** A seed replays the same game in the window and on the command line, alone or alongside other games. This is checked by the tests; it needed a fix to Forge (patch 0003 below).
+
+## Benchmark from the command line
+
+```bash
+scripts/run.sh pods --deck decks/ghave-saprolings.txt --trials 20 --opponents 3
+```
 
 ```bash
 scripts/run.sh goldfish --deck decks/ghave-saprolings.txt --trials 10 --threads 4
 ```
 
-This prints a summary and writes results to `runs/`. See [Command line](#command-line) for all commands. `scripts/run.sh server` starts an optional local dashboard at http://127.0.0.1:8787 for viewing and comparing runs; nothing else needs it.
+These print a summary and write results to `runs/`. See [Command line](#command-line) for all commands.
 
 To check the setup:
 
@@ -91,43 +133,9 @@ scripts/test.sh
 ```
 
 - **`proof`** (about 30 s) boots Forge headless, imports a decklist and reports an unsupported card, plays a seeded game against 3 passive opponents, and replays it to show the result is identical.
-- **`test.sh`** runs 14 JUnit tests, including real Forge games and all three import paths.
+- **`test.sh`** runs 15 JUnit tests, including real Forge games, all three import paths, and a check that games running side by side play exactly as they do alone.
 
 See [docs/FORGE_EVALUATION.md](docs/FORGE_EVALUATION.md) for what was evaluated and what is reused from Forge.
-
-## Using the dashboard (optional)
-
-1. **New run.** Paste a plain-text decklist, or load an official precon, then press **Check deck**. Every line that does not resolve to a Forge card is listed with its line number. A run with unsupported cards is refused unless you explicitly choose "Run without them", and the result then carries a banner saying so.
-2. **Capacity goldfish settings.**
-   - Defaults: 100 trials, 3 passive opponents (2 also available), checkpoints at the end of your turns 1, 3, 5, 10 and 20.
-   - Five objective runs: damage, mana, cards, interaction and board.
-   - Presets:
-
-     | Preset | Trials | Plan variants |
-     |---|---|---|
-     | Quick | 10 | 1 |
-     | Standard | 100 | 2 (switch turns 1, 5) |
-     | Thorough | 100 | 3 |
-
-   - The form shows a rough runtime estimate before you start.
-3. **Revisions.** Choose "Revision of" when starting run B. B then reuses A's seeds and settings, and cards both lists share are placed in the same library positions, so only the swapped cards move.
-4. **Run view.**
-   - Per objective: a chart of the median with 25–75 and 10–90 percentile bands.
-   - A metric × checkpoint table, by checkpoint or as gains between checkpoints.
-   - "% of trials ≥ threshold" for any metric.
-   - Flags: demonstrated loops, activation cap hits, games that ended early.
-   - A trial list with the **play log** of the variant that produced each best value. `[steer]` lines are objective-steered plays; everything else is Forge's AI.
-   - CSV and JSON export.
-5. **Compare.**
-   - Per seed, B − A at each checkpoint: median, mean and p10/p90 of the difference, plus % of seeds where B was better, the same, or worse.
-   - Charts with A and B overlaid.
-   - CSV export.
-6. **Precon pods.**
-   - Each trial seats your deck with 2 (or 3) distinct official precons, piloted by Forge's AI.
-   - The pod, seating and shuffles are seed-controlled.
-   - Configurable pilot policy (pingers ping instead of attacking, always attack, AI profile).
-   - Reports win rate with a Wilson 95% interval, results by seat and by opponent, and logs.
-   - Labelled as performance against those decks and pilots, not a real-table win rate.
 
 ## Command line
 
@@ -141,7 +149,7 @@ All file paths are relative to where you run the command. Results go to `runs/<i
 | Goldfish run (text summary, then `result.json`, `result.csv`, gzipped logs) | `scripts/run.sh goldfish --deck decks/arcane-maelstrom-precon.txt --trials 100 --threads 4 --out runs/stock` |
 | Revision of a previous run | `scripts/run.sh goldfish --deck decks/arcane-maelstrom-v2.txt --align-to runs/stock --threads 4 --out runs/v2` |
 | Compare (prints a table, writes CSV) | `scripts/run.sh compare --a runs/stock --b runs/v2 --out runs/stock-vs-v2.csv` |
-| Precon pods | `scripts/run.sh pods --deck decks/arcane-maelstrom-precon.txt --trials 100 --opponents 2` |
+| Precon pods | `scripts/run.sh pods --deck decks/arcane-maelstrom-precon.txt --trials 100 --opponents 2` (`--config pod.json` for every `PodConfig` field: `threads`, `maxRounds`, `poolFilter`, `opponentProfile`…) |
 
 Other goldfish options: `--seed`, `--opponents 2|3`, `--objectives damage,mana`, `--switch 1,5`, `--checkpoints 1,3,5,10,20`, `--verify 3`, `--remove-unsupported`, `--config file.json` (all fields of `GoldfishConfig`, including test fixtures).
 
@@ -171,7 +179,7 @@ Each objective is a **separate game** from the same opening hand and library ord
   - Prodigal Sorcerer + Basilisk Collar gets damage credit in the damage run and removal credit in the interaction run, with zero player damage in the interaction run.
   - Walking Ballista + Heliod + Collar is flagged as an unbounded loop.
 
-**Labelled assumptions.** Every run page and export lists them in full. The main ones:
+**Labelled assumptions.** Every result and export lists them in full. The main ones:
 - Opponents never take actions and cannot lose.
 - Forced opponent choices (which card to discard) are made by Forge's AI.
 - Inert 2/2 creatures, an artifact and an enchantment are given to each opponent in the interaction run only, so removal has targets.
@@ -187,43 +195,31 @@ Forge's rules engine is the bottleneck: per-game cost grows with board size. Mea
 | Arcane Maelstrom, 6 trials × 5 objectives × 2 variants to turn 10 (60 games) | 1.9–2.2 min |
 | Blood Rites (token-heavy), 1 trial × 5 objectives × 3 variants to turn 20 (15 games) | ~2 min |
 | Precon pods, 4 full games (3-player pods) | ~50 s |
+| Precon pods, Ghave (tokens) in 4-player pods | 20–60 s per game; 2 games in 38 s with 3 at once |
 
-A Standard run (100 trials, 2 variants, to turn 20) is about 1,000 games, roughly **1–3 hours on 4 cores**. Use Quick (10 trials) while iterating, and Standard or Thorough for the comparison you keep. Results are identical whatever the thread count.
+A Standard run (100 trials, 2 variants, to turn 20) is about 1,000 games, roughly **1–3 hours on 4 cores**. Use 10 trials while iterating and 100 for the comparison you keep. Results are identical whatever the number of games at once.
 
-## Hosted option (not enabled)
+## Changes to Forge
 
-Nothing is deployed, and no paid resources are created by this repo. The server has **no authentication** and binds to 127.0.0.1 by default. A realistic hosted setup:
+Forge's rules and AI decisions are not changed. `setup.sh` applies three small patches from `patches/forge/`:
 
-1. **A VM with Docker** (4–8 vCPU, 8–16 GB RAM, ~10 GB disk; e.g. a small Compute Engine / EC2 / Hetzner instance).
+| Patch | What it does |
+|---|---|
+| `0001` deck importer | In Forge's own **Deck Editor > Import**, a `// Category` heading after `// Commander` starts the main deck. Before, the next legendary creatures stayed in the Commander section (5 commanders for the Ghave list). |
+| `0002` home-screen button | Adds the **Commander Bench** button. It only appears when the bench is on the classpath, as with `scripts/forge.sh`. |
+| `0003` per-game state | Forge numbered spell abilities, triggers and effects with counters shared by every game in the program, compared abilities by those numbers, and kept one AI cache that every AI decision cleared. Games running side by side therefore changed each other's play, so the same seed gave different games in the window (3 at once) and on the command line (1 at a time). Each game now gets its own numbering and AI cache. |
 
-   ```bash
-   docker build -t commander-bench .
-   ```
+Nothing is deployed, and no paid resources are created by this repo.
 
-   ```bash
-   docker run -d -p 127.0.0.1:8787:8787 -v /srv/bench-runs:/app/runs commander-bench
-   ```
-
-   Then reach it through an SSH tunnel:
-
-   ```bash
-   ssh -L 8787:127.0.0.1:8787 your-vm
-   ```
-
-   Or put it behind an authenticating reverse proxy (e.g. Cloud IAP, oauth2-proxy). Long runs suit a VM because jobs run in the background for hours.
-
-2. **Serverless containers** (e.g. Cloud Run) work for the dashboard and short runs only if CPU stays allocated between requests and access is restricted with IAM. Long runs are better as batch jobs (`scripts/run.sh goldfish ...` in Cloud Run Jobs / AWS Batch) writing to a bucket.
-
-Licensing: Forge is GPL-3.0 and this code links against it, so Commander Bench is GPL-3.0-or-later (see `LICENSE`). Distributing the container or binaries means offering the corresponding source.
+Licensing: Forge is GPL-3.0 and this code links against it, so Commander Bench is GPL-3.0-or-later (see `LICENSE`). Distributing binaries means offering the corresponding source.
 
 ## Layout
 
 ```
-engine/      Java 17 bench engine (Maven), tests in engine/src/test
-dashboard/   static dashboard (index.html, app.js, style.css), served by the engine
+engine/      Java 17 bench engine (Maven); the in-game window is engine/src/main/java/bench/ui; tests in engine/src/test
 decks/       example decklists (Ghave saprolings, two official precons, a 3-card revision)
 docs/        Forge evaluation
-patches/     small fix to Forge's in-game deck importer (applied by setup.sh)
+patches/     three small Forge patches (applied by setup.sh)
 scripts/     setup.sh, import-deck.sh, forge.sh, run.sh, test.sh
 vendor/      Forge checkout (created by setup.sh, not committed)
 runs/        results (not committed)

@@ -243,7 +243,13 @@ public final class GoldfishRunner {
                 for (Objective o : objectives) {
                     for (int k : cfg.switchTurns) {
                         futures.add(pool.submit(() -> {
+                            if (Cancel.requested(cfg.cancel)) {
+                                return null;
+                            }
                             GameRun.Result g = GameRun.goldfish(forgeDeck, cfg, o, k, t.seed, order);
+                            if ("cancelled".equals(g.end)) {
+                                return null;
+                            }
                             String logName = null;
                             if (cfg.keepLogs) {
                                 logName = t.seed + "-" + o.key() + "-k" + k + ".txt.gz";
@@ -297,6 +303,12 @@ public final class GoldfishRunner {
         } finally {
             pool.shutdownNow();
         }
+        boolean cancelled = Cancel.requested(cfg.cancel);
+        if (cancelled) {
+            // keep only seeds whose every objective run finished, so the summary compares like with like
+            r.trials.removeIf(t -> t.objectives.values().stream().anyMatch(ot -> ot.variants.size() < cfg.switchTurns.size()));
+            r.assumptions.add(0, "Stopped early: " + r.trials.size() + " of " + cfg.trials + " seeds finished; results cover those seeds only.");
+        }
         for (Trial t : r.trials) {
             for (Map.Entry<String, ObjectiveTrial> e : t.objectives.entrySet()) {
                 e.getValue().variants.sort(Comparator.comparingInt(v -> v.switchTurn));
@@ -305,7 +317,7 @@ public final class GoldfishRunner {
         }
         summarize(r, objectives, cfg.checkpoints);
         r.elapsedMs = System.currentTimeMillis() - t0;
-        r.status = "done";
+        r.status = cancelled ? "cancelled" : "done";
         return r;
     }
 

@@ -24,7 +24,9 @@ Pinned commit: `154fbc3cae08ba640b6d909ba9f4ccc023d0bc2b` (Forge 2.0.17-SNAPSHOT
 - **Headless simulation.** `ForgeRuntime.init()` sets a headless GUI interface and loads the card database (~5–8 s once per process). Games then run on plain threads with `java.awt.headless=true`. Forge's desktop launcher, its Sentry crash reporter and its UI are never started.
 - **Determinism.** Forge draws all randomness from a thread-local `MyRandom`, which is seeded per game. The bench also fixes library order before opening hands are drawn.
   - **Wall-clock deadline found and disabled.** Forge's AI also stops evaluating after a deadline (`AI_TIMEOUT`, 5 s) and plays whatever it approved so far. Under CPU load this made precon-pod games diverge: the same seed replayed identically for 430 log lines, then the AI chose a different spell. The bench raises that deadline far above any real decision and keeps the time-budgeted Monte Carlo layer off; its own per-game timeout still applies.
-  - **Result.** The same seed gives an identical play log and identical metrics, for goldfish and pod games, at any thread count and under concurrent load. This is tested (`EngineTest.sameSeedGivesIdenticalResults`, `EngineTest.podGameReplaysIdenticallyFromItsSeed`) and checked by `proof`.
+  - **Games side by side.** Forge numbered spell abilities, triggers, replacement and static effects from JVM-wide counters (an unsynchronised `++maxId`), used those numbers for `equals`/`hashCode`, and kept one JVM-wide `AiCache` that every AI decision cleared. With several games in one JVM, each game's numbering and cache depended on the others, so a seed played differently with 3 games at once than alone (found when the in-game window, running 3 at once, disagreed with the command line). Patch 0003 gives each game its own numbering and AI cache (`forge.game.GameScope`, inherited by the threads the game starts); `EngineTest.podGamesDoNotDependOnOtherGamesRunningAtTheSameTime` checks that sequential and parallel runs give identical play logs.
+  - **Turn limit, not a clock.** Pod games stop at a turn limit (default 25 rounds), which is deterministic. A wall-clock safety limit remains for stuck games; where it stops a game depends on machine load, so those games are reported separately as timeouts.
+  - **Result.** The same seed gives an identical play log and identical metrics, for goldfish and pod games, in the game window or on the command line, at any number of games at once (only a game stopped by the wall-clock safety limit can end at a different point). This is tested (`EngineTest.sameSeedGivesIdenticalResults`, `EngineTest.podGameReplaysIdenticallyFromItsSeed`, `EngineTest.podGamesDoNotDependOnOtherGamesRunningAtTheSameTime`) and checked by `proof`.
   - **Log filtering.** The only lines removed are wall-clock "Match Duration" and Forge's end-of-match tally after the bench ends a goldfish game.
 - **Custom pilot injection.** Each seat gets a `LobbyPlayer` whose `createIngamePlayer` returns our controller:
   - `PilotController` (extends `PlayerControllerAi`): objective steering, attack policy, loop guard. It falls back to Forge's AI for everything it does not decide.
@@ -42,11 +44,12 @@ Pinned commit: `154fbc3cae08ba640b6d909ba9f4ccc023d0bc2b` (Forge 2.0.17-SNAPSHOT
 | Forge AI (`PlayerControllerAi`, AI profiles) for unsteered decisions and precon opponents | `PilotController`, `Steering`, `Estimator`: objective steering, "best found" plan variants |
 | `GameSimulator` / `GameCopier` for look-ahead | `LoopGuard`: demonstrated-loop detection and caps |
 | Official Commander precon decklists (`res/quest/commanderprecons`, 184 decks at this commit) | `MetricsTracker`, `StateMetrics`: the metric definitions |
-| Event bus, game log | `GoldfishRunner`, `PodRunner`, `Report`, `Server`, dashboard |
+| Event bus, game log | `GoldfishRunner`, `PodRunner`, `Report`; the in-game window (`bench.ui`) |
 
-Forge's rules and AI are not modified. One small patch (`patches/forge/0001-deck-import-category-headings-end-commander-section.patch`, applied by `scripts/setup.sh`) fixes Forge's in-game Deck Importer:
-- **Before:** a `// Category` heading after `// Commander` (as in Moxfield/Archidekt exports) was skipped as a comment, so the following legendary creatures stayed in the Commander section.
-- **After:** such a heading starts the main deck.
+Forge's rules and AI decisions are not modified. `scripts/setup.sh` applies three small patches from `patches/forge/`:
+- **0001, deck importer.** Before: a `// Category` heading after `// Commander` (as in Moxfield/Archidekt exports) was skipped as a comment, so the following legendary creatures stayed in the Commander section. After: such a heading starts the main deck.
+- **0002, home-screen button.** A "Commander Bench" button that opens the bench window inside Forge's desktop game, shown only when the bench classes are on the classpath.
+- **0003, per-game state.** See "Games side by side" below.
 
 Forge is built from source by `scripts/setup.sh` and used as a jar. `scripts/forge.sh` starts Forge's desktop game with `-Dsentry.enabled=false`, which switches off its crash reporter entirely.
 

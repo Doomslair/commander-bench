@@ -1,0 +1,56 @@
+diff --git a/forge-gui-desktop/src/main/java/forge/screens/home/VHomeUI.java b/forge-gui-desktop/src/main/java/forge/screens/home/VHomeUI.java
+index 0e5fd3b9..b155b75e 100644
+--- a/forge-gui-desktop/src/main/java/forge/screens/home/VHomeUI.java
++++ b/forge-gui-desktop/src/main/java/forge/screens/home/VHomeUI.java
+@@ -107,6 +107,32 @@ public enum VHomeUI implements IVTopLevelUI {
+         .tooltip(Localizer.getInstance().getMessage("lblHowToPlayTooltip"))
+         .opaque().hoverable().cmdClick(() -> HowToPlay.chooseAndStart()).build();
+ 
++    /**
++     * Opens Commander Bench (deck testing against precons, goldfish runs, tournaments) when its classes are on the
++     * classpath, as when Forge is started with the bench's scripts/forge.sh. Absent otherwise.
++     */
++    private final JLabel lblBench = benchAvailable() ? new FLabel.Builder()
++        .text("Commander Bench").fontAlign(SwingConstants.CENTER).fontSize(12)
++        .tooltip("Test a Commander deck against official precons, goldfish it, or run a tournament")
++        .opaque().hoverable().cmdClick(() -> openBench()).build() : null;
++
++    private static boolean benchAvailable() {
++        try {
++            Class.forName("bench.ui.BenchWindow", false, VHomeUI.class.getClassLoader());
++            return true;
++        } catch (ClassNotFoundException | LinkageError e) {
++            return false;
++        }
++    }
++
++    private static void openBench() {
++        try {
++            Class.forName("bench.ui.BenchWindow").getMethod("open").invoke(null);
++        } catch (ReflectiveOperationException | LinkageError e) {
++            forge.toolbox.FOptionPane.showErrorDialog("Commander Bench could not start: " + e);
++        }
++    }
++
+     VHomeUI() {
+         // Add main menu containing logo and menu buttons
+         final JPanel pnlMainMenu = new JPanel(new MigLayout("w 200px!, ax center, insets 0, gap 0, wrap"));
+@@ -115,12 +141,17 @@ public enum VHomeUI implements IVTopLevelUI {
+         final int logoSize = 170;
+         final int logoBottomGap = 4;
+         final int howToPlayHeight = 28;
+-        final int pnlMainMenuHeight = logoSize + logoBottomGap + howToPlayHeight + logoBottomGap;
++        final int pnlMainMenuHeight = logoSize + logoBottomGap + howToPlayHeight + logoBottomGap
++                + (lblBench != null ? howToPlayHeight + logoBottomGap : 0);
+ 
+         pnlMainMenu.add(lblLogo, "w " + logoSize + "px!, h " + logoSize +
+                 "px!, gap 0 4px 0 " + logoBottomGap + "px");
+         pnlMainMenu.add(lblHowToPlay, "w " + logoSize + "px!, h " + howToPlayHeight +
+                 "px!, gap 0 4px 0 " + logoBottomGap + "px");
++        if (lblBench != null) {
++            pnlMainMenu.add(lblBench, "w " + logoSize + "px!, h " + howToPlayHeight +
++                    "px!, gap 0 4px 0 " + logoBottomGap + "px");
++        }
+         pnlMenu.add(pnlMainMenu);
+         
+         pnlSubmenus = new FScrollPanel(new MigLayout("insets 0, gap 0, wrap, hidemode 3"), true,

@@ -15,5 +15,5 @@ CALLER="$PWD"
 cd "$FORGE/forge-gui"
 # bench.cwd: relative file arguments are resolved against the caller's directory.
 exec java ${JAVA_OPTS:--Xmx6g} -XX:+DisableExplicitGC -Djava.awt.headless=true -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8 \
-  -Dbench.cwd="$CALLER" -Dbench.forgeCommit="$COMMIT" -Dbench.runs="${BENCH_RUNS:-$ROOT/runs}" -Dbench.dashboard="$ROOT/dashboard" \
+  -Dbench.cwd="$CALLER" -Dbench.forgeCommit="$COMMIT" -Dbench.runs="${BENCH_RUNS:-$ROOT/runs}" \
   -cp "$CLASSES:$JAR" bench.Main "$@"

@@ -1,0 +1,188 @@
+diff --git a/forge-ai/src/main/java/forge/ai/AiCache.java b/forge-ai/src/main/java/forge/ai/AiCache.java
+index b98f7def..dd15d306 100644
+--- a/forge-ai/src/main/java/forge/ai/AiCache.java
++++ b/forge-ai/src/main/java/forge/ai/AiCache.java
+@@ -12,8 +12,11 @@ import java.util.function.Supplier;
+ 
+ public class AiCache {
+ 
+-    // stores result + args as vector
+-    private final static Multimap<String, List<Object>> dataMap = Multimaps.synchronizedMultimap(ArrayListMultimap.create());
++    // stores result + args as vector; one map per game (forge.game.GameScope), so games running side by side in one
++    // JVM do not read or clear each other's entries
++    private static Multimap<String, List<Object>> dataMap() {
++        return forge.game.GameScope.local("AiCache", () -> Multimaps.synchronizedMultimap(ArrayListMultimap.create()));
++    }
+ 
+     public static boolean identity(Object a, Object b) {
+         return a == b;
+@@ -24,7 +27,7 @@ public class AiCache {
+     // for that you can pass Functions that compare the args
+     public static <T> T getCached(String key, Supplier<T> func, List<BiFunction<Object, Object, Boolean>> argsCheck, Object... args) {
+         // TODO would like a good strategy to derive default key, but there's no clean way to obtain the method name
+-        for (List<Object> cached : Lists.newArrayList(dataMap.get(key))) {
++        for (List<Object> cached : Lists.newArrayList(dataMap().get(key))) {
+             boolean hit = true;
+             for (int i = 0; i < args.length; i++) {
+                 BiFunction<Object, Object, Boolean> checker = argsCheck == null ? Object::equals : argsCheck.get(i);
+@@ -40,13 +43,13 @@ public class AiCache {
+         T result = func.get();
+         List<Object> cached = Lists.newArrayList(result);
+         cached.addAll(Arrays.asList(args));
+-        dataMap.put(key, cached);
++        dataMap().put(key, cached);
+         return result;
+     }
+ 
+     // TODO add different scopes + staleness indicator
+     public static void clear() {
+-        dataMap.clear();
++        dataMap().clear();
+     }
+ 
+ }
+diff --git a/forge-game/src/main/java/forge/game/GameScope.java b/forge-game/src/main/java/forge/game/GameScope.java
+new file mode 100644
+index 00000000..ef92e260
+--- /dev/null
++++ b/forge-game/src/main/java/forge/game/GameScope.java
+@@ -0,0 +1,60 @@
++package forge.game;
++
++import java.util.HashMap;
++import java.util.Map;
++import java.util.function.Supplier;
++
++/**
++ * State that Forge keeps in static fields but that belongs to one game: the numbering of spell abilities, triggers,
++ * replacement effects, static abilities and stack instances, and caches such as the AI's {@code AiCache}.
++ * <p>
++ * The ids decide equality and hashing (and so the order in which the AI walks its sets). With one counter shared by
++ * every game in the JVM, a game run next to others got different ids from run to run, the unsynchronised
++ * {@code ++maxId} could hand out one id twice, and one game's AI cleared the cache another game's AI was using.
++ * {@link #begin()} gives the current thread, and the threads it starts from then on (such as the AI's evaluation
++ * threads), a scope of their own for one game, so the game plays the same way whatever else runs in the JVM.
++ * Without a scope the shared state is used as before; shared ids start far above any scoped id, so they never collide.
++ */
++public final class GameScope {
++    public enum Kind { SPELL_ABILITY, TRIGGER, REPLACEMENT_EFFECT, STATIC_ABILITY, STACK_INSTANCE }
++
++    private static final GameScope SHARED = new GameScope(1 << 30);
++    private static final InheritableThreadLocal<GameScope> CURRENT = new InheritableThreadLocal<>();
++
++    private final int[] last = new int[Kind.values().length];
++    private final Map<String, Object> locals = new HashMap<>();
++
++    private GameScope(final int start) {
++        java.util.Arrays.fill(last, start);
++    }
++
++    /** Starts a fresh scope for one game on this thread and the threads it creates from now on. */
++    public static void begin() {
++        CURRENT.set(new GameScope(0));
++    }
++
++    public static void end() {
++        CURRENT.remove();
++    }
++
++    private static GameScope current() {
++        GameScope s = CURRENT.get();
++        return s == null ? SHARED : s;
++    }
++
++    public static int nextId(final Kind kind) {
++        GameScope s = current();
++        synchronized (s) {
++            return ++s.last[kind.ordinal()];
++        }
++    }
++
++    /** The scope's instance of some per-game state (the shared one outside a scope), created on first use. */
++    @SuppressWarnings("unchecked")
++    public static <T> T local(final String key, final Supplier<T> create) {
++        GameScope s = current();
++        synchronized (s) {
++            return (T) s.locals.computeIfAbsent(key, k -> create.get());
++        }
++    }
++}
+diff --git a/forge-game/src/main/java/forge/game/replacement/ReplacementEffect.java b/forge-game/src/main/java/forge/game/replacement/ReplacementEffect.java
+index fa5ebf3f..6a469f3c 100644
+--- a/forge-game/src/main/java/forge/game/replacement/ReplacementEffect.java
++++ b/forge-game/src/main/java/forge/game/replacement/ReplacementEffect.java
+@@ -44,8 +44,7 @@ import forge.util.TextUtil;
+  *
+  */
+ public abstract class ReplacementEffect extends TriggerReplacementBase {
+-    private static int maxId = 0;
+-    private static int nextId() { return ++maxId; }
++    private static int nextId() { return forge.game.GameScope.nextId(forge.game.GameScope.Kind.REPLACEMENT_EFFECT); }
+ 
+     /** The ID. */
+     private int id;
+diff --git a/forge-game/src/main/java/forge/game/spellability/SpellAbility.java b/forge-game/src/main/java/forge/game/spellability/SpellAbility.java
+index 89e36d18..156197d8 100644
+--- a/forge-game/src/main/java/forge/game/spellability/SpellAbility.java
++++ b/forge-game/src/main/java/forge/game/spellability/SpellAbility.java
+@@ -88,8 +88,7 @@ public abstract class SpellAbility extends CardTraitBase implements ISpellAbilit
+         "CloakUp", "CumulativeUpkeep", "DisguiseUp", "ManifestUp", "MorphUp", "Unlock",
+     };
+ 
+-    private static int maxId = 0;
+-    private static int nextId() { return ++maxId; }
++    private static int nextId() { return forge.game.GameScope.nextId(forge.game.GameScope.Kind.SPELL_ABILITY); }
+ 
+     public static class EmptySa extends SpellAbility {
+         public EmptySa(Card sourceCard) { super(sourceCard, Cost.Zero); setActivatingPlayer(sourceCard.getController());}
+diff --git a/forge-game/src/main/java/forge/game/spellability/SpellAbilityStackInstance.java b/forge-game/src/main/java/forge/game/spellability/SpellAbilityStackInstance.java
+index bbee2448..6ba5a371 100644
+--- a/forge-game/src/main/java/forge/game/spellability/SpellAbilityStackInstance.java
++++ b/forge-game/src/main/java/forge/game/spellability/SpellAbilityStackInstance.java
+@@ -38,8 +38,7 @@ import forge.util.TextUtil;
+  * @version $Id$
+  */
+ public class SpellAbilityStackInstance implements IIdentifiable, IHasCardView {
+-    private static int maxId = 0;
+-    public static int nextId() { return ++maxId; }
++    public static int nextId() { return forge.game.GameScope.nextId(forge.game.GameScope.Kind.STACK_INSTANCE); }
+ 
+     // At some point I want this functioning more like Target/Target Choices
+     // where the SA has an "active"
+diff --git a/forge-game/src/main/java/forge/game/staticability/StaticAbility.java b/forge-game/src/main/java/forge/game/staticability/StaticAbility.java
+index f594f233..defaa725 100644
+--- a/forge-game/src/main/java/forge/game/staticability/StaticAbility.java
++++ b/forge-game/src/main/java/forge/game/staticability/StaticAbility.java
+@@ -52,8 +52,7 @@ import forge.util.*;
+  * The Class StaticAbility.
+  */
+ public class StaticAbility extends CardTraitBase implements IIdentifiable, Cloneable, Comparable<StaticAbility> {
+-    private static int maxId = 0;
+-    private static int nextId() { return ++maxId; }
++    private static int nextId() { return forge.game.GameScope.nextId(forge.game.GameScope.Kind.STATIC_ABILITY); }
+ 
+     private int id;
+ 
+diff --git a/forge-game/src/main/java/forge/game/trigger/Trigger.java b/forge-game/src/main/java/forge/game/trigger/Trigger.java
+index 7f5a1939..243b2dcc 100644
+--- a/forge-game/src/main/java/forge/game/trigger/Trigger.java
++++ b/forge-game/src/main/java/forge/game/trigger/Trigger.java
+@@ -54,8 +54,7 @@ import java.util.function.Predicate;
+  * @version $Id$
+  */
+ public abstract class Trigger extends TriggerReplacementBase {
+-    private static int maxId = 0;
+-    private static int nextId() { return ++maxId; }
++    private static int nextId() { return forge.game.GameScope.nextId(forge.game.GameScope.Kind.TRIGGER); }
+ 
+     /**
+      * <p>
+@@ -63,7 +62,7 @@ public abstract class Trigger extends TriggerReplacementBase {
+      * </p>
+      */
+     public static void resetIDs() {
+-        Trigger.maxId = 50000;
++        // Ids are numbered per game now (GameScope); nothing to reset.
+     }
+ 
+     /** The ID. */

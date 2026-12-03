@@ -20,10 +20,18 @@ public class PodConfig {
     public String opponentProfile = "Default";
     /** Pilot turns at which life, damage dealt and board are recorded. */
     public List<Integer> checkpoints = new ArrayList<>(List.of(1, 3, 5, 10, 20));
-    public int gameTimeoutSeconds = 240;
+    /**
+     * Turn limit: a game still going after this many rounds (rounds x players at the start, counted in game turns)
+     * ends as "turn limit". This is the normal stopping rule and is deterministic.
+     */
+    public int maxRounds = 25;
+    /** Wall-clock safety net per game; a game stopped by it is reported as a timeout (its end point depends on load). */
+    public int gameTimeoutSeconds = 600;
     public int threads = 1;
     public boolean keepLogs = true;
     public String commander;
+    /** Stop request from the caller (not saved with results). */
+    public transient Cancel cancel;
 
     static PilotPolicy defaultPilot() {
         PilotPolicy p = new PilotPolicy();

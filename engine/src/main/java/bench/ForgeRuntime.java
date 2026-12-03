@@ -36,6 +36,14 @@ public final class ForgeRuntime {
         ready = true;
     }
 
+    /**
+     * Use the Forge that is already running in this JVM (the desktop game, when the bench window is opened from it).
+     * Forge's GUI has loaded the card database and preferences, so nothing is initialised twice.
+     */
+    public static synchronized void attachToRunningForge() {
+        ready = true;
+    }
+
     public static String forgeVersion() {
         return BuildInfo.getVersionString();
     }

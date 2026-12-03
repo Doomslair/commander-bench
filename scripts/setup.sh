@@ -22,6 +22,8 @@ echo "==> Checking out Forge $FORGE_COMMIT and applying patches/forge"
 git -C "$FORGE" fetch --quiet origin "$FORGE_COMMIT" 2>/dev/null || true
 # --force drops earlier patch versions; the patches are re-applied right after.
 git -C "$FORGE" checkout --quiet --force "$FORGE_COMMIT"
+# Files a patch adds are untracked after it is applied; remove them so the patch applies again (build output is kept).
+git -C "$FORGE" clean -fdq -- ':(glob)*/src/main/java/**'
 for p in "$ROOT"/patches/forge/*.patch; do
   [ -e "$p" ] || continue
   git -C "$FORGE" apply --whitespace=nowarn "$p"

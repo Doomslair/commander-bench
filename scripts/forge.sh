@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Starts Forge's desktop game (the patched build from setup.sh) to playtest imported decks.
+# Starts Forge's desktop game (the patched build from setup.sh) with Commander Bench built in:
+# the "Commander Bench" button on Forge's home screen opens deck testing, goldfish runs and tournaments.
 # Forge's crash reporter (Sentry) is switched off, so nothing is sent anywhere.
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -9,6 +10,12 @@ if [[ -z "$JAR" ]]; then
   echo "Forge is not built. Run scripts/setup.sh first." >&2
   exit 1
 fi
+CLASSES="$ROOT/engine/target/classes"
+if [[ ! -d "$CLASSES/bench/ui" ]]; then
+  echo "Commander Bench is not built (the home-screen button will be missing). Run scripts/setup.sh." >&2
+fi
+COMMIT="${FORGE_COMMIT:-$(git -C "$FORGE" rev-parse HEAD 2>/dev/null || echo unknown)}"
+mkdir -p "${BENCH_RUNS:-$ROOT/runs}"
 cd "$FORGE/forge-gui"   # Forge loads its card data (res/) from here
 # JVM module access Forge's own launcher passes (from forge-gui-desktop/pom.xml).
 OPENS=(
@@ -33,4 +40,7 @@ OPENS=(
   --add-opens java.base/java.util.concurrent=ALL-UNNAMED
   --add-opens java.base/java.net=ALL-UNNAMED
 )
-exec java ${FORGE_JAVA_OPTS:--Xmx4g} -Dsentry.enabled=false -Dfile.encoding=UTF-8 "${OPENS[@]}" -jar "$JAR" "$@"
+# Bench runs are saved to runs/ in this repository.
+exec java ${FORGE_JAVA_OPTS:--Xmx6g} -Dsentry.enabled=false -Dfile.encoding=UTF-8 "${OPENS[@]}" \
+  -Dbench.forgeCommit="$COMMIT" -Dbench.runs="${BENCH_RUNS:-$ROOT/runs}" \
+  -cp "$CLASSES:$JAR" forge.view.Main "$@"
