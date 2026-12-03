@@ -155,14 +155,21 @@ public final class ScaleBench {
         ops.put("rules: can this creature block that one? (one pair)",
                 () -> CombatUtil.canBlock(attackers.get(0), defender.getCreaturesInPlay().get(0), true));
         ops.put("ai: value of one creature", () -> ComputerUtilCard.evaluateCreature(attackers.get(0)));
+        // as in a real game, the combat the AI works on is the game's combat (the phase handler creates it at the
+        // beginning of combat; some AI code reads it from the game during the declare-attackers step)
         ops.put("ai: predict blocks against " + ATTACKERS + " attackers", () -> {
             Combat combat = new Combat(active);
+            game.getPhaseHandler().setCombat(combat);
             for (Card a : attackers) {
                 combat.addAttacker(a, defender);
             }
             new AiBlockController(defender, false).assignBlockersForCombat(combat);
         });
-        ops.put("ai: choose attackers", () -> new AiAttackController(active).declareAttackers(new Combat(active)));
+        ops.put("ai: choose attackers", () -> {
+            Combat combat = new Combat(active);
+            game.getPhaseHandler().setCombat(combat);
+            new AiAttackController(active).declareAttackers(combat);
+        });
 
         List<Row> out = new ArrayList<>();
         for (Map.Entry<String, Op> e : ops.entrySet()) {
