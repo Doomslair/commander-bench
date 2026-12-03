@@ -241,6 +241,8 @@ Forge's rules engine is the bottleneck: per-game cost grows with board size. Mea
 | Precon pods, 4 full games (3-player pods) | ~50 s |
 | Precon pods, Ghave (tokens) in 4-player pods | 20–60 s per game; 2 games in 38 s with 3 at once |
 
+The launch scripts use the Parallel garbage collector, which made the same games about 6% faster with identical results. AI decisions are over half of game time; see [docs/FORGE_EVALUATION.md](docs/FORGE_EVALUATION.md#where-the-time-goes-profiled) for the profile and what was tried.
+
 A Standard run (100 trials, 2 variants, to turn 20) is about 1,000 games, roughly **1–3 hours on 4 cores**. Use 10 trials while iterating and 100 for the comparison you keep. Results are identical whatever the number of games at once.
 
 ## Changes to Forge

@@ -109,6 +109,25 @@ Precon opponents get the same change, so tournament and pod results are comparab
 
 Still not handled: Forge's mana payment never chooses sacrifice-as-cost mana abilities (Phyrexian Tower), and cards tagged because their AI logic is missing can still be misplayed. The per-card use counts in **Test vs precons → Hard-for-AI cards** show what was actually played.
 
+## Where the time goes (profiled)
+
+Measured by replaying three recorded tournament games (same seeds, 4-player Commander, Forge AI in every seat) with Java Flight Recorder and timers around each AI decision:
+
+- **AI decisions are at least 55% of game time** (48 s of 88 s in two replayed games). The largest single share is the AI's own main phases (12 s, where most plays happen). About 20 s goes to decisions on *other* players' turns that end with the AI passing priority (upkeep, draw, combat steps, end step). Inside a decision, most of the time is spent predicting combat (`ComputerUtilCombat`, `AiBlockController`) and checking playability, which walks every static and replacement effect on the battlefield.
+- **The rest is the rules engine**: static-ability layers, state-based actions and trigger checks, which scan all cards in play. This is why token-heavy boards slow down sharply.
+- **Garbage collection is small** (1.7% of wall time in pauses). Switching from G1 to the Parallel collector still made the same games **about 6% faster** (110.8 s → 104.3 s for the three replays), with byte-identical game logs. `scripts/run.sh` and `scripts/forge.sh` now use it. To change it, set `JAVA_OPTS` (command line) or `FORGE_JAVA_OPTS` (Forge).
+
+Tried and rejected:
+
+| Change | Result |
+|---|---|
+| Forge's "performance mode" | Faster, but it changes AI choices, so games differ from the same seed. Not used. |
+| Fast path for counter-related replacement checks | No measurable gain (within run-to-run noise). Reverted. |
+| Caching combat predictions across decisions | Not done. Forge's blocking and combat code draws from the game's random number generator, so a cache changes the random stream and therefore the games. |
+| Skipping AI evaluation on opponents' turns | Not done. Those decisions occasionally do play something (instant-speed removal, flash), so skipping them would weaken the AI. |
+
+The reliable speedup is parallelism: tournaments and pods run one game per thread, and results are identical whatever the thread count (covered by a test). On 4 cores use `--threads 4`.
+
 ## Known limits of the reuse
 
 - **Speed.** Forge re-evaluates static abilities and state-based actions often. Games with large boards (many tokens) slow down sharply late in the game; profiling showed the time is inside Forge's rules engine. This is why a 100-trial run takes hours rather than minutes.
