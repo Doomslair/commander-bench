@@ -136,9 +136,13 @@ final class TournamentTab extends JPanel {
         right.add(north, BorderLayout.NORTH);
 
         JTabbedPane results = new JTabbedPane();
-        results.add("Standings", new JScrollPane(Ui.table(standingRows)));
+        JTable st = Ui.table(standingRows);
+        st.getColumnModel().getColumn(1).setPreferredWidth(300);
+        results.add("Standings", new JScrollPane(st));
         results.add("Semifinals & final", new JScrollPane(playoffs));
         JTable gt = Ui.table(gameRows);
+        gt.getColumnModel().getColumn(4).setPreferredWidth(420);
+        gt.getColumnModel().getColumn(6).setPreferredWidth(200);
         gt.setToolTipText("Double-click a game to read its play log");
         gt.addMouseListener(new MouseAdapter() {
             @Override
@@ -162,6 +166,9 @@ final class TournamentTab extends JPanel {
         int n = entrants.size();
         if (n < 16) {
             entrantInfo.setText("<html>" + n + " deck(s). A tournament needs at least 16.</html>");
+            if (run.isEnabled()) {
+                headline.setText("<html>Add at least 16 decks, then <b>Run tournament</b>.</html>");
+            }
             return;
         }
         long combos = (long) n * (n - 1) * (n - 2) * (n - 3) / 24;
@@ -180,6 +187,9 @@ final class TournamentTab extends JPanel {
             how = "a balanced sample of the " + String.format("%,d", combos) + " combinations";
         }
         long games = pods + 5L * (Integer) playoffGames.getValue();
+        if (run.isEnabled()) {
+            headline.setText("<html>Ready: <b>" + n + " decks</b>. Press <b>Run tournament</b>.</html>");
+        }
         int t = (Integer) threads.getValue();
         entrantInfo.setText("<html>" + n + " decks. Qualification: <b>" + String.format("%,d", pods) + " pods</b> (" + how + "), "
                 + (n == 0 ? 0 : 4 * pods / n) + " per deck.<br>Total about <b>" + String.format("%,d", games) + " games</b>. "
