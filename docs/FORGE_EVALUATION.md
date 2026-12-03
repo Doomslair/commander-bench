@@ -46,11 +46,12 @@ Pinned commit: `154fbc3cae08ba640b6d909ba9f4ccc023d0bc2b` (Forge 2.0.17-SNAPSHOT
 | Official Commander precon decklists (`res/quest/commanderprecons`, 184 decks at this commit) | `MetricsTracker`, `StateMetrics`: the metric definitions |
 | Event bus, game log | `GoldfishRunner`, `PodRunner`, `Report`; the in-game window (`bench.ui`) |
 
-Forge's rules are not modified. `scripts/setup.sh` applies four small patches from `patches/forge/`; only 0004 changes AI decisions, and it has an off switch:
+Forge's rules are not modified. `scripts/setup.sh` applies five small patches from `patches/forge/`; only 0004 changes AI decisions, and it has an off switch:
 - **0001, deck importer.** Before: a `// Category` heading after `// Commander` (as in Moxfield/Archidekt exports) was skipped as a comment, so the following legendary creatures stayed in the Commander section. After: such a heading starts the main deck.
 - **0002, home-screen button.** A "Commander Bench" button that opens the bench window inside Forge's desktop game, shown only when the bench classes are on the classpath.
 - **0003, per-game state.** See "Games side by side" below.
 - **0004, AI plays hard cards.** See "Cards the AI dropped" below.
+- **0005, faster rules checks.** Same answers, less work. See "Second profile: the slowest games" below.
 
 Forge is built from source by `scripts/setup.sh` and used as a jar. `scripts/forge.sh` starts Forge's desktop game with `-Dsentry.enabled=false`, which switches off its crash reporter entirely.
 
@@ -121,10 +122,46 @@ Tried and rejected:
 
 | Change | Result |
 |---|---|
-| Forge's "performance mode" | Faster, but it changes AI choices, so games differ from the same seed. Not used. |
+| Forge's "performance mode" | Faster, but it skips a rules step: when checking whether a player can cast another player's card, it doesn't first make a copy of the card under that player's control, so some of those checks can come out wrong. Not used. |
 | Fast path for counter-related replacement checks | No measurable gain (within run-to-run noise). Reverted. |
-| Caching combat predictions across decisions | Not done. Forge's blocking and combat code draws from the game's random number generator, so a cache changes the random stream and therefore the games. |
+| Caching combat predictions across decisions | Measured, not built: see "Caching across decisions" below. Note that changing which random numbers the AI draws doesn't break reproducibility: the same seed still gives the same game. It only means games recorded before the change play out differently and have to be re-run. |
 | Skipping AI evaluation on opponents' turns | Not done. Those decisions occasionally do play something (instant-speed removal, flash), so skipping them would weaken the AI. |
+
+## Second profile: the slowest games
+
+The first profile used typical games. This one replayed the 24 slowest games of the recorded tournament (including the four that hit the 600 s limit), with Java Flight Recorder and per-decision timers. Most of their time went to four checks that the AI runs many times per decision, each doing far more work than its answer needs. Patch 0005 changes those four places:
+
+| Where the time went | Change in 0005 | Same games? |
+|---|---|---|
+| `CardProperty.cardHasProperty`, which tests a property such as `Creature.YouCtrl+powerGE3` against a card, is a chain of 266 `if/else if` string comparisons. A property near the end compared up to 265 strings first. | The first branch that can match a property string is computed once and cached; the chain then starts there. The generator `patches/forge/tools/cardproperty_dispatch.py` rebuilds the patched file from Forge's own, so the conditions stay exactly as written. | Yes, byte-identical logs |
+| "Can this creature block that one?" Flying, shadow and landwalk are each a static ability on the attacker that applies only to itself (`ValidAttacker$ Creature.Self`). Every blocking check walked every static ability of every card in play. | The attacker's and blocker's own abilities are checked first, and another card's ability that only applies to its own card is skipped without evaluating it. | Yes, byte-identical logs |
+| Listing a card's plays copies the card and recomputes every static ability in the game twice for each alternate way to play it (adventure, face-down card, modal double-faced card). This also ran for modal double-faced lands already on the battlefield. | A card on the battlefield gets no alternate ways to be played, as was already the case for spells. | Same plays; see below |
+| The same copying ran for every card in an opponent's graveyard, exile or library, on every priority, although the AI can't play those cards without a permission (Gonti, Hostage Taker). | Those cards are skipped unless the AI has such a permission. | Same plays; see below |
+
+**Measured** on the same machine, 4 games at once, replaying 24 slow games with and without patch 0005:
+
+| | Without 0005 | With 0005 |
+|---|---:|---:|
+| 20 games that ended the same way both times | 2,606 s | 1,684 s (**35% less**) |
+| Slowest of them (seed 63) | 526 s | 279 s |
+| Seed 75 (timed out in the tournament) | timed out at 600 s | won on turn 60 after 204 s |
+| Seeds 112 and 10001004 | timed out at 600 s | still timed out at 600 s |
+
+The first two changes give byte-identical game logs. The last two skip copies that could never produce a play, but each copy took game timestamps, which Forge uses to order effects that apply at the same time. With fewer timestamps taken, later timestamps have different numbers, so a game can take a different path from the same seed. In the replays above, every game that ended with a winner in the tournament had the same winner on the same turn, but games recorded before 0005 can't be replayed exactly with it. The tournament results were re-run with it.
+
+Also tried and reverted: walking the static-ability zones without copying them into one list first. `Player.getCardsIn` already copies each zone, so this only swapped the final copy for iterator overhead, and the games ran 14–39% slower.
+
+### Caching across decisions
+
+The idea: remember the AI's evaluation of a board and reuse it until the board or the known information changes. Measured on the same slow games by fingerprinting the game state at every AI decision:
+
+- **No decision repeated an exact earlier state.** Something always changes between two decisions: the phase, the stack, a tapped card, a life total.
+- **Ignoring the phase, about a third of decisions repeated an earlier state**, but about 8% of those then made a different choice. The phase or step changes what is legal and what the AI wants.
+- **The one cost worth caching** is the AI's board evaluation, which predicts the next combat for each removal target. A cache keyed on the board would have saved 8–19% of that time. Some cache hits returned a different value than a fresh evaluation, because Forge's blocking prediction draws random numbers: the cached value is not always the value the AI would have computed.
+
+So a cache would save little and would weaken or change decisions. Making the checks themselves cheaper (patch 0005) saved more and left the games the same.
+
+A side finding from these replays: a game that runs right after a timed-out game, in the same program, can differ slightly (one replay listed two attackers in a different order). The likely cause: the stopped game's thread can keep running for a moment, and some of Forge's AI searches have time budgets, so what they find depends on speed. This is one more reason the tournament no longer relies on a time limit (see the README's tournament section).
 
 The reliable speedup is parallelism: tournaments and pods run one game per thread, and results are identical whatever the thread count (covered by a test). On 4 cores use `--threads 4`.
 

@@ -261,13 +261,13 @@ Forge's rules engine is the bottleneck: per-game cost grows with board size. Mea
 | Precon pods, 4 full games (3-player pods) | ~50 s |
 | Precon pods, Ghave (tokens) in 4-player pods | 20–60 s per game; 2 games in 38 s with 3 at once |
 
-The launch scripts use the Parallel garbage collector, which made the same games about 6% faster with identical results. AI decisions are over half of game time; see [docs/FORGE_EVALUATION.md](docs/FORGE_EVALUATION.md#where-the-time-goes-profiled) for the profile and what was tried.
+The launch scripts use the Parallel garbage collector, which made the same games about 6% faster with identical results. Patch 0005 makes the AI's most repeated rules checks cheaper: 35% less time on 20 of the slowest tournament games. AI decisions are over half of game time; see [docs/FORGE_EVALUATION.md](docs/FORGE_EVALUATION.md#where-the-time-goes-profiled) for the profile and what was tried.
 
 A Standard run (100 trials, 2 variants, to turn 20) is about 1,000 games, roughly **1–3 hours on 4 cores**. Use 10 trials while iterating and 100 for the comparison you keep. Results are identical whatever the number of games at once.
 
 ## Changes to Forge
 
-Forge's rules are not changed. `setup.sh` applies four small patches from `patches/forge/`; only 0004 changes AI decisions, and the bench can switch that change off:
+Forge's rules are not changed. `setup.sh` applies five small patches from `patches/forge/`; only 0004 changes AI decisions, and the bench can switch that change off:
 
 | Patch | What it does |
 |---|---|
@@ -275,6 +275,7 @@ Forge's rules are not changed. `setup.sh` applies four small patches from `patch
 | `0002` home-screen button | Adds the **Commander Bench** button. It only appears when the bench is on the classpath, as with `scripts/forge.sh`. |
 | `0003` per-game state | Forge numbered spell abilities, triggers and effects with counters shared by every game in the program, compared abilities by those numbers, and kept one AI cache that every AI decision cleared. Games running side by side therefore changed each other's play, so the same seed gave different games in the window (3 at once) and on the command line (1 at a time). Each game now gets its own numbering and AI cache. |
 | `0004` AI plays hard cards | Forge tags 2,423 card scripts `AI:RemoveDeck:All` ("the AI plays this poorly"). With Forge's Monte Carlo search off, which reproducible runs need, its AI dropped **every** play of those cards, for every seat. In the Ghave deck that meant the commander was never cast, and Saproling Burst, Nemata and Beast Within were never used. Now the heuristic AI plays them when **AI plays cards Forge marks as hard for it** is on (the default). The patch also fixes Ghave-style costs ("remove a +1/+1 counter from a creature you control"): the AI refused any such cost on a creature other than the source. Now it takes the counter from the creature that can best spare it and never kills a creature to pay. |
+| `0005` faster rules checks | Four checks the AI runs many times per decision did far more work than their answers needed: matching a card property against a 266-branch chain of string comparisons, walking every static ability in play to see whether one creature can block another, and copying cards to list ways of playing them that can never apply (a land already on the battlefield, an opponent's graveyard card without a permission such as Gonti's). The answers are the same, and 20 of the slowest tournament games took 35% less time. Two of the skipped copies took game timestamps, so games recorded before 0005 can play out differently from the same seed. Details in [docs/FORGE_EVALUATION.md](docs/FORGE_EVALUATION.md#second-profile-the-slowest-games). |
 
 Nothing is deployed, and no paid resources are created by this repo.
 
@@ -286,7 +287,7 @@ Licensing: Forge is GPL-3.0 and this code links against it, so Commander Bench i
 engine/      Java 17 bench engine (Maven); the in-game window is engine/src/main/java/bench/ui; tests in engine/src/test
 decks/       example decklists (Ghave saprolings, two official precons, a 3-card revision)
 docs/        Forge evaluation and speed profile, tournament results (results/ holds the run's report and CSVs); img/ holds README screenshots
-patches/     small Forge patches (applied by setup.sh)
+patches/     small Forge patches (applied by setup.sh); patches/forge/tools has the script that generates part of 0005
 scripts/     setup.sh, import-deck.sh, forge.sh, run.sh, test.sh
 vendor/      Forge checkout (created by setup.sh, not committed)
 runs/        results (not committed)

@@ -1,0 +1,2144 @@
+diff --git a/forge-ai/src/main/java/forge/ai/ComputerUtilAbility.java b/forge-ai/src/main/java/forge/ai/ComputerUtilAbility.java
+index 4ad55084..ed686d1d 100644
+--- a/forge-ai/src/main/java/forge/ai/ComputerUtilAbility.java
++++ b/forge-ai/src/main/java/forge/ai/ComputerUtilAbility.java
+@@ -89,9 +89,33 @@ public class ComputerUtilAbility {
+         return all;
+     }
+ 
++    /**
++     * Another player's card in exile, a graveyard or a library can only be cast or played by this player with a permission
++     * granted to them on that card (Gonti, Hostage Taker, Ragavan...). Without one, listing its abilities finds nothing, but
++     * can be expensive: a face-down card, an adventure or a modal double-faced card is copied and every static ability in the
++     * game is recomputed twice, for every such card, at every priority of every player.
++     */
++    private static boolean cannotUseFromItsZone(final Card c, final Player activator) {
++        if (c.getOwner() == activator || c.getController() == activator) {
++            return false;
++        }
++        final forge.game.zone.Zone zone = c.getZone();
++        if (zone == null) {
++            return false;
++        }
++        final ZoneType z = zone.getZoneType();
++        if (z != ZoneType.Exile && z != ZoneType.Graveyard && z != ZoneType.Library) {
++            return false;
++        }
++        return c.mayPlay(activator).isEmpty();
++    }
++
+     public static List<SpellAbility> getSpellAbilities(final CardCollectionView all, final Player activator) {
+         final List<SpellAbility> spellAbilities = Lists.newArrayList();
+         for (final Card c : all) {
++            if (cannotUseFromItsZone(c, activator)) {
++                continue;
++            }
+             Multimap<SpellAbility, SpellAbility> unhiddenAltCost = ArrayListMultimap.create();
+             List<SpellAbility> possible = c.getAllPossibleAbilities(activator, false, unhiddenAltCost);
+             for (SpellAbility sa : unhiddenAltCost.keySet()) {
+diff --git a/forge-game/src/main/java/forge/game/GameActionUtil.java b/forge-game/src/main/java/forge/game/GameActionUtil.java
+index eff99b22..999a54c0 100644
+--- a/forge-game/src/main/java/forge/game/GameActionUtil.java
++++ b/forge-game/src/main/java/forge/game/GameActionUtil.java
+@@ -91,7 +91,9 @@ public final class GameActionUtil {
+         Card source = sa.getHostCard();
+         final Game game = source.getGame();
+ 
+-        if (sa.isSpell() && source.isInPlay()) {
++        // a card on the battlefield can't be cast or played again: no alternative costs (for a modal double-faced land in play,
++        // the play-land ability of its other face would otherwise copy the card and recompute every static ability twice)
++        if ((sa.isSpell() || sa.isLandAbility()) && source.isInPlay()) {
+             return alternatives;
+         }
+ 
+diff --git a/forge-game/src/main/java/forge/game/card/CardProperty.java b/forge-game/src/main/java/forge/game/card/CardProperty.java
+index 008a8b37..1eb6486d 100644
+--- a/forge-game/src/main/java/forge/game/card/CardProperty.java
++++ b/forge-game/src/main/java/forge/game/card/CardProperty.java
+@@ -56,18 +56,19 @@ public class CardProperty {
+             }
+         }
+ 
+-        if (property.equals("noName")) {
++        final int firstBranch = firstBranch(property);
++        if (firstBranch <= 1 && (property.equals("noName"))) {
+             if (!card.hasNoName()) {
+                 return false;
+             }
+-        } else if (property.startsWith("named")) {
++        } else if (firstBranch <= 2 && (property.startsWith("named"))) {
+             // by name can also have color names, so needs to happen before colors.
+             String name = TextUtil.fastReplace(property.substring(5), ";", ","); // workaround for card name with ","
+             name = TextUtil.fastReplace(name, "_", " ");
+             if (!card.sharesNameWith(name)) {
+                 return false;
+             }
+-        } else if (property.equals("NamedCard")) {
++        } else if (firstBranch <= 3 && (property.equals("NamedCard"))) {
+             boolean found = false;
+             for (String name : source.getNamedCards()) {
+                 if (card.sharesNameWith(name)) {
+@@ -76,7 +77,7 @@ public class CardProperty {
+                 }
+             }
+             return found;
+-        } else if (property.equals("NamedByRememberedPlayer")) {
++        } else if (firstBranch <= 4 && (property.equals("NamedByRememberedPlayer"))) {
+             for (final Object o : source.getRemembered()) {
+                 if (o instanceof Player p) {
+                     if (!card.sharesNameWith(p.getNamedCard())) {
+@@ -84,23 +85,23 @@ public class CardProperty {
+                     }
+                 }
+             }
+-        } else if (property.startsWith("BorderColor")) {
++        } else if (firstBranch <= 5 && (property.startsWith("BorderColor"))) {
+             if (!property.toUpperCase().contains(card.borderColor().toString())) {
+                 return false;
+             }
+-        } else if (property.equals("Permanent")) {
++        } else if (firstBranch <= 6 && (property.equals("Permanent"))) {
+             if (!card.isPermanent()) {
+                 return false;
+             }
+-        } else if (property.equals("Historic")) {
++        } else if (firstBranch <= 7 && (property.equals("Historic"))) {
+             if (!card.isHistoric()) {
+                 return false;
+             }
+-        } else if (property.startsWith("CardUID_")) {// Protection with "doesn't remove effect"
++        } else if (firstBranch <= 8 && (property.startsWith("CardUID_"))) {// Protection with "doesn't remove effect"
+             if (card.getId() != Integer.parseInt(property.split("CardUID_")[1])) {
+                 return false;
+             }
+-        } else if (property.startsWith("ChosenCard")) {
++        } else if (firstBranch <= 9 && (property.startsWith("ChosenCard"))) {
+             CardCollectionView chosen = source.getChosenCards();
+             int i = chosen.indexOf(card);
+             if (i == -1) {
+@@ -109,59 +110,59 @@ public class CardProperty {
+             if (property.contains("Strict") && !chosen.get(i).equalsWithGameTimestamp(card)) {
+                 return false;
+             }
+-        } else if (property.equals("nonChosenCard")) {
++        } else if (firstBranch <= 10 && (property.equals("nonChosenCard"))) {
+             if (source.hasChosenCard(card)) {
+                 return false;
+             }
+-        } else if (property.startsWith("ChosenMode")) {
++        } else if (firstBranch <= 11 && (property.startsWith("ChosenMode"))) {
+             if (!card.getChosenMode().equals(property.substring(10))) {
+                 return false;
+             }
+-        } else if (property.equals("ChosenSector")) {
++        } else if (firstBranch <= 12 && (property.equals("ChosenSector"))) {
+             if (!source.getChosenSector().equals(card.getSector())) {
+                 return false;
+             }
+-        } else if (property.equals("DifferentSector")) {
++        } else if (firstBranch <= 13 && (property.equals("DifferentSector"))) {
+             if (source.getSector().equals(card.getSector())) {
+                 return false;
+             }
+-        } else if (property.equals("DoubleFaced")) {
++        } else if (firstBranch <= 14 && (property.equals("DoubleFaced"))) {
+             if (!card.isDoubleFaced()) {
+                 return false;
+             }
+-        } else if (property.equals("FrontSide")) {
++        } else if (firstBranch <= 15 && (property.equals("FrontSide"))) {
+             if (card.isBackSide()) {
+                 return false;
+             }
+-        } else if (property.equals("BackSide")) {
++        } else if (firstBranch <= 16 && (property.equals("BackSide"))) {
+             if (!card.isBackSide()) {
+                 return false;
+             }
+-        } else if (property.equals("CanTransform")) {
++        } else if (firstBranch <= 17 && (property.equals("CanTransform"))) {
+             if (!card.isTransformable()) {
+                 return false;
+             }
+-        } else if (property.equals("Transformed")) {
++        } else if (firstBranch <= 18 && (property.equals("Transformed"))) {
+             if (!card.isTransformed()) {
+                 return false;
+             }
+-        } else if (property.equals("Flip")) {
++        } else if (firstBranch <= 19 && (property.equals("Flip"))) {
+             if (!card.isFlipCard()) {
+                 return false;
+             }
+-        } else if (property.equals("Split")) {
++        } else if (firstBranch <= 20 && (property.equals("Split"))) {
+             if (!card.isSplitCard()) {
+                 return false;
+             }
+-        } else if (property.equals("AdventureCard")) {
++        } else if (firstBranch <= 21 && (property.equals("AdventureCard"))) {
+             if (!card.isAdventureCard()) {
+                 return false;
+             }
+-        } else if (property.equals("IsRingbearer")) {
++        } else if (firstBranch <= 22 && (property.equals("IsRingbearer"))) {
+             if (!card.isRingBearer()) {
+                 return false;
+             }
+-        } else if (property.equals("IsTriggerRemembered")) {
++        } else if (firstBranch <= 23 && (property.equals("IsTriggerRemembered"))) {
+             boolean found = false;
+             for (Object o : spellAbility.getTriggerRemembered()) {
+                 if (o instanceof Card) {
+@@ -175,27 +176,27 @@ public class CardProperty {
+             if (!found) {
+                 return false;
+             }
+-        } else if (property.startsWith("YouCtrl")) {
++        } else if (firstBranch <= 24 && (property.startsWith("YouCtrl"))) {
+             if (!controller.equals(sourceController)) {
+                 return false;
+             }
+-        } else if (property.startsWith("YourTeamCtrl")) {
++        } else if (firstBranch <= 25 && (property.startsWith("YourTeamCtrl"))) {
+             if (controller.getTeam() != sourceController.getTeam()) {
+                 return false;
+             }
+-        } else if (property.startsWith("YouDontCtrl")) {
++        } else if (firstBranch <= 26 && (property.startsWith("YouDontCtrl"))) {
+             if (controller.equals(sourceController)) {
+                 return false;
+             }
+-        } else if (property.startsWith("OppCtrl")) {
++        } else if (firstBranch <= 27 && (property.startsWith("OppCtrl"))) {
+             if (!controller.getOpponents().contains(sourceController)) {
+                 return false;
+             }
+-        } else if (property.startsWith("ChosenCtrl")) {
++        } else if (firstBranch <= 28 && (property.startsWith("ChosenCtrl"))) {
+             if (!controller.equals(source.getChosenPlayer())) {
+                 return false;
+             }
+-        } else if (property.startsWith("DefenderCtrl")) {
++        } else if (firstBranch <= 29 && (property.startsWith("DefenderCtrl"))) {
+             if (!game.getPhaseHandler().inCombat()) {
+                 return false;
+             }
+@@ -211,12 +212,12 @@ public class CardProperty {
+                     return false;
+                 }
+             }
+-        } else if (property.startsWith("OppProtect")) {
++        } else if (firstBranch <= 30 && (property.startsWith("OppProtect"))) {
+             if (card.getProtectingPlayer() == null
+                     || !sourceController.getOpponents().contains(card.getProtectingPlayer())) {
+                 return false;
+             }
+-        } else if (property.startsWith("ProtectedBy")) {
++        } else if (firstBranch <= 31 && (property.startsWith("ProtectedBy"))) {
+             if (card.getProtectingPlayer() == null) {
+                 return false;
+             }
+@@ -224,11 +225,11 @@ public class CardProperty {
+             if (!lp.contains(card.getProtectingPlayer())) {
+                 return false;
+             }
+-        } else if (property.equals("Defending")) {
++        } else if (firstBranch <= 32 && (property.equals("Defending"))) {
+             if (game.getCombat() == null || !game.getCombat().getAttackersAndDefenders().values().contains(card)) {
+                 return false;
+             }
+-        } else if (property.startsWith("DefendingPlayer")) {
++        } else if (firstBranch <= 33 && (property.startsWith("DefendingPlayer"))) {
+             Player p = property.endsWith("Ctrl") ? controller : card.getOwner();
+             if (!game.getPhaseHandler().inCombat()) {
+                 return false;
+@@ -236,7 +237,7 @@ public class CardProperty {
+             if (!combat.isPlayerAttacked(p)) {
+                 return false;
+             }
+-        } else if (property.startsWith("EnchantedPlayer")) {
++        } else if (firstBranch <= 34 && (property.startsWith("EnchantedPlayer"))) {
+             Player p = property.endsWith("Ctrl") ? controller : card.getOwner();
+             final Object o = source.getEntityAttachedTo();
+             if (o instanceof Player) {
+@@ -246,7 +247,7 @@ public class CardProperty {
+             } else { // source not enchanting a player
+                 return false;
+             }
+-        } else if (property.startsWith("EnchantedController")) {
++        } else if (firstBranch <= 35 && (property.startsWith("EnchantedController"))) {
+             Player p = property.endsWith("Ctrl") ? controller : card.getOwner();
+             final Object o = source.getEntityAttachedTo();
+             if (o instanceof Card) {
+@@ -256,7 +257,7 @@ public class CardProperty {
+             } else { // source not enchanting a card
+                 return false;
+             }
+-        } else if (property.startsWith("RememberedPlayer")) {
++        } else if (firstBranch <= 36 && (property.startsWith("RememberedPlayer"))) {
+             Player p = property.endsWith("Ctrl") ? controller : card.getOwner();
+             if (!source.hasRemembered()) {
+                 final Card newCard = game.getCardState(source);
+@@ -268,38 +269,38 @@ public class CardProperty {
+             if (!source.isRemembered(p)) {
+                 return false;
+             }
+-        } else if (property.equals("targetedBy")) {
++        } else if (firstBranch <= 37 && (property.equals("targetedBy"))) {
+             if (!(spellAbility instanceof SpellAbility sa)) {
+                 return false;
+             }
+             if (!sa.getRootAbility().isTargeting(card)) {
+                 return false;
+             }
+-        } else if (property.equals("TargetedPlayerCtrl")) {
++        } else if (firstBranch <= 38 && (property.equals("TargetedPlayerCtrl"))) {
+             if (!AbilityUtils.getDefinedPlayers(source, "TargetedPlayer", spellAbility).contains(controller)) {
+                 return false;
+             }
+-        } else if (property.startsWith("ActivePlayerCtrl")) {
++        } else if (firstBranch <= 39 && (property.startsWith("ActivePlayerCtrl"))) {
+             if (!game.getPhaseHandler().isPlayerTurn(controller)) {
+                 return false;
+             }
+-        } else if (property.startsWith("YouOwn")) {
++        } else if (firstBranch <= 40 && (property.startsWith("YouOwn"))) {
+             if (!card.getOwner().equals(sourceController)) {
+                 return false;
+             }
+-        } else if (property.startsWith("YouDontOwn")) {
++        } else if (firstBranch <= 41 && (property.startsWith("YouDontOwn"))) {
+             if (card.getOwner().equals(sourceController)) {
+                 return false;
+             }
+-        } else if (property.startsWith("OppOwn")) {
++        } else if (firstBranch <= 42 && (property.startsWith("OppOwn"))) {
+             if (!card.getOwner().getOpponents().contains(sourceController)) {
+                 return false;
+             }
+-        } else if (property.equals("TargetedPlayerOwn")) {
++        } else if (firstBranch <= 43 && (property.equals("TargetedPlayerOwn"))) {
+             if (!AbilityUtils.getDefinedPlayers(source, "TargetedPlayer", spellAbility).contains(card.getOwner())) {
+                 return false;
+             }
+-        } else if (property.startsWith("OwnedBy")) {
++        } else if (firstBranch <= 44 && (property.startsWith("OwnedBy"))) {
+             final String valid = property.substring(8);
+             if (!card.getOwner().isValid(valid, sourceController, source, spellAbility)) {
+                 final List<Player> lp = AbilityUtils.getDefinedPlayers(source, valid, spellAbility);
+@@ -307,7 +308,7 @@ public class CardProperty {
+                     return false;
+                 }
+             }
+-        } else if (property.startsWith("ControlledBy")) {
++        } else if (firstBranch <= 45 && (property.startsWith("ControlledBy"))) {
+             final String valid = property.substring(13);
+             if (!controller.isValid(valid, sourceController, source, spellAbility)) {
+                 final List<Player> lp = AbilityUtils.getDefinedPlayers(source, valid, spellAbility);
+@@ -315,11 +316,11 @@ public class CardProperty {
+                     return false;
+                 }
+             }
+-        } else if (property.startsWith("OwnerDoesntControl")) {
++        } else if (firstBranch <= 46 && (property.startsWith("OwnerDoesntControl"))) {
+             if (card.getOwner().equals(controller)) {
+                 return false;
+             }
+-        } else if (property.startsWith("ControllerControls")) {
++        } else if (firstBranch <= 47 && (property.startsWith("ControllerControls"))) {
+             final String type = property.substring(18);
+             if (type.startsWith("More")) {
+                 String realType = type.split("More")[1];
+@@ -348,30 +349,30 @@ public class CardProperty {
+                     return false;
+                 }
+             }
+-        } else if (property.startsWith("StrictlyOther")) {
++        } else if (firstBranch <= 48 && (property.startsWith("StrictlyOther"))) {
+             if (card.equalsWithGameTimestamp(source)) {
+                 return false;
+             }
+-        } else if (property.startsWith("Other")) {
++        } else if (firstBranch <= 49 && (property.startsWith("Other"))) {
+             if (card.equals(source)) {
+                 return false;
+             }
+-        } else if (property.startsWith("StrictlySelf")) {
++        } else if (firstBranch <= 50 && (property.startsWith("StrictlySelf"))) {
+             if (!card.equalsWithGameTimestamp(source)) {
+                 return false;
+             }
+-        } else if (property.startsWith("Self")) {
++        } else if (firstBranch <= 51 && (property.startsWith("Self"))) {
+             if (!card.equals(source)) {
+                 return false;
+             }
+-        } else if (property.startsWith("ExiledByYou")) {
++        } else if (firstBranch <= 52 && (property.startsWith("ExiledByYou"))) {
+             if (card.getExiledBy() == null) {
+                 return false;
+             }
+             if (!card.getExiledBy().equals(sourceController)) {
+                 return false;
+             }
+-        } else if (property.startsWith("ExiledWithSourceLKI")) {
++        } else if (firstBranch <= 53 && (property.startsWith("ExiledWithSourceLKI"))) {
+             List<Card> exiled = card.getZone().getCardsAddedThisTurn(null);
+             exiled.sort(CardPredicates.compareByGameTimestamp());
+             int idx = exiled.lastIndexOf(card);
+@@ -395,7 +396,7 @@ public class CardProperty {
+             if (!lkiExiled.getExiledWith().equalsWithGameTimestamp(host)) {
+                 return false;
+             }
+-        } else if (property.startsWith("ExiledWithSource")) {
++        } else if (firstBranch <= 54 && (property.startsWith("ExiledWithSource"))) {
+             if (card.getExiledWith() == null) {
+                 return false;
+             }
+@@ -411,18 +412,18 @@ public class CardProperty {
+             if (!source.hasExiledCard(card) || !card.getExiledWith().equalsWithGameTimestamp(host)) {
+                 return false;
+             }
+-        } else if (property.equals("ExiledWithEffectSource")) {
++        } else if (firstBranch <= 55 && (property.equals("ExiledWithEffectSource"))) {
+             if (card.getExiledWith() == null) {
+                 return false;
+             }
+             if (!card.getExiledWith().equalsWithGameTimestamp(source.getEffectSource())) {
+                 return false;
+             }
+-        } else if (property.equals("EncodedWithSource")) {
++        } else if (firstBranch <= 56 && (property.equals("EncodedWithSource"))) {
+             if (!card.getEncodedCards().contains(source)) {
+                 return false;
+             }
+-        } else if (property.equals("EffectSource")) {
++        } else if (firstBranch <= 57 && (property.equals("EffectSource"))) {
+             if (!source.isImmutable()) {
+                 return false;
+             }
+@@ -430,16 +431,16 @@ public class CardProperty {
+             if (!card.equals(source.getEffectSource())) {
+                 return false;
+             }
+-        } else if (property.equals("CanBeSacrificedBy") && spellAbility instanceof SpellAbility) {
++        } else if (firstBranch <= 58 && (property.equals("CanBeSacrificedBy") && spellAbility instanceof SpellAbility)) {
+             // used for Emerge and Offering, these are SpellCost, not effect
+             if (!card.canBeSacrificedBy((SpellAbility) spellAbility, false)) {
+                 return false;
+             }
+-        } else if (property.equals("Attached")) {
++        } else if (firstBranch <= 59 && (property.equals("Attached"))) {
+             if (!source.hasCardAttachment(card)) {
+                 return false;
+             }
+-        } else if (property.startsWith("AttachedTo")) {
++        } else if (firstBranch <= 60 && (property.startsWith("AttachedTo"))) {
+             final String restriction = property.split("AttachedTo ")[1];
+ 
+             if (!card.isAttachedToEntity()) {
+@@ -452,12 +453,12 @@ public class CardProperty {
+                     return false;
+                 }
+             }
+-        } else if (property.equals("NameNotEnchantingEnchantedPlayer")) {
++        } else if (firstBranch <= 61 && (property.equals("NameNotEnchantingEnchantedPlayer"))) {
+             Player enchantedPlayer = source.getPlayerAttachedTo();
+             if (enchantedPlayer == null || enchantedPlayer.isEnchantedBy(card.getName())) {
+                 return false;
+             }
+-        } else if (property.startsWith("EnchantedBy")) {
++        } else if (firstBranch <= 62 && (property.startsWith("EnchantedBy"))) {
+             if (property.equals("EnchantedBy")) {
+                 if (!card.isEnchantedBy(source) && !card.equals(source.getEntityAttachedTo())) {
+                     return false;
+@@ -488,11 +489,11 @@ public class CardProperty {
+                         return false;
+                 }
+             }
+-        } else if (property.startsWith("Enchanted")) {
++        } else if (firstBranch <= 63 && (property.startsWith("Enchanted"))) {
+             if (!source.equals(card.getEntityAttachedTo())) {
+                 return false;
+             }
+-        } else if (property.startsWith("CanEnchant")) {
++        } else if (firstBranch <= 64 && (property.startsWith("CanEnchant"))) {
+             final String restriction = property.substring(10);
+             if (restriction.equals("EquippedBy")) {
+                 if (!source.isEquipping() || !source.getEquipping().canBeAttached(card, null)) return false;
+@@ -505,7 +506,7 @@ public class CardProperty {
+             } else if (restriction.equals("Source")) {
+                 if (!source.canBeAttached(card, null)) return false;
+             }
+-        } else if (property.startsWith("CanBeEnchantedBy")) {
++        } else if (firstBranch <= 65 && (property.startsWith("CanBeEnchantedBy"))) {
+             if (property.substring(16).equals("Targeted")) {
+                 for (final Card c : AbilityUtils.getDefinedCards(source, "Targeted", spellAbility)) {
+                     if (!card.canBeAttached(c, null)) {
+@@ -517,7 +518,7 @@ public class CardProperty {
+                     return false;
+                 }
+             }
+-        } else if (property.startsWith("EquippedBy") || property.startsWith("AttachedBy")) {
++        } else if (firstBranch <= 66 && (property.startsWith("EquippedBy") || property.startsWith("AttachedBy"))) {
+             String prop = property.substring(10);
+             if (!StringUtils.isBlank(prop)) {
+                 boolean found = false;
+@@ -533,15 +534,15 @@ public class CardProperty {
+             } else if (!card.hasCardAttachment(source)) {
+                 return false;
+             }
+-        } else if (property.startsWith("FortifiedBy")) {
++        } else if (firstBranch <= 67 && (property.startsWith("FortifiedBy"))) {
+             if (!card.hasCardAttachment(source)) {
+                 return false;
+             }
+-        } else if (property.startsWith("CanBeAttachedBy")) {
++        } else if (firstBranch <= 68 && (property.startsWith("CanBeAttachedBy"))) {
+             if (!card.canBeAttached(source, null)) {
+                 return false;
+             }
+-        } else if (property.startsWith("CanBeTargetedBy")) {
++        } else if (firstBranch <= 69 && (property.startsWith("CanBeTargetedBy"))) {
+             final String def = property.substring(15);
+             SpellAbility targetingSA = AbilityUtils.getDefinedSpellAbilities(source, def, spellAbility).get(0);
+             while (targetingSA != null) {
+@@ -550,42 +551,42 @@ public class CardProperty {
+                 }
+                 targetingSA = targetingSA.getSubAbility();
+             }
+-        } else if (property.startsWith("HauntedBy")) {
++        } else if (firstBranch <= 70 && (property.startsWith("HauntedBy"))) {
+             if (!card.isHauntedBy(source)) {
+                 return false;
+             }
+-        } else if (property.startsWith("notTributed")) {
++        } else if (firstBranch <= 71 && (property.startsWith("notTributed"))) {
+             if (card.isTributed()) {
+                 return false;
+             }
+-        } else if (property.startsWith("madness")) {
++        } else if (firstBranch <= 72 && (property.startsWith("madness"))) {
+             if (!card.isMadness()) {
+                 return false;
+             }
+-        } else if (property.startsWith("Paired")) {
++        } else if (firstBranch <= 73 && (property.startsWith("Paired"))) {
+             if (!card.isPaired()) {
+                 return false;
+             }
+             if (property.endsWith("With") && card.getPairedWith() != source) {
+                 return false;
+             }
+-        } else if (property.startsWith("Above")) { // "Are Above" Source
++        } else if (firstBranch <= 74 && (property.startsWith("Above"))) { // "Are Above" Source
+             final CardCollectionView cards = card.getOwner().getCardsIn(ZoneType.Graveyard);
+             if (cards.indexOf(source) >= cards.indexOf(card)) {
+                 return false;
+             }
+-        } else if (property.startsWith("DirectlyAbove")) { // "Are Directly Above" Source
++        } else if (firstBranch <= 75 && (property.startsWith("DirectlyAbove"))) { // "Are Directly Above" Source
+             final CardCollectionView cards = card.getOwner().getCardsIn(ZoneType.Graveyard);
+             if (cards.indexOf(card) - cards.indexOf(source) != 1) {
+                 return false;
+             }
+-        } else if (property.startsWith("TopGraveyardCreature")) {
++        } else if (firstBranch <= 76 && (property.startsWith("TopGraveyardCreature"))) {
+             CardCollection cards = CardLists.filter(card.getOwner().getCardsIn(ZoneType.Graveyard), CardPredicates.CREATURES);
+             Collections.reverse(cards);
+             if (cards.isEmpty() || !card.equals(cards.get(0))) {
+                 return false;
+             }
+-        } else if (property.startsWith("TopGraveyard")) {
++        } else if (firstBranch <= 77 && (property.startsWith("TopGraveyard"))) {
+             final CardCollection cards = new CardCollection(card.getOwner().getCardsIn(ZoneType.Graveyard));
+             Collections.reverse(cards);
+             if (property.substring(12).matches("[0-9][0-9]?")) {
+@@ -603,12 +604,12 @@ public class CardProperty {
+                     return false;
+                 }
+             }
+-        } else if (property.startsWith("BottomGraveyard")) {
++        } else if (firstBranch <= 78 && (property.startsWith("BottomGraveyard"))) {
+             final CardCollectionView cards = card.getOwner().getCardsIn(ZoneType.Graveyard);
+             if (cards.isEmpty() || !card.equals(cards.get(0))) {
+                 return false;
+             }
+-        } else if (property.startsWith("TopLibrary") || property.startsWith("BottomLibrary")) {
++        } else if (firstBranch <= 79 && (property.startsWith("TopLibrary") || property.startsWith("BottomLibrary"))) {
+             CardCollectionView cards = card.getOwner().getCardsIn(ZoneType.Library);
+             if (!property.equals("TopLibrary")) {
+                 if (property.contains("_")) cards = CardLists.getValidCards(cards, property.split("_")[1],
+@@ -619,11 +620,11 @@ public class CardProperty {
+                 }
+             }
+             if (cards.isEmpty() || !card.equals(cards.get(0))) return false;
+-        } else if (property.startsWith("Cloned")) {
++        } else if (firstBranch <= 80 && (property.startsWith("Cloned"))) {
+             if (card.getCloneOrigin() == null || !card.getCloneOrigin().equals(source)) {
+                 return false;
+             }
+-        } else if (property.startsWith("SharesCMCWith")) {
++        } else if (firstBranch <= 81 && (property.startsWith("SharesCMCWith"))) {
+             if (property.equals("SharesCMCWith")) {
+                 if (!card.sharesCMCWith(source)) {
+                     return false;
+@@ -633,7 +634,7 @@ public class CardProperty {
+                 CardCollection list = AbilityUtils.getDefinedCards(source, restriction, spellAbility);
+                 return list.anyMatch(CardPredicates.sharesCMCWith(card));
+             }
+-        } else if (property.startsWith("SharesColorWith")) {
++        } else if (firstBranch <= 82 && (property.startsWith("SharesColorWith"))) {
+             // if card is colorless, it can't share colors
+             if (card.isColorless()) {
+                 return false;
+@@ -691,7 +692,7 @@ public class CardProperty {
+                         break;
+                 }
+             }
+-        } else if (property.startsWith("MostProminentColor")) {
++        } else if (firstBranch <= 83 && (property.startsWith("MostProminentColor"))) {
+             // MostProminentColor <color>
+             // e.g. MostProminentColor black
+             String[] props = property.split(" ");
+@@ -703,14 +704,14 @@ public class CardProperty {
+ 
+             byte mostProm = CardFactoryUtil.getMostProminentColors(game.getCardsIn(ZoneType.Battlefield));
+             return ColorSet.fromMask(mostProm).hasAnyColor(MagicColor.fromName(color));
+-        } else if (property.startsWith("MostProminentCreatureTypeInLibrary")) {
++        } else if (firstBranch <= 84 && (property.startsWith("MostProminentCreatureTypeInLibrary"))) {
+             final CardCollectionView list = sourceController.getCardsIn(ZoneType.Library);
+             for (String s : CardFactoryUtil.getMostProminentCreatureType(list)) {
+                 if (!card.getType().hasCreatureType(s)) {
+                     return false;
+                 }
+             }
+-        } else if (property.startsWith("sharesCreatureTypeWith")) {
++        } else if (firstBranch <= 85 && (property.startsWith("sharesCreatureTypeWith"))) {
+             if (property.equals("sharesCreatureTypeWith")) {
+                 if (!card.sharesCreatureTypeWith(source)) {
+                     return false;
+@@ -744,7 +745,7 @@ public class CardProperty {
+                         break;
+                 }
+             }
+-        } else if (property.startsWith("sharesCardTypeWith")) {
++        } else if (firstBranch <= 86 && (property.startsWith("sharesCardTypeWith"))) {
+             if (property.equals("sharesCardTypeWith")) {
+                 if (!card.sharesCardTypeWith(source)) {
+                     return false;
+@@ -783,33 +784,33 @@ public class CardProperty {
+                         }
+                 }
+             }
+-        } else if (property.startsWith("sharesAllCardTypesWithOther")) {
++        } else if (firstBranch <= 87 && (property.startsWith("sharesAllCardTypesWithOther"))) {
+             final String restriction = property.split("sharesAllCardTypesWithOther ")[1];
+             CardCollection list = AbilityUtils.getDefinedCards(source, restriction, spellAbility);
+             list.remove(card);
+             return list.anyMatch(CardPredicates.sharesAllCardTypesWith(card));
+-        } else if (property.startsWith("sharesLandTypeWith")) {
++        } else if (firstBranch <= 88 && (property.startsWith("sharesLandTypeWith"))) {
+             final String restriction = property.split("sharesLandTypeWith ")[1];
+             if (!AbilityUtils.getDefinedCards(source, restriction, spellAbility).anyMatch(CardPredicates.sharesLandTypeWith(card))) {
+                 return false;
+             }
+-        } else if (property.equals("sharesPermanentTypeWith")) {
++        } else if (firstBranch <= 89 && (property.equals("sharesPermanentTypeWith"))) {
+             if (!card.sharesPermanentTypeWith(source)) {
+                 return false;
+             }
+-        } else if (property.equals("canProduceSameManaTypeWith")) {
++        } else if (firstBranch <= 90 && (property.equals("canProduceSameManaTypeWith"))) {
+             if (!card.canProduceSameManaTypeWith(source)) {
+                 return false;
+             }
+-        } else if (property.startsWith("canProduceManaColor")) {
++        } else if (firstBranch <= 91 && (property.startsWith("canProduceManaColor"))) {
+             return card.canProduceColorMana(Set.of(MagicColor.toLongString(MagicColor.fromName(property.split("canProduceManaColor ")[1]))));
+-        } else if (property.equals("canProduceMana")) {
++        } else if (firstBranch <= 92 && (property.equals("canProduceMana"))) {
+             return !card.getManaAbilities().isEmpty();
+-        } else if (property.startsWith("sameName")) {
++        } else if (firstBranch <= 93 && (property.startsWith("sameName"))) {
+             if (!card.sharesNameWith(source)) {
+                 return false;
+             }
+-        } else if (property.startsWith("sharesNameWith")) {
++        } else if (firstBranch <= 94 && (property.startsWith("sharesNameWith"))) {
+             if (property.equals("sharesNameWith")) {
+                 if (!card.sharesNameWith(source)) {
+                     return false;
+@@ -862,7 +863,7 @@ public class CardProperty {
+                     }
+                 }
+             }
+-        } else if (property.startsWith("doesNotShareNameWith")) {
++        } else if (firstBranch <= 95 && (property.startsWith("doesNotShareNameWith"))) {
+             if (property.equals("doesNotShareNameWith")) {
+                 if (card.sharesNameWith(source)) {
+                     return false;
+@@ -891,7 +892,7 @@ public class CardProperty {
+                     return !list.anyMatch(CardPredicates.sharesNameWith(card));
+                 }
+             }
+-        } else if (property.startsWith("sharesControllerWith")) {
++        } else if (firstBranch <= 96 && (property.startsWith("sharesControllerWith"))) {
+             if (property.equals("sharesControllerWith")) {
+                 if (!card.sharesControllerWith(source)) {
+                     return false;
+@@ -903,7 +904,7 @@ public class CardProperty {
+                     return false;
+                 }
+             }
+-        } else if (property.startsWith("sharesOwnerWith")) {
++        } else if (firstBranch <= 97 && (property.startsWith("sharesOwnerWith"))) {
+             if (property.equals("sharesOwnerWith")) {
+                 if (!card.getOwner().equals(source.getOwner())) {
+                     return false;
+@@ -915,7 +916,7 @@ public class CardProperty {
+                     return false;
+                 }
+             }
+-        } else if (property.startsWith("SecondSpellCastThisTurn")) {
++        } else if (firstBranch <= 98 && (property.startsWith("SecondSpellCastThisTurn"))) {
+             final List<Card> cards = CardUtil.getThisTurnCast("Card", source, spellAbility, sourceController);
+             if (cards.size() < 2) {
+                 return false;
+@@ -923,14 +924,14 @@ public class CardProperty {
+             if (!cards.get(1).equalsWithGameTimestamp(card)) {
+                 return false;
+             }
+-        } else if (property.equals("ThisTurnCast")) {
++        } else if (firstBranch <= 99 && (property.equals("ThisTurnCast"))) {
+             for (final Card c : CardUtil.getThisTurnCast("Card", source, spellAbility, sourceController)) {
+                 if (card.equals(c)) {
+                     return true;
+                 }
+             }
+             return false;
+-        } else if (property.startsWith("EnteredUnder")) {
++        } else if (firstBranch <= 100 && (property.startsWith("EnteredUnder"))) {
+             Player u = card.getTurnInController();
+             if (u == null) {
+                 return false;
+@@ -942,11 +943,11 @@ public class CardProperty {
+                     return false;
+                 }
+             }
+-        } else if (property.equals("EnteredSinceYourLastTurn")) {
++        } else if (firstBranch <= 101 && (property.equals("EnteredSinceYourLastTurn"))) {
+             if (card.getTurnInZone() <= sourceController.getLastTurnNr()) {
+                 return false;
+             }
+-        } else if (property.startsWith("ThisTurnEnteredFrom")) {
++        } else if (firstBranch <= 102 && (property.startsWith("ThisTurnEnteredFrom"))) {
+             final String restrictions = property.split("ThisTurnEnteredFrom_")[1];
+             final String[] res = restrictions.split("_");
+             final ZoneType origin = ZoneType.smartValueOf(res[0]);
+@@ -960,7 +961,7 @@ public class CardProperty {
+             if (zone == null || !zone.isCardAddedThisTurn(card, origin)) {
+                 return false;
+             }
+-        } else if (property.startsWith("ThisTurnEntered")) {
++        } else if (firstBranch <= 103 && (property.startsWith("ThisTurnEntered"))) {
+             // only check if it entered the Zone this turn
+             if (!card.enteredThisTurn()) {
+                 return false;
+@@ -978,41 +979,41 @@ public class CardProperty {
+                     }
+                 }
+             }
+-        } else if (property.equals("DiscardedThisTurn")) {
++        } else if (firstBranch <= 104 && (property.equals("DiscardedThisTurn"))) {
+             if (!card.enteredThisTurn()) {
+                 return false;
+             }
+             if (!card.wasDiscarded()) {
+                 return false;
+             }
+-        } else if (property.equals("surveilledThisTurn")) {
++        } else if (firstBranch <= 105 && (property.equals("surveilledThisTurn"))) {
+             if (!card.enteredThisTurn()) {
+                 return false;
+             }
+             if (!card.wasSurveilled()) {
+                 return false;
+             }
+-        } else if (property.equals("milledThisTurn")) {
++        } else if (firstBranch <= 106 && (property.equals("milledThisTurn"))) {
+             if (!card.enteredThisTurn()) {
+                 return false;
+             }
+             if (!card.wasMilled()) {
+                 return false;
+             }
+-        } else if (property.equals("hasABasicLandType")) {
++        } else if (firstBranch <= 107 && (property.equals("hasABasicLandType"))) {
+             if (!card.hasABasicLandType()) {
+                 return false;
+             }
+-        } else if (property.equals("hasANonBasicLandType")) {
++        } else if (firstBranch <= 108 && (property.equals("hasANonBasicLandType"))) {
+             if (!card.hasANonBasicLandType()) {
+                 return false;
+             }
+-        } else if (property.startsWith("hasKeyword")) {
++        } else if (firstBranch <= 109 && (property.startsWith("hasKeyword"))) {
+             // "withFlash" would find Flashback cards, add this to fix Mystical Teachings
+             if (!card.hasKeyword(property.substring(10))) {
+                 return false;
+             }
+-        } else if (property.startsWith("with")) {
++        } else if (firstBranch <= 110 && (property.startsWith("with"))) {
+             // ... Card keywords
+             if (property.startsWith("without") && card.hasStartOfUnHiddenKeyword(property.substring(7))) {
+                 return false;
+@@ -1020,75 +1021,75 @@ public class CardProperty {
+             if (!property.startsWith("without") && !card.hasStartOfUnHiddenKeyword(property.substring(4))) {
+                 return false;
+             }
+-        } else if (property.startsWith("activated")) {
++        } else if (firstBranch <= 111 && (property.startsWith("activated"))) {
+             if (!card.activatedThisTurn()) {
+                 return false;
+             }
+-        } else if (property.startsWith("tapped")) {
++        } else if (firstBranch <= 112 && (property.startsWith("tapped"))) {
+             if (!card.isTapped()) {
+                 return false;
+             }
+-        } else if (property.startsWith("untapped")) {
++        } else if (firstBranch <= 113 && (property.startsWith("untapped"))) {
+             if (!card.isUntapped()) {
+                 return false;
+             }
+-        } else if (property.startsWith("faceDown")) {
++        } else if (firstBranch <= 114 && (property.startsWith("faceDown"))) {
+             if (!card.isFaceDown()) {
+                 return false;
+             }
+-        } else if (property.startsWith("faceUp")) {
++        } else if (firstBranch <= 115 && (property.startsWith("faceUp"))) {
+             if (card.isFaceDown()) {
+                 return false;
+             }
+-        } else if (property.startsWith("turnedFaceUpThisTurn")) {
++        } else if (firstBranch <= 116 && (property.startsWith("turnedFaceUpThisTurn"))) {
+             if (!card.wasTurnedFaceUpThisTurn()) return false;
+-        } else if (property.startsWith("phasedOut")) {
++        } else if (firstBranch <= 117 && (property.startsWith("phasedOut"))) {
+             if (!card.isPhasedOut()) {
+                 return false;
+             }
+-        } else if (property.startsWith("phasedIn")) {
++        } else if (firstBranch <= 118 && (property.startsWith("phasedIn"))) {
+             if (card.isPhasedOut()) {
+                 return false;
+             }
+-        } else if (property.equals("manifested")) {
++        } else if (firstBranch <= 119 && (property.equals("manifested"))) {
+             if (!card.isManifested()) {
+                 return false;
+             }
+-        } else if (property.equals("cloaked")) {
++        } else if (firstBranch <= 120 && (property.equals("cloaked"))) {
+             if (!card.isCloaked()) {
+                 return false;
+             }
+-        } else if (property.startsWith("DrawnThisTurn")) {
++        } else if (firstBranch <= 121 && (property.startsWith("DrawnThisTurn"))) {
+             if (!card.getDrawnThisTurn()) {
+                 return false;
+             }
+-        } else if (property.startsWith("FoughtThisTurn")) {
++        } else if (firstBranch <= 122 && (property.startsWith("FoughtThisTurn"))) {
+             if (!card.getFoughtThisTurn()) {
+                 return false;
+             }
+-        } else if (property.startsWith("firstTurnControlled")) {
++        } else if (firstBranch <= 123 && (property.startsWith("firstTurnControlled"))) {
+             if (!card.isFirstTurnControlled()) {
+                 return false;
+             }
+-        } else if (property.startsWith("startedTheTurnUntapped")) {
++        } else if (firstBranch <= 124 && (property.startsWith("startedTheTurnUntapped"))) {
+             if (!card.hasStartedTheTurnUntapped()) {
+                 return false;
+             }
+-        } else if (property.startsWith("cameUnderControlSinceLastUpkeep")) {
++        } else if (firstBranch <= 125 && (property.startsWith("cameUnderControlSinceLastUpkeep"))) {
+             if (!card.cameUnderControlSinceLastUpkeep()) {
+                 return false;
+             }
+-        } else if (property.equals("attackedOrBlockedSinceYourLastUpkeep")) {
++        } else if (firstBranch <= 126 && (property.equals("attackedOrBlockedSinceYourLastUpkeep"))) {
+             if (!card.getDamageHistory().hasAttackedSinceLastUpkeepOf(sourceController)
+                     && !card.getDamageHistory().hasBlockedSinceLastUpkeepOf(sourceController)) {
+                 return false;
+             }
+-        } else if (property.equals("blockedOrBeenBlockedSinceYourLastUpkeep")) {
++        } else if (firstBranch <= 127 && (property.equals("blockedOrBeenBlockedSinceYourLastUpkeep"))) {
+             if (!card.getDamageHistory().hasBeenBlockedSinceLastUpkeepOf(sourceController)
+                     && !card.getDamageHistory().hasBlockedSinceLastUpkeepOf(sourceController)) {
+                 return false;
+             }
+-        } else if (property.startsWith("DamagedBy")) {
++        } else if (firstBranch <= 128 && (property.startsWith("DamagedBy"))) {
+             String prop = property.substring("DamagedBy".length());
+             CardCollection def = null;
+             if (prop.startsWith(" ")) {
+@@ -1116,11 +1117,11 @@ public class CardProperty {
+             if (!found) {
+                 return false;
+             }
+-        } else if (property.equals("isDamaged")) { // with any damage
++        } else if (firstBranch <= 129 && (property.equals("isDamaged"))) { // with any damage
+             if (card.getDamage() <= 0) {
+                 return false;
+             }
+-        } else if (property.startsWith("Damaged")) { // gets cards that Damaged source
++        } else if (firstBranch <= 130 && (property.startsWith("Damaged"))) { // gets cards that Damaged source
+             boolean found = false;
+             for (Pair<Integer, Boolean> p : source.getDamageReceivedThisTurn()) {
+                 if (game.getDamageLKI(p).getLeft().equalsWithGameTimestamp(card)) {
+@@ -1131,35 +1132,35 @@ public class CardProperty {
+             if (!found) {
+                 return false;
+             }
+-        } else if (property.startsWith("dealtCombatDamageThisCombat")) {
++        } else if (firstBranch <= 131 && (property.startsWith("dealtCombatDamageThisCombat"))) {
+             if (card.getDamageHistory().getThisCombatDamaged().isEmpty()) {
+                 return false;
+             }
+-        } else if (property.startsWith("dealtDamageToYouThisTurn")) {
++        } else if (firstBranch <= 132 && (property.startsWith("dealtDamageToYouThisTurn"))) {
+             if (card.getDamageHistory().getDamageDoneThisTurn(null, true, null, "You", card, sourceController, spellAbility) == 0) {
+                 return false;
+             }
+-        } else if (property.startsWith("dealtDamageToOppThisTurn")) {
++        } else if (firstBranch <= 133 && (property.startsWith("dealtDamageToOppThisTurn"))) {
+             if (!card.hasDealtDamageToOpponentThisTurn()) {
+                 return false;
+             }
+-        } else if (property.startsWith("dealtCombatDamageThisTurn")) {
++        } else if (firstBranch <= 134 && (property.startsWith("dealtCombatDamageThisTurn"))) {
+             if (card.getDamageHistory().getDamageDoneThisTurn(true, true, null, property.split(" ")[1], card, sourceController, spellAbility) == 0) {
+                 return false;
+             }
+-        } else if (property.startsWith("wasDealtDamageThisTurn")) {
++        } else if (firstBranch <= 135 && (property.startsWith("wasDealtDamageThisTurn"))) {
+             if (card.getAssignedDamage() == 0) {
+                 return false;
+             }
+-        } else if (property.equals("wasDealtNonCombatDamageThisTurn")) {
++        } else if (firstBranch <= 136 && (property.equals("wasDealtNonCombatDamageThisTurn"))) {
+             if (card.getAssignedDamage(false, null) == 0) {
+                 return false;
+             }
+-        } else if (property.startsWith("wasDealtExcessDamageThisTurn")) {
++        } else if (firstBranch <= 137 && (property.startsWith("wasDealtExcessDamageThisTurn"))) {
+             if (!card.hasBeenDealtExcessDamageThisTurn()) {
+                 return false;
+             }
+-        } else if (property.startsWith("wasDealtDamageByThisGame")) {
++        } else if (firstBranch <= 138 && (property.startsWith("wasDealtDamageByThisGame"))) {
+             int idx = source.getDamageHistory().getThisGameDamaged().indexOf(card);
+             if (idx == -1) {
+                 return false;
+@@ -1168,41 +1169,41 @@ public class CardProperty {
+             if (!c.equalsWithGameTimestamp(game.getCardState(card))) {
+                 return false;
+             }
+-        } else if (property.startsWith("dealtDamageThisTurn")) {
++        } else if (firstBranch <= 139 && (property.startsWith("dealtDamageThisTurn"))) {
+             if (card.getTotalDamageDoneBy() == 0) {
+                 return false;
+             }
+-        } else if (property.startsWith("dealtDamagetoAny")) {
++        } else if (firstBranch <= 140 && (property.startsWith("dealtDamagetoAny"))) {
+             return card.getDamageHistory().getHasdealtDamagetoAny();
+-        } else if (property.startsWith("dealtCombatDamagetoAny")) {
++        } else if (firstBranch <= 141 && (property.startsWith("dealtCombatDamagetoAny"))) {
+             return card.getDamageHistory().getHasdealtCombatDamagetoAny();
+-        } else if (property.startsWith("attackedThisTurn")) {
++        } else if (firstBranch <= 142 && (property.startsWith("attackedThisTurn"))) {
+             if (card.getDamageHistory().getCreatureAttacksThisTurn() == 0) {
+                 return false;
+             }
+-        } else if (property.startsWith("attackedBattleThisTurn")) {
++        } else if (firstBranch <= 143 && (property.startsWith("attackedBattleThisTurn"))) {
+             if (!card.getDamageHistory().hasAttackedBattleThisTurn()) {
+                 return false;
+             }
+-        } else if (property.startsWith("attackedYouThisTurn")) {
++        } else if (firstBranch <= 144 && (property.startsWith("attackedYouThisTurn"))) {
+             if (!card.getDamageHistory().hasAttackedThisTurn(sourceController)) {
+                 return false;
+             }
+-        } else if (property.startsWith("attackedLastTurn")) {
++        } else if (firstBranch <= 145 && (property.startsWith("attackedLastTurn"))) {
+             return card.getDamageHistory().getCreatureAttackedLastTurnOf(controller);
+-        } else if (property.startsWith("blockedThisTurn")) {
++        } else if (firstBranch <= 146 && (property.startsWith("blockedThisTurn"))) {
+             if (card.getBlockedThisTurn().isEmpty()) {
+                 return false;
+             }
+-        } else if (property.startsWith("notExertedThisTurn")) {
++        } else if (firstBranch <= 147 && (property.startsWith("notExertedThisTurn"))) {
+             if (card.getExertedThisTurn() > 0) {
+                 return false;
+             }
+-        } else if (property.startsWith("gotBlockedThisTurn")) {
++        } else if (firstBranch <= 148 && (property.startsWith("gotBlockedThisTurn"))) {
+             if (card.getBlockedByThisTurn().isEmpty()) {
+                 return false;
+             }
+-        } else if (property.startsWith("greatestPower")) {
++        } else if (firstBranch <= 149 && (property.startsWith("greatestPower"))) {
+             CardCollectionView cards = CardLists.filter(game.getCardsIn(ZoneType.Battlefield), CardPredicates.CREATURES);
+             if (property.contains("ControlledBy")) {
+                 FCollectionView<Player> p = AbilityUtils.getDefinedPlayers(source, property.split("ControlledBy")[1], spellAbility);
+@@ -1217,14 +1218,14 @@ public class CardProperty {
+                     return false;
+                 }
+             }
+-        } else if (property.startsWith("yardGreatestPower")) {
++        } else if (firstBranch <= 150 && (property.startsWith("yardGreatestPower"))) {
+             final CardCollectionView cards = CardLists.filter(sourceController.getCardsIn(ZoneType.Graveyard), CardPredicates.CREATURES);
+             for (final Card crd : cards) {
+                 if (crd.getNetPower() > card.getNetPower()) {
+                     return false;
+                 }
+             }
+-        } else if (property.startsWith("leastPower")) {
++        } else if (firstBranch <= 151 && (property.startsWith("leastPower"))) {
+             CardCollectionView cards = CardLists.filter(game.getCardsIn(ZoneType.Battlefield), CardPredicates.CREATURES);
+             if (property.contains("ControlledBy")) {
+                 FCollectionView<Player> p = AbilityUtils.getDefinedPlayers(source, property.split("ControlledBy")[1], spellAbility);
+@@ -1238,7 +1239,7 @@ public class CardProperty {
+                     return false;
+                 }
+             }
+-        } else if (property.startsWith("leastToughness")) {
++        } else if (firstBranch <= 152 && (property.startsWith("leastToughness"))) {
+             CardCollectionView cards = CardLists.filter(game.getCardsIn(ZoneType.Battlefield), CardPredicates.CREATURES);
+             if (property.contains("ControlledBy")) { // 4/25/2023 only used for adventure mode Death Ring
+                 FCollectionView<Player> p = AbilityUtils.getDefinedPlayers(source, property.split("ControlledBy")[1], spellAbility);
+@@ -1252,7 +1253,7 @@ public class CardProperty {
+                     return false;
+                 }
+             }
+-        } else if (property.startsWith("greatestCMC_")) {
++        } else if (firstBranch <= 153 && (property.startsWith("greatestCMC_"))) {
+             CardCollectionView cards = game.getCardsIn(ZoneType.Battlefield);
+             String prop = property.substring("greatestCMC_".length());
+             if (prop.contains("ControlledBy")) {
+@@ -1270,7 +1271,7 @@ public class CardProperty {
+             if (!cards.contains(card)) {
+                 return false;
+             }
+-        } else if (property.startsWith("greatestRememberedCMC")) {
++        } else if (firstBranch <= 154 && (property.startsWith("greatestRememberedCMC"))) {
+             CardCollection cards = new CardCollection();
+             for (final Object o : source.getRemembered()) {
+                 if (o instanceof Card) {
+@@ -1284,7 +1285,7 @@ public class CardProperty {
+             if (!cards.contains(card)) {
+                 return false;
+             }
+-        } else if (property.startsWith("lowestRememberedCMC")) {
++        } else if (firstBranch <= 155 && (property.startsWith("lowestRememberedCMC"))) {
+             CardCollection cards = new CardCollection();
+             for (final Object o : source.getRemembered()) {
+                 if (o instanceof Card) {
+@@ -1298,7 +1299,7 @@ public class CardProperty {
+             if (!cards.contains(card)) {
+                 return false;
+             }
+-        } else if (property.startsWith("lowestCMC")) {
++        } else if (firstBranch <= 156 && (property.startsWith("lowestCMC"))) {
+             final CardCollectionView cards = game.getCardsIn(ZoneType.Battlefield);
+             for (final Card crd : cards) {
+                 if (!crd.isLand() && !crd.isImmutable()) {
+@@ -1308,36 +1309,36 @@ public class CardProperty {
+                     }
+                 }
+             }
+-        } else if (property.startsWith("enchanted")) {
++        } else if (firstBranch <= 157 && (property.startsWith("enchanted"))) {
+             if (!card.isEnchanted()) {
+                 return false;
+             }
+-        } else if (property.startsWith("enchanting")) {
++        } else if (firstBranch <= 158 && (property.startsWith("enchanting"))) {
+             if (!card.isEnchanting()) {
+                 return false;
+             }
+-        } else if (property.startsWith("equipped")) {
++        } else if (firstBranch <= 159 && (property.startsWith("equipped"))) {
+             if (!card.isEquipped()) {
+                 return false;
+             }
+-        } else if (property.startsWith("equipping")) {
++        } else if (firstBranch <= 160 && (property.startsWith("equipping"))) {
+             if (!card.isEquipping()) {
+                 return false;
+             }
+-        } else if (property.startsWith("modified")) {
++        } else if (firstBranch <= 161 && (property.startsWith("modified"))) {
+             if (!card.isModified()) {
+                 return false;
+             }
+-        } else if (property.equals("stickered")) {
++        } else if (firstBranch <= 162 && (property.equals("stickered"))) {
+             if (!card.isStickered()) {
+                 return false;
+             }
+-        } else if (property.startsWith("stickeredWith ")) {
++        } else if (firstBranch <= 163 && (property.startsWith("stickeredWith "))) {
+             StickerKind wanted = StickerKind.smartValueOf(property.substring("stickeredWith ".length()));
+             if (card.getStickers().stream().noneMatch(s -> s.getKind() == wanted)) {
+                 return false;
+             }
+-        } else if (property.startsWith("token")) {
++        } else if (firstBranch <= 164 && (property.startsWith("token"))) {
+             if (!card.isToken() && !card.isTokenCard()) {
+                 return false;
+             }
+@@ -1345,85 +1346,85 @@ public class CardProperty {
+             if (property.contains("Created") && card.getCastSA() != null) {
+                 return false;
+             }
+-        } else if (property.startsWith("copiedSpell")) {
++        } else if (firstBranch <= 165 && (property.startsWith("copiedSpell"))) {
+             if (!card.isCopiedSpell()) {
+                 return false;
+             }
+-        } else if (property.startsWith("hasXCost")) {
++        } else if (firstBranch <= 166 && (property.startsWith("hasXCost"))) {
+             ManaCost cost = card.getManaCost();
+             if (cost == null || cost.countX() <= 0) {
+                 return false;
+             }
+-        } else if (property.startsWith("suspended")) {
++        } else if (firstBranch <= 167 && (property.startsWith("suspended"))) {
+             if (!card.hasSuspend()) {
+                 return false;
+             }
+-        } else if (property.startsWith("delved")) {
++        } else if (firstBranch <= 168 && (property.startsWith("delved"))) {
+             if (!source.getDelved().contains(card)) {
+                 return false;
+             }
+-        } else if (property.startsWith("convoked")) {
++        } else if (firstBranch <= 169 && (property.startsWith("convoked"))) {
+             if (!source.getConvoked().contains(card)) {
+                 return false;
+             }
+-        } else if (property.startsWith("exploited")) {
++        } else if (firstBranch <= 170 && (property.startsWith("exploited"))) {
+             if (!source.getExploited().contains(card)) {
+                 return false;
+             }
+-        } else if (property.startsWith("equalPT")) {
++        } else if (firstBranch <= 171 && (property.startsWith("equalPT"))) {
+             if (card.getNetPower() != card.getNetToughness()) {
+                 return false;
+             }
+-        } else if (property.equals("powerGTtoughness")) {
++        } else if (firstBranch <= 172 && (property.equals("powerGTtoughness"))) {
+             if (card.getNetPower() <= card.getNetToughness()) {
+                 return false;
+             }
+-        } else if (property.equals("powerGTbasePower")) {
++        } else if (firstBranch <= 173 && (property.equals("powerGTbasePower"))) {
+             if (card.getNetPower() <= card.getCurrentPower()) {
+                 return false;
+             }
+-        } else if (property.equals("powerNOTbasePower")) {
++        } else if (firstBranch <= 174 && (property.equals("powerNOTbasePower"))) {
+             if (card.getNetPower() == card.getCurrentPower()) {
+                 return false;
+             }
+-        } else if (property.equals("powerLTtoughness")) {
++        } else if (firstBranch <= 175 && (property.equals("powerLTtoughness"))) {
+             if (card.getNetPower() >= card.getNetToughness()) {
+                 return false;
+             }
+-        } else if (property.equals("cmcEven")) {
++        } else if (firstBranch <= 176 && (property.equals("cmcEven"))) {
+             if (card.getCMC() % 2 != 0) {
+                 return false;
+             }
+-        } else if (property.equals("cmcOdd")) {
++        } else if (firstBranch <= 177 && (property.equals("cmcOdd"))) {
+             if (card.getCMC() % 2 != 1) {
+                 return false;
+             }
+-        } else if (property.equals("powerEven")) {
++        } else if (firstBranch <= 178 && (property.equals("powerEven"))) {
+             if (card.getNetPower() % 2 != 0) {
+                 return false;
+             }
+-        } else if (property.equals("powerOdd")) {
++        } else if (firstBranch <= 179 && (property.equals("powerOdd"))) {
+             if (card.getNetPower() % 2 != 1) {
+                 return false;
+             }
+-        } else if (property.equals("cmcChosenEvenOdd")) {
++        } else if (firstBranch <= 180 && (property.equals("cmcChosenEvenOdd"))) {
+             if (!source.hasChosenEvenOdd()) {
+                 return false;
+             }
+             if ((card.getCMC() % 2 == 0) != (source.getChosenEvenOdd() == EvenOdd.Even)) {
+                 return false;
+             }
+-        } else if (property.equals("cmcNotChosenEvenOdd")) {
++        } else if (firstBranch <= 181 && (property.equals("cmcNotChosenEvenOdd"))) {
+             if (!source.hasChosenEvenOdd()) {
+                 return false;
+             }
+             if ((card.getCMC() % 2 == 0) == (source.getChosenEvenOdd() == EvenOdd.Even)) {
+                 return false;
+             }
+-        } else if (property.startsWith("power") || property.startsWith("toughness") || property.startsWith("cmc")
++        } else if (firstBranch <= 182 && (property.startsWith("power") || property.startsWith("toughness") || property.startsWith("cmc")
+                 || property.startsWith("totalPT") || property.startsWith("numColors")
+                 || property.startsWith("basePower") || property.startsWith("baseToughness") || property.startsWith("numTypes")
+-                || property.startsWith("numCreatureTypes") || property.startsWith("baseLoyalty")) {
++                || property.startsWith("numCreatureTypes") || property.startsWith("baseLoyalty"))) {
+             int x;
+             int y = 0;
+             String rhs = "";
+@@ -1471,16 +1472,16 @@ public class CardProperty {
+             if (!Expressions.compare(y, property, x)) {
+                 return false;
+             }
+-        } else if (property.startsWith("ManaCost")) {
++        } else if (firstBranch <= 183 && (property.startsWith("ManaCost"))) {
+             String cost = card.getManaCost().getShortString();
+             if (property.contains("Partial") ? !cost.contains(MagicColor.toShortString(property.substring(15))) : !cost.equals(property.substring(8))) {
+                 return false;
+             }
+-        } else if (property.equals("HasCounters")) {
++        } else if (firstBranch <= 184 && (property.equals("HasCounters"))) {
+             if (!card.hasCounters()) {
+                 return false;
+             }
+-        } else if (property.startsWith("counters")) {
++        } else if (firstBranch <= 185 && (property.startsWith("counters"))) {
+             // syntax example: counters_GE9_P1P1 or counters_LT12_TIME
+             final String[] splitProperty = property.split("_");
+             final String strNum = splitProperty[1].substring(2);
+@@ -1500,7 +1501,7 @@ public class CardProperty {
+             }
+         }
+         // These predicated refer to ongoing combat. If no combat happens, they'll return false (meaning not attacking/blocking ATM)
+-        else if (property.startsWith("attacking")) {
++        else if (firstBranch <= 186 && (property.startsWith("attacking"))) {
+             if (null == combat) return false;
+             // check this always first to make sure lki is only used when the card provides it
+             if (!(property.contains("LKI") ? lki : card).isAttacking()) return false;
+@@ -1544,9 +1545,9 @@ public class CardProperty {
+                     return false;
+                 }
+             }
+-        } else if (property.startsWith("enlistedThisCombat")) {
++        } else if (firstBranch <= 187 && (property.startsWith("enlistedThisCombat"))) {
+             if (card.getEnlistedThisCombat() == false) return false;
+-        } else if (property.startsWith("attackedThisCombat")) {
++        } else if (firstBranch <= 188 && (property.startsWith("attackedThisCombat"))) {
+             if (null == combat || card.getDamageHistory().getCreatureAttackedThisCombat() == 0) {
+                 return false;
+             }
+@@ -1556,17 +1557,17 @@ public class CardProperty {
+                     return false;
+                 }
+             }
+-        } else if (property.equals("blockedThisCombat")) {
++        } else if (firstBranch <= 189 && (property.equals("blockedThisCombat"))) {
+             if (null == combat || !card.getDamageHistory().getCreatureBlockedThisCombat()) {
+                 return false;
+             }
+-        } else if (property.equals("attackedBySourceThisCombat")) {
++        } else if (firstBranch <= 190 && (property.equals("attackedBySourceThisCombat"))) {
+             if (null == combat) return false;
+             final GameEntity defender = combat.getDefenderByAttacker(source);
+             if (defender instanceof Card && !card.equals(defender)) {
+                 return false;
+             }
+-        } else if (property.startsWith("blocking")) {
++        } else if (firstBranch <= 191 && (property.startsWith("blocking"))) {
+             if (combat == null || !combat.isBlocking(card)) return false;
+             String what = property.substring("blocking".length());
+             if (what.endsWith("Alone")) {
+@@ -1586,7 +1587,7 @@ public class CardProperty {
+                 }
+                 return false;
+             }
+-        } else if (property.startsWith("sharesBlockingAssignmentWith")) {
++        } else if (firstBranch <= 192 && (property.startsWith("sharesBlockingAssignmentWith"))) {
+             if (null == combat) {
+                 return false;
+             }
+@@ -1599,19 +1600,19 @@ public class CardProperty {
+             }
+         }
+         // Nex predicates refer to past combat and don't need a reference to actual combat
+-        else if (property.equals("blocked")) {
++        else if (firstBranch <= 193 && (property.equals("blocked"))) {
+             return null != combat && combat.isBlocked(card);
+-        } else if (property.startsWith("blockedBySourceThisTurn")) {
++        } else if (firstBranch <= 194 && (property.startsWith("blockedBySourceThisTurn"))) {
+             return card.getBlockedByThisTurn().contains(source);
+-        } else if (property.startsWith("blockedBySourceLKI")) {
++        } else if (firstBranch <= 195 && (property.startsWith("blockedBySourceLKI"))) {
+             return null != combat && combat.isBlocking(game.getChangeZoneLKIInfo(source), card);
+-        } else if (property.startsWith("blockedBySource")) {
++        } else if (firstBranch <= 196 && (property.startsWith("blockedBySource"))) {
+             return null != combat && combat.isBlocking(source, card);
+-        } else if (property.startsWith("blockedThisTurn")) {
++        } else if (firstBranch <= 197 && (property.startsWith("blockedThisTurn"))) {
+             return !card.getBlockedThisTurn().isEmpty();
+-        } else if (property.startsWith("blockedByThisTurn")) {
++        } else if (firstBranch <= 198 && (property.startsWith("blockedByThisTurn"))) {
+             return !card.getBlockedByThisTurn().isEmpty();
+-        } else if (property.startsWith("blockedValidThisTurn ")) {
++        } else if (firstBranch <= 199 && (property.startsWith("blockedValidThisTurn "))) {
+             List<Card> blocked = card.getBlockedThisTurn();
+             if (blocked.isEmpty()) {
+                 return false;
+@@ -1626,7 +1627,7 @@ public class CardProperty {
+                 }
+             }
+             return false;
+-        } else if (property.startsWith("blockedByValidThisTurn ")) {
++        } else if (firstBranch <= 200 && (property.startsWith("blockedByValidThisTurn "))) {
+             List<Card> blocked = card.getBlockedByThisTurn();
+             if (blocked.isEmpty()) {
+                 return false;
+@@ -1641,7 +1642,7 @@ public class CardProperty {
+                 }
+             }
+             return false;
+-        } else if (property.startsWith("isBlockedByRemembered")) {
++        } else if (firstBranch <= 201 && (property.startsWith("isBlockedByRemembered"))) {
+             if (null == combat) return false;
+             for (final Object o : source.getRemembered()) {
+                 if (o instanceof Card && combat.isBlocking((Card) o, card)) {
+@@ -1649,7 +1650,7 @@ public class CardProperty {
+                 }
+             }
+             return false;
+-        } else if (property.startsWith("blockedRemembered")) {
++        } else if (firstBranch <= 202 && (property.startsWith("blockedRemembered"))) {
+             Card rememberedcard;
+             for (final Object o : source.getRemembered()) {
+                 if (o instanceof Card) {
+@@ -1660,7 +1661,7 @@ public class CardProperty {
+                 }
+             }
+             return false;
+-        } else if (property.startsWith("blockedByRemembered")) {
++        } else if (firstBranch <= 203 && (property.startsWith("blockedByRemembered"))) {
+             Card rememberedcard;
+             for (final Object o : source.getRemembered()) {
+                 if (o instanceof Card) {
+@@ -1671,11 +1672,11 @@ public class CardProperty {
+                 }
+             }
+             return false;
+-        } else if (property.startsWith("unblocked")) {
++        } else if (firstBranch <= 204 && (property.startsWith("unblocked"))) {
+             if (combat == null || !combat.isUnblocked(card)) {
+                 return false;
+             }
+-        } else if (property.equals("attackersBandedWith")) {
++        } else if (firstBranch <= 205 && (property.equals("attackersBandedWith"))) {
+             if (card.equals(source)) {
+                 // You don't band with yourself
+                 return false;
+@@ -1684,22 +1685,22 @@ public class CardProperty {
+             if (band == null || !band.getAttackers().contains(card)) {
+                 return false;
+             }
+-        } else if (property.equals("hadToAttackThisCombat")) {
++        } else if (firstBranch <= 206 && (property.equals("hadToAttackThisCombat"))) {
+             AttackRequirement e = combat == null ? null : combat.getAttackConstraints().getRequirements().get(card);
+             if (e == null || !e.hasRequirement() || !e.getAttacker().equalsWithGameTimestamp(card)) {
+                 return false;
+             }
+-        } else if (property.equals("couldAttackButNotAttacking")) {
++        } else if (firstBranch <= 207 && (property.equals("couldAttackButNotAttacking"))) {
+             if (!game.getPhaseHandler().isPlayerTurn(controller)) return false;
+             return CombatUtil.couldAttackButNotAttacking(combat, card);
+-        } else if (property.equals("linkedCastSA")) {
++        } else if (firstBranch <= 208 && (property.equals("linkedCastSA"))) {
+             if (card.getCastSA() == null) {
+                 return false;
+             }
+             if (AbilityUtils.isUnlinkedFromCastSA(spellAbility, card)) {
+                 return false;
+             }
+-        } else if (property.startsWith("kicked")) {
++        } else if (firstBranch <= 209 && (property.startsWith("kicked"))) {
+             // CR 607.2i check cost is linked
+             if (AbilityUtils.isUnlinkedFromCastSA(spellAbility, card)) {
+                 return false;
+@@ -1713,7 +1714,7 @@ public class CardProperty {
+                 if ("1".equals(s) && !card.isOptionalCostPaid(OptionalCost.Kicker1)) return false;
+                 if ("2".equals(s) && !card.isOptionalCostPaid(OptionalCost.Kicker2)) return false;
+             }
+-        } else if (property.equals("bargained")) {
++        } else if (firstBranch <= 210 && (property.equals("bargained"))) {
+             if (card.getCastSA() == null) {
+                 return false;
+             }
+@@ -1721,7 +1722,7 @@ public class CardProperty {
+                 return false;
+             }
+             return card.getCastSA().isBargained();
+-        } else if (property.equals("surged")) {
++        } else if (firstBranch <= 211 && (property.equals("surged"))) {
+             if (card.getCastSA() == null) {
+                 return false;
+             }
+@@ -1729,7 +1730,7 @@ public class CardProperty {
+                 return false;
+             }
+             return card.getCastSA().isSurged();
+-        } else if (property.equals("blitzed")) {
++        } else if (firstBranch <= 212 && (property.equals("blitzed"))) {
+             if (card.getCastSA() == null) {
+                 return false;
+             }
+@@ -1737,7 +1738,7 @@ public class CardProperty {
+                 return false;
+             }
+             return card.getCastSA().isBlitz();
+-        } else if (property.equals("dashed")) {
++        } else if (firstBranch <= 213 && (property.equals("dashed"))) {
+             if (card.getCastSA() == null) {
+                 return false;
+             }
+@@ -1745,12 +1746,12 @@ public class CardProperty {
+                 return false;
+             }
+             return card.getCastSA().isDash();
+-        } else if (property.equals("escaped")) {
++        } else if (firstBranch <= 214 && (property.equals("escaped"))) {
+             if (card.getCastSA() == null) {
+                 return false;
+             }
+             return card.getCastSA().isEscape();
+-        } else if (property.equals("evoked")) {
++        } else if (firstBranch <= 215 && (property.equals("evoked"))) {
+             if (card.getCastSA() == null) {
+                 return false;
+             }
+@@ -1758,18 +1759,18 @@ public class CardProperty {
+                 return false;
+             }
+             return card.getCastSA().isEvoke();
+-        } else if (property.equals("PromisedGift")) {
++        } else if (firstBranch <= 216 && (property.equals("PromisedGift"))) {
+             // Do we need this isUnlinked thing like these others?
+             if (card.getCastSA() == null) {
+                 return false;
+             }
+             return card.getCastSA().isGiftPromised();
+-        } else if (property.equals("Teamwork")) {
++        } else if (firstBranch <= 217 && (property.equals("Teamwork"))) {
+             if (card.getCastSA() == null) {
+                 return false;
+             }
+             return card.getCastSA().isTeamwork();
+-        } else if (property.equals("impended")) {
++        } else if (firstBranch <= 218 && (property.equals("impended"))) {
+             if (card.getCastSA() == null) {
+                 return false;
+             }
+@@ -1777,7 +1778,7 @@ public class CardProperty {
+                 return false;
+             }
+             return card.getCastSA().isImpending();
+-        } else if (property.equals("prowled")) {
++        } else if (firstBranch <= 219 && (property.equals("prowled"))) {
+             if (card.getCastSA() == null) {
+                 return false;
+             }
+@@ -1785,7 +1786,7 @@ public class CardProperty {
+                 return false;
+             }
+             return card.getCastSA().isProwl();
+-        } else if (property.equals("spectacle")) {
++        } else if (firstBranch <= 220 && (property.equals("spectacle"))) {
+             if (card.getCastSA() == null) {
+                 return false;
+             }
+@@ -1793,7 +1794,7 @@ public class CardProperty {
+                 return false;
+             }
+             return card.getCastSA().isSpectacle();
+-        } else if (property.equals("sneaked")) {
++        } else if (firstBranch <= 221 && (property.equals("sneaked"))) {
+             if (card.getCastSA() == null) {
+                 return false;
+             }
+@@ -1801,97 +1802,97 @@ public class CardProperty {
+                 return false;
+             }
+             return card.getCastSA().isSneak();
+-        } else if (property.equals("foretold")) {
++        } else if (firstBranch <= 222 && (property.equals("foretold"))) {
+             if (!card.isForetold()) {
+                 return false;
+             }
+-        } else if (property.equals("warped")) {
++        } else if (firstBranch <= 223 && (property.equals("warped"))) {
+             if (!card.isWarped()) {
+                 return false;
+             }
+-        } else if (property.equals("webSlinged")) {
++        } else if (firstBranch <= 224 && (property.equals("webSlinged"))) {
+             if (!card.isWebSlinged()) {
+                 return false;
+             }
+-        } else if (property.equals("CrewedThisTurn")) {
++        } else if (firstBranch <= 225 && (property.equals("CrewedThisTurn"))) {
+             if (!hasTimestampMatch(card, source.getCrewedByThisTurn())) return false;
+-        } else if (property.equals("CrewedBySourceThisTurn")) {
++        } else if (firstBranch <= 226 && (property.equals("CrewedBySourceThisTurn"))) {
+             if (!hasTimestampMatch(source, card.getCrewedByThisTurn())) return false;
+-        } else if (property.equals("HasDevoured")) {
++        } else if (firstBranch <= 227 && (property.equals("HasDevoured"))) {
+             if (card.getDevouredCards().isEmpty()) {
+                 return false;
+             }
+-        } else if (property.equals("harnessed")) {
++        } else if (firstBranch <= 228 && (property.equals("harnessed"))) {
+             if (!card.isHarnessed()) {
+                 return false;
+             }
+-        } else if (property.equals("IsMonstrous")) {
++        } else if (firstBranch <= 229 && (property.equals("IsMonstrous"))) {
+             if (!card.isMonstrous()) {
+                 return false;
+             }
+-        } else if (property.equals("IsUnearthed")) {
++        } else if (firstBranch <= 230 && (property.equals("IsUnearthed"))) {
+             if (!card.isUnearthed()) {
+                 return false;
+             }
+-        } else if (property.equals("IsRenowned")) {
++        } else if (firstBranch <= 231 && (property.equals("IsRenowned"))) {
+             if (!card.isRenowned()) {
+                 return false;
+             }
+-        } else if (property.equals("IsSolved")) {
++        } else if (firstBranch <= 232 && (property.equals("IsSolved"))) {
+             if (!card.isSolved()) {
+                 return false;
+             }
+-        } else if (property.equals("IsSaddled")) {
++        } else if (firstBranch <= 233 && (property.equals("IsSaddled"))) {
+             if (!card.isSaddled()) {
+                 return false;
+             }
+-        } else if (property.equals("SaddledThisTurn")) {
++        } else if (firstBranch <= 234 && (property.equals("SaddledThisTurn"))) {
+             if (!hasTimestampMatch(card, source.getSaddledByThisTurn())) return false;
+-        } else if (property.equals("VisitedThisTurn")) {
++        } else if (firstBranch <= 235 && (property.equals("VisitedThisTurn"))) {
+             if (!card.wasVisitedThisTurn()) {
+                 return false;
+             }
+-        } else if (property.equals("IsSuspected")) {
++        } else if (firstBranch <= 236 && (property.equals("IsSuspected"))) {
+             if (!card.isSuspected()) {
+                 return false;
+             }
+-        } else if (property.equals("IsPrepared")) {
++        } else if (firstBranch <= 237 && (property.equals("IsPrepared"))) {
+             if (!card.isPrepared()) {
+                 return false;
+             }
+-        } else if (property.equals("IsRemembered")) {
++        } else if (firstBranch <= 238 && (property.equals("IsRemembered"))) {
+             if (!source.isRemembered(card)) {
+                 return false;
+             }
+-        } else if (property.equals("IsImprinted")) {
++        } else if (firstBranch <= 239 && (property.equals("IsImprinted"))) {
+             if (!source.hasImprintedCard(card)) {
+                 return false;
+             }
+-        } else if (property.equals("IsGoaded")) {
++        } else if (firstBranch <= 240 && (property.equals("IsGoaded"))) {
+             if (!card.isGoaded()) {
+                 return false;
+             }
+-        } else if (property.equals("FullyUnlocked")) {
++        } else if (firstBranch <= 241 && (property.equals("FullyUnlocked"))) {
+             if (card.getUnlockedRooms().size() < 2) {
+                 return false;
+             }
+-        } else if (property.startsWith("canReceiveCounters")) {
++        } else if (firstBranch <= 242 && (property.startsWith("canReceiveCounters"))) {
+             if (!card.canReceiveCounters(CounterType.getType(property.split(" ")[1]))) {
+                 return false;
+             }
+-        } else if (property.equals("canBeTurnedFaceUp")) {
++        } else if (firstBranch <= 243 && (property.equals("canBeTurnedFaceUp"))) {
+             if (!card.canBeTurnedFaceUp()) {
+                 return false;
+             }
+-        } else if (property.equals("canBeBeamedUp")) {
++        } else if (firstBranch <= 244 && (property.equals("canBeBeamedUp"))) {
+             if (StaticAbilityCantBeBeamedUp.cantBeBeamedUp(card, spellAbility)) {
+                 return false;
+             }
+-        } else if (property.equals("NoAbilities")) {
++        } else if (firstBranch <= 245 && (property.equals("NoAbilities"))) {
+             if (!card.hasNoAbilities()) {
+                 return false;
+             }
+-        } else if (property.equals("castKeyword")) {
++        } else if (firstBranch <= 246 && (property.equals("castKeyword"))) {
+             SpellAbility castSA = card.getCastSA();
+             if (castSA == null) {
+                 return false;
+@@ -1906,7 +1907,7 @@ public class CardProperty {
+                 // otherwise check for keyword object
+                 return Objects.equals(castSA.getKeyword(), spellAbility.getKeyword());
+             }
+-        } else if (property.equals("CastSaSource")) {
++        } else if (firstBranch <= 247 && (property.equals("CastSaSource"))) {
+             SpellAbility castSA = card.getCastSA();
+             if (castSA == null) {
+                 return false;
+@@ -1914,7 +1915,7 @@ public class CardProperty {
+             if (!castSA.equals(source.getCastSA())) {
+                 return false;
+             }
+-        } else if (property.startsWith("CastSa")) {
++        } else if (firstBranch <= 248 && (property.startsWith("CastSa"))) {
+             SpellAbility castSA = card.getCastSA();
+             if (castSA == null) {
+                 return false;
+@@ -1923,7 +1924,7 @@ public class CardProperty {
+             if (!castSA.isValid(v, sourceController, source, spellAbility)) {
+                 return false;
+             }
+-        } else if (property.startsWith("wasCastFrom")) {
++        } else if (firstBranch <= 249 && (property.startsWith("wasCastFrom"))) {
+             boolean byYou = property.contains("ByYou");
+             String strZone = property.substring(11);
+             Player zoneOwner = null;
+@@ -1944,14 +1945,14 @@ public class CardProperty {
+                     || realZone != card.getCastFrom().getZoneType()) {
+                 return false;
+             }
+-        } else if (property.startsWith("wasCast")) {
++        } else if (firstBranch <= 250 && (property.startsWith("wasCast"))) {
+             if (!card.wasCast()) {
+                 return false;
+             }
+             if (property.contains("ByYou") && card.getCastSA() != null && !sourceController.equals(card.getCastSA().getActivatingPlayer())) {
+                 return false;
+             }
+-        } else if (property.startsWith("set")) {
++        } else if (firstBranch <= 251 && (property.startsWith("set"))) {
+             final String setCode = property.substring(3, 6);
+             if (card.getName().isEmpty()) {
+                 return false;
+@@ -1961,7 +1962,7 @@ public class CardProperty {
+             if (setCard != null && !setCard.getEdition().equals(setCode)) {
+                 return false;
+             }
+-        } else if (property.startsWith("inZone")) {
++        } else if (firstBranch <= 252 && (property.startsWith("inZone"))) {
+             final String strZone = property.substring(6);
+             final ZoneType realZone = ZoneType.smartValueOf(strZone);
+             // lki last zone does fall back to this zone
+@@ -1970,22 +1971,22 @@ public class CardProperty {
+             if (lkiZone == null || !lkiZone.is(realZone)) {
+                 return false;
+             }
+-        } else if (property.startsWith("inRealZone")) {
++        } else if (firstBranch <= 253 && (property.startsWith("inRealZone"))) {
+             final String strZone = property.substring(10);
+             final ZoneType realZone = ZoneType.smartValueOf(strZone);
+ 
+             if (!card.isInZone(realZone)) {
+                 return false;
+             }
+-        } else if (property.equals("IsCommander")) {
++        } else if (firstBranch <= 254 && (property.equals("IsCommander"))) {
+             if (!card.isCommander()) {
+                 return false;
+             }
+-        } else if (property.equals("NoOtherCommanderCastFromCommandZone")) {
++        } else if (firstBranch <= 255 && (property.equals("NoOtherCommanderCastFromCommandZone"))) {
+             if (card.getOwner().isCommanderLockedInCommandZone(card)) {
+                 return false;
+             }
+-        } else if (property.startsWith("NotedFor")) {
++        } else if (firstBranch <= 256 && (property.startsWith("NotedFor"))) {
+             final String key = property.substring("NotedFor".length());
+             for (String note : sourceController.getNotesForName(key)) {
+                 if (note.equals("Name:" + card.getName())) {
+@@ -1996,7 +1997,7 @@ public class CardProperty {
+                 }
+             }
+             return false;
+-        } else if (property.equals("NotedColor")) {
++        } else if (firstBranch <= 257 && (property.equals("NotedColor"))) {
+             // Should Regicide be hardcoded here or part of the property?
+             String colors = sourceController.getDraftNotes().get("Regicide");
+             if (colors == null) {
+@@ -2007,7 +2008,7 @@ public class CardProperty {
+                     (colors.contains("black") && card.getColor().hasBlack()) ||
+                     (colors.contains("red") && card.getColor().hasRed()) ||
+                     (colors.contains("green") && card.getColor().hasGreen());
+-        } else if (property.equals("NotedNameNobleBanneret")) {
++        } else if (firstBranch <= 258 && (property.equals("NotedNameNobleBanneret"))) {
+             String names = sourceController.getDraftNotes().get("Noble Banneret");
+             if (names == null || names.isEmpty()) {
+                 return false;
+@@ -2015,7 +2016,7 @@ public class CardProperty {
+             List<String> nameList = Lists.newArrayList(names.split(";"));
+ 
+             return nameList.contains(card.getName());
+-        } else if (property.equals("NotedNameAetherSearcher")) {
++        } else if (firstBranch <= 259 && (property.equals("NotedNameAetherSearcher"))) {
+             String names = sourceController.getDraftNotes().get("Aether Searcher");
+             if (names == null || names.isEmpty()) {
+                 return false;
+@@ -2023,7 +2024,7 @@ public class CardProperty {
+             List<String> nameList = Lists.newArrayList(names.split(";"));
+ 
+             return nameList.contains(card.getName());
+-        } else if (property.equals("NotedNameSmugglerCaptain")) {
++        } else if (firstBranch <= 260 && (property.equals("NotedNameSmugglerCaptain"))) {
+             String names = sourceController.getDraftNotes().get("Smuggler Captain");
+             if (names == null || names.isEmpty()) {
+                 return false;
+@@ -2031,10 +2032,10 @@ public class CardProperty {
+             List<String> nameList = Lists.newArrayList(names.split(";"));
+ 
+             return nameList.contains(card.getName());
+-        } else if (property.equals("NotedGuessPhantasm")) {
++        } else if (firstBranch <= 261 && (property.equals("NotedGuessPhantasm"))) {
+             String names = sourceController.getDraftNotes().get("Spire Phantasm");
+             return names != null && !names.isEmpty();
+-        } else if (property.equals("NotedTypes")) {
++        } else if (firstBranch <= 262 && (property.equals("NotedTypes"))) {
+             // Should Paliano Vanguard be hardcoded here or part of the property?
+             String types = sourceController.getDraftNotes().get("Paliano Vanguard");
+             if (types == null || types.isEmpty()) {
+@@ -2043,7 +2044,7 @@ public class CardProperty {
+             List<String> typeList = Lists.newArrayList(types.split(","));
+ 
+             return card.getType().getCreatureTypes().stream().anyMatch(typeList::contains);
+-        } else if (property.startsWith("Triggered")) {
++        } else if (firstBranch <= 263 && (property.startsWith("Triggered"))) {
+             if (spellAbility instanceof SpellAbility) {
+                 final String key = property.substring(9);
+                 SpellAbility sa = (SpellAbility) spellAbility;
+@@ -2062,12 +2063,12 @@ public class CardProperty {
+             } else {
+                 return false;
+             }
+-        } else if (property.startsWith("NotDefined")) {
++        } else if (firstBranch <= 264 && (property.startsWith("NotDefined"))) {
+             final String key = property.substring("NotDefined".length());
+             if (AbilityUtils.getDefinedCards(source, key, spellAbility).contains(card)) {
+                 return false;
+             }
+-        } else if (property.equals("CanPayManaCost")) {
++        } else if (firstBranch <= 265 && (property.equals("CanPayManaCost"))) {
+             if (!(spellAbility instanceof SpellAbility)) {
+                 return false;
+             }
+@@ -2124,12 +2125,296 @@ public class CardProperty {
+                 }
+             }
+             return new CheckCanPayManaCost().check();
+-        } else if (!card.getCurrentState().hasProperty(property, sourceController, source, spellAbility)) {
++        } else if (firstBranch <= 266 && (!card.getCurrentState().hasProperty(property, sourceController, source, spellAbility))) {
+             return false;
+         }
+         return true;
+     }
+ 
++    /** Index (1-based) of the first branch of cardHasProperty's chain that can match this property; earlier branches are skipped. */
++    private static int firstBranchUncached(final String property) {
++        if (property.equals("noName")) return 1;
++        if (property.startsWith("named")) return 2;
++        if (property.equals("NamedCard")) return 3;
++        if (property.equals("NamedByRememberedPlayer")) return 4;
++        if (property.startsWith("BorderColor")) return 5;
++        if (property.equals("Permanent")) return 6;
++        if (property.equals("Historic")) return 7;
++        if (property.startsWith("CardUID_")) return 8;
++        if (property.startsWith("ChosenCard")) return 9;
++        if (property.equals("nonChosenCard")) return 10;
++        if (property.startsWith("ChosenMode")) return 11;
++        if (property.equals("ChosenSector")) return 12;
++        if (property.equals("DifferentSector")) return 13;
++        if (property.equals("DoubleFaced")) return 14;
++        if (property.equals("FrontSide")) return 15;
++        if (property.equals("BackSide")) return 16;
++        if (property.equals("CanTransform")) return 17;
++        if (property.equals("Transformed")) return 18;
++        if (property.equals("Flip")) return 19;
++        if (property.equals("Split")) return 20;
++        if (property.equals("AdventureCard")) return 21;
++        if (property.equals("IsRingbearer")) return 22;
++        if (property.equals("IsTriggerRemembered")) return 23;
++        if (property.startsWith("YouCtrl")) return 24;
++        if (property.startsWith("YourTeamCtrl")) return 25;
++        if (property.startsWith("YouDontCtrl")) return 26;
++        if (property.startsWith("OppCtrl")) return 27;
++        if (property.startsWith("ChosenCtrl")) return 28;
++        if (property.startsWith("DefenderCtrl")) return 29;
++        if (property.startsWith("OppProtect")) return 30;
++        if (property.startsWith("ProtectedBy")) return 31;
++        if (property.equals("Defending")) return 32;
++        if (property.startsWith("DefendingPlayer")) return 33;
++        if (property.startsWith("EnchantedPlayer")) return 34;
++        if (property.startsWith("EnchantedController")) return 35;
++        if (property.startsWith("RememberedPlayer")) return 36;
++        if (property.equals("targetedBy")) return 37;
++        if (property.equals("TargetedPlayerCtrl")) return 38;
++        if (property.startsWith("ActivePlayerCtrl")) return 39;
++        if (property.startsWith("YouOwn")) return 40;
++        if (property.startsWith("YouDontOwn")) return 41;
++        if (property.startsWith("OppOwn")) return 42;
++        if (property.equals("TargetedPlayerOwn")) return 43;
++        if (property.startsWith("OwnedBy")) return 44;
++        if (property.startsWith("ControlledBy")) return 45;
++        if (property.startsWith("OwnerDoesntControl")) return 46;
++        if (property.startsWith("ControllerControls")) return 47;
++        if (property.startsWith("StrictlyOther")) return 48;
++        if (property.startsWith("Other")) return 49;
++        if (property.startsWith("StrictlySelf")) return 50;
++        if (property.startsWith("Self")) return 51;
++        if (property.startsWith("ExiledByYou")) return 52;
++        if (property.startsWith("ExiledWithSourceLKI")) return 53;
++        if (property.startsWith("ExiledWithSource")) return 54;
++        if (property.equals("ExiledWithEffectSource")) return 55;
++        if (property.equals("EncodedWithSource")) return 56;
++        if (property.equals("EffectSource")) return 57;
++        if (property.equals("CanBeSacrificedBy")) return 58;
++        if (property.equals("Attached")) return 59;
++        if (property.startsWith("AttachedTo")) return 60;
++        if (property.equals("NameNotEnchantingEnchantedPlayer")) return 61;
++        if (property.startsWith("EnchantedBy")) return 62;
++        if (property.startsWith("Enchanted")) return 63;
++        if (property.startsWith("CanEnchant")) return 64;
++        if (property.startsWith("CanBeEnchantedBy")) return 65;
++        if (property.startsWith("EquippedBy") || property.startsWith("AttachedBy")) return 66;
++        if (property.startsWith("FortifiedBy")) return 67;
++        if (property.startsWith("CanBeAttachedBy")) return 68;
++        if (property.startsWith("CanBeTargetedBy")) return 69;
++        if (property.startsWith("HauntedBy")) return 70;
++        if (property.startsWith("notTributed")) return 71;
++        if (property.startsWith("madness")) return 72;
++        if (property.startsWith("Paired")) return 73;
++        if (property.startsWith("Above")) return 74;
++        if (property.startsWith("DirectlyAbove")) return 75;
++        if (property.startsWith("TopGraveyardCreature")) return 76;
++        if (property.startsWith("TopGraveyard")) return 77;
++        if (property.startsWith("BottomGraveyard")) return 78;
++        if (property.startsWith("TopLibrary") || property.startsWith("BottomLibrary")) return 79;
++        if (property.startsWith("Cloned")) return 80;
++        if (property.startsWith("SharesCMCWith")) return 81;
++        if (property.startsWith("SharesColorWith")) return 82;
++        if (property.startsWith("MostProminentColor")) return 83;
++        if (property.startsWith("MostProminentCreatureTypeInLibrary")) return 84;
++        if (property.startsWith("sharesCreatureTypeWith")) return 85;
++        if (property.startsWith("sharesCardTypeWith")) return 86;
++        if (property.startsWith("sharesAllCardTypesWithOther")) return 87;
++        if (property.startsWith("sharesLandTypeWith")) return 88;
++        if (property.equals("sharesPermanentTypeWith")) return 89;
++        if (property.equals("canProduceSameManaTypeWith")) return 90;
++        if (property.startsWith("canProduceManaColor")) return 91;
++        if (property.equals("canProduceMana")) return 92;
++        if (property.startsWith("sameName")) return 93;
++        if (property.startsWith("sharesNameWith")) return 94;
++        if (property.startsWith("doesNotShareNameWith")) return 95;
++        if (property.startsWith("sharesControllerWith")) return 96;
++        if (property.startsWith("sharesOwnerWith")) return 97;
++        if (property.startsWith("SecondSpellCastThisTurn")) return 98;
++        if (property.equals("ThisTurnCast")) return 99;
++        if (property.startsWith("EnteredUnder")) return 100;
++        if (property.equals("EnteredSinceYourLastTurn")) return 101;
++        if (property.startsWith("ThisTurnEnteredFrom")) return 102;
++        if (property.startsWith("ThisTurnEntered")) return 103;
++        if (property.equals("DiscardedThisTurn")) return 104;
++        if (property.equals("surveilledThisTurn")) return 105;
++        if (property.equals("milledThisTurn")) return 106;
++        if (property.equals("hasABasicLandType")) return 107;
++        if (property.equals("hasANonBasicLandType")) return 108;
++        if (property.startsWith("hasKeyword")) return 109;
++        if (property.startsWith("with")) return 110;
++        if (property.startsWith("activated")) return 111;
++        if (property.startsWith("tapped")) return 112;
++        if (property.startsWith("untapped")) return 113;
++        if (property.startsWith("faceDown")) return 114;
++        if (property.startsWith("faceUp")) return 115;
++        if (property.startsWith("turnedFaceUpThisTurn")) return 116;
++        if (property.startsWith("phasedOut")) return 117;
++        if (property.startsWith("phasedIn")) return 118;
++        if (property.equals("manifested")) return 119;
++        if (property.equals("cloaked")) return 120;
++        if (property.startsWith("DrawnThisTurn")) return 121;
++        if (property.startsWith("FoughtThisTurn")) return 122;
++        if (property.startsWith("firstTurnControlled")) return 123;
++        if (property.startsWith("startedTheTurnUntapped")) return 124;
++        if (property.startsWith("cameUnderControlSinceLastUpkeep")) return 125;
++        if (property.equals("attackedOrBlockedSinceYourLastUpkeep")) return 126;
++        if (property.equals("blockedOrBeenBlockedSinceYourLastUpkeep")) return 127;
++        if (property.startsWith("DamagedBy")) return 128;
++        if (property.equals("isDamaged")) return 129;
++        if (property.startsWith("Damaged")) return 130;
++        if (property.startsWith("dealtCombatDamageThisCombat")) return 131;
++        if (property.startsWith("dealtDamageToYouThisTurn")) return 132;
++        if (property.startsWith("dealtDamageToOppThisTurn")) return 133;
++        if (property.startsWith("dealtCombatDamageThisTurn")) return 134;
++        if (property.startsWith("wasDealtDamageThisTurn")) return 135;
++        if (property.equals("wasDealtNonCombatDamageThisTurn")) return 136;
++        if (property.startsWith("wasDealtExcessDamageThisTurn")) return 137;
++        if (property.startsWith("wasDealtDamageByThisGame")) return 138;
++        if (property.startsWith("dealtDamageThisTurn")) return 139;
++        if (property.startsWith("dealtDamagetoAny")) return 140;
++        if (property.startsWith("dealtCombatDamagetoAny")) return 141;
++        if (property.startsWith("attackedThisTurn")) return 142;
++        if (property.startsWith("attackedBattleThisTurn")) return 143;
++        if (property.startsWith("attackedYouThisTurn")) return 144;
++        if (property.startsWith("attackedLastTurn")) return 145;
++        if (property.startsWith("blockedThisTurn")) return 146;
++        if (property.startsWith("notExertedThisTurn")) return 147;
++        if (property.startsWith("gotBlockedThisTurn")) return 148;
++        if (property.startsWith("greatestPower")) return 149;
++        if (property.startsWith("yardGreatestPower")) return 150;
++        if (property.startsWith("leastPower")) return 151;
++        if (property.startsWith("leastToughness")) return 152;
++        if (property.startsWith("greatestCMC_")) return 153;
++        if (property.startsWith("greatestRememberedCMC")) return 154;
++        if (property.startsWith("lowestRememberedCMC")) return 155;
++        if (property.startsWith("lowestCMC")) return 156;
++        if (property.startsWith("enchanted")) return 157;
++        if (property.startsWith("enchanting")) return 158;
++        if (property.startsWith("equipped")) return 159;
++        if (property.startsWith("equipping")) return 160;
++        if (property.startsWith("modified")) return 161;
++        if (property.equals("stickered")) return 162;
++        if (property.startsWith("stickeredWith ")) return 163;
++        if (property.startsWith("token")) return 164;
++        if (property.startsWith("copiedSpell")) return 165;
++        if (property.startsWith("hasXCost")) return 166;
++        if (property.startsWith("suspended")) return 167;
++        if (property.startsWith("delved")) return 168;
++        if (property.startsWith("convoked")) return 169;
++        if (property.startsWith("exploited")) return 170;
++        if (property.startsWith("equalPT")) return 171;
++        if (property.equals("powerGTtoughness")) return 172;
++        if (property.equals("powerGTbasePower")) return 173;
++        if (property.equals("powerNOTbasePower")) return 174;
++        if (property.equals("powerLTtoughness")) return 175;
++        if (property.equals("cmcEven")) return 176;
++        if (property.equals("cmcOdd")) return 177;
++        if (property.equals("powerEven")) return 178;
++        if (property.equals("powerOdd")) return 179;
++        if (property.equals("cmcChosenEvenOdd")) return 180;
++        if (property.equals("cmcNotChosenEvenOdd")) return 181;
++        if (property.startsWith("power") || property.startsWith("toughness") || property.startsWith("cmc") || property.startsWith("totalPT") || property.startsWith("numColors") || property.startsWith("basePower") || property.startsWith("baseToughness") || property.startsWith("numTypes") || property.startsWith("numCreatureTypes") || property.startsWith("baseLoyalty")) return 182;
++        if (property.startsWith("ManaCost")) return 183;
++        if (property.equals("HasCounters")) return 184;
++        if (property.startsWith("counters")) return 185;
++        if (property.startsWith("attacking")) return 186;
++        if (property.startsWith("enlistedThisCombat")) return 187;
++        if (property.startsWith("attackedThisCombat")) return 188;
++        if (property.equals("blockedThisCombat")) return 189;
++        if (property.equals("attackedBySourceThisCombat")) return 190;
++        if (property.startsWith("blocking")) return 191;
++        if (property.startsWith("sharesBlockingAssignmentWith")) return 192;
++        if (property.equals("blocked")) return 193;
++        if (property.startsWith("blockedBySourceThisTurn")) return 194;
++        if (property.startsWith("blockedBySourceLKI")) return 195;
++        if (property.startsWith("blockedBySource")) return 196;
++        if (property.startsWith("blockedThisTurn")) return 197;
++        if (property.startsWith("blockedByThisTurn")) return 198;
++        if (property.startsWith("blockedValidThisTurn ")) return 199;
++        if (property.startsWith("blockedByValidThisTurn ")) return 200;
++        if (property.startsWith("isBlockedByRemembered")) return 201;
++        if (property.startsWith("blockedRemembered")) return 202;
++        if (property.startsWith("blockedByRemembered")) return 203;
++        if (property.startsWith("unblocked")) return 204;
++        if (property.equals("attackersBandedWith")) return 205;
++        if (property.equals("hadToAttackThisCombat")) return 206;
++        if (property.equals("couldAttackButNotAttacking")) return 207;
++        if (property.equals("linkedCastSA")) return 208;
++        if (property.startsWith("kicked")) return 209;
++        if (property.equals("bargained")) return 210;
++        if (property.equals("surged")) return 211;
++        if (property.equals("blitzed")) return 212;
++        if (property.equals("dashed")) return 213;
++        if (property.equals("escaped")) return 214;
++        if (property.equals("evoked")) return 215;
++        if (property.equals("PromisedGift")) return 216;
++        if (property.equals("Teamwork")) return 217;
++        if (property.equals("impended")) return 218;
++        if (property.equals("prowled")) return 219;
++        if (property.equals("spectacle")) return 220;
++        if (property.equals("sneaked")) return 221;
++        if (property.equals("foretold")) return 222;
++        if (property.equals("warped")) return 223;
++        if (property.equals("webSlinged")) return 224;
++        if (property.equals("CrewedThisTurn")) return 225;
++        if (property.equals("CrewedBySourceThisTurn")) return 226;
++        if (property.equals("HasDevoured")) return 227;
++        if (property.equals("harnessed")) return 228;
++        if (property.equals("IsMonstrous")) return 229;
++        if (property.equals("IsUnearthed")) return 230;
++        if (property.equals("IsRenowned")) return 231;
++        if (property.equals("IsSolved")) return 232;
++        if (property.equals("IsSaddled")) return 233;
++        if (property.equals("SaddledThisTurn")) return 234;
++        if (property.equals("VisitedThisTurn")) return 235;
++        if (property.equals("IsSuspected")) return 236;
++        if (property.equals("IsPrepared")) return 237;
++        if (property.equals("IsRemembered")) return 238;
++        if (property.equals("IsImprinted")) return 239;
++        if (property.equals("IsGoaded")) return 240;
++        if (property.equals("FullyUnlocked")) return 241;
++        if (property.startsWith("canReceiveCounters")) return 242;
++        if (property.equals("canBeTurnedFaceUp")) return 243;
++        if (property.equals("canBeBeamedUp")) return 244;
++        if (property.equals("NoAbilities")) return 245;
++        if (property.equals("castKeyword")) return 246;
++        if (property.equals("CastSaSource")) return 247;
++        if (property.startsWith("CastSa")) return 248;
++        if (property.startsWith("wasCastFrom")) return 249;
++        if (property.startsWith("wasCast")) return 250;
++        if (property.startsWith("set")) return 251;
++        if (property.startsWith("inZone")) return 252;
++        if (property.startsWith("inRealZone")) return 253;
++        if (property.equals("IsCommander")) return 254;
++        if (property.equals("NoOtherCommanderCastFromCommandZone")) return 255;
++        if (property.startsWith("NotedFor")) return 256;
++        if (property.equals("NotedColor")) return 257;
++        if (property.equals("NotedNameNobleBanneret")) return 258;
++        if (property.equals("NotedNameAetherSearcher")) return 259;
++        if (property.equals("NotedNameSmugglerCaptain")) return 260;
++        if (property.equals("NotedGuessPhantasm")) return 261;
++        if (property.equals("NotedTypes")) return 262;
++        if (property.startsWith("Triggered")) return 263;
++        if (property.startsWith("NotDefined")) return 264;
++        if (property.equals("CanPayManaCost")) return 265;
++        return 266; // decided at run time
++    }
++
++    private static final java.util.concurrent.ConcurrentHashMap<String, Integer> FIRST_BRANCH = new java.util.concurrent.ConcurrentHashMap<>();
++
++    private static int firstBranch(final String property) {
++        final Integer cached = FIRST_BRANCH.get(property);
++        if (cached != null) {
++            return cached;
++        }
++        final int first = firstBranchUncached(property);
++        if (FIRST_BRANCH.size() < 100_000) {
++            FIRST_BRANCH.put(property, first);
++        }
++        return first;
++    }
++
+     private static boolean hasTimestampMatch(final Card card, final CardCollectionView coll) {
+         if (coll == null) {
+             return false;
+diff --git a/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantAttackBlock.java b/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantAttackBlock.java
+index 28c01364..379fb90e 100644
+--- a/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantAttackBlock.java
++++ b/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantAttackBlock.java
+@@ -211,25 +211,53 @@ public class StaticAbilityCantAttackBlock {
+     }
+ 
+     public static boolean cantBlockBy(final Card attacker, final Card blocker) {
+-        // add attacker and blocker first in case of LKI
+-        CardCollection list = new CardCollection(attacker);
+-        if (blocker != null) {
+-            list.add(blocker);
++        // attacker and blocker first in case of LKI: their own (possibly LKI) statics replace the in-game card's.
++        // The answer is an OR over every static ability, so the order does not matter. The cards are walked zone by
++        // zone instead of being copied into one collection first: this runs for every attacker/blocker pair the
++        // blocking AI considers, and on a board of hundreds of tokens the copy dominated.
++        if (cantBlockByFrom(attacker, attacker, blocker)) {
++            return true;
+         }
+-        list.addAll(attacker.getGame().getCardsIn(ZoneType.STATIC_ABILITIES_SOURCE_ZONES));
+-        for (final Card ca : list) {
+-            for (final StaticAbility stAb : ca.getStaticAbilities()) {
+-                if (!stAb.checkConditions(StaticAbilityMode.CantBlockBy)) {
+-                    continue;
++        if (blocker != null && !blocker.equals(attacker) && cantBlockByFrom(blocker, attacker, blocker)) {
++            return true;
++        }
++        final Game game = attacker.getGame();
++        for (final ZoneType z : ZoneType.STATIC_ABILITIES_SOURCE_ZONES) {
++            if (z == ZoneType.Stack) {
++                for (final Card ca : game.getStackZone().getCards()) {
++                    if (!ca.equals(attacker) && !ca.equals(blocker) && cantBlockByFrom(ca, attacker, blocker)) {
++                        return true;
++                    }
+                 }
+-                if (applyCantBlockByAbility(stAb, attacker, blocker)) {
+-                    return true;
++                continue;
++            }
++            for (final Player p : game.getPlayers()) {
++                for (final Card ca : p.getCardsIn(z)) {
++                    if (!ca.equals(attacker) && !ca.equals(blocker) && cantBlockByFrom(ca, attacker, blocker)) {
++                        return true;
++                    }
+                 }
+             }
+         }
+         return false;
+     }
+ 
++    private static boolean isSelfOnly(final String valid) {
++        return "Creature.Self".equals(valid) || "Card.Self".equals(valid);
++    }
++
++    private static boolean cantBlockByFrom(final Card ca, final Card attacker, final Card blocker) {
++        for (final StaticAbility stAb : ca.getStaticAbilities()) {
++            if (!stAb.checkConditions(StaticAbilityMode.CantBlockBy)) {
++                continue;
++            }
++            if (applyCantBlockByAbility(stAb, attacker, blocker)) {
++                return true;
++            }
++        }
++        return false;
++    }
++
+     /**
+      * returns true if attacker can't be blocked by blocker
+      *
+@@ -240,6 +268,11 @@ public class StaticAbilityCantAttackBlock {
+      */
+     public static boolean applyCantBlockByAbility(final StaticAbility stAb, final Card attacker, final Card blocker) {
+         final Card host = stAb.getHostCard();
++        // Evasion keywords (flying, shadow, fear, landwalk...) are "ValidAttacker$ Creature.Self" statics on every creature
++        // that has them: they can only match the host itself. Settled here without parsing the restriction.
++        if (!attacker.equals(host) && isSelfOnly(stAb.getParam("ValidAttacker")) && !stAb.hasParam("InvertValidAttacker")) {
++            return false;
++        }
+         if (!stAb.matchesValidParam("ValidAttacker", attacker)) {
+             return false;
+         }
