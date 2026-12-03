@@ -161,7 +161,7 @@ public final class TournamentReport {
     /** One row per seat per game. */
     public static String gamesCsv(TournamentResult r) {
         Map<Integer, String> name = names(r);
-        StringBuilder b = new StringBuilder("stage,pod,game,seed,end,game_turns,seat,deck,points,placement,eliminated_on_turn,winner,seconds,log\n");
+        StringBuilder b = new StringBuilder("stage,pod,game,seed,end,game_turns,seat,deck,points,placement,eliminated_on_turn,winner,seconds,log,note\n");
         for (GameRecord g : TournamentRunner.allGames(r)) {
             if (g.end == null) {
                 continue;
@@ -173,7 +173,8 @@ public final class TournamentReport {
                         .append(g.points == null ? "" : g.points[i]).append(',').append(g.placement == null ? "" : g.placement[i]).append(',')
                         .append(g.eliminatedOnTurn == null || g.eliminatedOnTurn[i] == 0 ? "" : g.eliminatedOnTurn[i]).append(',')
                         .append(g.winner != null && g.winner.equals(g.seats.get(i)) ? 1 : 0).append(',')
-                        .append(String.format(Locale.ROOT, "%.1f", g.millis / 1000.0)).append(',').append(g.log == null ? "" : g.log).append('\n');
+                        .append(String.format(Locale.ROOT, "%.1f", g.millis / 1000.0)).append(',').append(g.log == null ? "" : g.log)
+                        .append(',').append(csv(g.note)).append('\n');
             }
         }
         return b.toString();

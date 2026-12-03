@@ -39,14 +39,60 @@ final class BoardLimit {
         if (turn != ctx.actionTurn) {
             ctx.actionTurn = turn;
             ctx.actionsThisTurn = 0;
+            ctx.actionSources.clear();
         }
+        ctx.actionSources.merge(actionSource(ev), 1, Integer::sum);
         if (++ctx.actionsThisTurn > MAX_ACTIONS_PER_TURN) {
             ctx.actionLimitReached = true;
-            ctx.log(ACTION_MARKER + ": more than " + MAX_ACTIONS_PER_TURN + " spells, abilities and land plays in game turn " + turn + ".");
+            ctx.limitNote = describeTurn(ctx);
+            ctx.log(ACTION_MARKER + ": more than " + MAX_ACTIONS_PER_TURN + " spells, abilities and land plays in game turn " + turn
+                    + " (" + ctx.limitNote + ").");
             game.setGameOver(GameEndReason.Draw);
             return true;
         }
         return false;
+    }
+
+    /** A share of the turn's actions above this, made by one card, reads as a loop rather than a long turn. */
+    static final double LOOP_SHARE = 0.5;
+
+    private static String actionSource(forge.game.event.GameEvent ev) {
+        forge.game.card.CardView c = null;
+        if (ev instanceof forge.game.event.GameEventSpellAbilityCast cast && cast.sa() != null) {
+            c = cast.sa().getHostCard();
+        } else if (ev instanceof forge.game.event.GameEventLandPlayed lp) {
+            return "land plays";
+        }
+        return c == null ? "?" : c.getName();
+    }
+
+    /**
+     * The current turn's actions, told apart as a loop (one card made most of them: "loop: Ashnod's Altar made 412 of 501
+     * actions in game turn 31") or a long turn ("long turn: 501 actions in game turn 31 from 37 cards, most by X (64)").
+     */
+    static String describeTurn(TrialContext ctx) {
+        String top = null;
+        int topN = 0;
+        java.util.Map<String, Integer> sources;
+        try {
+            sources = new java.util.TreeMap<>(ctx.actionSources);
+        } catch (RuntimeException e) { // a timed-out game's thread may still be playing
+            return "game turn " + ctx.actionTurn;
+        }
+        for (java.util.Map.Entry<String, Integer> e : sources.entrySet()) {
+            if (e.getValue() > topN || (e.getValue() == topN && e.getKey().compareTo(top) < 0)) {
+                top = e.getKey();
+                topN = e.getValue();
+            }
+        }
+        if (top == null) {
+            return "no actions yet in game turn " + Math.max(ctx.actionTurn, 0);
+        }
+        if (topN > LOOP_SHARE * ctx.actionsThisTurn) {
+            return "loop: " + top + " made " + topN + " of " + ctx.actionsThisTurn + " actions in game turn " + ctx.actionTurn;
+        }
+        return "long turn: " + ctx.actionsThisTurn + " actions in game turn " + ctx.actionTurn + " from " + sources.size()
+                + " cards, most by " + top + " (" + topN + ")";
     }
 
     /** Called on every game event; checks every 16th. True if the game was stopped now or before. */
@@ -60,6 +106,7 @@ final class BoardLimit {
         int n = game.getCardsIn(ZoneType.Battlefield).size();
         if (n > MAX_PERMANENTS) {
             ctx.boardLimitReached = true;
+            ctx.limitNote = n + " permanents on the battlefield in game turn " + game.getPhaseHandler().getTurn();
             ctx.log(MARKER + ": " + n + " permanents on the battlefield (limit " + MAX_PERMANENTS + ").");
             game.setGameOver(GameEndReason.Draw);
             return true;

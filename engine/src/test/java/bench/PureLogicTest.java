@@ -140,6 +140,51 @@ class PureLogicTest {
         assertTrue(changed.contains("10.0 s -> 5.0 s"), changed);
     }
 
+    @Test
+    void gameQueueTakesThePredictedLongestGameOnceTimesAreKnown() {
+        List<TournamentRunner.GameRecord> games = new ArrayList<>();
+        games.add(record(0, 1, 2, 3));
+        games.add(record(4, 5, 6, 7));
+        games.add(record(0, 4, 8, 9));
+        games.add(record(1, 5, 2, 6));
+        GameQueue q = new GameQueue(games);
+        // nothing finished yet: schedule order
+        TournamentRunner.GameRecord first = q.next();
+        assertEquals(games.get(0), first);
+        TournamentRunner.GameRecord second = q.next();
+        assertEquals(games.get(1), second);
+        first.millis = 100_000; // decks 0-3: slow
+        q.finished(first);
+        second.millis = 10_000; // decks 4-7: fast
+        q.finished(second);
+        // game 3 (seats 1, 2 slow; 5, 6 fast) = 220 s; game 2 (seat 0 slow, 4 fast, 8 and 9 unseen at the mean of 55) = 220 s:
+        // a tie keeps schedule order
+        assertEquals(games.get(2), q.next());
+        assertEquals(games.get(3), q.next());
+        assertEquals(null, q.next());
+
+        GameQueue q2 = new GameQueue(List.of(record(4, 5, 6, 7), record(0, 1, 4, 5), record(0, 1, 2, 3)));
+        TournamentRunner.GameRecord slow = record(0, 1, 2, 3);
+        slow.millis = 50_000;
+        q2.finished(slow);
+        TournamentRunner.GameRecord fast = record(8, 9, 10, 11);
+        fast.millis = 10_000;
+        q2.finished(fast);
+        // predictions: (4, 5, 6, 7) all unseen at the mean of 30 = 120 s; (0, 1, 4, 5) = 50 + 50 + 30 + 30 = 160 s; (0, 1, 2, 3) = 200 s
+        assertEquals(List.of(0, 1, 2, 3), q2.next().seats);
+        assertEquals(List.of(0, 1, 4, 5), q2.next().seats);
+        q2.abandon();
+        assertEquals(null, q2.next());
+    }
+
+    private static TournamentRunner.GameRecord record(int... seats) {
+        TournamentRunner.GameRecord g = new TournamentRunner.GameRecord();
+        for (int s : seats) {
+            g.seats.add(s);
+        }
+        return g;
+    }
+
     private static SpeedBench.GameResult speedGame(String key, double seconds, String end, int turns, String sha) {
         SpeedBench.GameResult g = new SpeedBench.GameResult();
         g.key = key;

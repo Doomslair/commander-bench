@@ -46,6 +46,10 @@ public final class TrialContext {
     boolean actionLimitReached;
     int actionTurn = -1;
     int actionsThisTurn;
+    /** Actions this game turn by the card that made them, to tell a loop (one card repeating) from a long turn. */
+    java.util.Map<String, Integer> actionSources = new java.util.HashMap<>();
+    /** Why the game was stopped by a limit, for the record's note. */
+    String limitNote;
     int steeredPlays;
     List<String> openingHand = new ArrayList<>();
     String openingFingerprint = "";

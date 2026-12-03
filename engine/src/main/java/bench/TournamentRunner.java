@@ -578,53 +578,40 @@ public final class TournamentRunner {
                                    Consumer<TournamentResult> onProgress) throws IOException {
         ExecutorService exec = Executors.newFixedThreadPool(cfg.threads);
         try {
-            List<Future<?>> fs = new ArrayList<>();
+            List<GameRecord> todo = new ArrayList<>();
+            List<GameRecord> played = new ArrayList<>();
             for (int i = 0; i < jobs.size(); i++) {
                 GameRecord j = jobs.get(i);
                 GameRecord prev = previous.get(key(j));
                 if (prev != null) {
                     jobs.set(i, prev);
+                    played.add(prev);
                     synchronized (r) {
                         r.progress.done++;
                     }
                     continue;
                 }
+                todo.add(j);
+            }
+            // each worker takes the game predicted to be longest next (see GameQueue); the order changes no result
+            GameQueue queue = new GameQueue(todo);
+            for (GameRecord g : played) {
+                queue.finished(g);
+            }
+            List<Future<?>> fs = new ArrayList<>();
+            for (int t = 0; t < Math.min(cfg.threads, todo.size()); t++) {
                 fs.add(exec.submit(() -> {
-                    if (Cancel.requested(cfg.cancel)) {
-                        return null;
-                    }
-                    // play into a copy, then publish the finished record under the lock (the UI reads records while games run)
-                    GameRecord res = job(j.stage, j.pod, j.game, j.seed, j.seats);
-                    GameWatch w = new GameWatch(title(res), seatNames(res, ents), false);
-                    String liveKey = key(res);
-                    if (r.live != null) {
-                        r.live.put(liveKey, w);
-                    }
-                    try {
-                        play(res, cfg, ents, logs, w);
-                    } finally {
-                        if (r.live != null) {
-                            r.live.remove(liveKey);
+                    for (GameRecord j; (j = queue.next()) != null; ) {
+                        if (Cancel.requested(cfg.cancel)) {
+                            return null;
                         }
-                    }
-                    synchronized (r) {
-                        j.end = res.end;
-                        j.winner = res.winner;
-                        j.points = res.points;
-                        j.placement = res.placement;
-                        j.eliminatedOnTurn = res.eliminatedOnTurn;
-                        j.gameTurns = res.gameTurns;
-                        j.millis = res.millis;
-                        j.log = res.log;
-                        j.note = res.note;
-                        if (!"cancelled".equals(j.end)) {
-                            r.progress.done++;
+                        try {
+                            playJob(j, cfg, ents, logs, r, t0, onProgress);
+                        } catch (IOException | RuntimeException e) {
+                            queue.abandon(); // the other workers stop after their current game
+                            throw e;
                         }
-                        r.progress.current = describe(j, ents);
-                        r.elapsedMs = System.currentTimeMillis() - t0;
-                    }
-                    if (onProgress != null) {
-                        onProgress.accept(r);
+                        queue.finished(j);
                     }
                     return null;
                 }));
@@ -684,6 +671,43 @@ public final class TournamentRunner {
         return new GameWatch(title(g), seatNames(g, r.entrants), true);
     }
 
+    /** Plays one tournament game into a copy, then publishes the finished record under the lock (the UI reads records while games run). */
+    private static void playJob(GameRecord j, TournamentConfig cfg, List<Entrant> ents, Path logs, TournamentResult r, long t0,
+                                Consumer<TournamentResult> onProgress) throws IOException {
+        GameRecord res = job(j.stage, j.pod, j.game, j.seed, j.seats);
+        GameWatch w = new GameWatch(title(res), seatNames(res, ents), false);
+        String liveKey = key(res);
+        if (r.live != null) {
+            r.live.put(liveKey, w);
+        }
+        try {
+            play(res, cfg, ents, logs, w);
+        } finally {
+            if (r.live != null) {
+                r.live.remove(liveKey);
+            }
+        }
+        synchronized (r) {
+            j.end = res.end;
+            j.winner = res.winner;
+            j.points = res.points;
+            j.placement = res.placement;
+            j.eliminatedOnTurn = res.eliminatedOnTurn;
+            j.gameTurns = res.gameTurns;
+            j.millis = res.millis;
+            j.log = res.log;
+            j.note = res.note;
+            if (!"cancelled".equals(j.end)) {
+                r.progress.done++;
+            }
+            r.progress.current = describe(j, ents);
+            r.elapsedMs = System.currentTimeMillis() - t0;
+        }
+        if (onProgress != null) {
+            onProgress.accept(r);
+        }
+    }
+
     static void play(GameRecord rec, TournamentConfig cfg, List<Entrant> ents, Path logs) throws IOException {
         play(rec, cfg, ents, logs, null);
     }
@@ -727,10 +751,14 @@ public final class TournamentRunner {
             rec.end = "turn limit";
         } else if (ctx.boardLimitReached) {
             rec.end = "board limit";
+            rec.note = ctx.limitNote;
         } else if (ctx.actionLimitReached) {
             rec.end = "action limit";
+            rec.note = ctx.limitNote;
         } else if (g.end.startsWith("timeout")) {
             rec.end = "timeout";
+            // what the game was doing when time ran out: stuck in a loop, or just slow
+            rec.note = BoardLimit.describeTurn(ctx);
         } else if (g.end.startsWith("error") || game == null || game.getOutcome() == null) {
             rec.end = "error";
             rec.note = g.end;
@@ -1071,6 +1099,12 @@ public final class TournamentRunner {
                 + r.gamesByEnd.getOrDefault("board limit", 0) + r.gamesByEnd.getOrDefault("action limit", 0);
         if (unfinished > 0) {
             r.limitations.add(unfinished + " game(s) had no winner (turn, board or action limit, or timeout) and were scored by life total.");
+            // say what each runaway game was doing: one card looping, or a long turn (see BoardLimit.describeTurn)
+            for (GameRecord g : allGames(r)) {
+                if (g.note != null && ("board limit".equals(g.end) || "action limit".equals(g.end) || "timeout".equals(g.end))) {
+                    r.limitations.add("  " + title(g) + ", " + g.end + ": " + g.note + ".");
+                }
+            }
         }
         int timeouts = r.gamesByEnd.getOrDefault("timeout", 0);
         if (timeouts > 0) {
