@@ -264,8 +264,9 @@ class EngineTest {
             assertEquals(a.semifinals.get(p).winner, a.grandFinal.entrants.get(p));
         }
         assertEquals(TournamentReport.standingsCsv(a), TournamentReport.standingsCsv(b));
-        assertEquals(TournamentReport.gamesCsv(a).replaceAll(",[0-9.]+,([^,]*)\\n", ",$1\n"),
-                TournamentReport.gamesCsv(b).replaceAll(",[0-9.]+,([^,]*)\\n", ",$1\n"), "same games apart from timings");
+        // drop the seconds column (third from last: seconds, log, note)
+        assertEquals(TournamentReport.gamesCsv(a).replaceAll(",[0-9.]+,([^,\\n]*),([^,\\n]*)\\n", ",$1,$2\n"),
+                TournamentReport.gamesCsv(b).replaceAll(",[0-9.]+,([^,\\n]*),([^,\\n]*)\\n", ",$1,$2\n"), "same games apart from timings");
         assertEquals(a.champion, b.champion);
 
         // watching a replay (paced, paused, snapshots taken) replays the recorded game exactly

@@ -165,6 +165,38 @@ A side finding from these replays: a game that runs right after a timed-out game
 
 The reliable speedup is parallelism: tournaments and pods run one game per thread, and results are identical whatever the thread count (covered by a test). On 4 cores use `--threads 4`.
 
+## Third round: indexes and caches (patch 0006)
+
+A profile of the slowest games after patch 0005 showed three costs that grow with the board rather than with what matters to the answer:
+
+- **Static-ability queries** ("does anything stop this creature from attacking?", "does anything change who can block?") walk every static ability of every card in play and skip all but the few with the mode asked about. Most modes never occur in a game: no card in the tournament has an ability that makes a creature assign combat damage by its toughness, yet that question was asked for every creature in every combat prediction.
+- **Replacement-effect lookups** visit every card in the game for every event (a card moving, damage, a counter), although most event types are replaced by no card in play.
+- **The AI's gang-block search** (`AiBlockController.makeGangBlocks`, 58% of the samples in the slowest game) tries every pair of possible blockers against each attacker and, for each pair, recomputed the same per-blocker values: the blocker's value, the damage it deals, the damage it can absorb.
+
+Patch 0006 changes three things:
+
+| Change | How | Same games? |
+|---|---|---|
+| Index of static-ability modes and replacement event types | The game records every mode and event type any of its cards' abilities has ever had (when an ability is created, copied or moved to another card; the replacement effects Forge creates on demand, such as shield counters, are always treated as present). A static-ability query for a mode the game has never seen, and a replacement lookup for an event type no card replaces, return at once. 65 query loops are rewritten by `patches/forge/tools/static_mode_sources.py`, which only rewrites a loop whose first statement skips every ability without the mode, and lists the 7 it leaves alone. | Yes, byte-identical logs |
+| Per-blocker values in the gang-block search | Computed once per attacker instead of once per pair of blockers. | Yes, byte-identical logs |
+| AI attack order | `AiAttackController` ran its checks for creatures that must attack on a thread pool, so the order of attackers depended on thread timing. They now run in order on the game's thread. | Removes a source of different games (below) |
+
+**Measured** with the speed suite (22 games), four programs at once on the 4-core machine, one game at a time each: two copies of the build with 0005 and two with 0006, so each comparison has a same-build control.
+
+| | 0005 (two runs) | 0006 (two runs) |
+|---|---:|---:|
+| All 22 games | 2,432 s / 2,484 s | 1,525 s / 1,531 s (**37–38% less**) |
+| Pathological group (4 games): median, worst | 294 s, 539 s | 121–125 s, 200–206 s |
+| Expensive group (8 games): median, worst | 102 s, 154 s | 88 s, 124 s |
+| Ordinary group (10 games): median | 22 s | 19–20 s |
+| Same-build control | +2.2% between the two 0005 runs | +0.4% between the two 0006 runs |
+
+All 22 games played exactly the same with 0006 as with 0005, except game 62 in one of the 0005 runs, which is the attack-order problem: the same 0005 build has played that game three different ways in five runs, and 0006 played it the same way every time. The largest gain is on the largest board: the slowest game (seed 173, a token board) went from 494–539 s to 107–108 s.
+
+Measured one change at a time against 0005 (same setup, one run each): the index alone saved 20% and gave byte-identical logs; the attack-order change cost nothing measurable (+1.5%, inside the noise of the control). The gang-block cache was measured alone only in its first version, described next (19% less).
+
+Tried and changed before it went in: the first version of the gang-block cache also computed "can the attacker get first strike?" once per attacker. That changed two of the 22 games. Switching each cached value on separately (a debug build, one game) showed why: the question can ask whether an ability's cost could be paid, and Forge's cost check takes game ids. Asking it fewer times shifted the ids of everything created later, and with them the order of some choices. It is asked as often as before, and only values whose computation has no side effects are cached.
+
 ## Known limits of the reuse
 
 - **Speed.** Forge re-evaluates static abilities and state-based actions often. Games with large boards (many tokens) slow down sharply late in the game; profiling showed the time is inside Forge's rules engine. This is why a 100-trial run takes hours rather than minutes.
