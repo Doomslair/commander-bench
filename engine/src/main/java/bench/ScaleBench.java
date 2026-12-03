@@ -8,6 +8,7 @@ import forge.ai.AiBlockController;
 import forge.ai.ComputerUtilCard;
 import forge.game.*;
 import forge.game.card.Card;
+import forge.game.card.CardFactory;
 import forge.game.card.CardCollection;
 import forge.game.combat.Combat;
 import forge.game.combat.CombatUtil;
@@ -15,6 +16,7 @@ import forge.game.phase.PhaseType;
 import forge.game.player.Player;
 import forge.game.player.RegisteredPlayer;
 import forge.game.zone.ZoneType;
+import forge.item.IPaperCard;
 import forge.item.PaperCard;
 import forge.util.MyRandom;
 
@@ -27,6 +29,9 @@ import forge.util.MyRandom;
  * The plain permanents interact with nothing, so an operation whose cost grows with N does work for cards that can't
  * matter to its answer. The report gives the time per operation at each N and the growth exponent k in time ~ N^k
  * (log-log fit over N >= 100): k near 0 is constant, 1 linear, 2 quadratic.
+ * <p>
+ * The board option chooses the plain creatures, to separate the costs of creature count, tokens and ability density
+ * (see {@link #BOARDS}).
  */
 public final class ScaleBench {
     private ScaleBench() { }
@@ -37,6 +42,25 @@ public final class ScaleBench {
         {"0", "Serra Angel"}, {"1", "Typhoid Rats"}, {"2", "Glorious Anthem"}, {"3", "Propaganda"},
     };
     static final String FILLER_CREATURE = "Grizzly Bears";
+    /**
+     * The creatures each board is filled with, cycled in order. "tokens" fills with 1/1 Soldier tokens instead.
+     * bears: one vanilla creature (the default, the board of the earlier results); mixed: twelve different creatures
+     * with common keywords and abilities; pumps: a creature with an activated keyword pump (Pestilent Wolf: {2}{G},
+     * gains deathtouch), so the AI's "could it gain a keyword?" checks find something; triggers: a creature with an
+     * attack trigger (Blood-Chin Rager), for the combat-trigger scans; lure: creatures that all able blockers must block,
+     * by keyword (Prized Unicorn) or through a pump that grants it hidden (Mortipede), for the lure checks.
+     */
+    static final Map<String, String[]> BOARDS = new LinkedHashMap<>();
+    static {
+        BOARDS.put("bears", new String[] {FILLER_CREATURE});
+        BOARDS.put("tokens", new String[] {"token:w_1_1_soldier"});
+        BOARDS.put("mixed", new String[] {"Grizzly Bears", "Serra Angel", "Typhoid Rats", "Giant Spider", "Hill Giant",
+                "Wind Drake", "White Knight", "Craw Wurm", "Vampire Nighthawk", "Llanowar Elves", "Shivan Dragon",
+                "Prodigal Sorcerer"});
+        BOARDS.put("pumps", new String[] {"Pestilent Wolf"});
+        BOARDS.put("triggers", new String[] {"Blood-Chin Rager"});
+        BOARDS.put("lure", new String[] {"Prized Unicorn", "Mortipede"});
+    }
     static final String FILLER_LAND = "Forest";
     /** The AI block prediction is given this many attackers, whatever the board size. */
     static final int ATTACKERS = 10;
@@ -54,7 +78,11 @@ public final class ScaleBench {
         void run();
     }
 
-    public static List<Row> run(TournamentConfig cfg, int[] sizes, double secondsPerOp, String only) throws Exception {
+    public static List<Row> run(TournamentConfig cfg, int[] sizes, double secondsPerOp, String only, String board) throws Exception {
+        final String[] fillers = BOARDS.get(board);
+        if (fillers == null) {
+            throw new IllegalArgumentException("unknown board " + board + "; one of " + BOARDS.keySet());
+        }
         List<TournamentRunner.Entrant> ents = TournamentRunner.loadEntrants(cfg);
         List<Row> rows = Collections.synchronizedList(new ArrayList<>());
         Throwable[] failure = new Throwable[1];
@@ -64,7 +92,7 @@ public final class ScaleBench {
             try {
                 Set<String> tooSlow = new HashSet<>();
                 for (int n : sizes) {
-                    rows.addAll(measure(ents, n, secondsPerOp, tooSlow, only));
+                    rows.addAll(measure(ents, n, secondsPerOp, tooSlow, only, fillers));
                 }
             } catch (Throwable e) {
                 failure[0] = e;
@@ -80,7 +108,8 @@ public final class ScaleBench {
         return rows;
     }
 
-    static List<Row> measure(List<TournamentRunner.Entrant> ents, int n, double secondsPerOp, Set<String> tooSlow, String only) {
+    static List<Row> measure(List<TournamentRunner.Entrant> ents, int n, double secondsPerOp, Set<String> tooSlow, String only,
+            String[] fillers) {
         MyRandom.setRandom(new Random(1));
         GoldfishConfig gc = new GoldfishConfig();
         TrialContext ctx = new TrialContext(gc, null, Integer.MAX_VALUE, 1, null, false, PodConfig.defaultPilot());
@@ -105,7 +134,7 @@ public final class ScaleBench {
             place(game, ps.get(Integer.parseInt(r[0])), r[1]);
         }
         for (int i = 0; i < n; i++) {
-            place(game, ps.get(i % 4), (i / 4) % 2 == 0 ? FILLER_CREATURE : FILLER_LAND);
+            place(game, ps.get(i % 4), (i / 4) % 2 == 0 ? fillers[(i / 8) % fillers.length] : FILLER_LAND);
         }
         Player active = ps.get(0);
         Player defender = ps.get(1);
@@ -158,11 +187,12 @@ public final class ScaleBench {
     }
 
     private static void place(Game game, Player owner, String name) {
-        PaperCard pc = StaticData.instance().getCommonCards().getCard(name);
+        IPaperCard pc = name.startsWith("token:") ? StaticData.instance().getAllTokens().getToken(name.substring(6))
+                : StaticData.instance().getCommonCards().getCard(name);
         if (pc == null) {
             throw new IllegalArgumentException("card not found: " + name);
         }
-        Card c = Card.fromPaperCard(pc, owner);
+        Card c = pc instanceof PaperCard paper ? Card.fromPaperCard(paper, owner) : CardFactory.getCard(pc, owner, game);
         game.getAction().moveTo(ZoneType.Battlefield, c, null, null);
         c.setSickness(false);
     }
@@ -210,6 +240,10 @@ public final class ScaleBench {
     }
 
     public static String report(List<Row> rows) {
+        return report(rows, "bears");
+    }
+
+    public static String report(List<Row> rows, String board) {
         Map<String, Map<Integer, Double>> byOp = new LinkedHashMap<>();
         TreeSet<Integer> sizes = new TreeSet<>();
         for (Row r : rows) {
@@ -217,7 +251,7 @@ public final class ScaleBench {
             sizes.add(r.permanents);
         }
         StringBuilder b = new StringBuilder("Microseconds per operation by permanents on the battlefield");
-        b.append(" (" + RELEVANT.length + " rules-relevant cards, the rest plain creatures and lands)\n");
+        b.append(" (" + RELEVANT.length + " rules-relevant cards, the rest " + board + " creatures and basic lands)\n");
         b.append(String.format(Locale.ROOT, "%-52s", "operation"));
         for (int s : sizes) {
             b.append(String.format(Locale.ROOT, " %10d", s));
