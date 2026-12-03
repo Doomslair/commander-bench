@@ -278,6 +278,31 @@ In the mixed run the ordinary group looked 8% slower. As with 0007, those games 
 
 So the cache could save at most about 5%, by changing games, which would then need a statistical check of AI strength. It was not built.
 
+## Seventh round: attack selection (patch 0009)
+
+Choosing attackers was the steepest cost on large boards (time ~ N^3.6). For each creature it might attack with, `AiAttackController.notNeededAsBlockers` predicts every opponent's next attack again, with that creature unavailable as a blocker. Each prediction asks, for every attacker and blocker pair, "can this blocker destroy that attacker?" and the reverse, and on 0008 each answer scanned the battlefield several times. Profiled on a 258-permanent board, those two questions were 70% of the time. Patch 0009 makes four changes, each exact:
+
+| Change | How |
+|---|---|
+| Reuse pairwise answers across the hypothetical combats | Inside one `notNeededAsBlockers` call the board doesn't change, so `CombatMemo` keeps the two answers, keyed by the creatures, the flags, which creatures attack whom, and the attackers the blocker already blocks. An answer is kept only if computing it drew no random number and took no game id or timestamp, so skipping a recomputation skips nothing the game would notice. Answers that did take ids, from a cost check or a copy of a transforming creature, are recomputed as before. A verify mode (`-Dforge.combatMemo.verify=true`) recomputes every reused answer and compares: 0 mismatches in 23,190 reuses on the quick suite and 97,131 on the board benchmark. |
+| "Can this creature gain a keyword?" | It scanned every ability of every permanent its controller had, for each pair, to find an activated pump that grants keywords. The game now notes when such an ability is first created, copied, moved or given its keyword parameter, and the question returns at once in a game that never had one. |
+| Combat triggers | Six combat-prediction functions collected every trigger of every card in play into a set, then skipped all but six trigger modes. Only triggers of those modes are collected now, in the same order. |
+| Damage-changing cards | `Card.staticReplaceDamage` compares each card in play against a list of twelve card names; one hash lookup now replaces up to twelve string comparisons. |
+
+One caveat, as with 0007: listing a land's abilities for the first time creates its basic mana ability, which takes an id, so a skipped scan can only matter if it would have been the first listing. Lands' abilities are listed at nearly every priority pass, long before combat prediction.
+
+**Measured** on the board-size benchmark (one run each, both programs at once), and on the quick suite:
+
+| | 0008 | 0009 |
+|---|---:|---:|
+| AI chooses attackers, 258 permanents | 13.3 s | 4.3 s |
+| AI chooses attackers, 508 permanents | 160 s | 34 s |
+| Growth of choosing attackers (time ~ N^k, 108–508 permanents) | k = 3.6 | k = 3.0 |
+| AI predicts blocks against 10 attackers, 508 permanents | 1.0 s | 0.72 s |
+| Quick suite (5 games): total, identical games | 352 s | 337 s (4% less), 5 of 5 identical |
+
+Real games gain less than large boards, because choosing attackers is a smaller share of their time. The full 22-game suite will be run once over this and the next patches together.
+
 ## Known limits of the reuse
 
 - **Speed.** Forge re-evaluates static abilities and state-based actions often. Games with large boards (many tokens) slow down sharply late in the game; profiling showed the time is inside Forge's rules engine. This is why a 100-trial run takes hours rather than minutes.

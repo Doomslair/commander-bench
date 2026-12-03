@@ -1,0 +1,488 @@
+diff --git a/forge-ai/src/main/java/forge/ai/AiAttackController.java b/forge-ai/src/main/java/forge/ai/AiAttackController.java
+index 29fc31be..3cbb7f8f 100644
+--- a/forge-ai/src/main/java/forge/ai/AiAttackController.java
++++ b/forge-ai/src/main/java/forge/ai/AiAttackController.java
+@@ -559,6 +559,11 @@ public class AiAttackController {
+ 
+     // this checks to make sure that the computer player doesn't lose when the human player attacks
+     public final List<Card> notNeededAsBlockers(final List<Card> currentAttackers, final List<Card> potentialAttackers) {
++        // one combat prediction per creature considered, all on the same board: reuse their pairwise answers
++        return CombatMemo.scope(ai.getGame(), () -> notNeededAsBlockersUncached(currentAttackers, potentialAttackers));
++    }
++
++    private List<Card> notNeededAsBlockersUncached(final List<Card> currentAttackers, final List<Card> potentialAttackers) {
+         AITimeoutTracker.check();
+         // check for time walks
+         if (ai.getGame().getPhaseHandler().isPlayerNextTurn(ai)) {
+diff --git a/forge-ai/src/main/java/forge/ai/CombatMemo.java b/forge-ai/src/main/java/forge/ai/CombatMemo.java
+new file mode 100644
+index 00000000..1491ae62
+--- /dev/null
++++ b/forge-ai/src/main/java/forge/ai/CombatMemo.java
+@@ -0,0 +1,144 @@
++package forge.ai;
++
++import java.util.ArrayList;
++import java.util.HashMap;
++import java.util.IdentityHashMap;
++import java.util.List;
++import java.util.Map;
++import java.util.Objects;
++import java.util.concurrent.atomic.AtomicLong;
++import java.util.function.BooleanSupplier;
++
++import forge.game.Game;
++import forge.game.GameScope;
++import forge.game.card.Card;
++import forge.game.combat.Combat;
++import forge.game.player.Player;
++import forge.util.MyRandom;
++
++/**
++ * Remembers the answers to "can this blocker destroy that attacker?" and "can that attacker destroy this blocker?"
++ * while the AI predicts many hypothetical combats on one unchanged board.
++ * <p>
++ * {@link AiAttackController#notNeededAsBlockers} predicts the opponents' next attacks once for each creature it
++ * considers attacking with, each time with that creature unavailable as a blocker. Every prediction asks the same
++ * pairwise questions again, and each answer scans the battlefield. Inside {@link #scope} the answers are kept and
++ * reused.
++ * <p>
++ * The reuse is exact under three conditions, all checked rather than assumed:
++ * <ul>
++ * <li>The board does not change inside the scope: the predictions are speculative and change no game state.</li>
++ * <li>An answer is kept only if computing it drew no random number and took no game id or timestamp. Computing it
++ * again on the same board would take the same path, so skipping it skips nothing the game would notice. Answers
++ * that did consume something (a cost check, a copy of a transforming creature) are computed every time, as
++ * before.</li>
++ * <li>The key holds everything the answer reads from the hypothetical combat: which creatures attack whom (a
++ * signature of the combat, taken when the scope first sees that combat object), and for a blocker the attackers it
++ * is already blocking.</li>
++ * </ul>
++ * With {@code -Dforge.combatMemo.verify=true} every reused answer is also recomputed and compared, and mismatches
++ * are counted and printed when the JVM exits (a debugging aid; it costs the time the memo saves).
++ */
++public final class CombatMemo {
++    private static final boolean VERIFY = Boolean.getBoolean("forge.combatMemo.verify");
++    private static final AtomicLong HITS = new AtomicLong(), MISSES = new AtomicLong(), IMPURE = new AtomicLong(),
++            MISMATCHES = new AtomicLong();
++    static {
++        if (VERIFY) {
++            Runtime.getRuntime().addShutdownHook(new Thread(() -> System.err.printf(
++                    "COMBATMEMO hits %d misses %d impure %d mismatches %d%n",
++                    HITS.get(), MISSES.get(), IMPURE.get(), MISMATCHES.get())));
++        }
++    }
++
++    private static final ThreadLocal<CombatMemo> CURRENT = new ThreadLocal<>();
++
++    private final Map<Key, Boolean> answers = new HashMap<>();
++    private final Map<Combat, Integer> combatSignatures = new IdentityHashMap<>();
++    private final Map<List<Object>, Integer> signatureIds = new HashMap<>();
++    private final Game game;
++
++    private CombatMemo(final Game game) {
++        this.game = game;
++    }
++
++    /** Runs body with answers kept and reused (in a scope already open, the outer scope's). */
++    public static <T> T scope(final Game game, final java.util.function.Supplier<T> body) {
++        if (CURRENT.get() != null) {
++            return body.get();
++        }
++        CURRENT.set(new CombatMemo(game));
++        try {
++            return body.get();
++        } finally {
++            CURRENT.remove();
++        }
++    }
++
++    private record Key(int question, Player ai, Card attacker, Card blocker, boolean withoutAbilities,
++                       boolean withoutAttackerStaticAbilities, int combat, List<Card> blockedByBlocker) {
++    }
++
++    static boolean canDestroyAttacker(final Player ai, final Card attacker, final Card blocker, final Combat combat,
++            final boolean withoutAbilities, final boolean withoutAttackerStaticAbilities, final BooleanSupplier compute) {
++        final CombatMemo memo = CURRENT.get();
++        if (memo == null || attacker.getGame() != memo.game) {
++            return compute.getAsBoolean();
++        }
++        return memo.answer(new Key(0, ai, attacker, blocker, withoutAbilities, withoutAttackerStaticAbilities,
++                memo.signature(combat), null), compute);
++    }
++
++    static boolean canDestroyBlocker(final Player ai, final Card blocker, final Card attacker, final Combat combat,
++            final boolean withoutAbilities, final boolean withoutAttackerStaticAbilities, final BooleanSupplier compute) {
++        final CombatMemo memo = CURRENT.get();
++        if (memo == null || blocker.getGame() != memo.game) {
++            return compute.getAsBoolean();
++        }
++        final List<Card> blockedBy = combat == null ? null : new ArrayList<>(combat.getAttackersBlockedBy(blocker));
++        return memo.answer(new Key(1, ai, attacker, blocker, withoutAbilities, withoutAttackerStaticAbilities,
++                memo.signature(combat), blockedBy), compute);
++    }
++
++    private boolean answer(final Key key, final BooleanSupplier compute) {
++        final Boolean known = answers.get(key);
++        if (known != null) {
++            HITS.incrementAndGet();
++            if (VERIFY && known != compute.getAsBoolean()) {
++                MISMATCHES.incrementAndGet();
++            }
++            return known;
++        }
++        final long random = MyRandom.callCount();
++        final long ids = GameScope.idStamp();
++        final long gameIds = game.idStamp();
++        final boolean value = compute.getAsBoolean();
++        if (random == MyRandom.callCount() && ids == GameScope.idStamp() && gameIds == game.idStamp()) {
++            MISSES.incrementAndGet();
++            answers.put(key, value);
++        } else {
++            IMPURE.incrementAndGet();
++        }
++        return value;
++    }
++
++    /** Which creatures attack whom: equal for two combat objects with the same attackers, defenders and bands. */
++    private int signature(final Combat combat) {
++        if (combat == null) {
++            return -1;
++        }
++        Integer id = combatSignatures.get(combat);
++        if (id == null) {
++            final List<Object> sig = new ArrayList<>();
++            sig.add(combat.getAttackingPlayer());
++            for (final Card a : combat.getAttackers()) {
++                sig.add(a);
++                sig.add(combat.getDefenderByAttacker(a));
++                sig.add(Objects.hashCode(combat.getBandOfAttacker(a) == null ? null : combat.getBandOfAttacker(a).getAttackers()));
++            }
++            id = signatureIds.computeIfAbsent(sig, k -> signatureIds.size());
++            combatSignatures.put(combat, id);
++        }
++        return id;
++    }
++}
+diff --git a/forge-ai/src/main/java/forge/ai/ComputerUtilCombat.java b/forge-ai/src/main/java/forge/ai/ComputerUtilCombat.java
+index eeaed6a7..23ee1da5 100644
+--- a/forge-ai/src/main/java/forge/ai/ComputerUtilCombat.java
++++ b/forge-ai/src/main/java/forge/ai/ComputerUtilCombat.java
+@@ -770,6 +770,24 @@ public class ComputerUtilCombat {
+      *            a {@link forge.game.combat.Combat} object.
+      * @return a boolean.
+      */
++    /** The trigger modes combatTriggerWillTrigger can answer true for; it answers false, with no side effects, for any other. */
++    private static final java.util.EnumSet<TriggerType> COMBAT_TRIGGER_MODES = java.util.EnumSet.of(TriggerType.Attacks,
++            TriggerType.AttackerUnblocked, TriggerType.Blocks, TriggerType.AttackerBlocked,
++            TriggerType.AttackerBlockedByCreature, TriggerType.DamageDone);
++
++    /**
++     * Adds the triggers that combatTriggerWillTrigger could accept. The loops over the collected triggers skip every
++     * other trigger with that check before doing anything else, so leaving them out changes nothing but the cost of
++     * collecting them (every trigger of every card in play, for each pair of creatures a combat prediction looks at).
++     */
++    private static void addCombatTriggers(final FCollection<Trigger> into, final Iterable<Trigger> triggers) {
++        for (final Trigger t : triggers) {
++            if (COMBAT_TRIGGER_MODES.contains(t.getMode())) {
++                into.add(t);
++            }
++        }
++    }
++
+     public static boolean combatTriggerWillTrigger(final Card attacker, final Card defender, final Trigger trigger,
+             Combat combat) {
+         return combatTriggerWillTrigger(attacker, defender, trigger, combat, null);
+@@ -955,12 +973,12 @@ public class ComputerUtilCombat {
+ 
+         final FCollection<Trigger> theTriggers = new FCollection<>();
+         for (Card card : game.getCardsIn(ZoneType.Battlefield)) {
+-            theTriggers.addAll(card.getTriggers());
++            addCombatTriggers(theTriggers, card.getTriggers());
+         }
+         for (Card card : game.getCardsIn(ZoneType.Command)) {
+-            theTriggers.addAll(card.getTriggers());
++            addCombatTriggers(theTriggers, card.getTriggers());
+         }
+-        theTriggers.addAll(attacker.getTriggers());
++        addCombatTriggers(theTriggers, attacker.getTriggers());
+         for (final Trigger trigger : theTriggers) {
+             final Card source = trigger.getHostCard();
+ 
+@@ -1064,12 +1082,12 @@ public class ComputerUtilCombat {
+         final Game game = attacker.getGame();
+         final FCollection<Trigger> theTriggers = new FCollection<>();
+         for (Card card : game.getCardsIn(ZoneType.Battlefield)) {
+-            theTriggers.addAll(card.getTriggers());
++            addCombatTriggers(theTriggers, card.getTriggers());
+         }
+         for (Card card : game.getCardsIn(ZoneType.Command)) {
+-            theTriggers.addAll(card.getTriggers());
++            addCombatTriggers(theTriggers, card.getTriggers());
+         }
+-        theTriggers.addAll(attacker.getTriggers());
++        addCombatTriggers(theTriggers, attacker.getTriggers());
+         for (final Trigger trigger : theTriggers) {
+             final Card source = trigger.getHostCard();
+ 
+@@ -1199,10 +1217,10 @@ public class ComputerUtilCombat {
+         final Game game = attacker.getGame();
+         final FCollection<Trigger> theTriggers = new FCollection<>();
+         for (Card card : game.getCardsIn(ZoneType.Battlefield)) {
+-            theTriggers.addAll(card.getTriggers());
++            addCombatTriggers(theTriggers, card.getTriggers());
+         }
+         for (Card card : game.getCardsIn(ZoneType.Command)) {
+-            theTriggers.addAll(card.getTriggers());
++            addCombatTriggers(theTriggers, card.getTriggers());
+         }
+         // if the defender has first strike and wither the attacker will deal
+         // less damage than expected
+@@ -1213,7 +1231,7 @@ public class ComputerUtilCombat {
+                     && attacker.canReceiveCounters(CounterEnumType.M1M1)) {
+                 power -= blocker.getNetCombatDamage();
+             }
+-            theTriggers.addAll(blocker.getTriggers());
++            addCombatTriggers(theTriggers, blocker.getTriggers());
+         }
+ 
+         // TODO consider Exert + Enlist
+@@ -1399,13 +1417,13 @@ public class ComputerUtilCombat {
+         final Game game = attacker.getGame();
+         final FCollection<Trigger> theTriggers = new FCollection<>();
+         for (Card card : game.getCardsIn(ZoneType.Battlefield)) {
+-            theTriggers.addAll(card.getTriggers());
++            addCombatTriggers(theTriggers, card.getTriggers());
+         }
+         for (Card card : game.getCardsIn(ZoneType.Command)) {
+-            theTriggers.addAll(card.getTriggers());
++            addCombatTriggers(theTriggers, card.getTriggers());
+         }
+         if (blocker != null) {
+-            theTriggers.addAll(blocker.getTriggers());
++            addCombatTriggers(theTriggers, blocker.getTriggers());
+         }
+ 
+         // look out for continuous static abilities that only care for attacking creatures
+@@ -1609,7 +1627,7 @@ public class ComputerUtilCombat {
+         // check Destroy triggers (Cockatrice and friends)
+         final FCollection<Trigger> theTriggers = new FCollection<>();
+         for (Card card : attacker.getGame().getCardsIn(ZoneType.Battlefield)) {
+-            theTriggers.addAll(card.getTriggers());
++            addCombatTriggers(theTriggers, card.getTriggers());
+         }
+         for (Trigger trigger : theTriggers) {
+             final Card source = trigger.getHostCard();
+@@ -1691,6 +1709,12 @@ public class ComputerUtilCombat {
+     }
+     public static boolean canDestroyAttacker(Player ai, Card attacker, Card blocker, final Combat combat,
+             final boolean withoutAbilities, final boolean withoutAttackerStaticAbilities) {
++        // reused while the AI predicts several hypothetical combats on one board (CombatMemo)
++        return CombatMemo.canDestroyAttacker(ai, attacker, blocker, combat, withoutAbilities, withoutAttackerStaticAbilities,
++                () -> canDestroyAttackerUncached(ai, attacker, blocker, combat, withoutAbilities, withoutAttackerStaticAbilities));
++    }
++    private static boolean canDestroyAttackerUncached(Player ai, Card attacker, Card blocker, final Combat combat,
++            final boolean withoutAbilities, final boolean withoutAttackerStaticAbilities) {
+         // Can activate transform ability
+         if (!withoutAbilities) {
+             attacker = canTransform(attacker);
+@@ -1866,7 +1890,7 @@ public class ComputerUtilCombat {
+         final Game game = blocker.getGame();
+         final FCollection<Trigger> theTriggers = new FCollection<>();
+         for (Card card : game.getCardsIn(ZoneType.Battlefield)) {
+-            theTriggers.addAll(card.getTriggers());
++            addCombatTriggers(theTriggers, card.getTriggers());
+         }
+         for (Trigger trigger : theTriggers) {
+             final Card source = trigger.getHostCard();
+@@ -1921,6 +1945,12 @@ public class ComputerUtilCombat {
+     }
+     public static boolean canDestroyBlocker(Player ai, Card blocker, Card attacker, final Combat combat,
+             final boolean withoutAbilities, final boolean withoutAttackerStaticAbilities) {
++        // reused while the AI predicts several hypothetical combats on one board (CombatMemo)
++        return CombatMemo.canDestroyBlocker(ai, blocker, attacker, combat, withoutAbilities, withoutAttackerStaticAbilities,
++                () -> canDestroyBlockerUncached(ai, blocker, attacker, combat, withoutAbilities, withoutAttackerStaticAbilities));
++    }
++    private static boolean canDestroyBlockerUncached(Player ai, Card blocker, Card attacker, final Combat combat,
++            final boolean withoutAbilities, final boolean withoutAttackerStaticAbilities) {
+         // Can activate transform ability
+         if (!withoutAbilities) {
+             attacker = canTransform(attacker);
+@@ -2321,6 +2351,10 @@ public class ComputerUtilCombat {
+     }
+ 
+     public final static boolean canGainKeyword(final Card combatant, final List<String> keywords, final Combat combat) {
++        // only an activated Pump ability with a KW parameter can pass the filters below: none in this game, none to find
++        if (!combatant.getGame().mayHaveKeywordPumpAbility()) {
++            return false;
++        }
+     	final Player controller = combatant.getController();
+     	for (Card c : controller.getCardsIn(ZoneType.Battlefield)) {
+ 	    	for (SpellAbility ability : c.getAllSpellAbilities()) {
+diff --git a/forge-game/src/main/java/forge/game/CardTraitBase.java b/forge-game/src/main/java/forge/game/CardTraitBase.java
+index 0eb023aa..3095a3a4 100644
+--- a/forge-game/src/main/java/forge/game/CardTraitBase.java
++++ b/forge-game/src/main/java/forge/game/CardTraitBase.java
+@@ -112,7 +112,11 @@ public abstract class CardTraitBase implements GameObject, IHasCardView, IHasSVa
+         return mapParams.containsKey(key);
+     }
+     public String putParam(String key, String value) {
+-        return mapParams.put(key, value);
++        final String old = mapParams.put(key, value);
++        if ("KW".equals(key) && this instanceof SpellAbility sa) {
++            sa.noteKeywordPump(); // Game.mayHaveKeywordPumpAbility
++        }
++        return old;
+     }
+     public void removeParam(String key) {
+         mapParams.remove(key);
+diff --git a/forge-game/src/main/java/forge/game/Game.java b/forge-game/src/main/java/forge/game/Game.java
+index 5f07ac08..bb4418fa 100644
+--- a/forge-game/src/main/java/forge/game/Game.java
++++ b/forge-game/src/main/java/forge/game/Game.java
+@@ -744,6 +744,27 @@ public class Game {
+         return cantBlockByForOthers || CANT_BLOCK_BY_FOR_OTHERS_WITHOUT_GAME;
+     }
+ 
++    private volatile boolean keywordPumpAbility;
++    private static volatile boolean KEYWORD_PUMP_ABILITY_WITHOUT_GAME;
++
++    /**
++     * An activated Pump ability with a KW parameter (it can give a creature keywords, such as "{R}: gains first strike")
++     * was created on, copied to or moved to a card of this game (or of no game, when game is null).
++     * See SpellAbility.noteKeywordPump.
++     */
++    public static void noteKeywordPumpAbility(final Game game) {
++        if (game == null) {
++            KEYWORD_PUMP_ABILITY_WITHOUT_GAME = true;
++        } else if (!game.keywordPumpAbility) {
++            game.keywordPumpAbility = true;
++        }
++    }
++
++    /** False only if no card of this game has ever had an activated ability that can give a creature keywords. */
++    public boolean mayHaveKeywordPumpAbility() {
++        return keywordPumpAbility || KEYWORD_PUMP_ABILITY_WITHOUT_GAME;
++    }
++
+     /** Notes the events replaced by the effects a counter of this type gives the card it is on (see mayHaveReplacementEffect). */
+     public static void noteCounterReplacements(final Game game, final forge.game.card.CounterType type) {
+         if (forge.game.card.CounterEnumType.SHIELD.equals(type)) {
+@@ -1285,6 +1306,10 @@ public class Game {
+     public int nextCardId() {
+         return ++cardIdCounter;
+     }
++    /** Changes whenever this game hands out a card id or a timestamp (see GameScope.idStamp). */
++    public long idStamp() {
++        return cardIdCounter + hiddenCardIdCounter + timestamp;
++    }
+     public int nextHiddenCardId() {
+         return ++hiddenCardIdCounter;
+     }
+diff --git a/forge-game/src/main/java/forge/game/GameScope.java b/forge-game/src/main/java/forge/game/GameScope.java
+index ef92e260..a49910a0 100644
+--- a/forge-game/src/main/java/forge/game/GameScope.java
++++ b/forge-game/src/main/java/forge/game/GameScope.java
+@@ -49,6 +49,21 @@ public final class GameScope {
+         }
+     }
+ 
++    /**
++     * The sum of the scope's id counters: it changes whenever an id is handed out, so comparing it before and after
++     * a computation tells whether that computation took any (see forge.ai.CombatMemo).
++     */
++    public static long idStamp() {
++        GameScope s = current();
++        synchronized (s) {
++            long t = 0;
++            for (int v : s.last) {
++                t += v;
++            }
++            return t;
++        }
++    }
++
+     /** The scope's instance of some per-game state (the shared one outside a scope), created on first use. */
+     @SuppressWarnings("unchecked")
+     public static <T> T local(final String key, final Supplier<T> create) {
+diff --git a/forge-game/src/main/java/forge/game/ability/AbilityApiBased.java b/forge-game/src/main/java/forge/game/ability/AbilityApiBased.java
+index 3dec81f3..8e5c3823 100644
+--- a/forge-game/src/main/java/forge/game/ability/AbilityApiBased.java
++++ b/forge-game/src/main/java/forge/game/ability/AbilityApiBased.java
+@@ -18,6 +18,7 @@ public class AbilityApiBased extends AbilityActivated {
+ 
+         effect.buildSpellAbility(this);
+         originalMapParams.putAll(mapParams);
++        noteKeywordPump();
+     }
+ 
+     @Override
+diff --git a/forge-game/src/main/java/forge/game/card/Card.java b/forge-game/src/main/java/forge/game/card/Card.java
+index 3a72c45f..9958ffb6 100644
+--- a/forge-game/src/main/java/forge/game/card/Card.java
++++ b/forge-game/src/main/java/forge/game/card/Card.java
+@@ -6257,11 +6257,21 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
+         return !StaticAbilityCantPreventDamage.cantPreventDamage(this, target, isCombat);
+     }
+ 
++    /** The names staticReplaceDamage looks for on the battlefield: any other card is passed over by every branch. */
++    private static final Set<String> STATIC_REPLACE_DAMAGE_NAMES = Set.of("Sulfuric Vapors", "Pyromancer's Swath",
++            "Furnace of Rath", "Dictate of the Twin Gods", "Gratuitous Violence", "Fire Servant",
++            "Gisela, Blade of Goldnight", "Inquisitor's Flail", "Ghosts of the Innocent", "Benevolent Unicorn",
++            "Divine Presence", "Lashknife Barrier");
++
+     // This is used by the AI to forecast an effect (so it must not change the game state)
+     @Override
+     public final int staticReplaceDamage(final int damage, final Card source, final boolean isCombat) {
+         int restDamage = damage;
+         for (Card c : getGame().getCardsIn(ZoneType.Battlefield)) {
++            // one hash lookup instead of up to twelve string comparisons for each card in play
++            if (!STATIC_REPLACE_DAMAGE_NAMES.contains(c.getName())) {
++                continue;
++            }
+             if (c.getName().equals("Sulfuric Vapors")) {
+                 if (source.isSpell() && source.isRed()) {
+                     restDamage += 1;
+diff --git a/forge-game/src/main/java/forge/game/spellability/SpellAbility.java b/forge-game/src/main/java/forge/game/spellability/SpellAbility.java
+index 156197d8..3c866c55 100644
+--- a/forge-game/src/main/java/forge/game/spellability/SpellAbility.java
++++ b/forge-game/src/main/java/forge/game/spellability/SpellAbility.java
+@@ -267,6 +267,7 @@ public abstract class SpellAbility extends CardTraitBase implements ISpellAbilit
+ 
+         view.updateHostCard(this);
+         view.updateDescription(this); //description can change if host card does
++        noteKeywordPump();
+     }
+ 
+     @Override
+@@ -292,6 +293,20 @@ public abstract class SpellAbility extends CardTraitBase implements ISpellAbilit
+     }
+     public void setApi(ApiType apiType) {
+         api = apiType;
++        noteKeywordPump();
++    }
++
++    /**
++     * Tells the host card's game that it has an activated ability that can give keywords (Game.mayHaveKeywordPumpAbility),
++     * so the AI's keyword predictions know to look for one. Called whenever such an ability can come into being: on
++     * creation, on a change of api, parameters or host card, and on copy.
++     */
++    public final void noteKeywordPump() {
++        // AbilityActivated rather than isActivatedAbility(), which also depends on whether it is (still) a trigger
++        if (api == ApiType.Pump && this instanceof AbilityActivated && hasParam("KW")) {
++            final Card host = getHostCard();
++            Game.noteKeywordPumpAbility(host == null ? null : host.getGame());
++        }
+     }
+ 
+     public SpellAbility findSubAbilityByType(ApiType apiType) {
+@@ -1306,6 +1321,9 @@ public abstract class SpellAbility extends CardTraitBase implements ISpellAbilit
+         } catch (final CloneNotSupportedException e) {
+             System.err.println(e);
+         }
++        if (clone != null) {
++            clone.noteKeywordPump();
++        }
+         return clone;
+     }
+ 
