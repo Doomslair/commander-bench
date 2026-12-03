@@ -215,6 +215,36 @@ Tried and changed before it went in: the first version of the gang-block cache a
 - **Questions about one card should not depend on the board**, but valuing a creature and "can this creature block that one?" both grow with it, because each asks whether any card in play has a rule that changes the answer. These questions run inside every block prediction, so they multiply into the two AI lines above. Removing that growth is the exact way to make the big numbers smaller.
 - Recomputing layers and state-based actions over all cards is inherently at least linear; the growth above linear is the next thing to look at.
 
+## Fourth round: rules no card has (patch 0007)
+
+The profile of the 0006 build still showed scans whose answer could be known in advance:
+
+- Replacement lookups for damage, destroy and untap events were always made, because Forge creates the replacement effects of shield and stun counters only when a card's effects are listed, so the index of patch 0006 could not know whether one existed. `Card.canUntap` alone was 8.6% of the slowest games' time.
+- Ten more static-ability loops have the shape the generator already rewrites, except that they copy the card list and add the card asked about first.
+- "Can this creature block that one?" scanned every card for a "can't be blocked except by" ability that applies to other creatures. Flying, shadow, landwalk and their kind apply only to their own creature, and in most games no card has any other kind. This check runs inside valuing a creature, so valuing one creature grew with the board.
+- `GameEntity.staticDamagePrevention` scanned every card in play for each damage event, even when no card could prevent damage.
+
+| Change | How | Measured (speed suite, 22 games) |
+|---|---|---|
+| Counter-noted replacement events | When a shield counter is first put on a card, the game notes damage and destroy events; when a stun counter is, untap events. Until then those lookups return at once. | Together with the next row: 14.2% / 14.5% less time than 0006 (two runs each; controls +0.0%, +0.4%); all games identical |
+| 10 copied-list loops | `static_mode_sources.py` now also rewrites a loop over a copy of the card list when the copy is used for nothing else (it checks the list is not read after the loop and that only `add` calls come between the copy and the loop) | (with the row above) |
+| Self-only blocking restrictions | The game notes whether any card has ever had a "can't be blocked except by" ability that applies to other creatures. Without one, the check stops after looking at the attacker and the blocker. | Neutral on the suite (−0.3% / +0.8%; control −1.2%); all games identical. Valuing one creature on a 1,008-permanent board: 55 µs → 2.6 µs |
+| Damage-prevention scan | Skipped when the game has no damage replacement effect | AI block prediction against 10 attackers on 1,008 permanents: 9.9 s → 7.7 s |
+
+**Measured together** (same setup as 0006: two copies of each build at once, one game at a time each):
+
+| | 0006 (two runs) | 0007 (two runs) |
+|---|---:|---:|
+| All 22 games | 1,556 s / 1,539 s | 1,274 s / 1,280 s (**17–18% less**) |
+| Pathological group (4 games): median, worst | 137–139 s, 206–208 s | 88–92 s, 139–141 s |
+| Expensive group (8 games): median, p90 | 90–94 s, 131–132 s | 74 s, 113–116 s |
+| Ordinary group (10 games), run on their own | 329 s / 325 s | 301 s / 304 s (6–8% less) |
+| Same-build control | −1.1% between the two 0006 runs | +0.5% between the two 0007 runs |
+
+Every game played byte-identically in all four runs. In the full-suite run the ordinary group looked 7% slower with 0007 (median 17.3 s → 18.3–18.7 s). Those games come last in the suite, and the 0007 programs reached them while the slower 0006 programs were still playing heavy games, so they shared the machine with more work. Run on their own (the table's ordinary row), they were 6–8% faster, and identical.
+
+One risk is not ruled out by these 22 games. Forge creates a counter's replacement effects when it first lists that card's effects, and creating one takes a game id. Skipping a lookup that would have listed them can move that creation later, which shifts the ids of what is created after it and can change later choices, as the first gang-block cache did. Placing the counter notes its events, so the lookups that matter still happen. A shift can only come from a skipped lookup of another event type, made between the counter being placed and the next lookup that visits the card. Zone changes visit every card, and they are never skipped. No game in the suite differed.
+
 ## Known limits of the reuse
 
 - **Speed.** Forge re-evaluates static abilities and state-based actions often. Games with large boards (many tokens) slow down sharply late in the game; profiling showed the time is inside Forge's rules engine. This is why a 100-trial run takes hours rather than minutes.
