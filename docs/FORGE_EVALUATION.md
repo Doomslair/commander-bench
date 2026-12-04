@@ -477,6 +477,21 @@ The memo's scope opened only inside `notNeededAsBlockers`. But the AI also predi
 - The quick suite's ordinary games alone, one game at a time: 27.9 s → 23.9 s (−14.3%), identical.
 - Choosing attackers on the mixed board at 258 permanents: unchanged (1.36 s / 1.33 s before, 1.38 s / 1.33 s after; that path already had the scope).
 
+## Seventeenth round: one memo scope for every block assignment (patch 0019)
+
+A profile of block prediction on the pumps board (258 permanents) showed `canGainKeyword` at 82% of samples, although 0017 keeps its answers. `AiBlockController.assignBlockers` opened a memo scope only when an attack prediction called it. When the AI really declared blockers, or `DestroyAllAi` or `ComputerUtilCard` predicted blocks, nothing was kept. Patch 0019 opens the scope in `assignBlockers` itself. The answer keys already include the blocks made so far, because attack prediction assigns blocks inside a scope.
+
+| predicting blocks against 10 attackers | 258 permanents | 508 permanents | k |
+|---|---:|---:|---:|
+| pumps board, 0018 | 1.58 s | 9.72 s | 2.68 |
+| pumps board, 0019 | 0.10 s | 0.49 s | 2.30 |
+| mixed board, 0018 | 0.125 s | 1.11 s | 3.23 |
+| mixed board, 0019 | 0.068 s | 0.61 s | 3.23 |
+
+Choosing attackers, one run each at 508 permanents: pumps 33.6 s → 29.3 s, mixed 19.3 s → 16.3 s.
+
+Quick suite: identical games, −0.7% time. Verify mode: 0 mismatches. That covers 7.2 million reused answers on the quick suite and 0.5–5.1 million on the pumps, mixed and lure boards.
+
 ## Where attack selection stands (patch 0016, every board)
 
 Choosing attackers, by board composition (one run each, two boards at a time; growth k from time ~ N^k over 108–508 permanents). The starting point of this work was k ≈ 3.5 on the bears board (0008: 160 s at 508 permanents).

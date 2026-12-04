@@ -1,0 +1,19 @@
+diff --git a/forge-ai/src/main/java/forge/ai/AiBlockController.java b/forge-ai/src/main/java/forge/ai/AiBlockController.java
+index 40414193..0e5215f1 100644
+--- a/forge-ai/src/main/java/forge/ai/AiBlockController.java
++++ b/forge-ai/src/main/java/forge/ai/AiBlockController.java
+@@ -1161,6 +1161,14 @@ public class AiBlockController {
+      * @param possibleBlockers list of blockers to be considered
+      */
+     private void assignBlockers(final Combat combat, List<Card> possibleBlockers) {
++        // answers kept while the blocks are tried (the keys include the blocks), see CombatMemo
++        CombatMemo.scope(ai.getGame(), () -> {
++            assignBlockersUncached(combat, possibleBlockers);
++            return null;
++        });
++    }
++
++    private void assignBlockersUncached(final Combat combat, List<Card> possibleBlockers) {
+         if (attackers.isEmpty()) {
+             return;
+         }
