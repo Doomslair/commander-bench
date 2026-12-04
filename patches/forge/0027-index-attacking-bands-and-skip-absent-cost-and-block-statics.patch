@@ -1,0 +1,271 @@
+diff --git a/forge-game/src/main/java/forge/game/combat/Combat.java b/forge-game/src/main/java/forge/game/combat/Combat.java
+index 1d2decd1..33566dd6 100644
+--- a/forge-game/src/main/java/forge/game/combat/Combat.java
++++ b/forge-game/src/main/java/forge/game/combat/Combat.java
+@@ -68,6 +68,47 @@ public class Combat {
+     private final Supplier<Map<Card, CardCollection>> attackersOrderedForDamageAssignment = Suppliers.memoize(Maps::newHashMap);
+     private final Supplier<Map<Card, CardCollection>> blockersOrderedForDamageAssignment = Suppliers.memoize(Maps::newHashMap);
+     private final Supplier<CardCollection> lkiCache = Suppliers.memoize(CardCollection::new);
++
++    /**
++     * Counts the changes to the attacking bands (which bands attack which defender, and which creatures are in a band).
++     * Every such change is made in this class and calls {@link #bandsChanged()} after it is done.
++     */
++    private final java.util.concurrent.atomic.AtomicInteger bandsVersion = new java.util.concurrent.atomic.AtomicInteger();
++    /** The band of each attacker and the defender of each band, as of one value of bandsVersion (null until asked). */
++    private volatile BandIndex bandIndex;
++
++    private record BandIndex(int version, Map<Card, AttackingBand> bandOf, Map<AttackingBand, GameEntity> defenderOf) {
++    }
++
++    private void bandsChanged() {
++        bandsVersion.incrementAndGet();
++    }
++
++    /**
++     * getBandOfAttacker and getDefenderByAttacker scanned every band for every call, and the lure and block checks call
++     * them for every attacker for every pair of attacker and blocker. The index gives the answers those scans gave: the
++     * first band in multimap order that contains the card (by Card.equals, as AttackingBand.contains), and the first
++     * defender in entry order that the band attacks. An index built while another thread was changing the bands has the
++     * version from before that change, so it is not used once the change is done.
++     */
++    private BandIndex bandIndex() {
++        final int version = bandsVersion.get();
++        BandIndex index = bandIndex;
++        if (index != null && index.version == version) {
++            return index;
++        }
++        final Map<Card, AttackingBand> bandOf = new HashMap<>();
++        final Map<AttackingBand, GameEntity> defenderOf = new IdentityHashMap<>();
++        for (Entry<GameEntity, AttackingBand> e : attackedByBands.get().entries()) {
++            defenderOf.putIfAbsent(e.getValue(), e.getKey());
++            for (Card c : e.getValue().getAttackers()) {
++                bandOf.putIfAbsent(c, e.getValue());
++            }
++        }
++        index = new BandIndex(version, bandOf, defenderOf);
++        bandIndex = index;
++        return index;
++    }
+     private final Supplier<CardDamageTable> damageMap = Suppliers.memoize(CardDamageTable::new);
+ 
+     // List holds creatures who have dealt 1st strike damage to disallow them deal damage on regular basis (unless they have double-strike KW)
+@@ -110,6 +151,7 @@ public class Combat {
+                 attackedByBands.get().put(map.map(defender), newBand);
+             }
+         }
++        bandsChanged();
+         for (Entry<AttackingBand, Card> entry : combat.blockedBands.get().entries()) {
+             blockedBands.get().put(bandsMap.get(entry.getKey()), map.map(entry.getValue()));
+         }
+@@ -171,6 +213,7 @@ public class Combat {
+         //clear all combat-related collections
+         attackableEntries.get().clear();
+         attackedByBands.get().clear();
++        bandsChanged();
+         blockedBands.get().clear();
+         attackersOrderedForDamageAssignment.get().clear();
+         blockersOrderedForDamageAssignment.get().clear();
+@@ -286,6 +329,7 @@ public class Combat {
+         } else {
+             band.addAttacker(c);
+         }
++        bandsChanged();
+         if (isRealCombat()) {
+             c.updateAttackingForView();
+         }
+@@ -306,12 +350,7 @@ public class Combat {
+         return result;
+     }
+     public final GameEntity getDefenderByAttacker(final AttackingBand c) {
+-        for (Entry<GameEntity, AttackingBand> e : attackedByBands.get().entries()) {
+-            if (e.getValue() == c) {
+-                return e.getKey();
+-            }
+-        }
+-        return null;
++        return c == null ? null : bandIndex().defenderOf.get(c);
+     }
+ 
+     public final Player getDefenderPlayerByAttacker(final Card c) {
+@@ -338,10 +377,9 @@ public class Combat {
+         if (c == null) {
+             return null;
+         }
+-        for (AttackingBand ab : attackedByBands.get().values()) {
+-            if (ab.contains(c)) {
+-                return ab;
+-            }
++        final AttackingBand ab = bandIndex().bandOf.get(c);
++        if (ab != null) {
++            return ab;
+         }
+         CombatLki lki = lkiCache.get().get(c).getCombatLKI();
+         return lki == null || !lki.isAttacker ? null : lki.getFirstBand();
+@@ -373,12 +411,7 @@ public class Combat {
+      * Checks if a card is currently attacking, returns false if the card is not currently attacking, even if its LKI was.
+      */
+     public final boolean isAttacking(Card card) {
+-        for (AttackingBand ab : attackedByBands.get().values()) {
+-            if (ab.contains(card)) {
+-                return true;
+-            }
+-        }
+-        return false;
++        return card != null && bandIndex().bandOf.containsKey(card);
+     }
+ 
+     public final CardCollection getAttackers() {
+@@ -638,6 +671,7 @@ public class Combat {
+         if (ab != null) {
+             unregisterAttacker(c, ab);
+             ab.removeAttacker(c);
++            bandsChanged();
+             if (isRealCombat()) {
+                 c.updateAttackingForView();
+             }
+@@ -665,6 +699,7 @@ public class Combat {
+                 }
+                 bands.clear();
+                 attackedByBands.get().putAll(attackerBuffer);
++                bandsChanged();
+                 break;
+             }
+         }
+diff --git a/forge-game/src/main/java/forge/game/combat/CombatUtil.java b/forge-game/src/main/java/forge/game/combat/CombatUtil.java
+index 84dc0751..ec2b9346 100644
+--- a/forge-game/src/main/java/forge/game/combat/CombatUtil.java
++++ b/forge-game/src/main/java/forge/game/combat/CombatUtil.java
+@@ -385,7 +385,9 @@ public class CombatUtil {
+         Cost blockCost = new Cost(ManaCost.ZERO, true);
+         // Sort abilities to apply them in proper order
+         boolean noCost = true;
+-        for (Card card : game.getCardsIn(ZoneType.STATIC_ABILITIES_SOURCE_ZONES)) {
++        // (getBlockCost is null for an ability without the CantBlockUnless mode, so only cards of a game that has one need
++        // to be looked at; the lure checks ask this for every blocker and lure attacker)
++        for (Card card : game.getStaticAbilitySourcesFor(StaticAbilityMode.CantBlockUnless)) {
+             for (final StaticAbility stAb : card.getStaticAbilities()) {
+                 Cost c1 = stAb.getBlockCost(blocker, attacker);
+                 if (c1 != null) {
+diff --git a/forge-game/src/main/java/forge/game/cost/CostAdjustment.java b/forge-game/src/main/java/forge/game/cost/CostAdjustment.java
+index 2954e4d0..dec1c312 100644
+--- a/forge-game/src/main/java/forge/game/cost/CostAdjustment.java
++++ b/forge-game/src/main/java/forge/game/cost/CostAdjustment.java
+@@ -62,16 +62,10 @@ public class CostAdjustment {
+             }
+         }
+ 
+-        CardCollection cardsOnBattlefield = new CardCollection(game.getCardsIn(ZoneType.Battlefield));
+-        cardsOnBattlefield.addAll(game.getCardsIn(ZoneType.Stack));
+-        cardsOnBattlefield.addAll(game.getCardsIn(ZoneType.Command));
+-        if (!cardsOnBattlefield.contains(host)) {
+-            cardsOnBattlefield.add(host);
+-        }
+         final List<StaticAbility> raiseAbilities = Lists.newArrayList();
+ 
+         // Sort abilities to apply them in proper order
+-        for (Card c : cardsOnBattlefield) {
++        for (Card c : costChangingCards(game, host, StaticAbilityMode.RaiseCost)) {
+             for (final StaticAbility stAb : c.getStaticAbilities()) {
+                 if (stAb.checkMode(StaticAbilityMode.RaiseCost)) {
+                     raiseAbilities.add(stAb);
+@@ -105,6 +99,46 @@ public class CostAdjustment {
+         return result;
+     }
+ 
++    /**
++     * The cards whose static abilities of these modes change a cost, in the order adjust has always looked at them: the
++     * battlefield, the stack and the command zone (as Game.getCardsIn gives each), then the host when it is in none of
++     * them. Without building that collection, which hashed every permanent on every call (the AI asks for the cost of
++     * every pump of every creature, many times per attack decision): a card is in one zone of one player, so the
++     * collection had no duplicates to drop. When no card of the game has ever had a static ability of these modes, none
++     * of these cards has one, and the list is empty (the host too, if it belongs to the game).
++     */
++    private static List<Card> costChangingCards(final Game game, final Card host, final StaticAbilityMode... modes) {
++        boolean may = host.getGame() != game;
++        for (final StaticAbilityMode mode : modes) {
++            may |= game.mayHaveStaticAbility(mode);
++        }
++        if (!may) {
++            return List.of();
++        }
++        final List<Card> cards = new java.util.ArrayList<>();
++        boolean hasHost = false;
++        for (final Player p : game.getPlayers()) {
++            for (final Card c : p.getCardsIn(ZoneType.Battlefield)) {
++                cards.add(c);
++                hasHost |= c.equals(host);
++            }
++        }
++        for (final Card c : game.getStackZone().getCards()) {
++            cards.add(c);
++            hasHost |= c.equals(host);
++        }
++        for (final Player p : game.getPlayers()) {
++            for (final Card c : p.getCardsIn(ZoneType.Command)) {
++                cards.add(c);
++                hasHost |= c.equals(host);
++            }
++        }
++        if (!hasHost) {
++            cards.add(host);
++        }
++        return cards;
++    }
++
+     private static void applyRaiseCostAbility(final Cost cost, final SpellAbility sa, final StaticAbility st) {
+         final Card hostCard = st.getHostCard();
+ 
+@@ -189,17 +223,11 @@ public class CostAdjustment {
+             isStateChangeToFaceDown = true;
+         }
+ 
+-        CardCollection cardsOnBattlefield = new CardCollection(game.getCardsIn(ZoneType.Battlefield));
+-        cardsOnBattlefield.addAll(game.getCardsIn(ZoneType.Stack));
+-        cardsOnBattlefield.addAll(game.getCardsIn(ZoneType.Command));
+-        if (!cardsOnBattlefield.contains(host)) {
+-            cardsOnBattlefield.add(host);
+-        }
+         final List<StaticAbility> reduceAbilities = Lists.newArrayList();
+         final List<StaticAbility> setAbilities = Lists.newArrayList();
+ 
+         // Sort abilities to apply them in proper order
+-        for (Card c : cardsOnBattlefield) {
++        for (Card c : costChangingCards(game, host, StaticAbilityMode.ReduceCost, StaticAbilityMode.SetCost)) {
+             for (final StaticAbility stAb : c.getStaticAbilities()) {
+                 if (stAb.checkMode(StaticAbilityMode.ReduceCost) && checkRequirement(sa, stAb)) {
+                     reduceAbilities.add(stAb);
+diff --git a/forge-game/src/main/java/forge/game/player/Player.java b/forge-game/src/main/java/forge/game/player/Player.java
+index a68d671f..ae4f6299 100644
+--- a/forge-game/src/main/java/forge/game/player/Player.java
++++ b/forge-game/src/main/java/forge/game/player/Player.java
+@@ -752,13 +752,28 @@ public class Player extends GameEntity implements Comparable<Player> {
+     // 2012/01/02: No longer used in calculating the finalized damage, but
+     // retained for damageprediction. -Hellfish
+     // TODO make this more generic in looking at the ReplacementEffects
++    private static final Object STATIC_REPLACE_DAMAGE_CARDS = new Object();
++
++    /**
++     * The cards on the battlefield staticReplaceDamage looks at: all of them, or, on a board the AI is only predicting
++     * on (Game.isUnchangedBoard), where combat prediction asks for every attacker, those named in
++     * STATIC_REPLACE_DAMAGE_NAMES (the others it skips), in battlefield order, collected once. As in Card.
++     */
++    private static Iterable<Card> staticReplaceDamageCards(final Game game) {
++        if (!game.isUnchangedBoard()) {
++            return game.getCardsIn(ZoneType.Battlefield);
++        }
++        return game.unchangedBoardValue(STATIC_REPLACE_DAMAGE_CARDS,
++                () -> CardLists.filter(game.getCardsIn(ZoneType.Battlefield), c -> STATIC_REPLACE_DAMAGE_NAMES.contains(c.getName())));
++    }
++
+     @Override
+     public final int staticReplaceDamage(final int damage, final Card source, final boolean isCombat) {
+         int restDamage = damage;
+ 
+         // TODO handle life loss replacement
+ 
+-        for (Card c : game.getCardsIn(ZoneType.Battlefield)) {
++        for (Card c : staticReplaceDamageCards(game)) {
+             // one hash lookup instead of up to seventeen string comparisons for each card in play
+             if (!STATIC_REPLACE_DAMAGE_NAMES.contains(c.getName())) {
+                 continue;

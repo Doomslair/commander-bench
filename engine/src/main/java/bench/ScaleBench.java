@@ -199,15 +199,17 @@ public final class ScaleBench {
         return out;
     }
 
-    private static void place(Game game, Player owner, String name) {
+    /** Puts a new copy of the card onto the owner's battlefield, without summoning sickness (also used by the tests). */
+    static Card place(Game game, Player owner, String name) {
         IPaperCard pc = name.startsWith("token:") ? StaticData.instance().getAllTokens().getToken(name.substring(6))
                 : StaticData.instance().getCommonCards().getCard(name);
         if (pc == null) {
             throw new IllegalArgumentException("card not found: " + name);
         }
         Card c = pc instanceof PaperCard paper ? Card.fromPaperCard(paper, owner) : CardFactory.getCard(pc, owner, game);
-        game.getAction().moveTo(ZoneType.Battlefield, c, null, null);
-        c.setSickness(false);
+        Card placed = game.getAction().moveTo(ZoneType.Battlefield, c, null, null);
+        placed.setSickness(false);
+        return placed;
     }
 
     /**
