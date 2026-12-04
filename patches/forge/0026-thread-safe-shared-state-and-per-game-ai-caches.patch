@@ -1,0 +1,240 @@
+diff --git a/forge-ai/src/main/java/forge/ai/simulation/DoomsdayPile.java b/forge-ai/src/main/java/forge/ai/simulation/DoomsdayPile.java
+index 0e39c791..ba63f6ae 100644
+--- a/forge-ai/src/main/java/forge/ai/simulation/DoomsdayPile.java
++++ b/forge-ai/src/main/java/forge/ai/simulation/DoomsdayPile.java
+@@ -6,7 +6,6 @@ import java.util.HashMap;
+ import java.util.LinkedHashMap;
+ import java.util.List;
+ import java.util.Map;
+-import java.util.WeakHashMap;
+ 
+ import forge.ai.ComputerUtilCost;
+ import forge.card.MagicColor;
+@@ -522,8 +521,10 @@ public final class DoomsdayPile {
+     }
+ 
+     /** The picks of the Doomsday being resolved, in pile order (top first): a plan is made on the first pick. */
+-    private static final Map<Player, List<String>> PLANS = java.util.Collections.synchronizedMap(new WeakHashMap<>());
+-    private static final Map<Player, Integer> SERVED = java.util.Collections.synchronizedMap(new WeakHashMap<>());
++    // Keyed by the player object itself: Player.equals compares ids, which every game numbers from the same start (and a
++    // copy of the game for a simulation keeps), so a WeakHashMap would hand one game's plan to another game's player.
++    private static final Map<Player, List<String>> PLANS = new com.google.common.collect.MapMaker().weakKeys().makeMap();
++    private static final Map<Player, Integer> SERVED = new com.google.common.collect.MapMaker().weakKeys().makeMap();
+ 
+     private static Card planned(final Player ai, final CardCollectionView options) {
+         List<String> plan = PLANS.get(ai);
+diff --git a/forge-ai/src/main/java/forge/ai/simulation/ElfLoop.java b/forge-ai/src/main/java/forge/ai/simulation/ElfLoop.java
+index 4c550a38..384e0504 100644
+--- a/forge-ai/src/main/java/forge/ai/simulation/ElfLoop.java
++++ b/forge-ai/src/main/java/forge/ai/simulation/ElfLoop.java
+@@ -37,7 +37,16 @@ public final class ElfLoop {
+     private static final int VARIANTS = 4;
+     private static final int NEEDED = 2;
+     private static final ThreadLocal<Boolean> RUNNING = ThreadLocal.withInitial(() -> Boolean.FALSE);
+-    private static final Map<String, Boolean> KNOWN = new HashMap<>();
++    /**
++     * What the solver found, per game (the key leaves out what does not change within a turn). Per game, not shared: a
++     * size limit shared by every game thread would forget a game's answers at a time set by the other games, and the
++     * answer the solver gives again need not be the same (the key is not the whole position).
++     */
++    private static final Map<Game, Map<String, Boolean>> KNOWN = new java.util.WeakHashMap<>();
++
++    private static Map<String, Boolean> known(final Game game) {
++        return KNOWN.computeIfAbsent(game, g -> new HashMap<>());
++    }
+     /** What the last solver run saw, for tests and traces. */
+     public static volatile String lastNote = "";
+ 
+@@ -497,12 +506,13 @@ public final class ElfLoop {
+         }
+         final String key = key(ai);
+         synchronized (KNOWN) {
+-            final Boolean known = KNOWN.get(key);
++            final Map<String, Boolean> game = known(ai.getGame());
++            final Boolean known = game.get(key);
+             if (known != null) {
+                 return known;
+             }
+-            if (KNOWN.size() > 64) {
+-                KNOWN.clear();
++            if (game.size() > 64) {
++                game.clear();
+             }
+         }
+         boolean won = false;
+@@ -524,7 +534,7 @@ public final class ElfLoop {
+             RUNNING.set(Boolean.FALSE);
+         }
+         synchronized (KNOWN) {
+-            KNOWN.put(key, won);
++            known(ai.getGame()).put(key, won);
+         }
+         if (VetoLog.isEnabled()) {
+             final StringBuilder seen = new StringBuilder();
+@@ -543,7 +553,7 @@ public final class ElfLoop {
+ 
+     private static String key(final Player ai) {
+         final StringBuilder sb = new StringBuilder();
+-        sb.append(System.identityHashCode(ai.getGame())).append('|').append(ai.getGame().getPhaseHandler().getTurn());
++        sb.append(ai.getGame().getPhaseHandler().getTurn());
+         for (final Card c : ai.getCardsIn(ZoneType.Hand)) {
+             sb.append('|').append(c.getName());
+         }
+diff --git a/forge-ai/src/main/java/forge/ai/simulation/TideSolver.java b/forge-ai/src/main/java/forge/ai/simulation/TideSolver.java
+index b5555683..26c5122b 100644
+--- a/forge-ai/src/main/java/forge/ai/simulation/TideSolver.java
++++ b/forge-ai/src/main/java/forge/ai/simulation/TideSolver.java
+@@ -23,7 +23,16 @@ public final class TideSolver {
+     private static final int VARIANTS = 5;
+     private static final int NEEDED = 2;
+     private static final ThreadLocal<Boolean> RUNNING = ThreadLocal.withInitial(() -> Boolean.FALSE);
+-    private static final Map<String, Boolean> KNOWN = new HashMap<>();
++    /**
++     * What the solver found, per game (the key leaves out what does not change within a turn). Per game, not shared: a
++     * size limit shared by every game thread would forget a game's answers at a time set by the other games, and the
++     * answer the solver gives again need not be the same (the key is not the whole position).
++     */
++    private static final Map<Game, Map<String, Boolean>> KNOWN = new java.util.WeakHashMap<>();
++
++    private static Map<String, Boolean> known(final Game game) {
++        return KNOWN.computeIfAbsent(game, g -> new HashMap<>());
++    }
+     /** What the last run saw, for tests and traces. */
+     public static volatile String lastNote = "";
+ 
+@@ -37,7 +46,7 @@ public final class TideSolver {
+ 
+     private static String key(final Player ai) {
+         final StringBuilder sb = new StringBuilder();
+-        sb.append(System.identityHashCode(ai.getGame())).append('|').append(ai.getGame().getPhaseHandler().getTurn()).append('|')
++        sb.append(ai.getGame().getPhaseHandler().getTurn()).append('|')
+                 .append(ai.getManaPool().totalMana());
+         for (final Card c : ai.getCardsIn(ZoneType.Hand)) {
+             sb.append('|').append(c.getName());
+@@ -58,12 +67,13 @@ public final class TideSolver {
+         }
+         final String key = key(ai);
+         synchronized (KNOWN) {
+-            final Boolean known = KNOWN.get(key);
++            final Map<String, Boolean> game = known(ai.getGame());
++            final Boolean known = game.get(key);
+             if (known != null) {
+                 return known;
+             }
+-            if (KNOWN.size() > 64) {
+-                KNOWN.clear();
++            if (game.size() > 64) {
++                game.clear();
+             }
+         }
+         boolean won = false;
+@@ -91,7 +101,7 @@ public final class TideSolver {
+             RUNNING.set(Boolean.FALSE);
+         }
+         synchronized (KNOWN) {
+-            KNOWN.put(key, won);
++            known(ai.getGame()).put(key, won);
+         }
+         if (VetoLog.isEnabled()) {
+             // what the solver was looking at: the hand (the pieces it has or lacks), the lands, the High Tides in play
+diff --git a/forge-game/src/main/java/forge/game/Game.java b/forge-game/src/main/java/forge/game/Game.java
+index 565bb95c..319c3135 100644
+--- a/forge-game/src/main/java/forge/game/Game.java
++++ b/forge-game/src/main/java/forge/game/Game.java
+@@ -65,8 +65,9 @@ public class Game {
+ 
+     private static final TaggedLogger netLog = Logger.tag("NETWORK");
+ 
+-    private static int maxId = 0;
+-    private static int nextId() { return ++maxId; }
++    // games are created on several threads at once (a tournament's workers): an unsynchronized ++ could give two games one id
++    private static final java.util.concurrent.atomic.AtomicInteger maxId = new java.util.concurrent.atomic.AtomicInteger();
++    private static int nextId() { return maxId.incrementAndGet(); }
+ 
+     private boolean noGUIUser;
+ 
+diff --git a/forge-game/src/main/java/forge/game/card/Card.java b/forge-game/src/main/java/forge/game/card/Card.java
+index 874f7b0b..c787c02a 100644
+--- a/forge-game/src/main/java/forge/game/card/Card.java
++++ b/forge-game/src/main/java/forge/game/card/Card.java
+@@ -7674,7 +7674,7 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
+         return CardFactory.getCard(pc, owner, owner == null ? null : owner.getGame());
+     }
+ 
+-    private static final Map<PaperCard, Card> cp2card = Maps.newHashMap();
++    private static final Map<PaperCard, Card> cp2card = new java.util.concurrent.ConcurrentHashMap<>(); // used from game threads too
+     public static Card getCardForUi(IPaperCard pc) {
+         if (pc instanceof PaperCard) {
+             Card res = cp2card.get(pc);
+diff --git a/forge-game/src/main/java/forge/game/card/CounterCustomType.java b/forge-game/src/main/java/forge/game/card/CounterCustomType.java
+index d9a72808..0370bc6b 100644
+--- a/forge-game/src/main/java/forge/game/card/CounterCustomType.java
++++ b/forge-game/src/main/java/forge/game/card/CounterCustomType.java
+@@ -4,16 +4,12 @@ import java.util.Map;
+ import java.util.Set;
+ import java.util.LinkedHashSet;
+ 
+-import com.google.common.collect.Maps;
+-
+ public record CounterCustomType(String keyword) implements CounterType {
+-    private static Map<String, CounterCustomType> sMap = Maps.newHashMap();
++    // filled while games run, on every game thread
++    private static final Map<String, CounterCustomType> sMap = new java.util.concurrent.ConcurrentHashMap<>();
+ 
+     public static CounterCustomType get(String s) {
+-        if (!sMap.containsKey(s)) {
+-            sMap.put(s, new CounterCustomType(s));
+-        }
+-        return sMap.get(s);
++        return sMap.computeIfAbsent(s, CounterCustomType::new);
+     }
+ 
+     public static Set<CounterType> getValues() {
+diff --git a/forge-game/src/main/java/forge/game/card/CounterKeywordType.java b/forge-game/src/main/java/forge/game/card/CounterKeywordType.java
+index 2a4dede7..7af3808c 100644
+--- a/forge-game/src/main/java/forge/game/card/CounterKeywordType.java
++++ b/forge-game/src/main/java/forge/game/card/CounterKeywordType.java
+@@ -6,7 +6,6 @@ import java.util.LinkedHashSet;
+ import java.util.stream.Collectors;
+ 
+ import com.google.common.collect.ImmutableList;
+-import com.google.common.collect.Maps;
+ 
+ import forge.game.keyword.Keyword;
+ import forge.game.keyword.KeywordView;
+@@ -17,13 +16,18 @@ public record CounterKeywordType(KeywordView keyword) implements CounterType {
+     static ImmutableList<String> keywordCounter = ImmutableList.of(
+             "Flying", "First Strike", "Double Strike", "Deathtouch", "Decayed", "Exalted", "Haste", "Hexproof",
+             "Indestructible", "Lifelink", "Menace", "Reach", "Shadow", "Trample", "Vigilance");
+-    private static Map<String, CounterKeywordType> sMap = Maps.newHashMap();
++    // filled while games run, on every game thread
++    private static final Map<String, CounterKeywordType> sMap = new java.util.concurrent.ConcurrentHashMap<>();
+ 
+     public static CounterKeywordType get(String s) {
+-        if (!sMap.containsKey(s)) {
+-            sMap.put(s, new CounterKeywordType(Keyword.getInstance(s).getView()));
++        final CounterKeywordType known = sMap.get(s);
++        if (known != null) {
++            return known;
+         }
+-        return sMap.get(s);
++        // made outside the map's lock: Keyword.getInstance may itself ask for counter types
++        final CounterKeywordType made = new CounterKeywordType(Keyword.getInstance(s).getView());
++        final CounterKeywordType raced = sMap.putIfAbsent(s, made);
++        return raced != null ? raced : made;
+     }
+ 
+     public static Set<CounterType> getValues() {
+diff --git a/forge-game/src/main/java/forge/game/keyword/Keyword.java b/forge-game/src/main/java/forge/game/keyword/Keyword.java
+index bb0527c2..ef5be253 100644
+--- a/forge-game/src/main/java/forge/game/keyword/Keyword.java
++++ b/forge-game/src/main/java/forge/game/keyword/Keyword.java
+@@ -293,7 +293,7 @@ public enum Keyword {
+         return getKeywordDetails(k).getKey();
+     }
+ 
+-    private static final Map<String, Set<Keyword>> cardKeywordSetLookup = new HashMap<>();
++    private static final Map<String, Set<Keyword>> cardKeywordSetLookup = new java.util.concurrent.ConcurrentHashMap<>(); // filled by every game thread
+ 
+     public static Set<Keyword> getKeywordSet(PaperCard card) {
+         String name = card.getName();
