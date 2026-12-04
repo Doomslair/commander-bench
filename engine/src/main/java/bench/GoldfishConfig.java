@@ -31,6 +31,8 @@ public class GoldfishConfig {
      * cards are never cast or activated (patches/forge/0004).
      */
     public boolean aiPlaysFlaggedCards = true;
+    /** Forge AI seats look for repeatable resource engines on their board and run them ({@link ResourceEngine}). Off by default until accepted; -Dbench.engines=true turns it on. */
+    public boolean aiEngines = Boolean.getBoolean("bench.engines");
     /**
      * Forge's full AI search (flat Monte Carlo rollouts), as in Forge's own games. Stronger, but its budget is
      * wall-clock time, so results depend on machine load and are NOT reproducible. Off by default.

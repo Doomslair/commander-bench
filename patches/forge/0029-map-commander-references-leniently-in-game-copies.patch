@@ -1,0 +1,43 @@
+diff --git a/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java b/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java
+--- a/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java
++++ b/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java
+@@ -31,6 +31,7 @@
+ import java.util.HashMap;
+ import java.util.List;
+ import java.util.Map;
++import java.util.function.Function;
+ 
+ public class GameCopier {
+     private static final ZoneType[] ZONES = new ZoneType[] {
+@@ -158,10 +159,15 @@
+ 
+         copyGameState(newGame, aiPlayer);
+ 
++        // Commander references outlive the cards they name: commander damage dealt by the commander of a player who
++        // has left the game, a commander between zones, an effect card in no copied zone. The copy does not have those
++        // cards, and Player's snapshot code skips what maps to null; the strict map threw instead and ended the game.
++        final IEntityMap commanderMap = lenientMap(newGame);
++        final Function<Card, Card> mapCard = c -> c == null ? null : (Card) commanderMap.map(c);
+         for (Player origPlayer : playerMap.keySet()) {
+             Player newPlayer = playerMap.get(origPlayer);
+-            origPlayer.copyCommandersToSnapshot(newPlayer, gameObjectMap::map);
+-            origPlayer.copyEffectCardsToSnapshot(newPlayer, gameObjectMap::map);
++            origPlayer.copyCommandersToSnapshot(newPlayer, mapCard);
++            origPlayer.copyEffectCardsToSnapshot(newPlayer, mapCard);
+             ((PlayerZoneBattlefield) newPlayer.getZone(ZoneType.Battlefield)).setTriggers(true);
+         }
+         newGame.getTriggerHandler().clearSuppression(TriggerType.ChangesZone);
+diff --git a/forge-game/src/main/java/forge/game/player/Player.java b/forge-game/src/main/java/forge/game/player/Player.java
+--- a/forge-game/src/main/java/forge/game/player/Player.java
++++ b/forge-game/src/main/java/forge/game/player/Player.java
+@@ -2884,7 +2884,9 @@
+         }
+         if (this.commanderEffect != null) {
+             Card commanderEffect = mapper.apply(this.commanderEffect);
+-            toPlayer.commanderEffect = (DetachedCardEffect) commanderEffect;
++            if (commanderEffect != null) { // not in a copied zone: keep the snapshot player's own
++                toPlayer.commanderEffect = (DetachedCardEffect) commanderEffect;
++            }
+         }
+     }
+ 

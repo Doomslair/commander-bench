@@ -1,0 +1,120 @@
+# AI competency: baseline, budget and changes
+
+This is the evidence record for making Forge's AI a better pilot for Commander decks within a fixed performance budget. It holds the fixed reference build, the budget ledger, what Forge already has, the audit, the fixtures, and one acceptance record per change. Performance work up to this point is in [FORGE_EVALUATION.md](FORGE_EVALUATION.md).
+
+## M0: the fixed reference
+
+**Build.** Commit 7a715ab: Forge at 154fbc3c with patches 0001–0028, the bench's default tournament settings (AI profile Default, flagged cards played, Flat Monte Carlo off), JDK 21, `-Xmx6g -XX:+UseParallelGC`, 4 game threads on the 4-vCPU benchmark VM. Every later change is measured against this build. Comparing only with the change's own parent would let the overhead pile up unseen.
+
+| workload | reference | same-build repeat |
+|---|---|---|
+| 200-game tournament suite (`bench/speed-suite-tournament.json`): summed game time | 2,436.5 s | 2,376.7 s (−2.5%), 200 of 200 games identical |
+| tournament suite: wall time | 609.7 s | 594.5 s |
+| tournament suite: median / P90 / P95 / P99 / worst game | 8.7 / 18.3 / 33.0 / 54.0 / 219.6 s | 8.2 / 19.6 / 31.1 / 53.3 / 221.1 s |
+| 22-game suite: ordinary / expensive / pathological / all (summed) | 108.0 / 229.2 / 209.2 / 546.3 s | |
+| 22-game suite: wall time | 138.7 s | |
+| heap after collection, 4 games at once (22-game suite) | median 1,308 MB, P95 2,105 MB, max 2,247 MB | |
+
+The same build ran 2.5% faster the second time. Earlier sequential runs differed by up to 6%. So a time difference under about 5% between two tournament runs is not evidence. Small effects are measured with builds side by side (`scripts/ab.sh`) or by repeated runs.
+
+**Budget** (from the project plan; cumulative against the reference above, not per change):
+
+| metric | target | ceiling | at the reference |
+|---|---|---|---|
+| tournament suite wall time | +5% | +10% | 610 s → 640 s / 671 s |
+| ordinary games, summed | +3% | +5% | 108 s → 111 s / 113 s |
+| expensive games, summed | +5% | +15% | 229 s → 241 s / 264 s |
+| P95 game | +10% | +20% | 33 s → 36 s / 40 s |
+| memory per concurrent game | +5% | +15% | ~330 MB median (1,308 MB / 4) |
+| network requests during simulation | 0 | 0 | 0 |
+
+A change that alters games also changes how long they are, for better or worse. Each record below gives both: the time of the games that played the same (the cost of the change itself) and the time of all games (what a tournament pays).
+
+## M0: what Forge already has
+
+Forge at this commit has a large planning layer in `forge-ai/.../simulation` (about 33,000 lines):
+
+- a combo catalogue (`res/lists/ai-combos.txt`, 79 combos, mostly Vintage, Legacy and Modern);
+- `ComboPlan`, `DeckPlan` and `CommanderPlan`, which read a deck once;
+- `AntiCombo`, combo-aware threat weights for removal targets;
+- `ComboAssembly`, deliberate assembly of a combo;
+- `LoopRunner` and about 16 loop plans (Heliod and Ballista, Melira and Redcap, mana loops, storm, Doomsday, ...);
+- `ManaSacrifice`, worth-it checks for sacrifice mana such as Phyrexian Tower and Ashnod's Altar.
+
+**Almost all of it runs only when Flat Monte Carlo is on** (`AiController`: `if (flatMc) { ... LoopRunner.next ... ComboAssembly.next ... }`). The bench keeps Flat Monte Carlo off, because its budget is wall-clock time (450 ms per decision, 2 s per turn), which makes games depend on machine load. So the tournament pilot has none of this. `ManaSacrifice` and the flagged-card handling (patch 0004) do apply.
+
+None of the catalogued combos or loop plans covers a Commander token and counter engine such as Ghave with Ashnod's Altar and Doubling Season.
+
+## M0: audit
+
+**Flagged scripts.** Recount at this build: 2,423 scripts are tagged `AI:RemoveDeck:All` (as before) and 2,383 are tagged `AI:RemoveDeck:Random`. The bench plays them (patch 0004, `aiPlaysFlaggedCards`).
+
+**Card usage in the 200-game tournament** (`scripts/card-usage.py runs/tsuite-0028`, 16 decks, 50 games each): of 988 nonland cards, 36 were never cast or activated:
+
+- 6 of 44 cards flagged `All` (14%), 1 of 42 flagged `Random`, 29 of 902 unflagged (3%);
+- never-used cards include Fire Covenant, Call the Coppercoats, Hunter's Insight, Biomass Mutation, Commander's Insight and The Mimeoplasm.
+
+A card never drawn is also never cast, so these are leads to check with fixtures, not proven failures. Cards used only for mana are not in the saved logs.
+
+The conclusion of the audit: on these decks, single cards the AI ignores are a small part of the problem. The fixtures below show the larger one: pieces that are each played, but never together.
+
+## M0: competency fixtures
+
+`engine/src/test/java/bench/Fixture.java` sets up a four-player Commander game in Forge's puzzle format (`GameState`: `p0battlefield=Ghave, Guru of Spores|Counters:P1P1=5;Ashnod's Altar;...`). Forge's AI then plays it with the tournament's settings for a given number of turns, and the test reads the log and the board. Two details:
+
+- The state is applied on the fixture's own game thread. `GameState.applyToGame` hands the work to a Forge game thread when called from any other thread, where it ran alongside the game loop and corrupted the view tracker.
+- A player the state gives no commander gets a fresh commander effect. Otherwise a copy of the game (`GameCopier`) can't find the old one.
+
+**The Ghave family on the reference build** (`EngineFixturesTest`; P0's main phase, five lands, P0's turn and P1's turn played):
+
+| board | what the stock AI did |
+|---|---|
+| Ghave with 5 counters | attacked with Ghave; at P1's turn turned 4 counters into Saprolings (as many as its lands paid for) |
+| + Ashnod's Altar | the same: never sacrificed to the Altar, never used Ghave's second ability |
+| + Doubling Season | the same, with doubled tokens |
+| all three (an unbounded engine) | the same 4 activations |
+| all three + Mirkwood Bats (an unbounded drain: a win) | 4 activations, opponents at 32/25/32, then passed |
+
+## Change 1: finite resource engines (`ResourceEngine`, setting `aiEngines`)
+
+**What it does.** On its own main phase with an empty stack, an AI seat looks for a repeatable cycle among its activated abilities, and plays it when it finds one.
+
+- **Candidates:** abilities that make creatures (tokens) or put +1/+1 counters, and abilities that sacrifice a creature. Their costs may only be generic mana, +1/+1 counters, or sacrificing another creature. Abilities with sub-abilities, targets other than a counter target, or activation limits are excluded. With no sacrifice ability, or no maker, nothing is done.
+- **Measurement:** each candidate is played once in a copy of the game (`GameSimulator`), paid from added floating mana. The change in mana, creatures, +1/+1 counters, opponents' life and own life is read off. A sacrifice ability is measured after the best maker has made fodder in the same copy. Measurements are redone only when the non-token permanents change, or tokens appear or run out.
+- **Cycle:** the smallest combination of up to 3 plays of each of up to 7 abilities whose net change costs nothing and gains something. A cycle that drains opponents is preferred, at the smallest number of plays. Nothing about any card is hardcoded: Ghave is found by what its abilities do in the copy.
+- **Execution:** each step is a real, legal activation chosen through the ordinary `chooseSpellAbilityToPlay`, paid by Forge's own payment code. Opponents get priority after each one, as usual. A sacrifice step only ever sacrifices a token.
+- **Finite demand:**
+  - A draining cycle runs until the opponents are dead, and is dropped as soon as a round drains nothing.
+  - Any other cycle runs at most 8 rounds per turn (it grows the board, and there is no outlet to aim it at).
+  - At most 300 engine steps per turn, under the bench's 500 actions per turn.
+  - A plan that can't take its next step (a piece removed, mana gone) is dropped for the rest of the turn.
+- **Off by default.** `aiEngines` is set per tournament, pod or goldfish config, or with `-Dbench.engines=true`, and is recorded in the run's config.
+
+**Fixtures** (`EngineFixturesTest`, P0's turn and P1's turn):
+
+| board | engines off | engines on |
+|---|---|---|
+| Ghave (5 counters) + Altar + Doubling Season + Mirkwood Bats | 4 activations, opponents at 32/25/32 | cycle "2× Ghave tokens, 2× Altar, 1× Ghave counter" (net +1 mana, +1 creature, 7 life lost by opponents); 18 activations; all three opponents at 0 in P0's turn, without combat |
+| Ghave + Altar + Season (no outlet) | 4 activations, 9 creatures | 8 bounded rounds: 28 activations, 20 creatures, then the normal AI |
+| Ghave alone, + Altar, + Season | as stock | as stock: no cycle, so the normal AI decides |
+| Ghave with 1 counter | | no cycle; the last counter is not spent |
+| the drain board with tapped lands | | the plan can't start and is dropped |
+| P1 holds Nature's Claim | | P1 destroys Doubling Season in response; the plan is dropped and P0 goes on with the normal AI |
+
+## Patch 0029: game copies that outlive a commander
+
+**Found by** the first engines-on tournament (`runs/tsuite-eng1`): 16 of 200 games ended in an error. Each one was thrown by `GameCopier` ("Couldn't map …") while the engine copied the game to measure an ability. The game copier wires each player's commanders, commander damage and effect cards (commander effect, monarch, ...) to their copies with the strict map, which throws for a card that isn't in the copy. Such cards exist:
+
+- a commander that dealt commander damage, whose player has since left the game (CR 800.4a removes their cards, so they aren't copied);
+- a commander or effect card in no copied zone.
+
+`Player.copyCommandersToSnapshot` already skips a commander that maps to nothing ("Ceased to exist?"), but the strict map threw before it could.
+
+**Change.** The copier now uses its existing lenient map for these references: by identity, then by id, else nothing. A commander effect that isn't found keeps the copy's own. Separately, the engine fails closed: if a copy throws anyway, the ability is left unmeasured and the normal AI decides.
+
+**Evidence.**
+
+- The 16 games, replayed with engines on: 15 wins and 1 turn limit, no errors.
+- Regression test `gameCanBeCopiedAfterACommanderLeavesWithItsPlayer`.
+- Default play: 22 of 22 games identical to the reference, twice: +6.1% and −1.5% summed time, the spread of same-build runs. Forge copies games only in its simulation code (Flat Monte Carlo, the solvers), which tournaments don't run by default.
+- `scripts/test.sh` passes.

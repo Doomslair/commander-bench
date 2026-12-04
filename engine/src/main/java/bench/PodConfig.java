@@ -32,6 +32,8 @@ public class PodConfig {
     public String commander;
     /** See {@link GoldfishConfig#aiPlaysFlaggedCards}; applies to every seat. */
     public boolean aiPlaysFlaggedCards = true;
+    /** See {@link GoldfishConfig#aiEngines}. */
+    public boolean aiEngines = Boolean.getBoolean("bench.engines");
     /** See {@link GoldfishConfig#aiSearch}; applies to every seat. Not reproducible. */
     public boolean aiSearch = false;
     /** Stop request from the caller (not saved with results). */

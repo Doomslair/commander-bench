@@ -59,6 +59,24 @@ public class SeatedAiController extends PlayerControllerAi {
         }
     }
 
+    private ResourceEngine engine;
+
+    /** A step of a resource engine on this player's board ({@link ResourceEngine}), when the feature is on. */
+    private List<SpellAbility> engineStep() {
+        if (ctx == null || !ctx.config.aiEngines || getGame().isSimulationCopy()) {
+            return null;
+        }
+        if (engine == null) {
+            engine = new ResourceEngine(getPlayer());
+        }
+        final SpellAbility step = engine.next();
+        return step == null ? null : List.of(step);
+    }
+
+    ResourceEngine engine() {
+        return engine;
+    }
+
     @Override
     public List<SpellAbility> chooseSpellAbilityToPlay() {
         if (!timed()) {
@@ -66,6 +84,10 @@ public class SeatedAiController extends PlayerControllerAi {
         }
         final long t0 = System.nanoTime();
         try {
+            final List<SpellAbility> step = engineStep();
+            if (step != null) {
+                return step;
+            }
             return super.chooseSpellAbilityToPlay();
         } finally {
             ctx.noteDecision("choose spell", System.nanoTime() - t0);
