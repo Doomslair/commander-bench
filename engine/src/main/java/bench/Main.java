@@ -121,6 +121,7 @@ public final class Main {
                         ? Json.read(runFile(opt.get("baseline"), "speed.json"), SpeedBench.Result.class) : null;
                 if (base != null) {
                     base.suite = opt.get("baseline");
+                    base.dir = runFile(opt.get("baseline"), "speed.json").getParent();
                 }
                 String rep = SpeedBench.report(r, base);
                 Files.writeString(out.resolve("speed.txt"), rep);
@@ -152,6 +153,8 @@ public final class Main {
                 SpeedBench.Result a = Json.read(runFile(opt.get("a"), "speed.json"), SpeedBench.Result.class);
                 SpeedBench.Result b = Json.read(runFile(opt.get("b"), "speed.json"), SpeedBench.Result.class);
                 a.suite = opt.get("a");
+                a.dir = runFile(opt.get("a"), "speed.json").getParent();
+                b.dir = runFile(opt.get("b"), "speed.json").getParent();
                 System.out.print(SpeedBench.report(b, a));
                 break;
             }

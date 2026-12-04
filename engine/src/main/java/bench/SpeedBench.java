@@ -47,6 +47,8 @@ public final class SpeedBench {
         public double[] points;
         /** SHA-256 of the game log: equal hashes mean the same game, decision for decision. */
         public String logSha256;
+        /** The log's file name in the run's logs directory. */
+        public String log;
         /** Milliseconds of each AI decision by kind, in game order. */
         public Map<String, double[]> decisionMillis;
     }
@@ -57,6 +59,8 @@ public final class SpeedBench {
         public String javaVersion;
         public String javaOpts;
         public double wallSeconds;
+        /** The run's directory, when known (not saved): used to find where two runs' game logs part. */
+        public transient Path dir;
         /** Deck names by entrant id. */
         public List<String> decks = new ArrayList<>();
         public List<GameResult> games = new ArrayList<>();
@@ -80,6 +84,7 @@ public final class SpeedBench {
             }
         }
         Result r = new Result();
+        r.dir = out;
         r.suite = suiteFile.toString();
         r.threads = threads;
         r.javaVersion = System.getProperty("java.version") + " (" + System.getProperty("java.vm.name") + ")";
@@ -114,6 +119,7 @@ public final class SpeedBench {
                 gr.seats = new ArrayList<>(rec.seats);
                 gr.points = rec.points;
                 gr.logSha256 = rec.log == null ? null : sha256(logs.resolve(rec.log));
+                gr.log = rec.log;
                 if (rec.decisionNanos != null) {
                     gr.decisionMillis = new TreeMap<>();
                     rec.decisionNanos.forEach((kind, ns) -> {
@@ -240,7 +246,8 @@ public final class SpeedBench {
                 if (identical) {
                     same++;
                 } else {
-                    differ.add(String.format(Locale.ROOT, "%s (%s, turn %d -> %s, turn %d)", g.key, o.end, o.gameTurns, g.end, g.gameTurns));
+                    differ.add(String.format(Locale.ROOT, "%s (%s, turn %d -> %s, turn %d)%s", g.key, o.end, o.gameTurns, g.end, g.gameTurns,
+                            firstDivergence(base, o, r, g)));
                 }
                 // time is only comparable when both runs played the game to the same end: the same game, or (for a change
                 // that alters games) the same kind of end with the same winner on the same turn; never a timeout
@@ -370,6 +377,67 @@ public final class SpeedBench {
             String name = id < r.decks.size() ? r.decks.get(id) : "deck " + id;
             b.append(String.format(Locale.ROOT, "  %-42.42s %7.1f -> %6.1f %+6.1f   %4d -> %4d%n", name, ptsOld[id], ptsNew[id], ptsNew[id] - ptsOld[id],
                     winsOld[id], winsNew[id]));
+        }
+    }
+
+    /**
+     * Where two logs of the same game part: the first line that differs, with both versions (empty if the logs are not
+     * both available). With -Dbench.rngTrace=true in both runs, also the first line at which the random draws so far
+     * differ, which can come well before the first visible difference.
+     */
+    static String firstDivergence(Result ra, GameResult a, Result rb, GameResult b) {
+        String na = logName(a);
+        String nb = logName(b);
+        if (ra.dir == null || rb.dir == null || na == null || nb == null
+                || !Files.exists(ra.dir.resolve("logs").resolve(na)) || !Files.exists(rb.dir.resolve("logs").resolve(nb))) {
+            return "";
+        }
+        try {
+            List<String> la = readLog(ra.dir.resolve("logs").resolve(na));
+            List<String> lb = readLog(rb.dir.resolve("logs").resolve(nb));
+            int i = 0;
+            while (i < la.size() && i < lb.size() && la.get(i).equals(lb.get(i))) {
+                i++;
+            }
+            StringBuilder s = new StringBuilder(String.format(Locale.ROOT, "%n      first different log line %d of %d/%d:%n        before: %s%n        after:  %s",
+                    i + 1, la.size(), lb.size(), i < la.size() ? clip(la.get(i)) : "(end of log)", i < lb.size() ? clip(lb.get(i)) : "(end of log)"));
+            Path ta = ra.dir.resolve("logs").resolve(na.replace(".txt.gz", ".rng.gz"));
+            Path tb = rb.dir.resolve("logs").resolve(nb.replace(".txt.gz", ".rng.gz"));
+            if (Files.exists(ta) && Files.exists(tb)) {
+                List<String> xa = readLog(ta);
+                List<String> xb = readLog(tb);
+                int j = 0;
+                while (j < xa.size() && j < xb.size() && xa.get(j).equals(xb.get(j))) {
+                    j++;
+                }
+                s.append(String.format(Locale.ROOT, "%n      random draws first differ at log line %d: %s", j + 1,
+                        j < xa.size() ? clip(xa.get(j)) : "(end)"));
+            }
+            return s.toString();
+        } catch (IOException e) {
+            return " (logs unreadable: " + e.getMessage() + ")";
+        }
+    }
+
+    /** The game's log file name; runs recorded before it was saved used TournamentRunner's naming. */
+    static String logName(GameResult g) {
+        if (g.log != null) {
+            return g.log;
+        }
+        String[] k = g.key.split("/");
+        if (k.length != 3 || !k[0].equals("qualification")) {
+            return null;
+        }
+        return "qualification-" + (Integer.parseInt(k[1]) + 1) + "-g" + (Integer.parseInt(k[2]) + 1) + "-seed" + g.seed + ".txt.gz";
+    }
+
+    private static String clip(String s) {
+        return s.length() > 160 ? s.substring(0, 157) + "..." : s;
+    }
+
+    static List<String> readLog(Path gz) throws IOException {
+        try (InputStream in = new GZIPInputStream(Files.newInputStream(gz))) {
+            return new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).lines().toList();
         }
     }
 

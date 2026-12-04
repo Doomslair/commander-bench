@@ -112,6 +112,12 @@ public final class GameRun {
         final List<Long> drawsAtEntry = RNG_TRACE ? java.util.Collections.synchronizedList(new ArrayList<>()) : null;
         Thread t = new Thread(() -> {
             GameScope.begin();
+            // Diagnostic (-Dbench.perturbIdentityHash=N): advance this thread's identity-hash sequence by N before the
+            // game. A game whose log then changes depends on identity hash codes (e.g. iteration order of a HashMap
+            // keyed by objects without their own hashCode), which vary with how many threads the JVM made before.
+            for (int i = Integer.getInteger("bench.perturbIdentityHash", 0); i > 0; i--) {
+                System.identityHashCode(new Object());
+            }
             try {
                 MyRandom.setRandom(new Random(ctx.seed));
                 Game g = match.createGame();
