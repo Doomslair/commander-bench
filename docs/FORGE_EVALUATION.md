@@ -745,6 +745,58 @@ The full 22-game suite was played under each configuration, alone on the 4-vCPU 
 
 **Interrupted games.** Each game runs on its own new thread, so thread-local state starts fresh. Every thread-local flag the AI sets is cleared in a `finally` block, and the combat memo and unchanged-board values are scoped the same way. A new test (`InterruptedGameTest`) checks this end to end. It plays a short tournament game, then interrupts two long ones (one cancelled after 3 s on another thread, one stopped by a 3 s timeout), then plays the short game again while the interrupted threads may still be winding down. The two logs of the short game must be identical, and they are.
 
+## Twenty-fourth round: library cards left out of the rules scans (patch 0025)
+
+**Where the time was.** With 0024, the rules engine was the largest part of a full-suite profile. `GameAction.checkStaticAbilities` took 29.1% of all samples, and the state-based-action loop around it 15.2%. Three scans visit every card in the game: `checkStaticAbilities` (continuous static abilities), `TriggerHandler.resetActiveTriggers` and `ReplacementHandler.getReplacementList`. Visits to library cards in those scans were 16.9% of all samples. A Commander library holds about 65 cards per player, about 258 per game, and nearly every visit finds nothing.
+
+**Memory latency, not instructions.** The cost per visit is a chain of dependent loads on cards nobody else touches: the card, its current state, the cached ability list, and the objects the cache checks. Line-level samples put most of it on the first of those loads. One test separated latency from work (v41, not kept). The two trait-change tables a cached ability getter checks were replaced by a counter on the card, so a cache hit no longer loads the tables. Result: 5 of 5 games identical and 0.0% faster. The stall moved to the next load of the same cold card. Only visiting fewer cards could help.
+
+**How much skipping library cards could save.** A deliberately wrong probe (v42) skipped libraries in the three scans. The games that still played the same got 15% faster. This was the ceiling for an exact version.
+
+**How many library cards matter.** Counted over the quick suite: 1.3% of library cards have a static ability that can work in the library (characteristic-defining, or with a library effect zone). 2.5% have a trigger with no zone restriction or a library zone. 16% have a replacement effect with no zone restriction, nearly all "this card enters tapped" or similar effects of the `Moved` event.
+
+**The change.** Each library zone keeps, per scan, the cards whose abilities may be active there, in zone order. Replacement scans keep one list per event.
+
+- **Which cards can be skipped.** A card is left out only if the scan's own checks must fail for it in that zone:
+  - static abilities: no characteristic-defining ability, every static ability's host is the card, and no ability names the library as its effect zone (default: in play); also no static commands and no counter-granted statics.
+  - triggers: every trigger has a zone list without the library, its host is the card, and it was not spawned by an ability (spawned triggers skip the zone check).
+  - replacement effects: every effect of that event (`modeCheck`; `ReplaceAddCounter` also answers `Moved` with counters) has a zone list without the library.
+  - The card's last known zone must be the library.
+- **What the consumers still check.** Every check of the scan still runs on the cards that are visited, so the result is the same set in the same order.
+- **Invalidation.** A list is rebuilt when the zone's card list changes (its own version counter, which also catches iterator and reorder changes).
+- **Per-card changes.** `Card.abilityInputsChanged` marks a card for a recheck. It runs on every input of the cached ability getters:
+  - every change table on the card;
+  - a state switch, and the state map;
+  - each CardState ability list, the keyword cache, and the type;
+  - counters, counter-granted statics and static commands;
+  - the last known zone;
+  - for a trait: its host, its zone list, its spawning ability and its characteristic-defining parameter.
+- **Incremental updates.** At the next use only the marked cards are checked again. The others are not read: the list is a contiguous copy of the zone's cards with one flag each.
+- **Copies.** Where an LKI copy of a library card could stand in for it, the scan visits the whole library. That is the static or replacement `preList` and the replacement `LastStateBattlefield`. A sorted array of the library's card ids, kept per list version, decides this without reading any card.
+
+**The per-card update was needed.** In the first version (v44), any change to a library card invalidated the whole library. In these games a static effect on the battlefield changes the types of cards in a library, and every `checkStaticAbilities` removes and re-adds it, so 23% of uses rebuilt the list. Speed: −2.7%. With per-card updates, 0.7% of uses rebuild and 1.3% update a few cards.
+
+**Exactness.** Verify mode (`-Dforge.abilityCandidates.verify=true`) compares every kept or updated list with a fresh one. It also checks that every skipped card really fails the scan's checks.
+
+- Quick suite, verify mode: 650,000 uses, 0 mismatches, 5 of 5 identical.
+- Full suite, verify mode: 2.97 million uses, 0 mismatches, 22 of 22 identical.
+- Getter calls and their cache builds keep the base order, because the lists are built and updated at the library's place in the scan. The verify runs and every A/B played identically to 0024.
+- `scripts/test.sh` passes.
+
+| run | 0024 | 0025 | change |
+|---|---:|---:|---:|
+| quick suite, both builds at once | 250.2 s | 234.2 s | −6.4% |
+| ordinary game 109/0, alone (two runs each) | 16.8, 18.1 s | 15.3, 14.6 s | −14% |
+| ordinary game 133/0, alone (two runs each) | 10.5, 9.4 s | 7.5, 8.3 s | −21% |
+| full suite, 4 at a time: sum of game times | 649.2 s | 608.7 s | −6.2% |
+| full suite: wall time | 166.1 s | 154.8 s | −6.8% |
+| full suite: median / P95 / worst game | 21.7 / 61.8 / 66.2 s | 20.0 / 60.6 / 62.8 s | |
+| full suite: ordinary games | 139.8 s | 123.0 s | −12.0% |
+
+The full suite played 22 of 22 games identically. Ordinary games gain the most, because their time is mostly rules work. In expensive and pathological games AI search dominates.
+
+**What is left.** After 0025, library visits in the quick-suite profile fell from about 17% to 3.4%. They are now mostly the replacement candidates of `Moved` and the unchanged-board replacement lists. The same scans over graveyards, hands and the battlefield remain. The battlefield is where abilities are active, so an index would skip little there.
+
 ## The JIT, checked (patch 0016, JDK 21)
 
 The quick suite was run once with `-XX:+LogCompilation` and a JFR recording, two games at once (110 s wall time), to check what the JIT does with Forge after the huge-method flag:
