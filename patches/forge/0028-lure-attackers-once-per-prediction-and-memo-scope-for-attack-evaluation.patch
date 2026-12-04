@@ -1,0 +1,78 @@
+diff --git a/forge-ai/src/main/java/forge/ai/AiAttackController.java b/forge-ai/src/main/java/forge/ai/AiAttackController.java
+index 3cbb7f8f..72565764 100644
+--- a/forge-ai/src/main/java/forge/ai/AiAttackController.java
++++ b/forge-ai/src/main/java/forge/ai/AiAttackController.java
+@@ -1799,7 +1799,13 @@ public class AiAttackController {
+ 
+         SpellAbilityFactors saf = new SpellAbilityFactors(attacker);
+         if (aiAggression != 5) {
+-            saf.calculate(defenders, combat);
++            // a read-only evaluation of the attacker against every possible blocker: one memo scope for all of it, as
++            // for the next-combat and block predictions (patches 0018, 0019), so the board's combat triggers, the pump
++            // costs and the other per-board answers are worked out once instead of once per blocker
++            CombatMemo.scope(ai.getGame(), () -> {
++                saf.calculate(defenders, combat);
++                return null;
++            });
+         }
+ 
+         // if the creature cannot block and can kill all opponents they might as
+diff --git a/forge-game/src/main/java/forge/game/combat/Combat.java b/forge-game/src/main/java/forge/game/combat/Combat.java
+index 72d291ff..07c092ac 100644
+--- a/forge-game/src/main/java/forge/game/combat/Combat.java
++++ b/forge-game/src/main/java/forge/game/combat/Combat.java
+@@ -85,6 +85,11 @@ public class Combat {
+         bandsVersion.incrementAndGet();
+     }
+ 
++    /** Changes whenever the bands change (which bands attack whom, and who is in them); for keys of cached answers. */
++    public int getBandsVersion() {
++        return bandsVersion.get();
++    }
++
+     /**
+      * getBandOfAttacker and getDefenderByAttacker scanned every band for every call, and the lure and block checks call
+      * them for every attacker for every pair of attacker and blocker. The index gives the answers those scans gave: the
+diff --git a/forge-game/src/main/java/forge/game/combat/CombatUtil.java b/forge-game/src/main/java/forge/game/combat/CombatUtil.java
+index ef764253..5fac8eed 100644
+--- a/forge-game/src/main/java/forge/game/combat/CombatUtil.java
++++ b/forge-game/src/main/java/forge/game/combat/CombatUtil.java
+@@ -825,7 +825,7 @@ public class CombatUtil {
+ 
+         final CardCollection requirementCards = new CardCollection();
+         final Player defender = blocker.getController();
+-        for (final Card attacker : attackers) {
++        for (final Card attacker : attackersThatMayHaveLure(blocker.getGame(), combat, attackers)) {
+             // the lure check reads the attacker's own keywords; getBlockCost walks every card in the game
+             if (!mayHaveLureKeyword(attacker) || attackerLureSatisfied(attacker, blocker, combat.getBlockers(attacker))) {
+                 continue;
+@@ -905,6 +905,29 @@ public class CombatUtil {
+      * Whether the attacker has any keyword attackerLureSatisfied or canBlock(attacker, blocker, combat) looks for, hidden
+      * or not: one pass over its keywords instead of five. When false, both of them find no lure requirement.
+      */
++    private record LureAttackers(Combat combat, int bandsVersion) {
++    }
++
++    /**
++     * The attackers the lure loop of mustBlockAnAttacker has to look at: all of them, or, on a board the AI is only
++     * predicting on (Game.isUnchangedBoard), those with a lure keyword, in attacker order, found once per set of bands
++     * instead of once for every pair of attacker and blocker. The loop skips the others, so it sees the same attackers.
++     */
++    private static Iterable<Card> attackersThatMayHaveLure(final Game game, final Combat combat, final CardCollectionView attackers) {
++        if (game == null || !game.isUnchangedBoard()) {
++            return attackers;
++        }
++        return game.unchangedBoardValue(new LureAttackers(combat, combat.getBandsVersion()), () -> {
++            final List<Card> lure = new java.util.ArrayList<>();
++            for (final Card a : attackers) {
++                if (mayHaveLureKeyword(a)) {
++                    lure.add(a);
++                }
++            }
++            return lure;
++        });
++    }
++
+     private static boolean mayHaveLureKeyword(final Card attacker) {
+         for (final String s : attacker.getHiddenExtrinsicKeywords()) {
+             if (isLureKeyword(s)) {
