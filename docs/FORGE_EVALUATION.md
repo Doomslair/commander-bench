@@ -957,6 +957,108 @@ The round-25 analysis covers what is left to try on each and why the remaining i
 
 **A faster tournament-scale check.** `bench/speed-suite-tournament.json` replays the 200 qualification games in about 11 minutes, without the playoffs. Its baseline run reproduced all 200 games of the tournament (winner, length and points). Replaying E2 with it reproduced the paired tournament comparison exactly: 91 same winners, 7 also of the same length, permutation p = 0.059 (0.060 in the tournament comparison, with other random swaps), and the same wins by seat. A build's baseline is recorded once and reused, so testing a variant costs one run, not a paired run of twice the work.
 
+## The intermittent test hang: a deadlock when a game is stopped from outside
+
+`InterruptedGameTest` sometimes ran until the build's time limit. Every test now dumps all threads after four minutes (`TestWatchdog`, registered for all tests through `META-INF/services`; `-Dbench.test.watchdogSeconds`), and surefire kills a test JVM after 20 minutes. The first dump caught it:
+
+- The caller's thread ended a cancelled game with `game.setGameOver`. That method is `synchronized` on the `Game`, and it posts an event, so it waited for the bench's tournament event subscriber. Guava serializes a subscriber that is not marked `@AllowConcurrentEvents`.
+- The game's own thread was inside that subscriber (holding its lock), which asked `Game.isGameOver`, also `synchronized` on the `Game`.
+
+Each waited for the other forever. The fix ends games only on their own thread. A stop request sets `stopRequested`, and a subscriber registered by the game thread (`StopOnRequest`) ends the game at its next event. Interruption remains as a fallback, and if a game thread still has not stopped after 30 s, its stack is printed with the lock it waits for. Game creation now also counts against the deadline and can be cancelled.
+
+Results:
+
+- `InterruptedGameTest` passed 10 of 10 times, each in a fresh JVM.
+- `InterruptionStressTest` (`-Dbench.stress=30`) passed 30 of 30 rounds. Each round plays three long games, cancels two at a random 0.2–2.2 s and lets the third time out after 1–4 s. It then checks three things: every caller returned within 60 s, no game thread was left running, and a reference game played afterwards still has the same log hash, so no state leaked into later games.
+
+## Twenty-sixth round: state shared between games (patch 0026)
+
+The earlier determinism section left caches shared across games unchecked. An audit of every static mutable field in `forge-game` and `forge-ai` found these, fixed by 0026:
+
+- **Doomsday plans keyed by `Player`.** `DoomsdayPile` kept the pile it was building in a `WeakHashMap<Player, …>`. `Player.equals` compares ids, every game numbers its players from the same start, and the game copies the AI simulates on keep the ids. So a plan could be handed to another game's player running at the same time, or between a game and its copies. When an entry went away depended on garbage collection. The plans are now keyed by the player object itself (weak identity keys).
+- **Solver caches evicted by other games.** `ElfLoop` and `TideSolver` remembered their answers in one static map, cleared when it passed 64 entries. The limit counted every game's entries, so when a game's answers were forgotten depended on what the other games were doing. Their keys don't cover the whole position, so an answer worked out again can differ. Each game now has its own map. The keys also included `System.identityHashCode(game)`, which two games can share; that is gone too.
+- **Static `HashMap`s filled from every game thread without synchronization:** the counter types (`CounterCustomType`, `CounterKeywordType`), keyword sets per card name (`Keyword.getKeywordSet`), and `Card.getCardForUi`. Concurrent writes to a `HashMap` can lose entries or corrupt it. The values themselves are safe to duplicate: the counter types are records of a string or of a record, so two copies made by racing threads compare equal. These are now concurrent maps that give out one object per name.
+- **Game ids** came from an unsynchronized `++maxId`, so two games created together could get the same id. The AI's timeout tracker and SimAudit key by it. It is now atomic.
+
+Other shared state is harmless:
+
+- maps keyed by `Game`, which uses identity equality and is reachable only by its own game (`RunawayLoop`, `TriggerLoopPlan`, `TokenInfo`);
+- complete-key caches whose answers don't depend on when they are filled (`DeckPlan`, `DoomsdayPile.WINS`);
+- statistics and trace fields;
+- the `*_WITHOUT_GAME` flags, which only make a shortcut more cautious.
+
+No benchmark deck uses Doomsday, High Tide or the Elves combo, so the suites were not expected to change. They didn't:
+
+| check | games | identical logs |
+|---|---|---|
+| tournament suite, 4 workers | 200 | 200 |
+| tournament suite in reverse order, 6 workers, while another 4-worker run used the same 4 cores | 200 | 200 |
+| full suite, 1 worker (no concurrency) | 22 | 22 |
+| full suite, 2 workers, identity hash codes shifted by 1 and by 7 draws at the start of each game (`-Dbench.perturbIdentityHash=N`; three JVMs at once) | 22 + 22 | 22 + 22 |
+| earlier baseline runs of this build replayed against each other (4 workers alone, 2 workers beside another JVM, different orders) | 1,600 | 1,600 |
+
+The identity-hash runs check that no decision depends on the iteration order of a collection hashed by object identity. HotSpot draws identity hashes from a per-thread sequence, so shifting the sequence shifts every hash.
+
+No same-build divergence has been seen since 0021. The two runs that diverged then (one in verify mode, one with the memo off) have not been reproduced. The audit found no remaining source that the benchmark decks can reach, but that is not proof that none exists. To make the next occurrence diagnosable, the speed comparison now prints, for each differing game, the first line where the two logs part. With `-Dbench.rngTrace=true` it also prints the first line where the random draw counts part, which comes before any visible difference.
+
+## Twenty-seventh round: lure and pump boards (patch 0027)
+
+These were the two slowest boards for choosing attackers at the end of round 25: lure 415 s at 1016 permanents, pumps 21.5 s at 516.
+
+**Lure.** A JFR profile of choosing attackers at 516 permanents had 98% of the time in `CombatUtil.mustBlockAnAttacker`, called from `canBlock` for every attacker–blocker pair:
+
+- 84% was in `getBlockCost`. For each lure attacker it walked every card in the game, looking for "can't block unless you pay" static abilities.
+- Once that was gone, the rest was `Combat.getBandOfAttacker` and `getDefenderByAttacker`. Each scanned every attacking band, and both are called for every attacker inside a loop over attackers: O(A²) per pair.
+- After that came `Combat.getAttackers`, a new hashed collection built for every pair.
+
+**Pumps.** 58% was the pump cost check (`canPayCost`). Within it, both `CostAdjustment.adjust` methods hashed every permanent into a new collection on every call, to find cost-raising and cost-reducing statics (51%). `Player.staticReplaceDamage` merged every battlefield and hashed every card name to find a handful of named damage doublers (16%).
+
+The changes, each giving the same answer as before:
+
+- `getBlockCost` looks only at cards with a `CantBlockUnless` static ability, through the mode index that `getAttackCost` already uses (patches 0006/0021). `StaticAbility.getBlockCost` returns null for any other ability.
+- `Combat` keeps an index from each attacker to its band and from each band to its defender, plus the attacker list. It is rebuilt when a version counter changes. Every change to the bands happens inside `Combat`: the copy constructor, `addAttacker`, `removeFromCombat` and `endCombat`. Each bumps the counter after the change.
+  - The lookups keep their first-match semantics: the first band in multimap order that contains the card (by `Card.equals`, as `AttackingBand.contains`), and the first defender in entry order.
+  - The AI's parallel attack futures can read while another thread changes the bands. An index built during a change carries the version from before it, so it is not used afterwards.
+- `mustBlockAnAttacker` reads the attacker list from the index (`getAttackersView`). It does not change the combat. `getAttackers()` still returns a fresh mutable copy for other callers.
+- `CostAdjustment` builds no collection.
+  - When the game has never had a static ability of the modes it looks for, it looks at nothing. If the host card belongs to another game or to none, it scans as before.
+  - Otherwise it visits the same cards in the same order: each player's battlefield, the stack, each player's command zone, then the host if it was in none of them. A card is in one zone of one player, so the old collection had no duplicates to drop.
+- `Player.staticReplaceDamage` uses the unchanged-board cache that `Card.staticReplaceDamage` already uses: the named cards, collected once per prediction.
+
+Tests (`CombatRulesTest`, with the expected values taken from the rules, so they hold with or without the shortcuts):
+
+- a lure attacker against a free blocker and against a blocker with a block tax (Qal Sisma Behemoth);
+- the band index against a scan of the bands, after each of 400 random adds, band joins and removals, and in a copy of the combat;
+- a pump ability's cost with Training Grounds on either side and with Suppression Field;
+- damage doubling (Furnace of Rath) on a changing and on an unchanged board.
+
+Validation:
+
+- full test suite passes;
+- quick suite 5 of 5 identical (paired run, −0.8%);
+- tournament suite 200 of 200 identical, both for the first version and for the final one.
+
+Tournament time changed by −10.1% and −4.2% in those two runs. Sequential tournament runs differ by that much on identical builds, so the tournament gain is a few percent, not a precise number. In the final run, choosing attackers dropped from 101.4 s to 89.5 s summed over the 5,491 decisions (P99 129 → 111 ms), and the slowest spell choice from 23.8 s to 15.2 s.
+
+**Scaling, every board** (`scale`, one run per size, two boards at a time as for 0025). Choosing attackers, 0025 → 0027:
+
+| board | 266 permanents | 516 | 1016 |
+|---|---|---|---|
+| lure | 0.91 → 0.12 s | 15.3 → 0.80 s (−95%) | 415 → 4.9 s (−99%) |
+| pumps | 3.45 → 1.90 s | 21.5 → 7.7 s (−64%) | 199 → 38.7 s (−81%) |
+| bears | 0.74 → 0.47 s | 5.29 → 2.46 s | 40.9 → 16.8 s |
+| tokens | 0.93 → 0.85 s | 6.46 → 3.59 s | 48.5 → 23.0 s |
+| mixed | 0.83 → 0.59 s | 9.50 → 4.90 s | 108 → 33.3 s |
+| triggers | 1.10 → 1.05 s | 7.68 → 5.46 s | 61.1 → 42.7 s |
+| artifacts | 0.21 → 0.23 s | 1.88 → 1.25 s | 23.4 → 14.9 s |
+| enchantments | 0.42 → 0.26 s | 2.76 → 1.88 s | 37.9 → 18.9 s |
+
+Every board gains at 516 and 1016 permanents. The band index and the attacker list serve every combat check, and the cost scans every pump. At 116 permanents some boards measured slower (bears 0.07 → 0.17 s). The 0027 runs started at 116 and the 0025 runs at 66, so the 116 column of the 0027 run is the first, least warmed-up measurement. Lure no longer grows faster than the other boards: its exponent over 116–1016 is 1.5, against 3.2 before.
+
+Predicting blocks against 10 attackers at 1016 permanents: lure 1.47 → 0.12 s, pumps 4.8 → 0.26 s, mixed 0.71 → 0.14 s, triggers 0.46 → 0.33 s, the other boards 19–74 ms.
+
+**What is left on these boards.** Pumps remain the slowest at 1016 permanents. What remains there is the AI's mana payment search for each pump (`ComputerUtilMana.getSourcesForShards`, grouping every mana source by color for each check) and the combat predictions that call it. The pump-cost memo (0020, 0024) already shares answers within a prediction. Sharing them across predictions would need a signal that the mana sources have not changed, which the rules engine does not provide. On every board, `mustBlockAnAttacker` still visits every attacker for every pair (now without allocation), so choosing attackers remains about quadratic in creatures. A lure-free shortcut would have to know that no attacker's keywords changed, which is the same missing signal.
+
 ## The JIT, checked (patch 0016, JDK 21)
 
 The quick suite was run once with `-XX:+LogCompilation` and a JFR recording, two games at once (110 s wall time), to check what the JIT does with Forge after the huge-method flag:
