@@ -1,0 +1,137 @@
+diff --git a/forge-ai/src/main/java/forge/ai/CombatMemo.java b/forge-ai/src/main/java/forge/ai/CombatMemo.java
+index 3594ef71..c8c3b450 100644
+--- a/forge-ai/src/main/java/forge/ai/CombatMemo.java
++++ b/forge-ai/src/main/java/forge/ai/CombatMemo.java
+@@ -32,16 +32,18 @@ import forge.util.MyRandom;
+  * The reuse is exact under three conditions, all checked rather than assumed:
+  * <ul>
+  * <li>The board does not change inside the scope: the predictions are speculative and change no game state.</li>
+- * <li>An answer is kept only if computing it drew no random number and took no game id or timestamp. Computing it
+- * again on the same board would take the same path, so skipping it skips nothing the game would notice. Answers
+- * that did consume something (a cost check, a copy of a transforming creature) are computed every time, as
+- * before.</li>
++ * <li>An answer is kept only if computing it took no game id or timestamp, and drew no random number other than
++ * "harmless" draws: the AI's roll for whether a mana source is held back for a later spell, made where the answer
++ * is the same whatever is rolled (see {@link #noteHarmlessDraw}). Computing it again on the same board would take
++ * the same path and make the same rolls, so a reused answer replays those rolls (the same random-number calls, in
++ * order) and the random stream ends where recomputing would leave it. Answers that consumed anything else (a copy of
++ * a transforming creature, a roll that mattered) are computed every time, as before.</li>
+  * <li>The key holds everything the answer reads from the hypothetical combat: which creatures attack whom (a
+  * signature of the combat, taken when the scope first sees that combat object), and for a blocker the attackers it
+  * is already blocking.</li>
+  * </ul>
+- * With {@code -Dforge.combatMemo.verify=true} every reused answer is also recomputed and compared, and mismatches
+- * are counted and printed when the JVM exits (a debugging aid; it costs the time the memo saves).
++ * With {@code -Dforge.combatMemo.verify=true} every reused answer is recomputed instead of replayed and compared,
++ * and mismatches are counted and printed when the JVM exits (a debugging aid; it costs the time the memo saves).
+  */
+ public final class CombatMemo {
+     private static final boolean VERIFY = Boolean.getBoolean("forge.combatMemo.verify");
+@@ -57,7 +59,13 @@ public final class CombatMemo {
+ 
+     private static final ThreadLocal<CombatMemo> CURRENT = new ThreadLocal<>();
+ 
+-    private final Map<Key, Object> answers = new HashMap<>();
++    /** An answer, and how many harmless rolls computing it made. */
++    private record Known(Object value, int rolls) {
++    }
++
++    private final Map<Key, Known> answers = new HashMap<>();
++    /** Harmless rolls made in this scope so far, and the random-number calls they took. */
++    private long harmlessRolls, harmlessCalls;
+     private final Map<Combat, Integer> combatSignatures = new IdentityHashMap<>();
+     private final Map<ZoneType, List<Trigger>> triggersByZone = new java.util.EnumMap<>(ZoneType.class);
+     private final Map<List<Object>, Integer> signatureIds = new HashMap<>();
+@@ -142,29 +150,60 @@ public final class CombatMemo {
+         return answer(key, (Supplier<Boolean>) compute::getAsBoolean);
+     }
+ 
++    /**
++     * Called by the mana AI right after a roll (percentTrue: one nextInt(100)) whose outcome cannot change its answer
++     * or anything else, with the random-number calls the roll took.
++     */
++    static void noteHarmlessDraw(final long calls) {
++        final CombatMemo memo = CURRENT.get();
++        if (memo != null) {
++            memo.harmlessRolls++;
++            memo.harmlessCalls += calls;
++        }
++    }
++
+     private <T> T answer(final Key key, final Supplier<T> compute) {
+-        @SuppressWarnings("unchecked")
+-        final T known = (T) answers.get(key);
++        final Known known = answers.get(key);
+         if (known != null) {
+             HITS.incrementAndGet();
+-            if (VERIFY && !known.equals(compute.get())) {
+-                MISMATCHES.incrementAndGet();
++            @SuppressWarnings("unchecked")
++            final T value = (T) known.value();
++            if (VERIFY) {
++                // recomputing makes the same rolls, so the random stream stays as without the memo
++                if (!value.equals(compute.get())) {
++                    MISMATCHES.incrementAndGet();
++                }
++            } else {
++                replay(known.rolls());
+             }
+-            return known;
++            return value;
+         }
+         final long random = MyRandom.callCount();
++        final long rolls = harmlessRolls;
++        final long rollCalls = harmlessCalls;
+         final long ids = GameScope.idStamp();
+         final long gameIds = game.idStamp();
+         final T value = compute.get();
+-        if (random == MyRandom.callCount() && ids == GameScope.idStamp() && gameIds == game.idStamp()) {
++        if (MyRandom.callCount() - random == harmlessCalls - rollCalls && ids == GameScope.idStamp()
++                && gameIds == game.idStamp()) {
+             MISSES.incrementAndGet();
+-            answers.put(key, value);
++            answers.put(key, new Known(value, (int) (harmlessRolls - rolls)));
+         } else {
+             IMPURE.incrementAndGet();
+         }
+         return value;
+     }
+ 
++    /** The harmless rolls computing a reused answer would have made, made again in the same order. */
++    private void replay(final int rolls) {
++        for (int i = 0; i < rolls; i++) {
++            final long before = MyRandom.callCount();
++            MyRandom.getRandom().nextInt(100);
++            harmlessRolls++;
++            harmlessCalls += MyRandom.callCount() - before;
++        }
++    }
++
+     /**
+      * The combat-mode triggers of the cards in a zone (see ComputerUtilCombat.addCombatTriggersIn), collected once per
+      * scope: the board does not change inside it.
+diff --git a/forge-ai/src/main/java/forge/ai/ComputerUtilMana.java b/forge-ai/src/main/java/forge/ai/ComputerUtilMana.java
+index 21d3d44b..da2f0088 100644
+--- a/forge-ai/src/main/java/forge/ai/ComputerUtilMana.java
++++ b/forge-ai/src/main/java/forge/ai/ComputerUtilMana.java
+@@ -1720,7 +1720,19 @@ public class ComputerUtilMana {
+ 
+         int chanceToReserve = aic.getIntProperty(AiProps.RESERVE_MANA_FOR_MAIN2_CHANCE);
+         // TODO use Math.min(100 - AiAbilityDecision.rating(), chanceToReserve)
+-        if (chanceToReserve == 0 || !MyRandom.percentTrue(chanceToReserve)) {
++        if (chanceToReserve == 0) {
++            return false;
++        }
++        // the draw changes the answer (or the AI's memory) only in Main 2 or cleanup, or for a source held for a
++        // Main 2 spell: otherwise the answer is false whatever is drawn, which CombatMemo may rely on
++        final boolean drawMatters = curPhase == PhaseType.MAIN2 || curPhase == PhaseType.CLEANUP
++                || AiCardMemory.isRememberedCard(ai, sourceCard, AiCardMemory.MemorySet.HELD_MANA_SOURCES_FOR_MAIN2);
++        final long drawsBefore = MyRandom.callCount();
++        final boolean reserve = MyRandom.percentTrue(chanceToReserve);
++        if (!drawMatters) {
++            CombatMemo.noteHarmlessDraw(MyRandom.callCount() - drawsBefore);
++        }
++        if (!reserve) {
+             // using a reserved source might make rest of reservation pointless, but that's tricky to conclude
+             return false;
+         }

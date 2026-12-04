@@ -374,6 +374,47 @@ Patches 0009–0012 were each accepted on the 5-game quick suite and the board b
 
 In the mixed run the ordinary games came out 24% slower (118 s → 147 s). That is the end-of-suite artifact seen before: the short ordinary games run last, and whether they overlap a long game depends on scheduling. Run on their own (`--only ordinary`), they were 2% faster and identical.
 
+## Board composition (scale benchmark `--board`)
+
+The board benchmark so far filled boards with one vanilla creature (Grizzly Bears). `scripts/run.sh scale --board B` now chooses the filler creatures, to separate the cost of creature count from tokens and ability density:
+
+| board | filler creatures |
+|---|---|
+| `bears` (default) | Grizzly Bears |
+| `tokens` | 1/1 Soldier tokens |
+| `mixed` | twelve common creatures with keywords, mana and tap abilities, firebreathing |
+| `pumps` | Pestilent Wolf ({2}{G}: gains deathtouch), an activated keyword pump |
+| `triggers` | Blood-Chin Rager, an attack trigger |
+| `lure` | Prized Unicorn and Mortipede (lure as a keyword, and as a pump that grants it hidden) |
+
+The benchmark also now makes the AI's combat the game's combat, as in a real game: Forge's mana AI reads the game's combat during the declare-attackers step, and the mixed board (with mana creatures) crashed without one. Choosing attackers on 0012 (one run each; two boards at a time):
+
+| board | 108 | 258 | 508 permanents | growth k |
+|---|---:|---:|---:|---:|
+| bears | 0.26 s | 1.7 s | 11.4 s | 2.4 |
+| tokens | 0.25 s | 2.0 s | 13.9 s | 2.6 |
+| mixed | 0.37 s | 2.1 s | 35.2 s | 2.9 |
+| triggers | 0.38 s | 1.6 s | 14.3 s | 2.3 |
+| lure | 0.59 s | 1.0 s | 13.7 s | 2.0 |
+| pumps | 3.5 s | 122 s | (over the 30 s limit) | 4.1 |
+
+Tokens behave like vanilla creatures. The outlier is a board of keyword pumps: the "could this creature gain first strike, deathtouch ...?" check finds a pump ability on every creature and asks whether its cost can be paid, and the next round shows why that defeated the reuse.
+
+## Eleventh round: rolls that can't change the answer (patch 0013)
+
+On the pump board, 70% of choosing attackers was in `ComputerUtilCost.canPayCost`, and the reuse of 0009 kept almost none of the answers (18,715 impure). Each cost check drew random numbers. For every mana source, the mana AI rolls whether the source is held back for a spell planned for the second main phase (`RESERVE_MANA_FOR_MAIN2_CHANCE`), and it rolls before it checks whether any spell is planned. The roll only matters in main phase 2 or cleanup, or for a source actually held for such a spell. Otherwise the answer is "not reserved" whatever is rolled.
+
+Patch 0013 has the mana AI report rolls of that kind (same roll, same order, same random stream as before). `CombatMemo` keeps an answer when the only random numbers drawn computing it were such rolls, and records how many. When it reuses the answer it makes the same number of rolls again (one `nextInt(100)` each). Recomputing on the same board would make the same rolls on the same path, so the random stream ends where it would have, and the answer can't differ. An answer that drew any other random number, or one of these rolls where it mattered, is still computed every time. In verify mode, a reused answer is recomputed rather than replayed, which keeps the stream as it would be without the memo.
+
+Verify mode: 0 impure answers left and 0 mismatches (892,672 reuses on the quick suite, 422,115 on the pump board). The quick suite played identically with the replay on.
+
+| choosing attackers, pump board | 58 | 108 | 258 permanents | growth k |
+|---|---:|---:|---:|---:|
+| 0012 | 0.64 s | 3.2 s | 106 s | 4.0 |
+| 0013 | 0.25 s | 0.79 s | 10.8 s | 3.0 |
+
+Quick suite: identical games, total 314 s both ways (+0.2%).
+
 ## Known limits of the reuse
 
 - **Speed.** Forge re-evaluates static abilities and state-based actions often. Games with large boards (many tokens) slow down sharply late in the game; profiling showed the time is inside Forge's rules engine. This is why a 100-trial run takes hours rather than minutes.
