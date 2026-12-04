@@ -1,0 +1,97 @@
+diff --git a/forge-game/src/main/java/forge/game/Game.java b/forge-game/src/main/java/forge/game/Game.java
+--- a/forge-game/src/main/java/forge/game/Game.java
++++ b/forge-game/src/main/java/forge/game/Game.java
+@@ -118,6 +118,14 @@
+     // Whether the heuristic AI's removal aims first at an opponent's permanent that is part of a combo that opponent
+     // has assembled (or nearly) on the battlefield (forge.ai.simulation.ComboTargeting). Off by default; copies inherit it.
+     public boolean AI_COMBO_TARGETING = false;
++    // Whether the heuristic AI makes the deterministic combo plays that otherwise come only with Monte Carlo on: the loops
++    // of ai-combos.txt (LoopRunner), assembling a catalogued combo (ComboAssembly) and the sure wins (Time Vault, Thassa's
++    // Oracle, ...). None of them uses rollouts, the clock or copies of the game. Off by default; copies inherit it.
++    public boolean AI_SURE_PLAYS = false;
++    // Whether, with AI_SURE_PLAYS, the AI also assembles a catalogued combo whose other cards are all in play or in hand
++    // (ComboAssembly, which includes the two card pairs of the Commander lists). Separate, as it reorders ordinary
++    // plays (a Sol Ring of some pair). Off by default; copies inherit it.
++    public boolean AI_COMBO_ASSEMBLY = false;
+ 
+     public boolean EXPERIMENTAL_RESTORE_SNAPSHOT = false;
+ 
+diff --git a/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java b/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java
+--- a/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java
++++ b/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java
+@@ -291,6 +291,8 @@
+         newGame.AI_TIMEOUT = origGame.AI_TIMEOUT;
+         newGame.AI_PLAY_FLAGGED_CARDS = origGame.AI_PLAY_FLAGGED_CARDS;
+         newGame.AI_COMBO_TARGETING = origGame.AI_COMBO_TARGETING;
++        newGame.AI_SURE_PLAYS = origGame.AI_SURE_PLAYS;
++        newGame.AI_COMBO_ASSEMBLY = origGame.AI_COMBO_ASSEMBLY;
+         newGame.setAge(origGame.getAge());
+ 
+         // TODO countersAddedThisTurn
+diff --git a/forge-ai/src/main/java/forge/ai/AiController.java b/forge-ai/src/main/java/forge/ai/AiController.java
+--- a/forge-ai/src/main/java/forge/ai/AiController.java
++++ b/forge-ai/src/main/java/forge/ai/AiController.java
+@@ -2445,6 +2445,8 @@
+         // Flat MC compares them with rollouts, the heuristics still decide for every other card
+         // Every other card marked AI:RemoveDeck:All stays in the list too, for Flat MC alone: see isFlatMcOnlyPlay
+         final boolean flatMc = flatMonteCarloActive();
++        // the deterministic combo plays below need no rollouts: Game.AI_SURE_PLAYS has them without Monte Carlo
++        final boolean surePlays = flatMc || game.AI_SURE_PLAYS;
+         saList.removeIf(spellAbility -> {
+             if (spellAbility.isLandAbility()) {
+                 return true;
+@@ -2454,7 +2456,7 @@
+                     && !("Scapeshift".equals(h.getName()) && RampPlan.valakutAccessible(player) && RampPlan.scapeshiftLethal(player)))
+                     || ("Scapeshift".equals(h.getName()) && RampPlan.scapeshiftMustWait(player))
+                     || (ComboAssembly.deadOnArrival(player, spellAbility) && vetoed(spellAbility, "dead-on-arrival"))
+-                    || (flatMc && LoopRunner.held(player, spellAbility) && vetoed(spellAbility, "held-for-loop"))
++                    || (surePlays && LoopRunner.held(player, spellAbility) && vetoed(spellAbility, "held-for-loop"))
+                     || (flatMc && SurpriseEntry.isEntryAbility(spellAbility) && !SurpriseEntry.offered(player, spellAbility))
+                     || (flatMc && FlatMonteCarloPicker.needlessTrick(player, spellAbility))
+                     || (flatMc && SpecialActions.waitsForCombat(player, spellAbility) && vetoed(spellAbility, "waits-for-combat"))
+@@ -2471,7 +2473,7 @@
+         if (!skipped.isEmpty())
+             saList.removeAll(skipped);
+ 
+-        if (flatMc) {
++        if (surePlays) {
+             final SpellAbility vault = VaultLoop.sureCast(player, saList);
+             if (vault != null) {
+                 return vault; // Time Vault and what untaps it: an extra turn every turn, no rollouts needed
+@@ -2516,13 +2518,15 @@
+             }
+             // the loop declined its finishers this time: they are for the turn that wins, not for a draw or a mill that falls short
+             saList.removeIf(sa -> LoopRunner.keptForTheLoop(player, sa));
+-            final SpellAbility finish = ComboAssembly.finish(player, saList, this::assemblyApproved);
+-            if (finish != null) {
+-                return finish; // a draw that takes the opponent's whole library: they lose at their next draw
+-            }
+-            final SpellAbility assembly = ComboAssembly.next(player, saList, this::assemblyApproved);
+-            if (assembly != null) {
+-                return assembly; // a catalogued combo whose other cards are all in play or in hand: put it together
++            if (flatMc || game.AI_COMBO_ASSEMBLY) {
++                final SpellAbility finish = ComboAssembly.finish(player, saList, this::assemblyApproved);
++                if (finish != null) {
++                    return finish; // a draw that takes the opponent's whole library: they lose at their next draw
++                }
++                final SpellAbility assembly = ComboAssembly.next(player, saList, this::assemblyApproved);
++                if (assembly != null) {
++                    return assembly; // a catalogued combo whose other cards are all in play or in hand: put it together
++                }
+             }
+         }
+         if (flatMc && game.getStack().isEmpty()) {
+diff --git a/forge-ai/src/main/java/forge/ai/simulation/LoopRunner.java b/forge-ai/src/main/java/forge/ai/simulation/LoopRunner.java
+--- a/forge-ai/src/main/java/forge/ai/simulation/LoopRunner.java
++++ b/forge-ai/src/main/java/forge/ai/simulation/LoopRunner.java
+@@ -163,7 +163,9 @@
+         if (upheaval != null) {
+             return upheaval;
+         }
+-        final SpellAbility affinity = AffinityPlan.next(ai, candidates, approve);
++        // the Affinity order is a cast order for the rollouts, not a loop: it comes with Monte Carlo only, not with the
++        // deterministic plays alone (Game.AI_SURE_PLAYS)
++        final SpellAbility affinity = ai.getGame().getAIFlatMonteCarlo() ? AffinityPlan.next(ai, candidates, approve) : null;
+         if (affinity != null) {
+             return affinity;
+         }

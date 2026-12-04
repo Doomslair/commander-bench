@@ -116,6 +116,12 @@ final class Fixture {
 
     /** As {@link #play(String, int, long, boolean)}, with combo-aware removal targets on or off. */
     static Outcome play(String state, int turns, long seed, boolean engines, boolean comboTargeting) throws Exception {
+        return play(state, turns, seed, engines, comboTargeting, false);
+    }
+
+    /** The AI settings of a fixture, each off or on: resource engines, combo-aware removal, deterministic combo plays. */
+    static Outcome play(String state, int turns, long seed, boolean engines, boolean comboTargeting, boolean surePlays)
+            throws Exception {
         Path root = Path.of(System.getProperty("bench.root", ".."));
         TournamentConfig cfg = Json.read(root.resolve("docs/results/tournament-ghave-v2/config.json"), TournamentConfig.class);
         List<TournamentRunner.Entrant> ents = TournamentRunner.loadEntrants(cfg);
@@ -130,6 +136,7 @@ final class Fixture {
                 gc.aiPlaysFlaggedCards = cfg.aiPlaysFlaggedCards;
                 gc.aiEngines = engines;
                 gc.aiComboTargeting = comboTargeting;
+                gc.aiSurePlays = surePlays;
                 TrialContext ctx = new TrialContext(gc, null, Integer.MAX_VALUE, seed, null, false, PodConfig.defaultPilot());
                 ctx.podMode = true;
                 ctx.startingSeat = 0;
@@ -154,6 +161,7 @@ final class Fixture {
                 g.AI_FLAT_MONTE_CARLO_MAX = false;
                 g.AI_PLAY_FLAGGED_CARDS = cfg.aiPlaysFlaggedCards;
                 g.AI_COMBO_TARGETING = comboTargeting;
+                g.AI_SURE_PLAYS = surePlays;
                 g.subscribeToEvents(new StopAfterTurns(g, turns));
                 game[0] = g;
                 Board gs = new Board();

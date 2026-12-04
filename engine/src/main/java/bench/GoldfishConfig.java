@@ -40,6 +40,13 @@ public class GoldfishConfig {
      */
     public boolean aiComboTargeting = Boolean.getBoolean("bench.comboTargeting");
     /**
+     * Forge's deterministic combo plays without Monte Carlo (Game.AI_SURE_PLAYS, patch 0031): the loops of ai-combos.txt,
+     * assembling a catalogued combo, the sure wins. Off by default; {@code -Dbench.surePlays=true} turns it on.
+     */
+    public boolean aiSurePlays = Boolean.getBoolean("bench.surePlays");
+    /** With {@link #aiSurePlays}: also assemble catalogued combos (Game.AI_COMBO_ASSEMBLY). {@code -Dbench.comboAssembly=true}. */
+    public boolean aiComboAssembly = Boolean.getBoolean("bench.comboAssembly");
+    /**
      * Forge's full AI search (flat Monte Carlo rollouts), as in Forge's own games. Stronger, but its budget is
      * wall-clock time, so results depend on machine load and are NOT reproducible. Off by default.
      */

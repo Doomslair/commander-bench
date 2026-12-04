@@ -36,6 +36,10 @@ public class PodConfig {
     public boolean aiEngines = Boolean.getBoolean("bench.engines");
     /** See {@link GoldfishConfig#aiComboTargeting}. */
     public boolean aiComboTargeting = Boolean.getBoolean("bench.comboTargeting");
+    /** See {@link GoldfishConfig#aiSurePlays}. */
+    public boolean aiSurePlays = Boolean.getBoolean("bench.surePlays");
+    /** See {@link GoldfishConfig#aiComboAssembly}. */
+    public boolean aiComboAssembly = Boolean.getBoolean("bench.comboAssembly");
     /** See {@link GoldfishConfig#aiSearch}; applies to every seat. Not reproducible. */
     public boolean aiSearch = false;
     /** Stop request from the caller (not saved with results). */

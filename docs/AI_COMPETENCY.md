@@ -153,6 +153,24 @@ The conclusion of the audit: on these decks, single cards the AI ignores are a s
 | time of the 21 identical games | −1.0% summed; wall time 138.7 s → 134.8 s |
 | decision | **off by default** for now: 1 changed game is not evidence of better play. Next evidence: a tournament subset that holds the games where it fires |
 
+## Audit: which planning components need Monte Carlo
+
+| component | rollouts, clock or game copies? | how it is gated | finding |
+|---|---|---|---|
+| `DeckPlan`, `ComboPlan`, `CommanderPlan` | none | not gated: already used by the normal AI (land choice, outlet and payoff timing, protected cards) | nothing to enable |
+| `LoopRunner` (the loops of `ai-combos.txt`: Heliod + Ballista, Mikaeus + Triskelion, mana loops, ...), `VaultLoop`, `ConsultationWin`, `DoomsdayPile`, `WillReplay`, `OathTiming`, `DreadReturnWin`, `DonateCombo` | none | configuration only: they sit in `AiController`'s `if (flatMc)` block but return before any rollout | enabled by `Game.AI_SURE_PLAYS` (patch 0031) |
+| `ComboAssembly` (casting a catalogued combo's pieces once all are in hand or play) | none | configuration only | own switch `Game.AI_COMBO_ASSEMBLY`: with the 2,176 Commander pairs it reorders ordinary plays (a Sol Ring of some pair) |
+| `AffinityPlan` (inside `LoopRunner`) | none | | a cast order for 60-card Affinity decks, written for the rollouts ("the order they would have to find by luck"). It took over the artifact precon's turns (Sol Ring, Thran Dynamo, creatures). Now Monte Carlo only |
+| `AntiCombo` | none, but it is a term of the rollouts' evaluation | algorithmic: nothing outside the rollouts reads it | its non-Monte-Carlo counterpart for removal is `ComboTargeting` (patch 0030) |
+| `StormSolver` | wall clock (`nanoTime`) and game copies | algorithmic | left with Monte Carlo; a deterministic budget would need its search rewritten |
+
+**Sure plays without Monte Carlo** (`aiSurePlays`, `-Dbench.surePlays=true`; patch 0031):
+
+- Fixture `SurePlaysFixturesTest`: Heliod, Sun-Crowned + Walking Ballista (2 counters) on P0's board. The stock AI pinged 0 times. With sure plays, `LoopRunner` goes round the loop: 40 pings, one opponent dead. It stops when that opponent is dead: the loop plans were written for two-player games, and the next opponent is a follow-up.
+- 22-game suite: 17 of 22 games identical, one winner changed, deck points p = 1.00. The 17 identical games took 9–12% less time in two runs, which is machine noise, so there is no measurable cost. What changed games: 5 fetch lands held for a landfall turn (`LandfallGuard`, in the held-for-loop veto), one ElfLoop step on Mirror Entity, and two games where the change could not be traced to a logged play.
+- With `ComboAssembly` as well (before Affinity was gated): 13 of 22 games changed, mostly mana rocks cast early as pieces of bracket pairs. It stays a separate switch.
+- Decision: **off by default.** It is a clear win on the boards it is written for, but in this field it mostly changes timing heuristics (fetch lands) that nobody has measured as better.
+
 ## Budget ledger (cumulative against the reference)
 
 | state | 22-game suite, summed | tournament wall time | games changed |
