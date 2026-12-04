@@ -295,6 +295,8 @@ Forge's rules are not changed. `setup.sh` applies five small patches from `patch
 | `0014` list damage-prevention sources once | While the AI predicts combats on an unchanged board, the cards that can prevent damage are listed once instead of scanning every card in the game for each damage prediction. Choosing attackers on a 508-permanent board of varied creatures: 26 s → 21 s; the quick suite played identically. Details in [docs/FORGE_EVALUATION.md](docs/FORGE_EVALUATION.md#twelfth-round-damage-prevention-sources-listed-once-patch-0014). |
 | `0015` visit replacement holders only | While the AI predicts combats on an unchanged board, a replacement check (other than for zone changes) visits only the cards that have an effect of that kind, not every card in the game. Choosing attackers on a varied board: 13% less time at 258 permanents, 20% at 508; the quick suite played identically. Details in [docs/FORGE_EVALUATION.md](docs/FORGE_EVALUATION.md#thirteenth-round-replacement-checks-visit-only-cards-that-could-replace-patch-0015). |
 
+All speed patches together (0005–0015 with the JIT flag) against Forge with only the functional patches: the 22-game speed suite takes 706 s instead of 2,994 s (4.2× faster; worst game 79 s instead of 490 s), and 21 of 22 games play identically (the other differs through the attack-order fix in 0006). See [docs/FORGE_EVALUATION.md](docs/FORGE_EVALUATION.md#cumulative-original-forge-against-all-speed-patches-00050015-and-the-jit-flag).
+
 Nothing is deployed, and no paid resources are created by this repo.
 
 Licensing: Forge is GPL-3.0 and this code links against it, so Commander Bench is GPL-3.0-or-later (see `LICENSE`). Distributing binaries means offering the corresponding source.

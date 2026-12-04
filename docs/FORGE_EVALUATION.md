@@ -443,6 +443,24 @@ Patch 0015 uses the unchanged-board stretch of 0014. Within it, the cards that h
 
 (258: two pairs of runs of 15 s each, medians of 10–12 runs. Shorter runs of 1 s had shown 0015 6% slower at this size, which the longer runs did not confirm. Bears board: 9.2 / 8.8 s against 10.3 / 8.8 s, no difference beyond noise.)
 
+## Cumulative: original Forge against all speed patches (0005–0015 and the JIT flag)
+
+To measure everything together, the full 22-game suite was played by two builds side by side, two games at once each:
+
+- **original:** Forge at the pinned commit with only the functional patches 0001–0004. It was built by compiling the 0004 versions of the 77 files that 0005–0015 change and putting them ahead of the jar, and it was launched without `-XX:-DontCompileHugeMethods`.
+- **latest:** patches 0001–0015 with the JIT flag.
+
+| | original | latest |
+|---|---:|---:|
+| Identical game logs | | 21 of 22 |
+| Expensive games (8), total | 1,462 s | 321 s (−78%) |
+| Pathological games (4), total | 1,279 s | 259 s (−80%) |
+| Ordinary games (10), total | 254 s | 127 s (−50%) |
+| All 22 games: total / median / worst | 2,994 s / 104 s / 490 s | 706 s / 31 s / 79 s |
+| Wall time of the suite | 1,500 s | 354 s |
+
+The suite takes 4.2 times less time. That understates it slightly: the latest build finished after 354 s, and the original then had the machine to itself. The one game that played differently (qualification/62/0, a win on turn 65 either way) is consistent with the attack-order fix in 0006, the only patch here meant to change play. Every later patch was checked game by game to play identically.
+
 ## What speculative AI queries consume
 
 When the AI predicts a combat, it asks questions that look read-only but advance game state. Each such question keeps an answer from being reused unless its effect can be accounted for. Found so far, on the combat-prediction paths:
