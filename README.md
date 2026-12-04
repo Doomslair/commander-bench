@@ -198,7 +198,9 @@ scripts/test.sh
 ```
 
 - **`proof`** (about 30 s) boots Forge headless, imports a decklist and reports an unsupported card, plays a seeded game against 3 passive opponents, and replays it to show the result is identical.
-- **`test.sh`** runs 17 JUnit tests, including real Forge games, all three import paths, a check that games running side by side play exactly as they do alone, and a small tournament.
+- **`test.sh`** runs 25 JUnit tests, including real Forge games, all three import paths, a check that games running side by side play exactly as they do alone, a small tournament, a check that cancelled and timed-out games leave nothing behind, and rules checks for the combat and cost shortcuts of the speed patches. A test still running after 4 minutes dumps every thread to `engine/target/thread-dumps`. Two longer checks are opt-in:
+  - `mvn -f engine/pom.xml test -Dtest=InterruptionStressTest -Dbench.stress=30` cancels and times out games at random for 30 rounds, then checks that no game thread is left and that a later game still plays identically.
+  - `mvn -f engine/pom.xml test -Dtest=LargeBoardPerfTest -Dbench.perf=true` (about two minutes) times attack and block decisions on 516-permanent boards and fails on a large slowdown; the times are written to `engine/target/perf/large-boards.tsv`.
 
 See [docs/FORGE_EVALUATION.md](docs/FORGE_EVALUATION.md) for what was evaluated and what is reused from Forge.
 

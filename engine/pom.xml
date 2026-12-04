@@ -47,7 +47,7 @@
         <version>3.2.5</version>
         <configuration>
           <workingDirectory>${forge.home}/forge-gui</workingDirectory>
-          <argLine>-Xmx4g -Djava.awt.headless=true -XX:+DisableExplicitGC</argLine>
+          <argLine>-Xmx4g -Djava.awt.headless=true -XX:+UseParallelGC -XX:+DisableExplicitGC -XX:-DontCompileHugeMethods</argLine>
           <systemPropertyVariables>
             <bench.decks>${project.basedir}/../decks</bench.decks>
             <bench.root>${project.basedir}/..</bench.root>
