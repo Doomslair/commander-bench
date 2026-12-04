@@ -50,6 +50,7 @@
           <argLine>-Xmx4g -Djava.awt.headless=true -XX:+DisableExplicitGC</argLine>
           <systemPropertyVariables>
             <bench.decks>${project.basedir}/../decks</bench.decks>
+            <bench.root>${project.basedir}/..</bench.root>
           </systemPropertyVariables>
           <trimStackTrace>false</trimStackTrace>
         </configuration>

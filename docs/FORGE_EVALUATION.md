@@ -719,6 +719,32 @@ The first visible difference was which basic lands Migration Path fetched. `Chan
 
 `UNPAID_COSTS` is also a candidate for the rare same-build nondeterminism (see "Determinism" below): any cache whose hit pattern can vary between runs changes how many failed checks are recorded, and that count steers land fetches.
 
+## End-to-end throughput: worker counts and JVM configuration (patch 0024)
+
+The full 22-game suite was played under each configuration, alone on the 4-vCPU machine. GC logs came from `-Xlog:gc`. All twelve runs played the 22 games identically.
+
+| configuration | wall time | sum of game times | median / P95 / worst game |
+|---|---:|---:|---|
+| 1 JVM, 1 game at a time | 394.7 s | 394.5 s | 12.5 / 36.0 / 37.1 s |
+| 1 JVM, 2 at a time | 223.5 s | 445.6 s | 16.3 / 43.3 / 46.7 s |
+| 1 JVM, 3 at a time | 179.0 s | 530.7 s | 16.9 / 50.3 / 54.1 s |
+| **1 JVM, 4 at a time, ParallelGC, 6 GB heap (the default)** | **166.1 s** | 649.2 s | 21.7 / 61.8 / 66.2 s |
+| 1 JVM, 6 at a time | 178.1 s | 1,050.0 s | 38.0 / 96.2 / 101.0 s |
+| 4 at a time, G1 | 186.1 s | 729.8 s | 25.1 / 68.5 / 76.0 s |
+| 4 at a time, ParallelGC, 3 GB heap | 172.4 s | 678.0 s | 23.8 / 61.7 / 66.0 s |
+| 4 at a time, 8 GB heap with a 4 GB young generation | 173.7 s | 683.0 s | 22.4 / 67.0 / 72.5 s |
+| 4 at a time, transparent huge pages | 170.2 s | 669.5 s | 21.0 / 64.7 / 66.5 s |
+| 2 JVMs, 2 at a time each (suite split into halves of equal time) | 209.6 s | 821.9 s | – |
+
+- **Throughput against latency.** Four games at a time give the most games per hour: 2.38 times the throughput of one at a time. Each game then takes 1.65 times as long. Six at a time is slower on both counts.
+- **Why four threads don't give four times the throughput.** Four copies of a pure compute loop (no memory traffic) already run 1.2–1.36 times slower each than one copy on these vCPUs. The JIT compiler threads and ParallelGC's collector threads also use the same four cores. Together these explain most of the 1.65 times. At most about 10% is left for memory or cache contention between games. No hardware counters are available in this VM (no `perf`, no PMU), so cache misses could not be measured directly.
+- **One JVM beats two.** Two JVMs with two games each took 26% longer than one JVM with four. Each JVM compiles the same hot code (the JIT is about a core's worth of CPU early on), and each game ran slower.
+- **GC.** ParallelGC pauses total 9.6–11.6 s per suite at 4 threads (about 6% of the wall time, stopping all games). G1 pauses add up to 40 s, and its suite took 12% longer. A larger young generation and transparent huge pages made no difference beyond noise. The 6 GB ParallelGC default stays.
+- **Memory per game.** The heap after collection at four games at once has a median of 1.2 GB and peaks at 2.1–2.2 GB: about 0.3 GB per game typically and up to about 0.55 GB. With 3 GB for four games the suite took 4% longer (505 collections instead of 351). Plan on at least 1.5 GB of heap per concurrent game.
+- **Scheduling.** The suite already starts the longest games first. With four threads the wall time (166.1 s) is within 2.5% of a perfect split of the games' total time (649.2 s / 4 = 162.3 s), so reordering can't gain much here. The tournament runner does the same with predicted times: a free thread takes the remaining game predicted to take longest (`GameQueue`). On the recorded ghave-v2 qualification that took 2,558 s against 2,548 s for longest-first with every time known in advance (0.4%).
+
+**Interrupted games.** Each game runs on its own new thread, so thread-local state starts fresh. Every thread-local flag the AI sets is cleared in a `finally` block, and the combat memo and unchanged-board values are scoped the same way. A new test (`InterruptedGameTest`) checks this end to end. It plays a short tournament game, then interrupts two long ones (one cancelled after 3 s on another thread, one stopped by a 3 s timeout), then plays the short game again while the interrupted threads may still be winding down. The two logs of the short game must be identical, and they are.
+
 ## The JIT, checked (patch 0016, JDK 21)
 
 The quick suite was run once with `-XX:+LogCompilation` and a JFR recording, two games at once (110 s wall time), to check what the JIT does with Forge after the huge-method flag:
