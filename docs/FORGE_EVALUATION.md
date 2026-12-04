@@ -443,6 +443,21 @@ Patch 0015 uses the unchanged-board stretch of 0014. Within it, the cards that h
 
 (258: two pairs of runs of 15 s each, medians of 10–12 runs. Shorter runs of 1 s had shown 0015 6% slower at this size, which the longer runs did not confirm. Bears board: 9.2 / 8.8 s against 10.3 / 8.8 s, no difference beyond noise.)
 
+## Fourteenth round: "is my life in danger?" kept, with its roll replayed (patch 0016)
+
+`ComputerUtilCombat.lifeInDanger` was about a fifth of choosing attackers on the mixed board. The block AI asks it again and again while it tries blocks. Every call rolls `nextInt(80)` for a bonus to the danger threshold, and the roll is used only when the AI profile's maximum threshold is above its minimum. In the Default profile (used by the benchmarks and the tournaments), and in Hard and Hardest, the two are equal, so the roll never changes the answer.
+
+Patch 0016 keeps `lifeInDanger` answers in `CombatMemo` and reports that roll as harmless. The memo's replay now records each harmless roll's bound (so it can replay `nextInt(80)` as well as the mana AI's `nextInt(100)`), in order. With a profile where the roll matters, the answer still counts as impure and is recomputed every time. The answer reads the whole combat, blocks included, and blocks change while the AI assigns them, so its key is a full signature taken on every call: attackers, defenders, bands, blocked status, and each attacker's blockers in order.
+
+Verify mode: 0 mismatches and 0 impure answers on the quick suite and the mixed board; the quick suite played identically (time −1.1%). Fewer of these answers are reused than of the pairwise ones, since the blocks differ between most calls.
+
+| choosing attackers, mixed board | 258 permanents | 508 permanents |
+|---|---:|---:|
+| 0015 | 1.35 s / 1.43 s | 19.5 s / 18.9 s |
+| 0016 | 1.37 s / 1.29 s | 17.1 s / 17.4 s |
+
+(two pairs each; 258: medians of 11–12 runs, 508: of 5.)
+
 ## Cumulative: original Forge against all speed patches (0005–0015 and the JIT flag)
 
 To measure everything together, the full 22-game suite was played by two builds side by side, two games at once each:
@@ -468,7 +483,7 @@ When the AI predicts a combat, it asks questions that look read-only but advance
 | Where | What it consumes | Status |
 |---|---|---|
 | `ComputerUtilMana.isManaSourceReserved` (every mana source, every cost check) | one roll, `percentTrue(RESERVE_MANA_FOR_MAIN2_CHANCE)`, made before checking whether any spell is planned; the roll matters only in main phase 2 or cleanup, or for a source held for a planned spell | harmless rolls are replayed on reuse (patch 0013) |
-| `ComputerUtilCombat.lifeInDanger` (block and attack decisions, many times per prediction) | one roll `nextInt(80)` for a threshold bonus, plus one per point between the profile's minimum and maximum danger threshold; with equal thresholds (the Default, Hard and Hardest profiles) the first roll is never used | next round |
+| `ComputerUtilCombat.lifeInDanger` (block and attack decisions, many times per prediction) | one roll `nextInt(80)` for a threshold bonus, plus one per point between the profile's minimum and maximum danger threshold; with equal thresholds (the Default, Hard and Hardest profiles) the first roll is never used | with equal thresholds, replayed on reuse (patch 0016) |
 | `AiBlockController.wouldLikeToRandomlyTrade` | rolls the "trade to save a planeswalker" chance for every attacker and blocker pair, also when the attacker isn't attacking a planeswalker | open (the roll's result is unused then, but the call is not memoized) |
 | `ComputerUtilCost.canPayCost` for a planeswalker ability that removes all its loyalty | a 50% roll | rare; such answers are recomputed |
 | `wouldLikeToRandomlyTrade` for a face-down blocker | builds a copy of the card (`Card.fromPaperCard`), which takes a card id | answers that take an id are recomputed |

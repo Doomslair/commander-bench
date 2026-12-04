@@ -1,0 +1,199 @@
+diff --git a/forge-ai/src/main/java/forge/ai/CombatMemo.java b/forge-ai/src/main/java/forge/ai/CombatMemo.java
+index 78ccd866..3195c1ba 100644
+--- a/forge-ai/src/main/java/forge/ai/CombatMemo.java
++++ b/forge-ai/src/main/java/forge/ai/CombatMemo.java
+@@ -59,13 +59,15 @@ public final class CombatMemo {
+ 
+     private static final ThreadLocal<CombatMemo> CURRENT = new ThreadLocal<>();
+ 
+-    /** An answer, and how many harmless rolls computing it made. */
+-    private record Known(Object value, int rolls) {
++    /** An answer, and the harmless rolls computing it made (the bound of each nextInt, in order). */
++    private record Known(Object value, int[] rolls) {
+     }
+ 
+     private final Map<Key, Known> answers = new HashMap<>();
+-    /** Harmless rolls made in this scope so far, and the random-number calls they took. */
+-    private long harmlessRolls, harmlessCalls;
++    /** Harmless rolls made in this scope so far (their bounds), and the random-number calls they took. */
++    private int[] rollBounds = new int[64];
++    private int rollCount;
++    private long harmlessCalls;
+     private final Map<Combat, Integer> combatSignatures = new IdentityHashMap<>();
+     private final Map<ZoneType, List<Trigger>> triggersByZone = new java.util.EnumMap<>(ZoneType.class);
+     private final Map<List<Object>, Integer> signatureIds = new HashMap<>();
+@@ -91,7 +93,7 @@ public final class CombatMemo {
+     }
+ 
+     private record Key(int question, Player ai, Card attacker, Card blocker, boolean withoutAbilities,
+-                       boolean withoutAttackerStaticAbilities, int combat, List<Card> blockedByBlocker) {
++                       boolean withoutAttackerStaticAbilities, int combat, List<Card> blockedByBlocker, int extra) {
+     }
+ 
+     static boolean canDestroyAttacker(final Player ai, final Card attacker, final Card blocker, final Combat combat,
+@@ -101,7 +103,7 @@ public final class CombatMemo {
+             return compute.getAsBoolean();
+         }
+         return memo.answer(new Key(0, ai, attacker, blocker, withoutAbilities, withoutAttackerStaticAbilities,
+-                memo.signature(combat), null), compute);
++                memo.signature(combat), null, 0), compute);
+     }
+ 
+     static boolean canDestroyBlocker(final Player ai, final Card blocker, final Card attacker, final Combat combat,
+@@ -112,7 +114,7 @@ public final class CombatMemo {
+         }
+         final List<Card> blockedBy = combat == null ? null : new ArrayList<>(combat.getAttackersBlockedBy(blocker));
+         return memo.answer(new Key(1, ai, attacker, blocker, withoutAbilities, withoutAttackerStaticAbilities,
+-                memo.signature(combat), blockedBy), compute);
++                memo.signature(combat), blockedBy, 0), compute);
+     }
+ 
+     static boolean dealsFirstStrikeDamage(final Card combatant, final boolean withoutAbilities, final Combat combat,
+@@ -122,7 +124,7 @@ public final class CombatMemo {
+             return compute.getAsBoolean();
+         }
+         // reads the combat only through canGainKeyword: whether creatures are attacking
+-        return memo.answer(new Key(2, null, combatant, null, withoutAbilities, false, memo.signature(combat), null), compute);
++        return memo.answer(new Key(2, null, combatant, null, withoutAbilities, false, memo.signature(combat), null, 0), compute);
+     }
+ 
+     static int countUsefulCreatures(final Player p, final IntSupplier compute) {
+@@ -130,7 +132,7 @@ public final class CombatMemo {
+         if (memo == null || p.getGame() != memo.game) {
+             return compute.getAsInt();
+         }
+-        return memo.answer(new Key(3, p, null, null, false, false, -1, null), compute::getAsInt);
++        return memo.answer(new Key(3, p, null, null, false, false, -1, null, 0), compute::getAsInt);
+     }
+ 
+     /**
+@@ -145,7 +147,7 @@ public final class CombatMemo {
+         }
+         final Combat read = combat != null ? combat : memo.game.getCombat();
+         return memo.answer(new Key(4, null, attacker, null, withoutAbilities, withoutCombatStaticAbilities,
+-                memo.signature(read), null), compute::getAsInt);
++                memo.signature(read), null, 0), compute::getAsInt);
+     }
+ 
+     private boolean answer(final Key key, final BooleanSupplier compute) {
+@@ -157,13 +159,28 @@ public final class CombatMemo {
+      * or anything else, with the random-number calls the roll took.
+      */
+     static void noteHarmlessDraw(final long calls) {
++        noteHarmlessRoll(100, calls);
++    }
++
++    /**
++     * Called right after a roll nextInt(bound) whose outcome cannot change the caller's answer or anything else, with
++     * the random-number calls the roll took.
++     */
++    static void noteHarmlessRoll(final int bound, final long calls) {
+         final CombatMemo memo = CURRENT.get();
+         if (memo != null) {
+-            memo.harmlessRolls++;
+-            memo.harmlessCalls += calls;
++            memo.addRoll(bound, calls);
+         }
+     }
+ 
++    private void addRoll(final int bound, final long calls) {
++        if (rollCount == rollBounds.length) {
++            rollBounds = java.util.Arrays.copyOf(rollBounds, rollCount * 2);
++        }
++        rollBounds[rollCount++] = bound;
++        harmlessCalls += calls;
++    }
++
+     private <T> T answer(final Key key, final Supplier<T> compute) {
+         final Known known = answers.get(key);
+         if (known != null) {
+@@ -181,7 +198,7 @@ public final class CombatMemo {
+             return value;
+         }
+         final long random = MyRandom.callCount();
+-        final long rolls = harmlessRolls;
++        final int rolls = rollCount;
+         final long rollCalls = harmlessCalls;
+         final long ids = GameScope.idStamp();
+         final long gameIds = game.idStamp();
+@@ -189,7 +206,7 @@ public final class CombatMemo {
+         if (MyRandom.callCount() - random == harmlessCalls - rollCalls && ids == GameScope.idStamp()
+                 && gameIds == game.idStamp()) {
+             MISSES.incrementAndGet();
+-            answers.put(key, new Known(value, (int) (harmlessRolls - rolls)));
++            answers.put(key, new Known(value, java.util.Arrays.copyOfRange(rollBounds, rolls, rollCount)));
+         } else {
+             IMPURE.incrementAndGet();
+         }
+@@ -197,13 +214,39 @@ public final class CombatMemo {
+     }
+ 
+     /** The harmless rolls computing a reused answer would have made, made again in the same order. */
+-    private void replay(final int rolls) {
+-        for (int i = 0; i < rolls; i++) {
++    private void replay(final int[] rolls) {
++        for (final int bound : rolls) {
+             final long before = MyRandom.callCount();
+-            MyRandom.getRandom().nextInt(100);
+-            harmlessRolls++;
+-            harmlessCalls += MyRandom.callCount() - before;
++            MyRandom.getRandom().nextInt(bound);
++            addRoll(bound, MyRandom.callCount() - before);
++        }
++    }
++
++    /**
++     * Whether the AI's life is in danger in this combat. Reads the whole combat, blocks included, so the key holds
++     * all of it (taken on every call: blocks change while the AI assigns them).
++     */
++    static boolean lifeInDanger(final Player ai, final Combat combat, final int payment, final BooleanSupplier compute) {
++        final CombatMemo memo = CURRENT.get();
++        if (memo == null || combat == null || ai.getGame() != memo.game) {
++            return compute.getAsBoolean();
++        }
++        return memo.answer(new Key(5, ai, null, null, false, false, memo.fullSignature(combat), null, payment), compute);
++    }
++
++    /** Which creatures attack whom, in which bands, whether each is blocked and by whom (in order). */
++    private int fullSignature(final Combat combat) {
++        final List<Object> sig = new ArrayList<>();
++        sig.add(-1); // never equal to an attackers-only signature
++        sig.add(combat.getAttackingPlayer());
++        for (final Card a : combat.getAttackers()) {
++            sig.add(a);
++            sig.add(combat.getDefenderByAttacker(a));
++            sig.add(Objects.hashCode(combat.getBandOfAttacker(a) == null ? null : combat.getBandOfAttacker(a).getAttackers()));
++            sig.add(combat.isBlocked(a));
++            sig.add(new ArrayList<>(combat.getBlockers(a)));
+         }
++        return signatureIds.computeIfAbsent(sig, k -> signatureIds.size());
+     }
+ 
+     /**
+diff --git a/forge-ai/src/main/java/forge/ai/ComputerUtilCombat.java b/forge-ai/src/main/java/forge/ai/ComputerUtilCombat.java
+index 062624dc..69daf60b 100644
+--- a/forge-ai/src/main/java/forge/ai/ComputerUtilCombat.java
++++ b/forge-ai/src/main/java/forge/ai/ComputerUtilCombat.java
+@@ -431,6 +431,9 @@ public class ComputerUtilCombat {
+         return lifeInDanger(ai, combat, 0);
+     }
+     public static boolean lifeInDanger(final Player ai, final Combat combat, final int payment) {
++        return CombatMemo.lifeInDanger(ai, combat, payment, () -> lifeInDangerUncached(ai, combat, payment));
++    }
++    private static boolean lifeInDangerUncached(final Player ai, final Combat combat, final int payment) {
+         // life in danger only cares about the player's life. Not Planeswalkers' life
+         if (ai.cantLose() || combat == null || ai.sharesTeamWith(combat.getAttackingPlayer())) {
+             return false;
+@@ -483,7 +486,12 @@ public class ComputerUtilCombat {
+ 
+         int threshold = AiProfileUtil.getIntProperty(ai, AiProps.AI_IN_DANGER_THRESHOLD);
+         int maxTreshold = AiProfileUtil.getIntProperty(ai, AiProps.AI_IN_DANGER_MAX_THRESHOLD) - threshold;
++        final long drawsBefore = MyRandom.callCount();
+         int chance = MyRandom.getRandom().nextInt(80) + 5;
++        if (maxTreshold <= 0) {
++            // the chance is used only to raise the threshold, which it can't here (as in the default AI profile)
++            CombatMemo.noteHarmlessRoll(80, MyRandom.callCount() - drawsBefore);
++        }
+         while (maxTreshold > 0) {
+             if (MyRandom.getRandom().nextInt(100) < chance) {
+                 threshold++;
