@@ -111,6 +111,57 @@ The conclusion of the audit: on these decks, single cards the AI ignores are a s
    - In one of them, the Ghave deck now wins on turn 39 (the reference game: Enhanced Evolution won on turn 59). In the other two, the winner is the same.
    - Several plans were dropped right after they were found: no step of the cycle could be paid at that moment (lands tapped, no token yet). That is the next thing to improve, not a rules risk: a dropped plan leaves the turn to the normal AI.
 
+**Acceptance record: change 1** (`runs/tsuite-eng3`, the whole tournament suite with engines on, against the reference):
+
+| item | result |
+|---|---|
+| games identical to the reference | 197 of 200; the other 3 are the games where a cycle ran |
+| outcomes | 1 winner changed (the Ghave deck's win above); deck points p = 1.00 |
+| errors | 0 |
+| time of the 197 identical games | +5.6% summed; wall time 610 s → 637 s (+4.5%). Sequential runs of one build differ by up to 6%, and the previous engines-on run measured −8%: the engine's own cost is below what this run can resolve |
+| memory | measurement copies are made only on boards with both a sacrifice ability and a maker, at most once per board change |
+| determinism | same build, same seed, same game (measurements on their own fixed-seed stream) |
+| network | none |
+| decision | **off by default.** It changes 3 games in 200 in this field (one deck has the pieces). It stays a recorded setting (`aiEngines`) for fields with engine decks, until the dropped plans are fixed and a field with more engine decks is measured |
+
+## Change 2: combo-aware removal targets (patch 0030, setting `aiComboTargeting`)
+
+**What Forge had.** The two card Commander combos Forge ships for deck brackets (`commander-bracket-combos.txt`, 2,176 pairs, plus `ai-commander-combos.txt`) and the catalogue lines were read only by the Flat Monte Carlo layer. The normal AI's removal chooser (`ComputerUtilCard.getBestRemovalTargetAI`, used by destroy, exile, bounce and damage) ranked targets by stats and a few static and trigger bonuses.
+
+**Change** (`Game.AI_COMBO_TARGETING`, `ComboTargeting`):
+
+- An opponent's permanent in a combo that the same opponent has assembled on the battlefield gets +1000, above any creature's evaluation, and the removal is used now (`useRemovalNow`), whatever the piece's own stats.
+- A piece of a combo of three or more cards that is one card short gets +300, and the normal hold logic still decides.
+- A lone piece gets nothing: most staples (Sol Ring, Ashnod's Altar, Doubling Season) are a piece of some pair, and aiming every removal at them would be worse play.
+- Three Ghave engine lines added to `ai-combos.txt`.
+- Cost: a name index built once. Per removal decision, nothing is computed for a candidate in no combo.
+
+**Fixtures** (`ComboTargetingFixturesTest`; P0 holds Beast Within, P1 has Craterhoof Behemoth and the pieces):
+
+| P1's board | stock AI | combo targeting |
+|---|---|---|
+| Ghave (1 counter) + Ashnod's Altar + Doubling Season | Craterhoof Behemoth | Doubling Season |
+| Exquisite Blood + Sanguine Bond | Craterhoof Behemoth | Exquisite Blood |
+| Ashnod's Altar alone | Craterhoof Behemoth | Craterhoof Behemoth |
+
+**Acceptance record: change 2** (`runs/full-combo1`, the 22-game suite; the 200-game run was stopped to keep checks under 5 minutes):
+
+| item | result |
+|---|---|
+| games identical to the reference | 21 of 22 |
+| the changed game | Enhanced Evolution's Krosan Grip broke the Ghave deck's Ghave + Phyrexian Altar + Doubling Season instead of casting a creature. The winner changed from Enhanced Evolution to Blight Curse |
+| time of the 21 identical games | −1.0% summed; wall time 138.7 s → 134.8 s |
+| decision | **off by default** for now: 1 changed game is not evidence of better play. Next evidence: a tournament subset that holds the games where it fires |
+
+## Budget ledger (cumulative against the reference)
+
+| state | 22-game suite, summed | tournament wall time | games changed |
+|---|---|---|---|
+| reference (0028) | 546.3 s | 609.7 s | |
+| + 0029, + 0030, both settings off (default) | 545.9 s (−0.1%) | not rerun; the 22 games are identical | 0 of 22 |
+| + engines on | | 637.1 s (+4.5%, within run-to-run noise) | 3 of 200 |
+| + combo targeting on | 502.6 s for the 21 unchanged games (−1.0%) | | 1 of 22 |
+
 ## Patch 0029: game copies that outlive a commander
 
 **Found by** the first engines-on tournament (`runs/tsuite-eng1`): 16 of 200 games ended in an error. Each one was thrown by `GameCopier` ("Couldn't map …") while the engine copied the game to measure an ability. The game copier wires each player's commanders, commander damage and effect cards (commander effect, monarch, ...) to their copies with the strict map, which throws for a card that isn't in the copy. Such cards exist:
