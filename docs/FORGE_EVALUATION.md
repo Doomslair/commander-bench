@@ -700,6 +700,25 @@ On bears, block prediction against 10 attackers dropped from 184 ms to 18 ms at 
 
 **What remains on mixed and lure.** On mixed at 516 permanents (JFR, 0023), 60% of attack selection is in `ComputerUtilCost.canPayCost` for pump abilities, reached from `predictPowerBonusOfAttacker` and `predictPowerBonusOfBlocker`. Within that, `CostAdjustment.adjust` scans every card's static abilities for cost changes (27%), and `getAvailableManaSources` collects the mana sources (38%).
 
+## Twenty-third round: pump costs memoized with their side effects replayed (patch 0024)
+
+On mixed, the remaining time was in `canPayCost` for activated power and toughness pumps. The four pump checks in `predictPowerBonusOfAttacker`, `predictPowerBonusOfBlocker`, `predictToughnessBonusOfAttacker` and `predictToughnessBonusOfBlocker` asked the same question per ability that `canGainKeyword` asks: can the controller pay for this ability? `CombatMemo.canPayPumpCost` (0017) already keeps that answer per ability for the scope. The first version simply routed the four checks through it. It ran 0 mismatches in verify mode, but qualification/109/0 played differently in two runs out of two, so it was not exact.
+
+**Finding the cause.** In verify mode the game matched, so the cached answers were right; something the skipped calls did was missing. Two debug runs narrowed it down:
+
+1. On a reuse, run the real check anyway with the random stream set aside, then replay the recorded rolls. The game matched, so the roll replay is exact and a side effect is missing.
+2. The same, but undo every AI-memory change the check made. The game differed, so the side effect is in AI memory.
+
+The first visible difference was which basic lands Migration Path fetched. `ChangeZoneAi.basicManaFixing` weighs each basic land type by the `UNPAID_COSTS` AI memory. A test payment that fails adds its cost to that memory, one new entry per failed check, repeats included. So the AI's land choice depends on how many times it checked costs it couldn't pay during the turn.
+
+**The fix.** `CombatMemo` records the costs a computation adds to `UNPAID_COSTS` (`noteUnpaidCost`, called where the mana AI adds them). A reused answer adds fresh copies of the same costs, just as it replays harmless rolls. This applies to every memoized answer, not just pump costs. Earlier memo patches could in principle undercount these entries as well. Every suite game had played identically, so the undercount evidently never changed a choice there. `canPayPumpCost` also keeps the tap/sacrifice cost memory (`PAYS_TAP_COST`, `PAYS_SAC_COST`) exact: the key holds it as the check found it, and a reuse leaves it as the check left it.
+
+- Quick suite: 5 of 5 game logs identical. Time unchanged (+0.5%, noise): these games have few pump abilities.
+- Verify mode over the quick suite: 7.2 million reuses, 0 mismatches, 5 of 5 identical. `scripts/test.sh` passes.
+- Choosing attackers at 516 permanents: mixed 17.4 → 9.1 s (−48%), lure 20.1 → 16.9 s (−16%), pumps unchanged (its pumps grant keywords, already memoized by 0017).
+
+`UNPAID_COSTS` is also a candidate for the rare same-build nondeterminism (see "Determinism" below): any cache whose hit pattern can vary between runs changes how many failed checks are recorded, and that count steers land fetches.
+
 ## The JIT, checked (patch 0016, JDK 21)
 
 The quick suite was run once with `-XX:+LogCompilation` and a JFR recording, two games at once (110 s wall time), to check what the JIT does with Forge after the huge-method flag:
@@ -741,6 +760,7 @@ When the AI predicts a combat, it asks questions that look read-only but advance
 | `AiBlockController.wouldLikeToRandomlyTrade` | rolls the "trade to save a planeswalker" chance for every attacker and blocker pair, also when the attacker isn't attacking a planeswalker | open (the roll's result is unused then, but the call is not memoized) |
 | `ComputerUtilCost.canPayCost` for a planeswalker ability that removes all its loyalty | a 50% roll | rare; such answers are recomputed |
 | `wouldLikeToRandomlyTrade` for a face-down blocker | builds a copy of the card (`Card.fromPaperCard`), which takes a card id | answers that take an id are recomputed |
+| `ComputerUtilMana.payManaCost` in test mode | a failed test adds its cost to the `UNPAID_COSTS` AI memory (one entry per failed check), which `basicManaFixing` reads; it also leaves the `PAYS_TAP_COST`/`PAYS_SAC_COST` memory filled | reused answers add the same costs again (patch 0024); pump-cost answers restore the cost memory (patch 0024) |
 | Copies of transforming creatures (`canTransform`), lazily created mana abilities of lands | card ids, timestamps | answers that take an id are recomputed; the land abilities exist long before combat |
 
 The rule in every case: an answer is reused only if computing it again would consume exactly what the reuse replays (nothing, or the same harmless rolls in the same order). That keeps the random stream, and so every later decision, identical. Removing a roll outright (for example, rolling only when a spell is planned) would be cheaper still, but it changes the random stream, so every later game decision would differ. That needs a statistical check of play strength rather than identical-game logs.

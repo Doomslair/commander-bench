@@ -1,0 +1,195 @@
+diff --git a/forge-ai/src/main/java/forge/ai/CombatMemo.java b/forge-ai/src/main/java/forge/ai/CombatMemo.java
+index 6bdea14..04996aa 100644
+--- a/forge-ai/src/main/java/forge/ai/CombatMemo.java
++++ b/forge-ai/src/main/java/forge/ai/CombatMemo.java
+@@ -60,10 +60,20 @@ public final class CombatMemo {
+ 
+     private static final ThreadLocal<CombatMemo> CURRENT = new ThreadLocal<>();
+ 
+-    /** An answer, and the harmless rolls computing it made (the bound of each nextInt, in order). */
+-    private record Known(Object value, int[] rolls) {
++    /**
++     * An answer, the harmless rolls computing it made (the bound of each nextInt, in order), and the costs it failed
++     * to pay in a test payment (see {@link #noteUnpaidCost}).
++     */
++    private record Known(Object value, int[] rolls, List<UnpaidCost> unpaid) {
++    }
++
++    /** A mana cost an AI player failed to pay in a test payment, as it was when recorded. */
++    private record UnpaidCost(Player ai, forge.game.mana.ManaCostBeingPaid cost) {
+     }
+ 
++    /** Unpaid costs recorded in this scope so far, in order. */
++    private final List<UnpaidCost> unpaidCosts = new ArrayList<>();
++
+     private final Map<Key, Known> answers = new HashMap<>();
+     /** Harmless rolls made in this scope so far (their bounds), and the random-number calls they took. */
+     private int[] rollBounds = new int[64];
+@@ -143,16 +153,46 @@ public final class CombatMemo {
+     }
+ 
+     /**
+-     * Whether the controller can pay for an activated keyword pump (canGainKeyword). The answer depends on neither the
+-     * creature asked about nor the combat, so it is kept per ability for the whole scope.
++     * Whether the controller can pay for an activated pump: a keyword (canGainKeyword), or a power or toughness bonus
++     * (the power and toughness predictions). The answer depends on neither the creature asked about nor the combat,
++     * so it is kept per ability for the whole scope.
++     * <p>
++     * The check also leaves state behind: a test payment clears the controller's AI memory of permanents set aside to
++     * tap or sacrifice for a cost (PAYS_TAP_COST, PAYS_SAC_COST) and fills it with those it chose, and later decisions
++     * read it. So the key holds that memory as the check found it, the answer holds it as the check left it, and a
++     * reused answer puts it back that way.
+      */
+     static boolean canPayPumpCost(final SpellAbility ability, final Player controller, final BooleanSupplier compute) {
+         final CombatMemo memo = CURRENT.get();
+         if (memo == null || controller.getGame() != memo.game) {
+             return compute.getAsBoolean();
+         }
+-        return memo.answer(new Key(7, controller, ability.getHostCard(), null, false, false, 0, null, ability.getId()),
+-                compute);
++        final java.util.Set<Card> tap = AiCardMemory.getMemorySet(controller, AiCardMemory.MemorySet.PAYS_TAP_COST);
++        final java.util.Set<Card> sac = AiCardMemory.getMemorySet(controller, AiCardMemory.MemorySet.PAYS_SAC_COST);
++        final int before = memo.signatureIds.computeIfAbsent(costMemory(tap, sac), k -> memo.signatureIds.size());
++        final PaidWithMemory paid = memo.answer(new Key(7, controller, ability.getHostCard(), null, false, false, before,
++                null, ability.getId()), () -> new PaidWithMemory(compute.getAsBoolean(), costMemory(tap, sac)));
++        restore(tap, paid.memoryAfter().get(1));
++        restore(sac, paid.memoryAfter().get(2));
++        return paid.canPay();
++    }
++
++    /** An answer to canPayPumpCost and the cost memory the check left. */
++    private record PaidWithMemory(boolean canPay, List<Object> memoryAfter) {
++    }
++
++    /** The two cost memory sets, as a value (never equal to a combat signature: those start with a player). */
++    private static List<Object> costMemory(final java.util.Set<Card> tap, final java.util.Set<Card> sac) {
++        return List.of("cost memory", tap == null ? java.util.Set.of() : java.util.Set.copyOf(tap),
++                sac == null ? java.util.Set.of() : java.util.Set.copyOf(sac));
++    }
++
++    @SuppressWarnings("unchecked")
++    private static void restore(final java.util.Set<Card> memory, final Object wanted) {
++        if (memory != null && !memory.equals(wanted)) {
++            memory.clear();
++            memory.addAll((java.util.Set<Card>) wanted);
++        }
+     }
+ 
+     private final Map<List<String>, Integer> keywordSets = new HashMap<>();
+@@ -207,6 +247,18 @@ public final class CombatMemo {
+         }
+     }
+ 
++    /**
++     * Called by the mana AI when a test payment fails: it adds the cost to the player's UNPAID_COSTS memory, which the AI
++     * reads later (basicManaFixing weighs basic land types by the shards of every such cost, one entry per failed
++     * test). A reused answer adds the same costs again, so the memory grows as if the answer had been computed.
++     */
++    static void noteUnpaidCost(final Player ai, final forge.game.mana.ManaCostBeingPaid cost) {
++        final CombatMemo memo = CURRENT.get();
++        if (memo != null) {
++            memo.unpaidCosts.add(new UnpaidCost(ai, new forge.game.mana.ManaCostBeingPaid(cost)));
++        }
++    }
++
+     private void addRoll(final int bound, final long calls) {
+         if (rollCount == rollBounds.length) {
+             rollBounds = java.util.Arrays.copyOf(rollBounds, rollCount * 2);
+@@ -228,11 +280,13 @@ public final class CombatMemo {
+                 }
+             } else {
+                 replay(known.rolls());
++                replayUnpaid(known.unpaid());
+             }
+             return value;
+         }
+         final long random = MyRandom.callCount();
+         final int rolls = rollCount;
++        final int unpaid = unpaidCosts.size();
+         final long rollCalls = harmlessCalls;
+         final long ids = GameScope.idStamp();
+         final long gameIds = game.idStamp();
+@@ -240,13 +294,26 @@ public final class CombatMemo {
+         if (MyRandom.callCount() - random == harmlessCalls - rollCalls && ids == GameScope.idStamp()
+                 && gameIds == game.idStamp()) {
+             MISSES.incrementAndGet();
+-            answers.put(key, new Known(value, java.util.Arrays.copyOfRange(rollBounds, rolls, rollCount)));
++            answers.put(key, new Known(value, java.util.Arrays.copyOfRange(rollBounds, rolls, rollCount),
++                    List.copyOf(unpaidCosts.subList(unpaid, unpaidCosts.size()))));
+         } else {
+             IMPURE.incrementAndGet();
+         }
+         return value;
+     }
+ 
++    /** The unpaid costs computing a reused answer would have recorded, recorded again (as fresh copies). */
++    private void replayUnpaid(final List<UnpaidCost> unpaid) {
++        for (final UnpaidCost u : unpaid) {
++            final java.util.Set<forge.game.mana.ManaCostBeingPaid> memory =
++                    AiCardMemory.getMemorySet(u.ai(), AiCardMemory.MemorySetMana.UNPAID_COSTS);
++            if (memory != null) {
++                memory.add(new forge.game.mana.ManaCostBeingPaid(u.cost()));
++            }
++            unpaidCosts.add(u);
++        }
++    }
++
+     /** The harmless rolls computing a reused answer would have made, made again in the same order. */
+     private void replay(final int[] rolls) {
+         for (final int bound : rolls) {
+diff --git a/forge-ai/src/main/java/forge/ai/ComputerUtilCombat.java b/forge-ai/src/main/java/forge/ai/ComputerUtilCombat.java
+index c0a6317..0ddb7bd 100644
+--- a/forge-ai/src/main/java/forge/ai/ComputerUtilCombat.java
++++ b/forge-ai/src/main/java/forge/ai/ComputerUtilCombat.java
+@@ -1100,7 +1100,8 @@ public class ComputerUtilCombat {
+                 pBonus = AbilityUtils.calculateAmount(ability.getHostCard(), ability.getParamOrDefault("CounterNum", "1"), ability);
+             }
+ 
+-            if (pBonus > 0 && ComputerUtilCost.canPayCost(ability, blocker.getController(), false)) {
++            if (pBonus > 0 && CombatMemo.canPayPumpCost(ability, blocker.getController(),
++                    () -> ComputerUtilCost.canPayCost(ability, blocker.getController(), false))) {
+                 power += pBonus;
+             }
+         }
+@@ -1224,7 +1225,8 @@ public class ComputerUtilCombat {
+                 tBonus = AbilityUtils.calculateAmount(ability.getHostCard(), ability.getParamOrDefault("CounterNum", "1"), ability);
+             }
+ 
+-            if (tBonus > 0 && ComputerUtilCost.canPayCost(ability, blocker.getController(), false)) {
++            if (tBonus > 0 && CombatMemo.canPayPumpCost(ability, blocker.getController(),
++                    () -> ComputerUtilCost.canPayCost(ability, blocker.getController(), false))) {
+                 toughness += tBonus;
+             }
+         }
+@@ -1428,7 +1430,8 @@ public class ComputerUtilCombat {
+                 }
+             }
+ 
+-            if (pBonus > 0 && ComputerUtilCost.canPayCost(ability, attacker.getController(), false)) {
++            if (pBonus > 0 && CombatMemo.canPayPumpCost(ability, attacker.getController(),
++                    () -> ComputerUtilCost.canPayCost(ability, attacker.getController(), false))) {
+                 power += pBonus;
+             }
+         }
+@@ -1645,7 +1648,8 @@ public class ComputerUtilCombat {
+                 tBonus = AbilityUtils.calculateAmount(ability.getHostCard(), ability.getParamOrDefault("CounterNum", "1"), ability);
+             }
+ 
+-            if (tBonus > 0 && ComputerUtilCost.canPayCost(ability, attacker.getController(), false)) {
++            if (tBonus > 0 && CombatMemo.canPayPumpCost(ability, attacker.getController(),
++                    () -> ComputerUtilCost.canPayCost(ability, attacker.getController(), false))) {
+                 toughness += tBonus;
+             }
+         }
+diff --git a/forge-ai/src/main/java/forge/ai/ComputerUtilMana.java b/forge-ai/src/main/java/forge/ai/ComputerUtilMana.java
+index da2f008..db71634 100644
+--- a/forge-ai/src/main/java/forge/ai/ComputerUtilMana.java
++++ b/forge-ai/src/main/java/forge/ai/ComputerUtilMana.java
+@@ -1036,6 +1036,7 @@ public class ComputerUtilMana {
+                 // a capped trial's shortfall says nothing about the cost itself
+                 if (unpaid != null && !trial) {
+                     unpaid.add(cost);
++                    CombatMemo.noteUnpaidCost(ai, cost); // a reused combat answer records it again
+                 }
+             } else {
+                 System.out.println("ComputerUtilMana: payManaCost() cost was not paid for " + sa + " (" +  sa.getHostCard().getName() + "). Didn't find what to pay for " + toPay);
