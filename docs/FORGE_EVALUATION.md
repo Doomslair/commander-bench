@@ -458,6 +458,25 @@ Verify mode: 0 mismatches and 0 impure answers on the quick suite and the mixed 
 
 (two pairs each; 258: medians of 11–12 runs, 508: of 5.)
 
+## Fifteenth round: "could this creature gain a keyword?" kept (patch 0017)
+
+On the pumps board (every creature has an activated keyword pump), choosing attackers grew as N^3.4. Block prediction asks `ComputerUtilCombat.canGainKeyword` for every attacker and blocker pair it considers. Each time, it finds the creature's pump ability and checks its cost against all of the controller's mana sources. The answer depends only on the creature, the keywords asked about and the combat, so patch 0017 keeps it in `CombatMemo`. The key is the creature, the keyword set and the combat's attackers-only signature. The answer obeys the same rule as the others: it is reused only if computing it took no id or timestamp and drew no roll except the harmless mana-reservation rolls, which are replayed.
+
+| choosing attackers, pumps board | 258 permanents | 508 permanents |
+|---|---:|---:|
+| 0016 | 10.5 s | 154 s |
+| 0017 | 4.7 s | 34 s |
+
+Quick suite: identical games, −0.6% time (few real games have many keyword pumps). Verify mode found 0 mismatches.
+
+## Sixteenth round: one memo scope for every next-combat prediction (patch 0018)
+
+The memo's scope opened only inside `notNeededAsBlockers`. But the AI also predicts the next combats from `predictNextCombatsRemainingLife` in other places: deciding whether to hold back blockers, evaluating whether a spell is safe to cast, and planning attacks. Every one of those calls started with an empty memo. Patch 0018 opens the scope in `predictNextCombatsRemainingLife` itself. When that runs inside an open scope, the scope is shared, as before.
+
+- Quick suite: identical games, −13.8% time. Verify mode: 6.95 million reused answers, 0 mismatches. 1,334 answers were impure, so they were recomputed.
+- The quick suite's ordinary games alone, one game at a time: 27.9 s → 23.9 s (−14.3%), identical.
+- Choosing attackers on the mixed board at 258 permanents: unchanged (1.36 s / 1.33 s before, 1.38 s / 1.33 s after; that path already had the scope).
+
 ## Where attack selection stands (patch 0016, every board)
 
 Choosing attackers, by board composition (one run each, two boards at a time; growth k from time ~ N^k over 108–508 permanents). The starting point of this work was k ≈ 3.5 on the bears board (0008: 160 s at 508 permanents).
@@ -470,8 +489,9 @@ Choosing attackers, by board composition (one run each, two boards at a time; gr
 | triggers | 0.31 s | 1.7 s | 14.0 s | 2.43 |
 | lure | 0.40 s | 0.9 s | 13.8 s | 2.23 |
 | pumps | 0.66 s | 11.1 s | 129 s | 3.40 |
+| pumps, 0018 | 0.38 s | 4.5 s | 32 s | 2.86 |
 
-Five of the six boards are at or below N^2.5. The exception is a board where every creature has an activated keyword pump. There, block prediction alone grows as N^2 (8.5 s against 10 attackers at 508 permanents), because each "could this creature gain first strike?" check finds an ability whose cost must be checked against the controller's mana sources.
+Five of the six boards are at or below N^2.5. The exception is a board where every creature has an activated keyword pump. On 0016, each "could this creature gain first strike?" check found an ability whose cost had to be checked against the controller's mana sources. Patch 0017 keeps those answers, and choosing attackers there now grows as N^2.86 (pumps, 0018 row: one run per size). Block prediction alone still grows as N^2.65 on that board (9.6 s against 10 attackers at 508 permanents). It is the remaining gap to N^2.5.
 
 ## The JIT, checked (patch 0016, JDK 21)
 

@@ -1,0 +1,45 @@
+diff --git a/forge-ai/src/main/java/forge/ai/CombatMemo.java b/forge-ai/src/main/java/forge/ai/CombatMemo.java
+index 3195c1ba..34295558 100644
+--- a/forge-ai/src/main/java/forge/ai/CombatMemo.java
++++ b/forge-ai/src/main/java/forge/ai/CombatMemo.java
+@@ -127,6 +127,26 @@ public final class CombatMemo {
+         return memo.answer(new Key(2, null, combatant, null, withoutAbilities, false, memo.signature(combat), null, 0), compute);
+     }
+ 
++    /**
++     * Whether the creature can gain one of the keywords from an activated ability. Reads the combat only through which
++     * creatures are attacking (the attackers signature), besides the board.
++     */
++    static boolean canGainKeyword(final Card combatant, final List<String> keywords, final Combat combat,
++            final BooleanSupplier compute) {
++        final CombatMemo memo = CURRENT.get();
++        if (memo == null || combatant.getGame() != memo.game) {
++            return compute.getAsBoolean();
++        }
++        return memo.answer(new Key(6, null, combatant, null, false, false, memo.signature(combat),
++                null, memo.keywordSetId(keywords)), compute);
++    }
++
++    private final Map<List<String>, Integer> keywordSets = new HashMap<>();
++
++    private int keywordSetId(final List<String> keywords) {
++        return keywordSets.computeIfAbsent(List.copyOf(keywords), k -> keywordSets.size());
++    }
++
+     static int countUsefulCreatures(final Player p, final IntSupplier compute) {
+         final CombatMemo memo = CURRENT.get();
+         if (memo == null || p.getGame() != memo.game) {
+diff --git a/forge-ai/src/main/java/forge/ai/ComputerUtilCombat.java b/forge-ai/src/main/java/forge/ai/ComputerUtilCombat.java
+index 69daf60b..cb768611 100644
+--- a/forge-ai/src/main/java/forge/ai/ComputerUtilCombat.java
++++ b/forge-ai/src/main/java/forge/ai/ComputerUtilCombat.java
+@@ -2369,6 +2369,9 @@ public class ComputerUtilCombat {
+         if (!combatant.getGame().mayHaveKeywordPumpAbility()) {
+             return false;
+         }
++        return CombatMemo.canGainKeyword(combatant, keywords, combat, () -> canGainKeywordUncached(combatant, keywords, combat));
++    }
++    private static boolean canGainKeywordUncached(final Card combatant, final List<String> keywords, final Combat combat) {
+     	final Player controller = combatant.getController();
+     	for (Card c : controller.getCardsIn(ZoneType.Battlefield)) {
+ 	    	for (SpellAbility ability : c.getAllSpellAbilities()) {
