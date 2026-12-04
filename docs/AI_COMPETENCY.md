@@ -101,6 +101,16 @@ The conclusion of the audit: on these decks, single cards the AI ignores are a s
 | the drain board with tapped lands | | the plan can't start and is dropped |
 | P1 holds Nature's Claim | | P1 destroys Doubling Season in response; the plan is dropped and P0 goes on with the normal AI |
 
+**In the tournament.**
+
+1. **First run** (`tsuite-eng1`): 16 of 200 games ended in an error, the copy failure fixed by patch 0029 below.
+2. **Second run** (`tsuite-eng2`, with 0029): no errors, but 36 of 200 games played differently from the reference. In most of them the engine never played anything. Measuring abilities in a copy runs the AI's decisions there, and those drew from the game's random stream, so every later random choice shifted.
+3. **The fix:** the measurement now uses a random stream of its own, and the game's stream is restored afterwards.
+4. **The 36 games again:** 33 play exactly as with engines off.
+   - The other 3 are the games where the engine ran a cycle, all in the Ghave deck: Slimefoot + Ashnod's Altar + Doubling Season as a drain, and Ghave with Ashnod's or Phyrexian Altar.
+   - In one of them, the Ghave deck now wins on turn 39 (the reference game: Enhanced Evolution won on turn 59). In the other two, the winner is the same.
+   - Several plans were dropped right after they were found: no step of the cycle could be paid at that moment (lands tapped, no token yet). That is the next thing to improve, not a rules risk: a dropped plan leaves the turn to the normal AI.
+
 ## Patch 0029: game copies that outlive a commander
 
 **Found by** the first engines-on tournament (`runs/tsuite-eng1`): 16 of 200 games ended in an error. Each one was thrown by `GameCopier` ("Couldn't map …") while the engine copied the game to measure an ability. The game copier wires each player's commanders, commander damage and effect cards (commander effect, monarch, ...) to their copies with the strict map, which throws for a card that isn't in the copy. Such cards exist:
