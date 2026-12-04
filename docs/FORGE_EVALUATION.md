@@ -610,6 +610,68 @@ Five of the six boards are at or below N^2.5. The exception is a board where eve
 
 Re-measured on 0022 (pumps and bears, the two boards run side by side, one run per size; sizes 116, 266 and 516 permanents, since the 8 rules-relevant cards are now counted). On pumps, choosing attackers now grows as N^2.33: 26.5 s at 516 permanents, against 129 s on 0016. Block prediction against 10 attackers takes 0.72 s there, down from 9.6 s, after 0019 put the whole block assignment in one memo scope. Bears is unchanged within noise (9.9 s, k = 2.53 against 2.46). Every board is now at or near N^2.5, the target of this work.
 
+## Cumulative: original Forge against patches 0005–0022
+
+**Builds.** The original is Forge at the pinned commit with only the functional patches 0001–0004. It is built by putting the 0004 versions of the 78 files that 0005–0022 change ahead of the jar, and launched without `-XX:-DontCompileHugeMethods`. The current build is 0001–0022 with the JIT flag. Each build played the full 22-game suite alone, four games at once.
+
+| | original | 0022 |
+|---|---:|---:|
+| Identical game logs | | 22 of 22 |
+| Expensive games (8): total / median / worst | 2,407 s / 185 s / 846 s | 305 s / 33.4 s / 57.9 s |
+| Ordinary games (10): total / median / worst | 474 s / 33.4 s / 134 s | 144 s / 14.2 s / 21.4 s |
+| Pathological games (4): total / median / worst | 1,592 s / 377 s / 465 s | 274 s / 68.7 s / 79.0 s |
+| All 22: total | 4,474 s | 723 s (−83.8%) |
+| All 22: median / P90 / P95 / P99 / worst | 140 / 453 / 465 / 846 / 846 s | 23.6 / 68.7 / 68.8 / 79.0 / 79.0 s |
+| Wall time of the suite (throughput) | 1,287 s | 185.5 s (6.9× the games per hour) |
+| Choose spell: total / worst decision | 3,667 s / 388 s | 455 s / 4.3 s |
+| Declare attackers: total / worst decision | 302 s / 79.9 s | 24.8 s / 1.1 s |
+| Declare blockers: total / worst decision | 25.1 s / 5.6 s | 2.1 s / 0.32 s |
+
+Every game played identically, so the whole gain is exact. The worst single decision went from 6.5 minutes to 4.3 seconds.
+
+**Scaling by board** (`scale`; one run per size, two boards at a time; the lure and triggers originals ran partly next to other benchmark JVMs, so those times may be up to ~20% high). "–" means the size was skipped because a smaller board already took over 30 s per run.
+
+Choosing attackers:
+
+| board | 116 permanents | 266 | 516 | 1016 |
+|---|---|---|---|---|
+| bears | 3.19 s → 0.13 s (25×) | 52.4 s → 1.34 s (39×) | – → 10.5 s | – → 115 s |
+| tokens | 3.46 s → 0.12 s (29×) | 63.5 s → 1.39 s (46×) | – → 13.1 s | – → 131 s |
+| mixed | 2.31 s → 0.15 s (16×) | 68.0 s → 1.43 s (48×) | – → 20.7 s | – → 426 s |
+| pumps | 14.8 s → 0.41 s (36×) | 487 s → 4.42 s (110×) | – → 31.9 s | – |
+| triggers | 3.02 s → 0.20 s (15×) | 63.2 s → 2.13 s (30×) | – → 16.8 s | – → 168 s |
+| lure | 3.28 s → 0.32 s (10×) | 7.91 s → 1.20 s (7×) | 107 s → 16.5 s (6×) | – → 382 s |
+| artifacts | 0.97 s → 41 ms (24×) | 9.94 s → 0.31 s (32×) | 168 s → 3.02 s (56×) | – → 60.7 s |
+| enchantments | 0.92 s → 72 ms (13×) | 14.3 s → 0.50 s (28×) | 213 s → 4.36 s (49×) | – → 73.7 s |
+
+Predicting blocks against 10 attackers, 1016 permanents: bears 19.3 → 2.08 s, tokens 19.3 → 1.33 s, mixed 80.7 → 9.79 s, triggers 25.8 → 2.88 s, lure 29.3 → 2.08 s, artifacts 14.8 → 0.85 s, enchantments 26.3 → 1.08 s (9–24×). On pumps, the original takes 41.9 s already at 516 permanents, against 0.61 s now.
+
+Rules engine at 1016 permanents: recomputing static abilities takes 1–2 ms on every board but one (original 1.4–3.0 ms). Enchantments, where every creature carries a continuous effect, is the exception: 189 → 41 ms. State-based actions take 2–3.5 ms (original 3.0–4.4 ms), and on enchantments 194 → 67 ms. Both still grow faster than linearly on that board (k 1.75 and 2.03 now).
+
+**Largest practical battlefield.** The board size at which one attack decision takes 1 s or 10 s, interpolated log-log between measured sizes:
+
+| board | ≤ 1 s: original → 0022 | ≤ 10 s: original → 0022 |
+|---|---|---|
+| bears | 85 → 240 | 163 → 509 |
+| tokens | 83 → 238 | 157 → 476 |
+| mixed | 87 → 234 | 166 → 431 |
+| pumps | under 66 → 159 | 105 → 350 |
+| triggers | 66 → 204 | 161 → 437 |
+| lure | under 66 → 237 | 282 → 454 |
+| artifacts | 117 → 374 | 266 → 676 |
+| enchantments | 119 → 328 | 239 → 629 |
+
+For a given decision time, the practical board is about 2.8–3.1 times larger. Because choosing attackers still grows as roughly N^3, a 30-times speedup buys only about a 3-times larger board.
+
+**What dominates now.** Choosing attackers at 1016 permanents (bears; JFR with `-XX:+DebugNonSafepoints`, 129 s) spends 80% of its samples in `notNeededAsBlockers` → `predictNextCombat` → `assignBlockersForCombat`. Within that time:
+
+- Per-pair battlefield scans for regeneration and damage prevention: `canRegenerate` and `possibleDamagePrevention` call `getSpellAbilities` on every permanent the controller has, for every pair of creatures (27% of samples).
+- Per-pair scans of every card's static abilities for attacking or blocking bonuses: `predictPowerBonusOfBlocker` and `predictToughnessBonusOfAttacker` (23%).
+- `staticReplaceDamage`, a scan of the battlefield for a dozen named cards on every damage prediction (15%, inclusive).
+- The gang-block value maps in `makeGangBlocks` (10%).
+
+Each of these scans is O(N) and runs inside an O(N²) loop over pairs, which is why k rises past 3 above 500 permanents. The next round removes them.
+
 ## The JIT, checked (patch 0016, JDK 21)
 
 The quick suite was run once with `-XX:+LogCompilation` and a JFR recording, two games at once (110 s wall time), to check what the JIT does with Forge after the huge-method flag:
