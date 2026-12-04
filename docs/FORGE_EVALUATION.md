@@ -415,6 +415,21 @@ Verify mode: 0 impure answers left and 0 mismatches (892,672 reuses on the quick
 
 Quick suite: identical games, total 314 s both ways (+0.2%).
 
+## Twelfth round: damage-prevention sources listed once (patch 0014)
+
+On the mixed board, a quarter of choosing attackers was in `GameEntity.staticDamagePrevention`. Each damage prediction walked every card in the battlefield, graveyards, exile, command zone and stack and listed its replacement effects, looking for one that prevents damage. The presence index of 0006/0007 can't skip this in real games: with 100-card decks some card almost always has a damage replacement effect. Listing a card's effects is cached, but checking the cache is still work for each card on each call.
+
+Patch 0014 gives `Game` a value cache for stretches in which the AI only predicts on the board (`beginUnchangedBoard` / `unchangedBoardValue`). `CombatMemo.scope` opens one. Within it, the cards that have a damage-preventing replacement effect are listed once, and each prediction runs the original checks over just those cards, in the same order. Outside such a stretch nothing changes. Verify mode compares the cached list with a fresh one on every use: 0 mismatches on the quick suite and the mixed board. The quick suite played identically.
+
+| choosing attackers | 108 | 258 | 508 permanents |
+|---|---:|---:|---:|
+| mixed board, 0013 | 137 ms | 1.74 s | 26.3 s |
+| mixed board, 0014 | 110 ms | 1.28 s | 20.7 s |
+| bears board, 0013 | 108 ms | 1.13 s | 7.8 s |
+| bears board, 0014 | 102 ms | 1.11 s | 8.2 s |
+
+(one run each, one after the other; bears is unchanged within noise.) Quick suite: identical games, +0.2%.
+
 ## Known limits of the reuse
 
 - **Speed.** Forge re-evaluates static abilities and state-based actions often. Games with large boards (many tokens) slow down sharply late in the game; profiling showed the time is inside Forge's rules engine. This is why a 100-trial run takes hours rather than minutes.

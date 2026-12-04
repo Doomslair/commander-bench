@@ -1,0 +1,122 @@
+diff --git a/forge-ai/src/main/java/forge/ai/CombatMemo.java b/forge-ai/src/main/java/forge/ai/CombatMemo.java
+index c8c3b450..78ccd866 100644
+--- a/forge-ai/src/main/java/forge/ai/CombatMemo.java
++++ b/forge-ai/src/main/java/forge/ai/CombatMemo.java
+@@ -52,8 +52,8 @@ public final class CombatMemo {
+     static {
+         if (VERIFY) {
+             Runtime.getRuntime().addShutdownHook(new Thread(() -> System.err.printf(
+-                    "COMBATMEMO hits %d misses %d impure %d mismatches %d%n",
+-                    HITS.get(), MISSES.get(), IMPURE.get(), MISMATCHES.get())));
++                    "COMBATMEMO hits %d misses %d impure %d mismatches %d (board values %d)%n",
++                    HITS.get(), MISSES.get(), IMPURE.get(), MISMATCHES.get(), Game.UNCHANGED_BOARD_MISMATCHES.get())));
+         }
+     }
+ 
+@@ -81,9 +81,11 @@ public final class CombatMemo {
+             return body.get();
+         }
+         CURRENT.set(new CombatMemo(game));
++        game.beginUnchangedBoard();
+         try {
+             return body.get();
+         } finally {
++            game.endUnchangedBoard();
+             CURRENT.remove();
+         }
+     }
+diff --git a/forge-game/src/main/java/forge/game/Game.java b/forge-game/src/main/java/forge/game/Game.java
+index bb4418fa..e412bd77 100644
+--- a/forge-game/src/main/java/forge/game/Game.java
++++ b/forge-game/src/main/java/forge/game/Game.java
+@@ -1307,6 +1307,50 @@ public class Game {
+         return ++cardIdCounter;
+     }
+     /** Changes whenever this game hands out a card id or a timestamp (see GameScope.idStamp). */
++    /**
++     * Values worked out from a board the AI is only predicting on (see beginUnchangedBoard), by key; null outside such
++     * a stretch.
++     */
++    private java.util.Map<Object, Object> unchangedBoardValues;
++    private int unchangedBoardDepth;
++    private static final boolean VERIFY_UNCHANGED_BOARD = Boolean.getBoolean("forge.combatMemo.verify");
++    public static final java.util.concurrent.atomic.AtomicLong UNCHANGED_BOARD_MISMATCHES = new java.util.concurrent.atomic.AtomicLong();
++
++    /**
++     * Starts a stretch in which the caller promises not to change this game's board (the AI predicting combats on it);
++     * until the matching endUnchangedBoard, unchangedBoardValue works each value out once. Nested calls are counted.
++     */
++    public void beginUnchangedBoard() {
++        if (unchangedBoardDepth++ == 0) {
++            unchangedBoardValues = new java.util.HashMap<>();
++        }
++    }
++
++    public void endUnchangedBoard() {
++        if (--unchangedBoardDepth == 0) {
++            unchangedBoardValues = null;
++        }
++    }
++
++    /** compute's value, worked out once per unchanged-board stretch (every time outside one). */
++    @SuppressWarnings("unchecked")
++    public <T> T unchangedBoardValue(final Object key, final java.util.function.Supplier<T> compute) {
++        final java.util.Map<Object, Object> values = unchangedBoardValues;
++        if (values == null) {
++            return compute.get();
++        }
++        final Object known = values.get(key);
++        if (known != null) {
++            if (VERIFY_UNCHANGED_BOARD && !known.equals(compute.get())) {
++                UNCHANGED_BOARD_MISMATCHES.incrementAndGet();
++            }
++            return (T) known;
++        }
++        final T value = compute.get();
++        values.put(key, value);
++        return value;
++    }
++
+     public long idStamp() {
+         return cardIdCounter + hiddenCardIdCounter + timestamp;
+     }
+diff --git a/forge-game/src/main/java/forge/game/GameEntity.java b/forge-game/src/main/java/forge/game/GameEntity.java
+index f22a552c..644a40a2 100644
+--- a/forge-game/src/main/java/forge/game/GameEntity.java
++++ b/forge-game/src/main/java/forge/game/GameEntity.java
+@@ -83,6 +83,22 @@ public abstract class GameEntity implements GameObject, IIdentifiable {
+         return staticDamagePrevention(damage, possiblePrevention, source, isCombat, null);
+     }
+ 
++    private static final Object DAMAGE_PREVENTION_SOURCES = new Object();
++
++    /** The cards in the static-ability zones with a damage replacement effect that prevents (the loop below skips the rest). */
++    private List<Card> damagePreventionSources() {
++        final List<Card> found = new java.util.ArrayList<>();
++        for (final Card ca : getGame().getCardsIn(ZoneType.STATIC_ABILITIES_SOURCE_ZONES)) {
++            for (final ReplacementEffect re : ca.getReplacementEffects()) {
++                if (re.getMode().equals(ReplacementType.DamageDone) && (re.hasParam("PreventionEffect") || re.hasParam("Prevent"))) {
++                    found.add(ca);
++                    break;
++                }
++            }
++        }
++        return found;
++    }
++
+     // combatDamagePreventedThisTurn: optional precomputed result of
+     // ReplacementHandler.isPreventCombatDamageThisTurn, so the AI can cache it
+     // instead of re-running the check for every attacker of a predicted combat
+@@ -103,9 +119,10 @@ public abstract class GameEntity implements GameObject, IIdentifiable {
+             }
+         }
+ 
+-        // only damage replacement effects can prevent damage: none in this game, nothing to look at (Game.mayHaveReplacementEffect)
++        // only damage replacement effects can prevent damage: none in this game, nothing to look at (Game.mayHaveReplacementEffect);
++        // while the AI predicts on an unchanged board, the cards that have one are listed once (in the same order)
+         final Iterable<Card> preventionSources = getGame().mayHaveReplacementEffect(ReplacementType.DamageDone)
+-                ? getGame().getCardsIn(ZoneType.STATIC_ABILITIES_SOURCE_ZONES) : CardCollection.EMPTY;
++                ? getGame().unchangedBoardValue(DAMAGE_PREVENTION_SOURCES, this::damagePreventionSources) : CardCollection.EMPTY;
+         for (final Card ca : preventionSources) {
+             for (final ReplacementEffect re : ca.getReplacementEffects()) {
+                 if (!re.getMode().equals(ReplacementType.DamageDone) ||
