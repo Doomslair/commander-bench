@@ -672,6 +672,34 @@ For a given decision time, the practical board is about 2.8–3.1 times larger. 
 
 Each of these scans is O(N) and runs inside an O(N²) loop over pairs, which is why k rises past 3 above 500 permanents. The next round removes them.
 
+## Twenty-second round: per-pair battlefield scans done once per prediction (patch 0023)
+
+The cumulative profile at 1016 permanents found four scans of the whole battlefield inside the per-pair loop of block prediction. Each now runs once per unchanged-board stretch (Game.unchangedBoardValue, from 0021). Within the stretch, its callers walk a short list of the cards that matter:
+
+- `ComputerUtil.canRegenerate` and `possibleDamagePrevention`: the activated Regenerate or PreventDamage abilities on the controller's permanents, as (card, ability) pairs in scan order. Before, they called `getSpellAbilities` (which builds a fresh list) on every permanent the controller has, for every creature asked about.
+- `ComputerUtilCombat.predictPowerBonusOfBlocker`, `predictPowerBonusOfAttacker` and `predictToughnessBonusOfAttacker`: the continuous static abilities with an Affected parameter, in scan order.
+- `Card.staticReplaceDamage`: the battlefield cards with one of the dozen names it handles.
+
+Each caller keeps every check it made before. The lists only skip cards and abilities those checks would have passed over, and they keep the scan order, so the same checks run in the same order with the same random-number calls. Outside an unchanged-board stretch, the code scans as before.
+
+- Quick suite: 5 of 5 game logs identical; 145.8 s → 136.8 s (−6.2%, median per-game ratio 0.923; one build per CPU pair, with an original-build scale run on the remaining core).
+- With `-Dforge.combatMemo.verify=true` (every cached list recomputed and compared): 0 mismatches on the pumps, lure and mixed boards.
+- `scripts/test.sh` passes.
+- Choosing attackers at 516 permanents, baseline and patch side by side, one run each:
+
+| board | 0022 | 0023 |
+|---|---:|---:|
+| bears | 10.8 s | 4.87 s (−55%) |
+| pumps | 31.0 s | 21.4 s (−31%) |
+| mixed | 18.8 s | 17.3 s (−8%) |
+| lure | 17.6 s | 18.7 s (+6%, noise; 266 permanents: 1.48 → 1.12 s) |
+
+On bears, block prediction against 10 attackers dropped from 184 ms to 18 ms at 516 permanents.
+
+**Tried with it, not kept (yet): no-copy reads of trigger, static and replacement lists (v35).** `CardState.getStaticAbilities()` and the like return a fresh copy of a cached list, and these copies are 18% of all allocated bytes. A read-only variant returning the cached list itself, used in 34 hot loops, played identically. It measured −1.5% on the quick suite (within noise), and on bears at 516 permanents its two runs disagreed: −16% and +15%. It stays out until a repeated measurement shows a gain (see the memory-bound investigation).
+
+**What remains on mixed and lure.** On mixed at 516 permanents (JFR, 0023), 60% of attack selection is in `ComputerUtilCost.canPayCost` for pump abilities, reached from `predictPowerBonusOfAttacker` and `predictPowerBonusOfBlocker`. Within that, `CostAdjustment.adjust` scans every card's static abilities for cost changes (27%), and `getAvailableManaSources` collects the mana sources (38%).
+
 ## The JIT, checked (patch 0016, JDK 21)
 
 The quick suite was run once with `-XX:+LogCompilation` and a JFR recording, two games at once (110 s wall time), to check what the JIT does with Forge after the huge-method flag:
