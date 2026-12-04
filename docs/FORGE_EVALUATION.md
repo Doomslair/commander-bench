@@ -458,6 +458,18 @@ Verify mode: 0 mismatches and 0 impure answers on the quick suite and the mixed 
 
 (two pairs each; 258: medians of 11–12 runs, 508: of 5.)
 
+## The JIT, checked (patch 0016, JDK 21)
+
+The quick suite was run once with `-XX:+LogCompilation` and a JFR recording, two games at once (110 s wall time), to check what the JIT does with Forge after the huge-method flag:
+
+- **Hot methods are compiled by C2.** `CardProperty.cardHasProperty` (16,234 bytes of bytecode) is queued at 6.4 s and C2-compiled at 6.7 s. `AbilityUtils.xCount` (10,697 bytes) reaches C1 at 7.3 s and C2 at 20 s. The combat methods (`makeGoodBlocks`, `canDestroyAttacker`, `canBlock`) are C2-compiled within 22–27 s.
+- **Compilations that fail.** 96 failures, 86 of them "retry without subsuming loads", which HotSpot retries at once (no lasting effect). Six are real bailouts: C1 runs out of registers on `cardHasProperty`, `xCount`, three `CardFactoryUtil.add*Ability` methods and `EffectAi.checkApiLogic`. The first two still reach C2. The last four stay interpreted for the whole run, but together they are under 0.05% of the samples, so splitting them would not pay.
+- **Recompilation.** `cardHasProperty` was compiled 39 times (deoptimized, mostly for `unstable_if` and class checks, then recompiled); it is 1.1% of samples. Over the run there were 2,189 deoptimizations and 18,483 compilations.
+- **Compiler cost.** The compiler threads spent 109 s of CPU time in the 110 s run: about one of the machine's four cores, mostly early (warm-up) and on recompiles. It is spent once per JVM, so long tournament runs amortize it and short benchmark runs don't. This is also why two benchmark JVMs run side by side compete for CPU early on.
+- **Code cache.** 92 MB of compiled code against the default 240 MB reserve, and no "code cache is full" warnings.
+
+Only JDK 21 is installed here, so other JDKs (and Graal) were not compared.
+
 ## Cumulative: original Forge against all speed patches (0005–0015 and the JIT flag)
 
 To measure everything together, the full 22-game suite was played by two builds side by side, two games at once each:
