@@ -1059,6 +1059,79 @@ Predicting blocks against 10 attackers at 1016 permanents: lure 1.47 → 0.12 s,
 
 **What is left on these boards.** Pumps remain the slowest at 1016 permanents. What remains there is the AI's mana payment search for each pump (`ComputerUtilMana.getSourcesForShards`, grouping every mana source by color for each check) and the combat predictions that call it. The pump-cost memo (0020, 0024) already shares answers within a prediction. Sharing them across predictions would need a signal that the mana sources have not changed, which the rules engine does not provide. On every board, `mustBlockAnAttacker` still visits every attacker for every pair (now without allocation), so choosing attackers remains about quadratic in creatures. A lure-free shortcut would have to know that no attacker's keywords changed, which is the same missing signal.
 
+## Twenty-eighth round: the homogeneous boards (patch 0028)
+
+After 0027, choosing attackers on the bears board (Grizzly Bears only: the homogeneous case) took 16.8 s at 1016 permanents. A JFR profile at 1016 showed two costs that every board shares.
+
+**The lure loop on boards without lure.** `mustBlockAnAttacker` is called for every attacker–blocker pair. It still visited every attacker and scanned its keywords for lure wordings (22% of the samples), finding none. While the AI predicts on an unchanged board (`Game.isUnchangedBoard`), keywords don't change. So 0028 keeps the attackers that have a lure keyword in the unchanged-board cache, keyed by the combat and its band version (0027), and the loop visits only those, in the same order. Outside a prediction it visits every attacker as before. The unchanged-board stretch is the signal round 27 found missing, though only inside a prediction. Real block declarations and legality checks still visit every attacker.
+
+**Attack evaluation outside the memo.** `shouldAttack` evaluates each candidate attacker against every possible blocker (`SpellAbilityFactors.calculate`: `canDestroyAttacker`, `canDestroyBlocker` and creature values). That ran outside any memo scope: 0018 and 0019 opened scopes for next-combat and block predictions, not for this. So every `canDestroyBlocker` collected the board's combat triggers again, card by card. That alone was 18 million `getTriggers` calls in one decision at 516 permanents, all of them cache hits that still cost a validation and a copy each. 0028 opens a memo scope around `calculate`, as 0018 and 0019 did for their computations:
+
+- `calculate` only reads the board.
+- The memo's existing rule still applies: an answer is reused only if computing it took no id or timestamp and drew no roll other than the mana-reservation rolls it replays.
+- A new scope starts for each attacker, so adding attackers to the combat between calls cannot leave stale answers.
+
+A finding on the way: the trigger-list cache (patch 0008) was not missing. An instrumented build counted 18,255,017 lookups and 0 misses on the bears board. The JFR samples credited to `CardState.buildTriggers` belong to the cache-hit path, attributed to the wrong method by inlining (the profile ran without `-XX:+DebugNonSafepoints`). The cost was the number of calls, not rebuilding.
+
+Choosing attackers, single runs, 0027 → 0028 (variant classes ahead of the 0027 jar):
+
+| board | 516 permanents | 1016 |
+|---|---|---|
+| bears | 2.46 → 2.34 s | 16.8 → 7.9 s (−53%) |
+| mixed | 4.90 → 4.04 s | 33.3 → 25.9 s (−22%) |
+| lure | 0.80 → 0.73 s | 4.9 → 4.5 s |
+
+Exactness:
+
+- Verify mode (`-Dforge.combatMemo.verify=true`, every reused answer and every unchanged-board value recomputed and compared) found 0 mismatches on the quick suite (7.3 million reused answers, 2,599 impure ones recomputed) and on the bears, lure, mixed and pumps boards (0.5–6.8 million each).
+- Quick suite: 5 of 5 identical (paired, −0.4%).
+- Full test suite passes.
+- Tournament suite: 200 of 200 identical.
+
+In that tournament run, choosing attackers took 73.7 s summed over the 5,491 decisions, against 89.5 s with 0027 and 101.4 s with 0025 (P99 111 → 86 ms, slowest 9.4 → 7.1 s). The whole suite took 2,436 s of game time, against 2,666 s in the final 0027 run. Sequential tournament runs differ by several percent, so only part of that −8.6% is the patch.
+
+The large-board test (`LargeBoardPerfTest`), run on the built 0028 with one board at a time, measured these times for choosing attackers at 516 permanents: lure 0.69 s, pumps 3.97 s, mixed 3.77 s and bears 1.59 s. The scale runs above ran two boards at a time, which is slower, so these numbers can't be compared with them. They are now the test's reference values.
+
+## How changes are checked, and where this work stops
+
+**Workflows, from fastest to slowest** (4-core VM):
+
+| check | what it answers | time |
+|---|---|---|
+| `scripts/test.sh` | the rules tests, the engine tests, and interrupted games leaving no state behind | a few minutes |
+| `scripts/ab.sh CLASSDIR` | a change compiled ahead of Forge's jar against the current build, both playing the 5-game quick suite **at the same time** (2 games each). Did every game play the same? Paired time change. | about 2 min (two identical builds: 5 of 5 identical, −0.9%) |
+| `scripts/run.sh speed --baseline …` | the 22-game suite: percentiles per group, per-decision latency, a log hash per game | about 3 min at 4 threads |
+| `scripts/run.sh speed --suite bench/speed-suite-tournament.json --baseline runs/tsuite-base` | all 200 qualification games. For changes that alter games, it also compares outcomes and deck points. | about 11.5 min |
+| `mvn -f engine/pom.xml test -Dtest=LargeBoardPerfTest -Dbench.perf=true` | attack and block decisions on the lure, pumps, mixed and bears boards at 516 permanents, against limits; writes `engine/target/perf/large-boards.tsv` | about 2 min |
+| `mvn -f engine/pom.xml test -Dtest=InterruptionStressTest -Dbench.stress=30` | 30 rounds of cancelled and timed-out games, each followed by a reference game that must play the same | longer; run before changing game threads or stopping |
+| `scripts/run.sh scale --board B --sizes …` | how an operation grows with the board, up to 1016 permanents | minutes to an hour, depending on board and sizes |
+
+**Same-time controls.** Tournament runs of one build, one after the other, differed by up to 6% (0027: −10.1% and −4.2% for the same change). Builds run side by side on the same machine see the same load, and their paired difference is far steadier. So a change is screened with `ab.sh`, and a time is claimed from the full or tournament suite only when it is several times that noise.
+
+**Equivalence is not correctness.** An identical log hash shows that a change did not alter play. It does not show that Forge plays by the rules. If the rules were already wrong, both builds are wrong the same way, and a board state the suites never reach is not covered at all. So each shortcut also has a rules check of its own, with the expected value taken from the card text: `CombatRulesTest` for 0027, and `EngineTest` and `PureLogicTest` for the deck and engine logic. Verify mode (`-Dforge.combatMemo.verify=true`) recomputes every reused answer and compares the two, on any game or board, including the scale boards no tournament reaches.
+
+**Stopping criteria.** A change was kept only if it played every suite game identically, or else was measured by tournament as a behavior change and kept apart from these patches. It also had to gain beyond the paired noise. These were tried, measured and rejected, and are not worth repeating without new evidence:
+
+- removing loads from a cold card's cache check without visiting fewer cards (v30, v41): 0.0% to −0.4%;
+- no-copy reads of cached ability lists (v35): within noise;
+- reusing last-known-information copies of unchanged cards: no reliable change signal;
+- an overlay static-ability pass for alternate costs: a second implementation of layer 613;
+- a compact board snapshot for the AI: a second rules model, built from the same cold objects;
+- G1, two JVMs instead of one, larger young generations, transparent huge pages;
+- the behavior-changing AI shortcuts of the experimental branch.
+
+**What is left, and why it stays.**
+
+| cost | where | what an exact fix would need |
+|---|---|---|
+| spell choice's full static-ability passes for alternate states (about 9% of a full suite) | `getAlternativeCosts` | dependency-ordered layer 613 on an overlay |
+| last-known-information copies (about 12%) | `Game.copyLastState` | a change signal covering every layer, counter, attachment and remembered object |
+| pump mana payment search on large pump boards | `ComputerUtilMana.getSourcesForShards` | a signal that mana sources haven't changed between predictions |
+| `mustBlockAnAttacker` outside predictions | real block declarations and legality checks | a signal that no attacker's keywords changed |
+| state-based action scans of the battlefield | `checkStaticAbilities` | nothing to skip: abilities on the battlefield are active |
+
+Each of these needs a signal of change that Forge's rules engine does not keep, or a second implementation of part of the rules. That is where the line was drawn: not reimplementing the rules engine.
+
 ## The JIT, checked (patch 0016, JDK 21)
 
 The quick suite was run once with `-XX:+LogCompilation` and a JFR recording, two games at once (110 s wall time), to check what the JIT does with Forge after the huge-method flag:
