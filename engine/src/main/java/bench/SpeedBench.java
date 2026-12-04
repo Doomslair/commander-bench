@@ -64,6 +64,8 @@ public final class SpeedBench {
         /** Deck names by entrant id. */
         public List<String> decks = new ArrayList<>();
         public List<GameResult> games = new ArrayList<>();
+        /** What the resource engines cost in this run (null when they were off or never looked at a board). */
+        public String engineCost;
     }
 
     static String key(Game g) {
@@ -141,6 +143,7 @@ public final class SpeedBench {
         pool.shutdown();
         r.wallSeconds = (System.nanoTime() - t0) / 1e9;
         r.games.addAll(Arrays.asList(res));
+        r.engineCost = ResourceEngine.costSummary();
         Json.write(out.resolve("speed.json"), r);
         return r;
     }
@@ -215,6 +218,9 @@ public final class SpeedBench {
         StringBuilder b = new StringBuilder();
         b.append(String.format(Locale.ROOT, "Speed benchmark: %d games, %d at once, wall time %.1f s, %s%n", r.games.size(), r.threads,
                 r.wallSeconds, r.javaVersion));
+        if (r.engineCost != null) {
+            b.append("Resource engines: ").append(r.engineCost).append('\n');
+        }
         b.append("Seconds per game (computer time of each game):\n");
         Map<String, List<GameResult>> byLabel = new TreeMap<>();
         for (GameResult g : r.games) {

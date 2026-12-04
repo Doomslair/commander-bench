@@ -191,6 +191,19 @@ class EngineFixturesTest {
     }
 
     /**
+     * A measured play that kills the opponent with the least life: every opponent lost 1. Read as the change of the
+     * smallest life total (1, then 9) it was a gain of 8, and the drain that was about to win looked like no drain.
+     */
+    @Test
+    void drainThatKillsAnOpponentIsStillADrain() {
+        // mana, creatures, counters, own life, then the seats: P0 itself, then three opponents
+        int[] before = {0, 3, 0, 40, 0, 1, 10, 12};
+        int[] after = {2, 2, 0, 40, 0, -1, 9, 11};
+        assertEquals(1, ResourceEngine.oppLoss(before, after));
+        assertEquals(0, ResourceEngine.oppLoss(before, before));
+    }
+
+    /**
      * A copy of the game ({@code GameSimulator}, which the engine measures with) after a player has left: the commander
      * damage the leaver's commander dealt is still recorded, but the commander is no longer in the game. Before patch
      * 0029 the copy threw "Couldn't map" and the tournament game ended in an error (16 of 200 games with engines on).

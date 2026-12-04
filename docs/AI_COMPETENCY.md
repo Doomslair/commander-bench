@@ -194,6 +194,39 @@ The conclusion of the audit: on these decks, single cards the AI ignores are a s
 
 **Decision:** stays **off by default**, as a recorded setting. In a field with engine decks it is a clear gain at no measured cost. The default for the M0 field waits for the combined-budget run (item 11).
 
+## Change 4: what discovery costs, and what was cut
+
+**Measured.** Speed reports now carry the engines' own cost when the setting is on ("Resource engines: ..." in `speed.txt`, `engineCost` in `speed.json`): gate calls and time, measurements, game copies, copying time, measuring time and planning time. On the Ghave subset (48 games, 630 s of game time), before this change:
+
+| part | cost |
+|---|---|
+| gate (finding candidate abilities on each own main-phase priority) | 12,978 calls, 0.3 s |
+| measurements (a board measured) | 296, 34.5 s in all (5.5% of the games' time) |
+| of which copying the game | 669 copies, 14.8 s (22 ms each) |
+| playing the abilities in the copies | about 20 s |
+| planning (cycles, feasibility, finite plans) | 0.06 s |
+
+Measurement is the whole cost; the rest is noise.
+
+**Kept:**
+
+- **A narrower signature.** A board was measured again whenever any permanent of any player changed, by name: a land drop by an opponent was enough. Now the signature holds only what a measurement can depend on: the candidate abilities' own cards, and every permanent, of any player, with a trigger, a static ability or a replacement effect (Doubling Season, Mirkwood Bats, Torpor Orb). Cards are keyed by id, so a card that left and came back is a new one. Plus whether there are tokens.
+- **Result:** 296 → 252 measurements, 669 → 575 copies, 34.5 s → 28.2 s. All 48 games are identical to the run before the change.
+- **The verification switch** `-Dbench.engines.verify=true` audits the signature. When a measurement is reused (the signature unchanged), the board is measured anew at doubling intervals and every difference is printed. Over the subset, 11 reuses differed:
+  - Amounts that scale with the board (a "counter on each creature" trigger: 9 counters measured, 11 now). The planner uses those amounts only as gains, so a stale amount can't start a wrong cycle.
+  - The last counter on Ghave: the remove-counter ability is no longer payable. The planner checks payability before each step anyway.
+  - A bug in the drain metric, below.
+- **Fixed: the drain metric.** The drain was read as the change in the smallest opponent life total. When the measured play killed the opponent with the least life, that total jumped to the next one's: −9, −16, −18 in the audit. A drain about to win read as a gain for the opponents. It is now the smallest loss among the opponents alive before the play, and a dead opponent counts as having lost all their life. Test `drainThatKillsAnOpponentIsStillADrain`. No game of the subset changed.
+
+**Tried and rejected:**
+
+| idea | result | why rejected |
+|---|---|---|
+| keep measurements across turns, by signature (8 boards) | 252 → 248 measurements; game 6/0 changed | the audit showed reused measurements are stale across turns (amounts that scale with the board). It saved 2% of the measurements |
+| measure all of a board's abilities in one copy | 669 → 334 copies (−28% measuring time), but 3 games changed | earlier plays in the shared copy change later readings: drains bring an opponent near death, new tokens raise per-creature amounts. Made exact (a fresh copy after any drain or new creature), it saved 4% of the copies: not worth the code |
+
+**Where the remaining cost is.** About 110 ms per measured board: a full `GameSimulator` copy per ability (22 ms) plus playing it with Forge's AI payment and stack resolution. Cutting it further needs measurement without a copy: reading what an ability does from its script, which replacement effects and triggers make hard. Or a copy of only the relevant parts of the game. Neither is attempted: with engines on, the unchanged games of the subset differ from engines off by −0.8% to +3%, within same-machine noise.
+
 ## Audit: which planning components need Monte Carlo
 
 | component | rollouts, clock or game copies? | how it is gated | finding |

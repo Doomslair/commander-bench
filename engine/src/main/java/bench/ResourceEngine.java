@@ -154,6 +154,20 @@ final class ResourceEngine {
     static final java.util.concurrent.atomic.LongAdder MEASURE_NANOS = new java.util.concurrent.atomic.LongAdder();
     static final java.util.concurrent.atomic.LongAdder GATE_NANOS = new java.util.concurrent.atomic.LongAdder();
     static final java.util.concurrent.atomic.LongAdder PLAN_NANOS = new java.util.concurrent.atomic.LongAdder();
+    static final java.util.concurrent.atomic.LongAdder GATE_CALLS = new java.util.concurrent.atomic.LongAdder();
+    static final java.util.concurrent.atomic.LongAdder MEASURES = new java.util.concurrent.atomic.LongAdder();
+    static final java.util.concurrent.atomic.LongAdder COPY_NANOS = new java.util.concurrent.atomic.LongAdder();
+
+    /** The engines' cost so far in this JVM (all games, all threads), or null when no engine ever looked at a board. */
+    static String costSummary() {
+        if (GATE_CALLS.sum() == 0) {
+            return null;
+        }
+        return String.format(java.util.Locale.ROOT,
+                "gate %d calls %.1f ms; %d measurements, %d copies (copying %.1f ms, measuring in all %.1f ms); planning %.1f ms",
+                GATE_CALLS.sum(), GATE_NANOS.sum() / 1e6, MEASURES.sum(), COPIES.sum(), COPY_NANOS.sum() / 1e6,
+                MEASURE_NANOS.sum() / 1e6, PLAN_NANOS.sum() / 1e6);
+    }
 
     ResourceEngine(Player ai) {
         this.ai = ai;
@@ -174,6 +188,8 @@ final class ResourceEngine {
             cycle = null;
             waitingFor = null;
             finiteBase = null;
+            // measured again each turn: what an ability does can depend on things the signature leaves out (how many
+            // creatures there are, for a counter on each creature), and a turn is as long as a measurement may age
             measuredFor = null;
         }
     }
@@ -185,8 +201,9 @@ final class ResourceEngine {
     private List<Engine> engines() {
         final long t0 = System.nanoTime();
         final List<SpellAbility> candidates = candidates();
-        final String sig = candidates.isEmpty() ? "" : signature(ai.getGame());
+        final String sig = candidates.isEmpty() ? "" : signature(ai.getGame(), candidates);
         GATE_NANOS.add(System.nanoTime() - t0);
+        GATE_CALLS.increment();
         if (candidates.isEmpty()) {
             measuredFor = "";
             engines = List.of();
@@ -197,11 +214,15 @@ final class ResourceEngine {
         if (!sig.equals(measuredFor)) {
             measuredFor = sig;
             final long t1 = System.nanoTime();
+            MEASURES.increment();
             engines = measure(candidates);
             MEASURE_NANOS.add(System.nanoTime() - t1);
+            reuses = 0;
             options = findCycles(engines);
             cycle = null;
             waitingFor = null;
+        } else if (VERIFY && Integer.bitCount(++reuses) == 1) {
+            verify(candidates);
         }
         return engines;
     }
@@ -712,20 +733,35 @@ final class ResourceEngine {
         return true;
     }
 
-    /** The permanents on the battlefield, by name and controller: tokens counted, not listed. */
-    private static String signature(Game game) {
-        final StringBuilder sb = new StringBuilder();
-        final List<String> names = new ArrayList<>();
+    /**
+     * What a measurement depends on: the candidate abilities' own cards, and every permanent (anyone's) that has a
+     * trigger, a static ability or a replacement effect, which is how another card can change what an ability does
+     * (Doubling Season, Mirkwood Bats, Torpor Orb). By card id, so a card that left and came back is a new one. A
+     * permanent with none of these (a basic land, a vanilla creature) can't change a measurement, and its coming or
+     * going no longer measures the board again. Tokens: only whether there are any (fodder for the measurement).
+     */
+    private static String signature(Game game, List<SpellAbility> candidates) {
+        final List<Integer> ids = new ArrayList<>();
         int tokens = 0;
+        for (SpellAbility sa : candidates) {
+            ids.add(sa.getHostCard().getId());
+        }
         for (Card c : game.getCardsIn(ZoneType.Battlefield)) {
             if (c.isToken()) {
                 tokens++;
-            } else {
-                names.add(c.getController().getId() + ":" + c.getName());
+            } else if (!c.getTriggers().isEmpty() || !c.getStaticAbilities().isEmpty() || !c.getReplacementEffects().isEmpty()) {
+                ids.add(c.getId());
             }
         }
-        names.sort(null);
-        names.forEach(n -> sb.append(n).append(';'));
+        ids.sort(null);
+        final StringBuilder sb = new StringBuilder();
+        int last = -1;
+        for (int id : ids) {
+            if (id != last) {
+                sb.append(id).append(';');
+                last = id;
+            }
+        }
         // a board with no token yet can't sacrifice one: measure again once there are some
         return sb.append(tokens > 0 ? "tokens" : "no tokens").toString();
     }
@@ -765,6 +801,39 @@ final class ResourceEngine {
 
     private final Map<SpellAbility, Engine> byAbility = new HashMap<>();
 
+    /**
+     * {@code -Dbench.engines.verify=true}: an audit of the signature. Each time a board's measurement is used again
+     * (the signature unchanged), the board is measured anew at doubling intervals (the 1st, 2nd, 4th, ... reuse), and
+     * any ability whose change differs is reported: the signature then missed something the measurement depends on.
+     */
+    static final boolean VERIFY = Boolean.getBoolean("bench.engines.verify");
+    static final java.util.concurrent.atomic.LongAdder VERIFY_DIFFS = new java.util.concurrent.atomic.LongAdder();
+    private int reuses;
+
+    private void verify(List<SpellAbility> candidates) {
+        final Map<SpellAbility, Engine> saved = new HashMap<>(byAbility);
+        final List<String> savedNotes = new ArrayList<>(notes);
+        final List<Engine> fresh;
+        try {
+            fresh = measure(candidates);
+        } finally {
+            byAbility.clear();
+            byAbility.putAll(saved);
+            notes.clear();
+            notes.addAll(savedNotes);
+        }
+        final Map<String, Delta> a = new java.util.TreeMap<>();
+        final Map<String, Delta> b = new java.util.TreeMap<>();
+        engines.forEach(e -> a.put(e.sa.getHostCard() + " " + e.sa.getDescription(), e.delta));
+        fresh.forEach(e -> b.put(e.sa.getHostCard() + " " + e.sa.getDescription(), e.delta));
+        if (!a.equals(b)) {
+            VERIFY_DIFFS.increment();
+            System.err.println("[engine verify] reused " + a + " != fresh " + b + " on " + ai.getCardsIn(ZoneType.Battlefield));
+        }
+    }
+
+
+
     private Engine measured(SpellAbility sa, SpellAbility prep) {
         sa.setActivatingPlayer(ai);
         Delta d = aim(sa) ? measureOne(sa, prep) : null;
@@ -800,7 +869,6 @@ final class ResourceEngine {
         // exactly as with the engine off.
         final Random game = MyRandom.getRandom();
         MyRandom.setRandom(new Random(MEASURE_SEED));
-        COPIES.increment();
         try {
             return measureInCopy(sa, prep);
         } catch (RuntimeException e) {
@@ -816,7 +884,10 @@ final class ResourceEngine {
     private static final long MEASURE_SEED = 0x5EED;
 
     private Delta measureInCopy(SpellAbility sa, SpellAbility prep) {
+        final long t0 = System.nanoTime();
+        COPIES.increment();
         final GameSimulator sim = new GameSimulator(ai.getGame(), ai);
+        COPY_NANOS.add(System.nanoTime() - t0);
         final Player p = sim.getSimulatedAiPlayer();
         if (prep != null) {
             prep.setActivatingPlayer(ai);
@@ -832,7 +903,7 @@ final class ResourceEngine {
         }
         final int[] after = snapshot(p);
         // the mana that paid for it was added for the measurement: the cost is what it took out of the pool
-        return new Delta(after[0] - before[0], after[1] - before[1], after[2] - before[2], before[3] - after[3], after[4] - before[4]);
+        return new Delta(after[0] - before[0], after[1] - before[1], after[2] - before[2], oppLoss(before, after), after[3] - before[3]);
     }
 
     /** Floating colourless mana for the ability's generic cost, so the copy pays from the pool and sacrifices nothing for mana. */
@@ -844,21 +915,44 @@ final class ResourceEngine {
         }
     }
 
-    /** Floating mana, creatures, +1/+1 counters on them, the smallest life among living opponents, own life. */
-    private static int[] snapshot(Player p) {
+    /**
+     * Floating mana, creatures, +1/+1 counters on them, own life, then each opponent's life (in seat order; -1 for one
+     * who has lost).
+     */
+    static int[] snapshot(Player p) {
         int creatures = 0;
         int counters = 0;
         for (Card c : p.getCreaturesInPlay()) {
             creatures++;
             counters += c.getCounters(CounterEnumType.P1P1);
         }
-        int minOpp = Integer.MAX_VALUE;
-        for (Player o : p.getOpponents()) {
-            if (!o.hasLost()) {
-                minOpp = Math.min(minOpp, o.getLife());
-            }
+        final List<Player> seats = p.getGame().getRegisteredPlayers();
+        final int[] out = new int[4 + seats.size()];
+        out[0] = p.getManaPool().totalMana();
+        out[1] = creatures;
+        out[2] = counters;
+        out[3] = p.getLife();
+        for (int i = 0; i < seats.size(); i++) {
+            final Player o = seats.get(i);
+            out[4 + i] = o == p || !o.isOpponentOf(p) ? 0 : o.hasLost() ? -1 : o.getLife();
         }
-        return new int[] {p.getManaPool().totalMana(), creatures, counters, minOpp == Integer.MAX_VALUE ? 0 : minOpp, p.getLife()};
+        return out;
+    }
+
+    /**
+     * The life every opponent lost: the smallest loss among the opponents alive before the play, one who lost the game
+     * counting as having lost all of it. (Not the change of the smallest life total: when the play kills the opponent
+     * with the least life, that total jumps up to the next one's, and a lethal drain read as a gain.)
+     */
+    static int oppLoss(int[] before, int[] after) {
+        int min = Integer.MAX_VALUE;
+        for (int i = 4; i < before.length; i++) {
+            if (before[i] <= 0) {
+                continue; // not an opponent, or already out
+            }
+            min = Math.min(min, before[i] - Math.max(after[i], 0));
+        }
+        return min == Integer.MAX_VALUE ? 0 : min;
     }
 
     // ---- cycle -------------------------------------------------------------------------------------------------
