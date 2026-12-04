@@ -897,6 +897,66 @@ A GC log of the full suite on 0025 shows 6 full collections, 5 of them with caus
 
 The full collections saved are offset by longer young collections, and the wall time doesn't improve. The defaults stay.
 
+## Cumulative: original Forge against patches through 0025
+
+Same method as the 0022 comparison above: the same original build and its recorded runs, against 0001–0025 with the JIT flag. The full suite ran alone at four games at once. The scale boards ran two at a time, one run per size.
+
+| | original | 0022 | 0025 |
+|---|---:|---:|---:|
+| Identical game logs | | 22 of 22 | 22 of 22 |
+| Expensive games (8): total / median / worst | 2,407 / 185 / 846 s | 305 / 33.4 / 57.9 s | 265 / 26.9 / 51.4 s |
+| Ordinary games (10): total / median / worst | 474 / 33.4 / 134 s | 144 / 14.2 / 21.4 s | 115 / 11.5 / 18.8 s |
+| Pathological games (4): total / median / worst | 1,592 / 377 / 465 s | 274 / 68.7 / 79.0 s | 232 / 60.7 / 64.2 s |
+| All 22: total | 4,474 s | 723 s (−83.8%) | 612 s (−86.3%) |
+| All 22: median / P90 / P95 / P99 / worst | 140 / 453 / 465 / 846 / 846 s | 23.6 / 68.7 / 68.8 / 79.0 / 79.0 s | 19.3 / 60.7 / 61.0 / 64.2 / 64.2 s |
+| Wall time of the suite | 1,287 s | 185.5 s | 156.5 s (8.2× the games per hour) |
+| Choose spell: total / worst decision | 3,667 s / 388 s | 455 s / 4.3 s | 393 s / 4.0 s |
+| Declare attackers: total / worst decision | 302 s / 79.9 s | 24.8 s / 1.1 s | 17.1 s / 0.67 s |
+| Declare blockers: total / worst decision | 25.1 s / 5.6 s | 2.1 s / 0.32 s | 1.4 s / 0.28 s |
+
+Choosing attackers (original → 0022 → 0025; "–" = skipped because a smaller board already took over 30 s):
+
+| board | 266 permanents | 516 | 1016 |
+|---|---|---|---|
+| bears | 52.4 → 1.34 → 0.74 s | – → 10.5 → 5.29 s | – → 115 → 40.9 s |
+| tokens | 63.5 → 1.39 → 0.93 s | – → 13.1 → 6.46 s | – → 131 → 48.5 s |
+| mixed | 68.0 → 1.43 → 0.83 s | – → 20.7 → 9.50 s | – → 426 → 108 s |
+| pumps | 487 → 4.42 → 3.45 s | – → 31.9 → 21.5 s | – → – → 199 s |
+| triggers | 63.2 → 2.13 → 1.10 s | – → 16.8 → 7.68 s | – → 168 → 61.1 s |
+| lure | 7.91 → 1.20 → 0.91 s | 107 → 16.5 → 15.3 s | – → 382 → 415 s |
+| artifacts | 9.94 → 0.31 → 0.21 s | 168 → 3.02 → 1.88 s | – → 60.7 → 23.4 s |
+| enchantments | 14.3 → 0.50 → 0.42 s | 213 → 4.36 → 2.76 s | – → 73.7 → 37.9 s |
+
+Predicting blocks against 10 attackers at 1016 permanents now takes 37–79 ms on bears, tokens, artifacts and enchantments (original 15–26 s, 0022 0.85–2.08 s), 0.46–0.71 s on triggers and mixed, 1.47 s on lure and 4.8 s on pumps. Static abilities and state-based actions at 1016 permanents are unchanged since 0022 (1–4 ms; enchantments 45 and 56 ms).
+
+**Largest practical battlefield** (one attack decision within 1 s / 10 s, interpolated as before):
+
+| board | ≤ 1 s: original → 0022 → 0025 | ≤ 10 s: original → 0022 → 0025 |
+|---|---|---|
+| bears | 85 → 240 → 295 | 163 → 509 → 637 |
+| tokens | 83 → 238 → 272 | 157 → 476 → 598 |
+| mixed | 87 → 234 → 280 | 166 → 431 → 523 |
+| pumps | under 66 → 159 → 153 | 105 → 350 → 391 |
+| triggers | 66 → 204 → 258 | 161 → 437 → 562 |
+| lure | under 66 → 237 → 272 | 282 → 454 → 467 |
+| artifacts | 117 → 374 → 426 | 266 → 676 → 808 |
+| enchantments | 119 → 328 → 361 | 239 → 629 → 720 |
+
+For a 10-second decision the practical board is now 1.7–3.9 times the original's (lure 1.7, the others 3.0–3.9). Lure and pumps gained least since 0022. Where their time goes at 0025 has not been profiled yet. The lure result (415 s against 382 s at 1016 permanents) is a single run each, so it is not clearly worse.
+
+**Tournament.** The 200 qualification games of the ghave-v2 tournament take 10,188 s of game time with 0005 (the committed results) and 2,458 s now. The whole tournament takes 11 min 8 s against 52 min 24 s (see *Tournament throughput* above).
+
+**Remaining dominant costs** (0025 profile, full suite):
+
+- spell choice, 28% of samples;
+- the static-ability pass, 26%, mostly from state-based checks and alternate-state cost lookups;
+- next-combat predictions, 18%;
+- last-known-information copies, 12%.
+
+The round-25 analysis covers what is left to try on each and why the remaining ideas are not exact. On large boards, the lure and pumps attack searches are the slowest.
+
+**A faster tournament-scale check.** `bench/speed-suite-tournament.json` replays the 200 qualification games in about 11 minutes, without the playoffs. Its baseline run reproduced all 200 games of the tournament (winner, length and points). Replaying E2 with it reproduced the paired tournament comparison exactly: 91 same winners, 7 also of the same length, permutation p = 0.059 (0.060 in the tournament comparison, with other random swaps), and the same wins by seat. A build's baseline is recorded once and reused, so testing a variant costs one run, not a paired run of twice the work.
+
 ## The JIT, checked (patch 0016, JDK 21)
 
 The quick suite was run once with `-XX:+LogCompilation` and a JFR recording, two games at once (110 s wall time), to check what the JIT does with Forge after the huge-method flag:

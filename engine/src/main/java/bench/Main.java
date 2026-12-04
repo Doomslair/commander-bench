@@ -119,6 +119,9 @@ public final class Main {
                 SpeedBench.Result r = SpeedBench.run(suite, out, threads, opt.get("only"));
                 SpeedBench.Result base = opt.containsKey("baseline")
                         ? Json.read(runFile(opt.get("baseline"), "speed.json"), SpeedBench.Result.class) : null;
+                if (base != null) {
+                    base.suite = opt.get("baseline");
+                }
                 String rep = SpeedBench.report(r, base);
                 Files.writeString(out.resolve("speed.txt"), rep);
                 System.out.print(rep);
