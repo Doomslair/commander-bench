@@ -1,0 +1,114 @@
+diff --git a/forge-game/src/main/java/forge/game/CardTraitBase.java b/forge-game/src/main/java/forge/game/CardTraitBase.java
+index 3095a3a4..ae15075e 100644
+--- a/forge-game/src/main/java/forge/game/CardTraitBase.java
++++ b/forge-game/src/main/java/forge/game/CardTraitBase.java
+@@ -116,10 +116,19 @@ public abstract class CardTraitBase implements GameObject, IHasCardView, IHasSVa
+         if ("KW".equals(key) && this instanceof SpellAbility sa) {
+             sa.noteKeywordPump(); // Game.mayHaveKeywordPumpAbility
+         }
++        noteParamChanged(key);
+         return old;
+     }
+     public void removeParam(String key) {
+         mapParams.remove(key);
++        noteParamChanged(key);
++    }
++    /** Game.mayHaveAlternativeCostForAbilities depends on these parameters of a static ability. */
++    private void noteParamChanged(final String key) {
++        if (("ValidSA".equals(key) || "InvertValidSA".equals(key))
++                && this instanceof forge.game.staticability.StaticAbility st) {
++            st.noteParamChanged();
++        }
+     }
+     /**
+      * <p>
+diff --git a/forge-game/src/main/java/forge/game/Game.java b/forge-game/src/main/java/forge/game/Game.java
+index 7f8856fe..8f84090e 100644
+--- a/forge-game/src/main/java/forge/game/Game.java
++++ b/forge-game/src/main/java/forge/game/Game.java
+@@ -744,6 +744,26 @@ public class Game {
+         return cantBlockByForOthers || CANT_BLOCK_BY_FOR_OTHERS_WITHOUT_GAME;
+     }
+ 
++    private volatile boolean alternativeCostForAbilities;
++    private static volatile boolean ALTERNATIVE_COST_FOR_ABILITIES_WITHOUT_GAME;
++
++    /**
++     * An AlternativeCost static ability that can apply to something other than a spell (an activated ability) was created
++     * on, copied to or moved to a card of this game (or of no game, when game is null). See StaticAbilityAlternativeCost.
++     */
++    public static void noteAlternativeCostForAbilities(final Game game) {
++        if (game == null) {
++            ALTERNATIVE_COST_FOR_ABILITIES_WITHOUT_GAME = true;
++        } else if (!game.alternativeCostForAbilities) {
++            game.alternativeCostForAbilities = true;
++        }
++    }
++
++    /** False only if every AlternativeCost static ability this game has had applies to spells only. */
++    public boolean mayHaveAlternativeCostForAbilities() {
++        return alternativeCostForAbilities || ALTERNATIVE_COST_FOR_ABILITIES_WITHOUT_GAME;
++    }
++
+     private volatile boolean keywordPumpAbility;
+     private static volatile boolean KEYWORD_PUMP_ABILITY_WITHOUT_GAME;
+ 
+diff --git a/forge-game/src/main/java/forge/game/staticability/StaticAbility.java b/forge-game/src/main/java/forge/game/staticability/StaticAbility.java
+index 2b6f3867..ab563544 100644
+--- a/forge-game/src/main/java/forge/game/staticability/StaticAbility.java
++++ b/forge-game/src/main/java/forge/game/staticability/StaticAbility.java
+@@ -105,6 +105,15 @@ public class StaticAbility extends CardTraitBase implements IIdentifiable, Clone
+                 && !StaticAbilityCantAttackBlock.appliesOnlyToItsHost(this)) {
+             Game.noteCantBlockByForOthers(game);
+         }
++        if (modes != null && modes.contains(StaticAbilityMode.AlternativeCost)
++                && !StaticAbilityAlternativeCost.appliesOnlyToSpells(this)) {
++            Game.noteAlternativeCostForAbilities(game);
++        }
++    }
++
++    /** A parameter the notes in noteModes depend on changed (see CardTraitBase.putParam). */
++    public void noteParamChanged() {
++        noteModes();
+     }
+ 
+     public SpellAbility getPayingTrigSA() {
+diff --git a/forge-game/src/main/java/forge/game/staticability/StaticAbilityAlternativeCost.java b/forge-game/src/main/java/forge/game/staticability/StaticAbilityAlternativeCost.java
+index d6eb5d29..e0ffe93d 100644
+--- a/forge-game/src/main/java/forge/game/staticability/StaticAbilityAlternativeCost.java
++++ b/forge-game/src/main/java/forge/game/staticability/StaticAbilityAlternativeCost.java
+@@ -18,6 +18,11 @@ public class StaticAbilityAlternativeCost {
+ 
+     public static List<SpellAbility> alternativeCosts(final SpellAbility sa, final Card source, final Player pl) {
+         List<SpellAbility> result = Lists.newArrayList();
++        // an ability (not a spell) can only match an AlternativeCost ability whose ValidSA isn't spells only
++        final forge.game.Game game = source.getGame();
++        if (game != null && !game.mayHaveAlternativeCostForAbilities() && !sa.getRootAbility().isSpell()) {
++            return result;
++        }
+         // add source first in case it's LKI (alternate host)
+         CardCollection list = new CardCollection(source);
+         list.addAll(source.getGame().getStaticAbilitySourcesFor(StaticAbilityMode.AlternativeCost));
+@@ -107,6 +112,22 @@ public class StaticAbilityAlternativeCost {
+         return result;
+     }
+ 
++    /**
++     * True if ValidSA can only match a spell: it is given, not inverted, and every alternative is "Spell" or "Spell.xxx"
++     * (SpellAbility.isValid then requires the root ability to be a spell).
++     */
++    static boolean appliesOnlyToSpells(final StaticAbility stAb) {
++        if (!stAb.hasParam("ValidSA") || stAb.hasParam("InvertValidSA")) {
++            return false;
++        }
++        for (final String valid : stAb.getParam("ValidSA").split(",")) {
++            if (!valid.split("\\.", 2)[0].equals("Spell")) {
++                return false;
++            }
++        }
++        return true;
++    }
++
+     private static boolean apply(final StaticAbility stAb, final SpellAbility sa, final Card source, final Player pl) {
+         if (!stAb.matchesValidParam("ValidSA", sa)) {
+             return false;

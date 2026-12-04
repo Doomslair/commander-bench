@@ -559,6 +559,17 @@ The quick suite on 0021 (two games at once):
 
 The five games took 132 s, so choosing what to cast is 60% of the game time in real games, and attack declaration is under 4% now. On large synthetic boards attack declaration still dominates (see the scale benchmark), but in the tournament's games the next target is spell choice: `AiController.chooseSpellAbilityToPlay`, with its `getAllPossibleAbilities` and `canPlaySa`.
 
+## Twentieth round: spell-only alternative costs skipped for abilities (patch 0022)
+
+Spell choice is 60% of game time in real games. A large part of it is listing what each card could do (`Card.getAllPossibleAbilities`, 18% of samples), and within that, `GameActionUtil.getAlternativeCosts` (16%). For every activated ability of every permanent, mana abilities included, it asks `StaticAbilityAlternativeCost` for alternative costs. That scans every card's static abilities as soon as any card in the game has ever had an alternative-cost ability, and this call site alone was 5.5% of samples.
+
+All 150 alternative-cost abilities in Forge's card scripts restrict the abilities they apply to with `ValidSA`: 142 to spells (`Spell`, `Spell.Self`, `Spell.Samurai`), and 8 to activated abilities (Equip, Cycling, Unearth, Power-Up, Crew). A `Spell…` restriction requires the root ability to be a spell (`SpellAbility.isValid`). Patch 0022 notes in the game when an alternative-cost ability that could apply to something else is created, copied or moved, the same way 0007 notes "can't be blocked by" abilities that apply to other creatures. "Something else" means `ValidSA` missing or inverted, or an alternative that is not `Spell…`. The note is taken again when `ValidSA` or `InvertValidSA` is set or removed later. Until such an ability exists, an ability that is not a spell gets no alternative costs without the scan.
+
+- Quick suite, two A/B runs: −2.6% and −1.8% time, identical games both times (median per-game ratio 0.97 both times).
+- The gain is smaller than the call site's share. In games where some deck has an Equip or Cycling alternative cost, the flag is set and the scan stays.
+
+Not done: when a spell is cast from an alternate state (the back of a modal double-faced card, an adventure, bestow, prototype), `getAlternativeCosts` copies the card and runs the whole static-ability pass twice per call (5% of samples). The copy takes a timestamp in the prototype case. Avoiding it exactly needs care.
+
 ## Where attack selection stands (patch 0016, every board)
 
 Choosing attackers, by board composition (one run each, two boards at a time; growth k from time ~ N^k over 108–508 permanents). The starting point of this work was k ≈ 3.5 on the bears board (0008: 160 s at 508 permanents).
