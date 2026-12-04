@@ -443,6 +443,21 @@ Patch 0015 uses the unchanged-board stretch of 0014. Within it, the cards that h
 
 (258: two pairs of runs of 15 s each, medians of 10–12 runs. Shorter runs of 1 s had shown 0015 6% slower at this size, which the longer runs did not confirm. Bears board: 9.2 / 8.8 s against 10.3 / 8.8 s, no difference beyond noise.)
 
+## What speculative AI queries consume
+
+When the AI predicts a combat, it asks questions that look read-only but advance game state. Each such question keeps an answer from being reused unless its effect can be accounted for. Found so far, on the combat-prediction paths:
+
+| Where | What it consumes | Status |
+|---|---|---|
+| `ComputerUtilMana.isManaSourceReserved` (every mana source, every cost check) | one roll, `percentTrue(RESERVE_MANA_FOR_MAIN2_CHANCE)`, made before checking whether any spell is planned; the roll matters only in main phase 2 or cleanup, or for a source held for a planned spell | harmless rolls are replayed on reuse (patch 0013) |
+| `ComputerUtilCombat.lifeInDanger` (block and attack decisions, many times per prediction) | one roll `nextInt(80)` for a threshold bonus, plus one per point between the profile's minimum and maximum danger threshold; with equal thresholds (the Default, Hard and Hardest profiles) the first roll is never used | next round |
+| `AiBlockController.wouldLikeToRandomlyTrade` | rolls the "trade to save a planeswalker" chance for every attacker and blocker pair, also when the attacker isn't attacking a planeswalker | open (the roll's result is unused then, but the call is not memoized) |
+| `ComputerUtilCost.canPayCost` for a planeswalker ability that removes all its loyalty | a 50% roll | rare; such answers are recomputed |
+| `wouldLikeToRandomlyTrade` for a face-down blocker | builds a copy of the card (`Card.fromPaperCard`), which takes a card id | answers that take an id are recomputed |
+| Copies of transforming creatures (`canTransform`), lazily created mana abilities of lands | card ids, timestamps | answers that take an id are recomputed; the land abilities exist long before combat |
+
+The rule in every case: an answer is reused only if computing it again would consume exactly what the reuse replays (nothing, or the same harmless rolls in the same order). That keeps the random stream, and so every later decision, identical. Removing a roll outright (for example, rolling only when a spell is planned) would be cheaper still, but it changes the random stream, so every later game decision would differ. That needs a statistical check of play strength rather than identical-game logs.
+
 ## Known limits of the reuse
 
 - **Speed.** Forge re-evaluates static abilities and state-based actions often. Games with large boards (many tokens) slow down sharply late in the game; profiling showed the time is inside Forge's rules engine. This is why a 100-trial run takes hours rather than minutes.
