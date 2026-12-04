@@ -48,7 +48,8 @@ class ComboTargetingFixturesTest {
 
     @Test
     void assembledComboIsBrokenBeforeTheBiggestCreature() throws Exception {
-        String state = board(BIG + ";Ghave, Guru of Spores|Counters:P1P1=5;Ashnod's Altar;Doubling Season;Forest;Forest");
+        // Ghave with one counter: a 1/1, small next to the Behemoth, and still the heart of a working engine
+        String state = board(BIG + ";Ghave, Guru of Spores|Counters:P1P1=1;Ashnod's Altar;Doubling Season;Forest;Forest");
         String stock = target("assembled three card combo", state, false);
         String aware = target("assembled three card combo", state, true);
         assertEquals(BIG, stock, "the stock AI aims at the biggest creature");
@@ -59,7 +60,9 @@ class ComboTargetingFixturesTest {
     void assembledTwoCardComboFromTheCommanderLists() throws Exception {
         // Exquisite Blood + Sanguine Bond: two cards, both out
         String state = board(BIG + ";Exquisite Blood;Sanguine Bond;Swamp;Swamp");
+        String stock = target("two card combo", state, false);
         String aware = target("two card combo", state, true);
+        assertEquals(BIG, stock, "the stock AI aims at the biggest creature");
         assertTrue(List.of("Exquisite Blood", "Sanguine Bond").contains(aware), aware);
     }
 

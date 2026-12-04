@@ -37,6 +37,19 @@ diff --git a/forge-ai/src/main/java/forge/ai/ComputerUtilCard.java b/forge-ai/sr
      }
  
      /** An effect that changes the whole board for everyone (Doran, the Siege Tower): removing it matters more than its stats. */
+@@ -1350,6 +1353,12 @@
+             return true;
+         }
+ 
++        // a combo its controller has assembled on the battlefield is broken now, whatever the piece's own stats
++        if (game.AI_COMBO_TARGETING && forge.ai.simulation.ComboTargeting.bonuses(ai, Collections.singletonList(c))
++                .getOrDefault(c, 0) >= forge.ai.simulation.ComboTargeting.ASSEMBLED_BONUS) {
++            return true;
++        }
++
+         //Check for cards that profit from spells - for example Prowess or Threshold
+         if (phaseType == PhaseType.MAIN1 && ComputerUtil.castSpellInMain1(ai, sa)) {
+             return true;
 diff --git a/forge-gui/res/lists/ai-combos.txt b/forge-gui/res/lists/ai-combos.txt
 --- a/forge-gui/res/lists/ai-combos.txt
 +++ b/forge-gui/res/lists/ai-combos.txt

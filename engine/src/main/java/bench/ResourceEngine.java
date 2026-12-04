@@ -5,7 +5,9 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
 
+import forge.util.MyRandom;
 import forge.ai.ComputerUtilCost;
 import forge.ai.simulation.GameSimulator;
 import forge.card.MagicColor;
@@ -140,7 +142,7 @@ final class ResourceEngine {
             }
             cyclesLeft = cycle.net.oppLoss > 0 ? Integer.MAX_VALUE : BOUNDED_CYCLES;
             startRound();
-            notes.add("cycle " + describe(cycle));
+            note("cycle " + describe(cycle));
         }
         if (cycle == null) {
             return null;
@@ -151,7 +153,7 @@ final class ResourceEngine {
             }
             if (--cyclesLeft <= 0) {
                 cycle = null;
-                notes.add("done");
+                note("done");
                 return null;
             }
             startRound();
@@ -165,8 +167,18 @@ final class ResourceEngine {
         return step;
     }
 
+    /** {@code -Dbench.engines.trace=true}: plans started, finished and dropped go to standard error as they happen. */
+    private static final boolean TRACE = Boolean.getBoolean("bench.engines.trace");
+
+    private void note(String what) {
+        notes.add(what);
+        if (TRACE) {
+            System.err.println("[engine] " + ai.getName() + " turn " + ai.getGame().getPhaseHandler().getTurn() + ": " + what);
+        }
+    }
+
     private SpellAbility drop(String why) {
-        notes.add("dropped: " + why);
+        note("dropped: " + why);
         cycle = null;
         droppedThisTurn = true;
         return null;
@@ -401,6 +413,11 @@ final class ResourceEngine {
      * {@code prep}, that ability is played first in the copy (to make fodder) and only the second play is measured.
      */
     private Delta measureOne(SpellAbility sa, SpellAbility prep) {
+        // The copy's AI decisions (token choices, payment) draw random numbers. They come from a stream of their own,
+        // so that measuring leaves the game's stream where it was: a board the engine has nothing to do on plays out
+        // exactly as with the engine off.
+        final Random game = MyRandom.getRandom();
+        MyRandom.setRandom(new Random(MEASURE_SEED));
         try {
             return measureInCopy(sa, prep);
         } catch (RuntimeException e) {
@@ -408,8 +425,12 @@ final class ResourceEngine {
             // The measurement only touches the copy, so the real game is as it was.
             notes.add("copy failed: " + e);
             return null;
+        } finally {
+            MyRandom.setRandom(game);
         }
     }
+
+    private static final long MEASURE_SEED = 0x5EED;
 
     private Delta measureInCopy(SpellAbility sa, SpellAbility prep) {
         final GameSimulator sim = new GameSimulator(ai.getGame(), ai);
