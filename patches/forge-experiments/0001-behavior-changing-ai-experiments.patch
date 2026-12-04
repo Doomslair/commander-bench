@@ -1,0 +1,292 @@
+diff --git a/forge-core/src/main/java/forge/util/MyRandom.java b/forge-core/src/main/java/forge/util/MyRandom.java
+index 086d1e1..0237489 100644
+--- a/forge-core/src/main/java/forge/util/MyRandom.java
++++ b/forge-core/src/main/java/forge/util/MyRandom.java
+@@ -109,7 +109,29 @@ public class MyRandom {
+      * @return the random for the current thread
+      */
+     public static Random getRandom() {
+-        return random.get();
++        final Random speculation = speculative.get();
++        return speculation != null ? speculation : random.get();
++    }
++
++    // see withSpeculativeStream
++    private static final ThreadLocal<Random> speculative = new ThreadLocal<>();
++
++    /**
++     * Runs body with getRandom() returning its own stream, seeded with seed, so the draws of a speculative computation
++     * (an AI prediction) don't use up the game's stream, and the computation draws the same numbers whenever it runs.
++     * Inside another such call the enclosing stream is kept. Used only by experiments (forge.ai.AiExperiments): it
++     * changes which numbers the game's later draws get.
++     */
++    public static <T> T withSpeculativeStream(final long seed, final java.util.function.Supplier<T> body) {
++        if (speculative.get() != null) {
++            return body.get();
++        }
++        speculative.set(new Random(seed));
++        try {
++            return body.get();
++        } finally {
++            speculative.remove();
++        }
+     }
+ 
+     /**
+diff --git a/forge-ai/src/main/java/forge/ai/AiExperiments.java b/forge-ai/src/main/java/forge/ai/AiExperiments.java
+new file mode 100644
+index 0000000..a6a65a8
+--- /dev/null
++++ b/forge-ai/src/main/java/forge/ai/AiExperiments.java
+@@ -0,0 +1,35 @@
++package forge.ai;
++
++/**
++ * Behavior-changing performance experiments, all off by default. Each keeps play legal but changes AI decisions or
++ * which random numbers the game draws, so games differ from the default build: they are measured by tournament
++ * statistics, not by identical game logs.
++ */
++public final class AiExperiments {
++    private AiExperiments() {
++    }
++
++    /**
++     * The search for creatures with an enters-the-battlefield counterspell (AiController.getPossibleETBCounters) skips
++     * a card without such a trigger or saga chapter before running the AI on its other enters effects. The answer is
++     * the same; the skipped AI logic draws random numbers and fills caches.
++     */
++    public static final boolean ETB_COUNTER_PREFILTER = Boolean.getBoolean("forge.ai.exp.etbCounterPrefilter");
++
++    /**
++     * The AI's predictions of the next combat (ComputerUtil.predictNextCombat) draw from their own stream, not the
++     * game's: the random trades in predicted blocks no longer use up the game's numbers, and a prediction depends only
++     * on the board, turn and phase (ComputerUtil.speculativeSeed).
++     */
++    public static final boolean SPECULATIVE_RANDOM = Boolean.getBoolean("forge.ai.exp.speculativeRandom");
++
++    /**
++     * The results of the next-combat predictions (ComputerUtil.predictNextCombatsRemainingLife and
++     * predictNextCombatsDanger) are kept across decisions, keyed by their arguments and a fingerprint of the board
++     * (ComputerUtil.boardFingerprint). Implies SPECULATIVE_RANDOM, without which a prediction is not a function of the
++     * board. A fingerprint can miss something a prediction reads, so a kept result can be stale: verify mode
++     * (forge.ai.exp.predictionCache.verify) counts how often.
++     */
++    public static final boolean PREDICTION_CACHE = Boolean.getBoolean("forge.ai.exp.predictionCache");
++    public static final boolean PREDICTION_CACHE_VERIFY = Boolean.getBoolean("forge.ai.exp.predictionCache.verify");
++}
+diff --git a/forge-ai/src/main/java/forge/ai/AiController.java b/forge-ai/src/main/java/forge/ai/AiController.java
+index a308535..bce01cb 100644
+--- a/forge-ai/src/main/java/forge/ai/AiController.java
++++ b/forge-ai/src/main/java/forge/ai/AiController.java
+@@ -320,6 +320,11 @@ public class AiController {
+     private boolean checkETBEffectsPreparedCard(final Card card, final SpellAbility sa, final ApiType api) {
+         final Player activator = sa.getActivatingPlayer();
+ 
++        // the answer can only be true through an enters trigger or a first saga chapter of this api (rightapi below)
++        if (AiExperiments.ETB_COUNTER_PREFILTER && api != null && !hasEnterTriggerOf(card, api)) {
++            return false;
++        }
++
+         // Replacement effects
+         for (final ReplacementEffect re : card.getReplacementEffects()) {
+             // These Replacements all care for ETB effects
+@@ -484,6 +489,25 @@ public class AiController {
+         return rightapi;
+     }
+ 
++    /** Whether checkETBEffectsPreparedCard could set rightapi for the card: an enters trigger or first saga chapter of the api. */
++    private static boolean hasEnterTriggerOf(final Card card, final ApiType api) {
++        boolean firstChapter = true;
++        for (final Trigger tr : card.getTriggers()) {
++            if (tr.getMode() == TriggerType.ChangesZone && !tr.isKeyword(Keyword.PARTNER_WITH)
++                    && ZoneType.Battlefield.toString().equals(tr.getParam("Destination"))
++                    && tr.ensureAbility().getApi() == api) {
++                return true;
++            }
++            if (card.isSaga() && tr.isChapter() && firstChapter) {
++                firstChapter = false;
++                if (tr.ensureAbility().getApi() == api) {
++                    return true;
++                }
++            }
++        }
++        return false;
++    }
++
+     /** Names of the AI's own evoked creatures that still have a trigger (the sacrifice or the enters effect) on the stack. */
+     private Set<String> evokedCardNamesOnStack() {
+         final Set<String> names = new HashSet<>();
+diff --git a/forge-ai/src/main/java/forge/ai/ComputerUtil.java b/forge-ai/src/main/java/forge/ai/ComputerUtil.java
+index 27648bd..3c7619e 100644
+--- a/forge-ai/src/main/java/forge/ai/ComputerUtil.java
++++ b/forge-ai/src/main/java/forge/ai/ComputerUtil.java
+@@ -3354,6 +3354,29 @@ public class ComputerUtil {
+      * the opponent has nothing that can attack.
+      */
+     private static Combat predictNextCombat(Player ai, Player opp, final CardCollection excludedBlockers) {
++        if (AiExperiments.SPECULATIVE_RANDOM || AiExperiments.PREDICTION_CACHE) {
++            return forge.util.MyRandom.withSpeculativeStream(speculativeSeed(ai, opp), () -> predictNextCombatDrawing(ai, opp, excludedBlockers));
++        }
++        return predictNextCombatDrawing(ai, opp, excludedBlockers);
++    }
++    /**
++     * The seed of a prediction's own random stream: fixed for a game, turn, phase bucket (as in boardFingerprint), AI
++     * and opponent, so a kept prediction is what computing it again would give. One seed for every prediction would make
++     * the same rolls come out the same way everywhere (a first roll of 99 means the predicted blocker never "randomly
++     * trades"), which biases the AI's picture of combat. The game's base value is one draw from the game's stream.
++     */
++    private static long speculativeSeed(final Player ai, final Player opp) {
++        final long[] base = forge.game.GameScope.local("SpeculativeSeed", () -> new long[] { forge.util.MyRandom.getRandom().nextLong() });
++        final forge.game.phase.PhaseHandler ph = ai.getGame().getPhaseHandler();
++        long h = base[0];
++        h = h * 0x9E3779B97F4A7C15L + ph.getTurn();
++        h = h * 0x9E3779B97F4A7C15L + (ph.getPhase() == null ? -1 : ph.getPhase().isBefore(PhaseType.COMBAT_BEGIN) ? 0 : ph.getPhase().isAfter(PhaseType.COMBAT_END) ? 2 : 1);
++        h = h * 0x9E3779B97F4A7C15L + ai.getId();
++        h = h * 0x9E3779B97F4A7C15L + opp.getId();
++        h ^= h >>> 31; h *= 0xBF58476D1CE4E5B9L; h ^= h >>> 29;
++        return h;
++    }
++    private static Combat predictNextCombatDrawing(Player ai, Player opp, final CardCollection excludedBlockers) {
+         Combat combat = new Combat(opp);
+         boolean containsAttacker = false;
+         boolean thisCombat = ai.getGame().getPhaseHandler().isPlayerTurn(opp) && ai.getGame().getPhaseHandler().getPhase().isBefore(PhaseType.COMBAT_BEGIN);
+@@ -3384,6 +3407,9 @@ public class ComputerUtil {
+      * 2 = in serious danger (would lose), 1 = in danger, 0 = neither.
+      */
+     public static int predictNextCombatsDanger(Player ai, final List<Player> opps) {
++        return keptPrediction("danger", ai, List.of(playerIds(opps)), () -> predictNextCombatsDangerUncached(ai, opps));
++    }
++    private static int predictNextCombatsDangerUncached(Player ai, final List<Player> opps) {
+         if (ai.cantLose()) {
+             return 0;
+         }
+@@ -3408,7 +3434,128 @@ public class ComputerUtil {
+     }
+     public static int predictNextCombatsRemainingLife(Player ai, boolean serious, boolean checkDiff, int payment, final CardCollection excludedBlockers, final List<Player> opps) {
+         // a prediction that doesn't change the board: answers are reused within it (and within an enclosing scope)
+-        return CombatMemo.scope(ai.getGame(), () -> predictNextCombatsRemainingLifeUncached(ai, serious, checkDiff, payment, excludedBlockers, opps));
++        return keptPrediction("remainingLife", ai,
++                List.of(serious, checkDiff, payment, excludedBlockers == null ? List.of() : cardIds(excludedBlockers), playerIds(opps)),
++                () -> CombatMemo.scope(ai.getGame(), () -> predictNextCombatsRemainingLifeUncached(ai, serious, checkDiff, payment, excludedBlockers, opps)));
++    }
++
++    // ---------------- experiment: predictions kept across decisions (AiExperiments.PREDICTION_CACHE) ----------------
++
++    private static final java.util.concurrent.atomic.AtomicLong KEPT_HITS = new java.util.concurrent.atomic.AtomicLong();
++    private static final java.util.concurrent.atomic.AtomicLong KEPT_MISSES = new java.util.concurrent.atomic.AtomicLong();
++    private static final java.util.concurrent.atomic.AtomicLong KEPT_MISMATCHES = new java.util.concurrent.atomic.AtomicLong();
++    static {
++        if (AiExperiments.PREDICTION_CACHE_VERIFY) {
++            Runtime.getRuntime().addShutdownHook(new Thread(() -> System.err.println("PREDICTIONCACHE hits=" + KEPT_HITS.get()
++                    + " misses=" + KEPT_MISSES.get() + " mismatches=" + KEPT_MISMATCHES.get())));
++        }
++    }
++
++    /** The kept results of one game, for the turn they were computed in (the fingerprint includes the turn). */
++    private static final class KeptPredictions {
++        int turn = -1;
++        final Map<List<Object>, Integer> results = new HashMap<>();
++    }
++
++    private static int keptPrediction(final String what, final Player ai, final List<Object> args, final java.util.function.IntSupplier compute) {
++        if (!AiExperiments.PREDICTION_CACHE) {
++            return compute.getAsInt();
++        }
++        final Game game = ai.getGame();
++        final KeptPredictions kept = forge.game.GameScope.local("KeptPredictions", KeptPredictions::new);
++        final int turn = game.getPhaseHandler().getTurn();
++        if (kept.turn != turn) {
++            kept.results.clear();
++            kept.turn = turn;
++        }
++        final List<Object> key = new ArrayList<>();
++        key.add(what);
++        key.add(ai.getId());
++        key.addAll(args);
++        key.add(boardFingerprint(game));
++        final Integer known = kept.results.get(key);
++        if (known != null) {
++            if (AiExperiments.PREDICTION_CACHE_VERIFY) {
++                KEPT_HITS.incrementAndGet();
++                final int fresh = compute.getAsInt();
++                if (fresh != known) {
++                    KEPT_MISMATCHES.incrementAndGet();
++                }
++            }
++            return known;
++        }
++        if (AiExperiments.PREDICTION_CACHE_VERIFY) {
++            KEPT_MISSES.incrementAndGet();
++        }
++        final int result = compute.getAsInt();
++        kept.results.put(key, result);
++        return result;
++    }
++
++    private static List<Integer> playerIds(final List<Player> players) {
++        final List<Integer> ids = new ArrayList<>(players.size());
++        for (final Player p : players) {
++            ids.add(p.getId());
++        }
++        return ids;
++    }
++
++    private static List<Integer> cardIds(final Iterable<Card> cards) {
++        final List<Integer> ids = new ArrayList<>();
++        for (final Card c : cards) {
++            ids.add(c.getId());
++        }
++        return ids;
++    }
++
++    /**
++     * What the next-combat predictions read, as values: the turn and phase, each player's life, poison, floating
++     * mana, hand and command zone, and each permanent's state and characteristics. Not the stack: in verify mode
++     * leaving it out made no prediction differ.
++     */
++    static List<Object> boardFingerprint(final Game game) {
++        final List<Object> f = new ArrayList<>();
++        final forge.game.phase.PhaseHandler ph = game.getPhaseHandler();
++        f.add(ph.getTurn());
++        // the predictions look at the phase only to tell whether this turn's combat is still to come
++        f.add(ph.getPhase() == null ? -1 : ph.getPhase().isBefore(PhaseType.COMBAT_BEGIN) ? 0 : ph.getPhase().isAfter(PhaseType.COMBAT_END) ? 2 : 1);
++        f.add(ph.getPlayerTurn() == null ? -1 : ph.getPlayerTurn().getId());
++        for (final Player p : game.getPlayers()) {
++            f.add(p.getId());
++            f.add(p.getLife());
++            f.add(p.getPoisonCounters());
++            f.add(com.google.common.collect.ImmutableMultiset.copyOf(p.getCounters()));
++            f.add(p.getManaPool().totalMana());
++            f.add(cardIds(p.getCardsIn(ZoneType.Hand)));
++            for (final Card c : p.getCardsIn(ZoneType.Command)) {
++                f.add(c.getId());
++                f.add(c.getLayerTimestamp());
++            }
++            for (final Card c : p.getCardsIn(ZoneType.Battlefield)) {
++                f.add(c.getId());
++                f.add(c.getController().getId());
++                f.add(c.getLayerTimestamp());
++                f.add(c.isTapped());
++                f.add(c.hasSickness());
++                f.add(c.isPhasedOut());
++                f.add(c.isFaceDown());
++                f.add(c.getNetPower());
++                f.add(c.getNetToughness());
++                f.add(c.getDamage());
++                f.add(com.google.common.collect.ImmutableMultiset.copyOf(c.getCounters()));
++                f.add(c.getEntityAttachedTo() == null ? -1 : c.getEntityAttachedTo().getId());
++                f.add(c.getType().toString());
++                final List<String> keywords = new ArrayList<>();
++                for (final forge.game.keyword.KeywordInterface k : c.getKeywords()) {
++                    keywords.add(k.getOriginal());
++                }
++                for (final String k : c.getHiddenExtrinsicKeywords()) {
++                    keywords.add(k);
++                }
++                f.add(keywords);
++            }
++        }
++        return f;
+     }
+     private static int predictNextCombatsRemainingLifeUncached(Player ai, boolean serious, boolean checkDiff, int payment, final CardCollection excludedBlockers, final List<Player> opps) {
+         // life won't change

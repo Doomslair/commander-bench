@@ -797,6 +797,106 @@ The full suite played 22 of 22 games identically. Ordinary games gain the most, 
 
 **What is left.** After 0025, library visits in the quick-suite profile fell from about 17% to 3.4%. They are now mostly the replacement candidates of `Moved` and the unchanged-board replacement lists. The same scans over graveyards, hands and the battlefield remain. The battlefield is where abilities are active, so an index would skip little there.
 
+## Twenty-fifth round: what is left after 0025, and what can't be made exact (no patch)
+
+A full-suite profile of 0025 (4 games at a time, `-XX:+DebugNonSafepoints`) has these large parts. A method's share includes everything it calls, so the shares overlap.
+
+| part | share of samples | main callers |
+|---|---:|---|
+| spell choice (`chooseSpellAbilityToPlay`) | 28% | |
+| `GameAction.checkStaticAbilities` | 25.7% | state-based actions before each priority; `getAlternativeCosts` (9.1%); move-to-battlefield replacement checks |
+| `predictNextCombatsRemainingLife` | 18% | spell choice, attack and block decisions |
+| `Card.getLKICopy` | 15.5% | `Game.copyLastState` (12%), from stack resolution and the main loop |
+
+**Last known information copies (`copyLastState`, 12%).** After each stack resolution and at points in the main loop, the game copies every card on the battlefield and in the graveyard. The copies are what "last known information" rules read: a card that leaves play is judged as it last was (CR 608.2h, 603.10). An exact shortcut would reuse the previous copy of a card that hasn't changed since. That needs a reliable "this card changed" signal covering everything a copy contains: characteristics after every layer, counters, damage, attachments, the zone, the controller, and remembered objects. Patch 0025's signal covers only what the cached ability lists read, not the rest. Between two copies, AI speculation and state-based actions also change cards and change them back, so equal-looking values could hide intermediate writes that copies are expected to have missed. Not done: the risk (stale last-known information, the kind of rules error that is hard to see in a log) is large and the gain is at most part of 12%.
+
+**Static-ability passes for alternate-state spells (`getAlternativeCosts`, 9.1%).** To see what a spell cast from an alternate state (an adventure, a face-down card, a split or modal card) would cost, Forge makes a copy of the card as it would be cast, runs the whole static-ability pass, reads the costs, and runs the pass again to restore the board (CR 601.3e). The round-21 count showed that a cheap check can't rule out most of these passes. A lighter version would run the pass on an overlay: only the copy and the effects that could reach it. That is not exact:
+
+- the effects that apply to the copy depend on other effects (CR 613.8 dependency order), which the full pass resolves across the whole board;
+- abilities gained during the pass (granted statics, "as long as" conditions) change which effects exist;
+- some static abilities are "Always" active and read the whole game;
+- the board may not be settled when the AI asks (the AI evaluates spells between priority checks).
+
+An overlay that is right in all those cases is a second implementation of layer 613, with its own timestamp and dependency logic, kept in step with Forge's. Not done. This matches round 21, which found no exact prefilter.
+
+**What else in spell choice is repeated.** The reused information across speculative copies was looked at in rounds 18–24: pump costs (0020, 0024), the combat answers (0016–0019, 0023) and spell-only costs for abilities (0022). What remains is mostly the full static pass above, and the AI's own evaluation of each candidate (`canPlaySa` and the `*Ai` classes), which reads the board through the same rules getters. No further practical, exact change was found. Spell choice stays expensive, but further work there is not justified by the evidence.
+
+**Memory-bound execution.** No hardware counters are available on this VM (no `perf`, no CPU PMU under `/sys/bus/event_source`). So cache misses, branch mispredictions and memory bandwidth can't be measured directly. Indirect evidence:
+
+- Two attempts (v30 in round 21, v41 in round 24) removed loads from a cold card's cache check without visiting fewer cards. Both changed nothing (−0.4%, 0.0%). The stall moves to the next load from the same card. On cards nobody touches, the first load misses, and later loads from the same object are cheap.
+- Visiting fewer cold cards worked (0025: −6.2% CPU, −12% on ordinary games).
+- Allocation: `Object[]`, `FCollection` and `FCollection$Itr` are 37% of allocation pressure in the JFR sample, from copying card collections. Young collections total about 7 s per full suite.
+
+So compact copies of game state (primitive arrays, bitsets) help only where they replace visits to many cold objects. The candidates for that are the scans already indexed (0006, 0015, 0021, 0025). A data-oriented snapshot of the board for combat or spell evaluation would itself have to be built from the same cold objects each time the board changes, and the AI reads the board through rules getters that run layer 613 on demand. Such a snapshot would be a second rules model. It was not built.
+
+## Randomness and the AI's predictions
+
+**Why predicting combat draws random numbers.** To judge danger, the AI predicts the opponents' next attack and its own blocks (`predictNextCombatsRemainingLife`). The block AI (`AiBlockController`) uses the profile's random trades: with `ENABLE_RANDOM_FAVORABLE_TRADES_ON_BLOCK=true` (the Default profile), a block that trades evenly is made with a chance between `MIN_CHANCE_TO_RANDOMLY_TRADE_ON_BLOCK` (30%) and `MAX_…` (70%), depending on life (`wouldLikeToRandomlyTrade`). These rolls exist for variety in real blocks. The prediction reuses the same code, so it rolls too. Round 21 counted 6,663 of 7,768 board evaluations drawing random numbers, and the same board gave different answers 4,723 times out of 4,760. Those draws also use up the game's single random stream, so every later decision of the game depends on how many predictions ran before it.
+
+**What is deterministic inside.** The parts the rolls don't touch are already kept by exact patches: creature evaluations, "can this attacker kill that blocker" and the other per-pair answers (0016–0019, 0023), and "is my life in danger" where the profile makes its roll irrelevant (0016). What can't be kept exactly is the final answer, because it depends on the rolls.
+
+**Separate streams (experiment E2).** `MyRandom.withSpeculativeStream` gives each prediction its own generator, and the game's stream is not touched. The seed depends only on the game, the turn, whether this turn's combat is still to come, and the two players. A prediction then depends only on the board at that point, and the game's later draws no longer depend on how many predictions ran. The AI's real blocks still roll on the game's stream. This changes which numbers every later draw gets, so it changes games. It is an experiment, not an exact change (results below).
+
+**Stable ordering.** Candidate lists in Forge come from zone order and card ids. Since patch 0003 ids are per game, so they don't depend on other games or on allocation. The ids, timestamps and rolls that speculative queries use up are listed under *What speculative AI queries consume*.
+
+## Behavior-changing experiments, measured by tournament (not adopted)
+
+Three changes keep play legal but change AI decisions or the random stream. They are kept in `patches/forge-experiments/0001-behavior-changing-ai-experiments.patch`. `scripts/setup.sh` does not apply that patch, so the default build is unchanged. Each experiment has its own switch, off by default:
+
+- **E1** `-Dforge.ai.exp.etbCounterPrefilter=true`. While a spell is on the stack, the AI looks for creatures with an enters-the-battlefield counterspell. E1 skips any card that has no enters trigger or first saga chapter of the counterspell's kind. It no longer runs the full AI for other chapters, for example a removal chapter choosing its best target (round 21: 4.3% of samples). The answer is the same, but the skipped AI logic draws random numbers and fills caches.
+- **E2** `-Dforge.ai.exp.speculativeRandom=true`. Next-combat predictions draw from their own stream (above).
+- **E3** `-Dforge.ai.exp.predictionCache=true`. Implies E2. The danger and remaining-life predictions are kept across decisions within a turn. The key is the arguments plus a fingerprint of the board: turn, whether combat is still to come, the turn player; each player's life, poison, counters, mana pool, hand and command zone; and every permanent's id, controller, timestamp, tapped/sick/phased/face-down state, power and toughness, damage, counters, attachment, type and keywords. Verify mode (`-Dforge.ai.exp.predictionCache.verify=true`) recomputes every reused prediction. On the quick suite: 2,059 hits, 5,471 misses, 0 mismatches.
+
+**Method.** The ghave-v2 tournament configuration (16 decks, 200 qualification pods, each deck in 50) was played by the default build and by each experiment. Only qualification games are compared, because the playoffs depend on the standings. Wall-clock comparisons are paired: the default build and the variant played at the same time with two game threads each, so both saw the same machine. Run one after the other, timings were not comparable: E1 took 14% longer even on its games with identical logs, but a repeat of the default build matched the first within 2.3%. The statistical tests are paired by pod:
+
+- **Deck results.** The statistic is the sum over decks of the squared change in qualification points. Its p-value comes from 2,000 random swaps of the two builds' results within pods.
+- **Game length and time per game.** Sign-flip tests.
+
+**First E2 (one seed for every prediction).** Every prediction started its stream from the same seed. That stream's first draw is 99, so the first "random trade" roll in each prediction always said no. The AI's picture of combat was biased the same way everywhere, and deck results moved significantly (p = 0.004). The seed now varies by game, turn, phase and players, as above. Results for both versions:
+
+| variant | same winner (of 200) | same winner and length | deck points changed (p) | game length | time, all games | time, games won in both | median game |
+|---|---:|---:|---:|---|---:|---:|---:|
+| E1 | 188 | 169 | 0.12 | +0.04 turns | +0.7% | +0.6% | +1.4% |
+| E2, one seed | 71 | 8 | 0.004 | −0.07 | +4.1% | +13.5% | +1.4% |
+| E1+E2+E3, one seed | 71 | 7 | 0.16 | +0.07 | +17.6%¹ | +1.1% | −3.8% |
+| E2 | 91 | 7 | 0.06 | −0.23 | +0.1% | +9.3% | +2.2% |
+| E1+E2+E3 | 88 | 4 | 0.03 | +0.05 | +4.7% | +14.6% | +4.7% |
+
+¹ One game hit the action limit after 693 s.
+
+None of the changes in game length (p ≥ 0.78) or time per game (p ≥ 0.67) is significant.
+
+- **Throughput.** None of the three makes a tournament faster. E1's 5% on the quick suite does not carry over to 200 games. The prediction cache answers 28% of predictions from the cache, but the games it produces are not cheaper: once the random stream differs, every game is a different game, and their cost varies far more than what the cache saves.
+- **Play.** E2 and E3 change almost every game. Deck results move with p between 0.004 and 0.16, and in the same direction each time: the top qualifiers (Enhanced Evolution, First Flight) lose points and the bottom two (Grand Larceny, Landing Party) gain. One 200-game sample per variant cannot tell whether that is a real change in how well the AI plays these decks. Several tournaments with different base seeds per variant would be needed.
+- **Fairness.** Seat win counts stay within noise (default 53/46/47/52; the variants range from 39 to 61 for a seat).
+- **Decision.** None is adopted. They change play without a measurable speed gain, and the instructions rule out merging behavior changes for speed alone. The patch keeps them reproducible.
+
+## Tournament throughput: the committed results' build against today's
+
+The committed ghave-v2 tournament (`docs/results/tournament-ghave-v2`) was played with patch 0005. Replaying it with every patch through 0025 (4 game threads) gives:
+
+| | patch 0005 (committed) | patches through 0025 | change |
+|---|---:|---:|---:|
+| qualification games with the same winner and length | | 199 of 200 | |
+| sum of qualification game times | 10,188 s | 2,458 s | −76% |
+| median / P90 / P95 / P99 game | 25.8 / 86.0 / 120.4 / 367.2 s | 9.4 / 18.5 / 26.5 / 41.2 s | |
+| slowest game | 1,805 s (pod 112, stopped by the 30-minute safety net) | 225 s (pod 112, stopped at the 100-turn limit) | |
+| whole tournament, 220 games | 52 min 24 s | 11 min 8 s | −79% |
+
+The one game that differs is pod 112, which 0005 could not finish within 30 minutes. It now plays to the 100-turn limit, where the placements are decided differently. Spirit Squadron gets one point more and ghave-saprolings one less. That swaps Spirit Squadron and Cabaretti Cacophony (72.5 points) in the qualification ranking, and so between semifinals B and C. Those two semifinals, and the final, are different games. Semifinals A and D play identically. A repeat run of the default build played all 200 qualification games identically, with 2.3% more time.
+
+## JVM: full collections caused by the code cache (not adopted)
+
+A GC log of the full suite on 0025 shows 6 full collections, 5 of them with cause "CodeCache GC Threshold": the JIT's code cache filling triggers them. Full collections took 3.5 s and young collections 6.8 s per suite. Two settings remove most of the code-cache collections:
+
+| setting | full collections | full / young pause time | wall time | games |
+|---|---:|---:|---:|---|
+| default (240 MB code cache) | 6 | 3.5 / 6.8 s | 146.4 s | |
+| `-XX:ReservedCodeCacheSize=512m` | 3 | 2.0 / 7.7 s | 151.4 s | 22 of 22 identical |
+| `-XX:-UseCodeCacheFlushing` | 3 | 1.6 / 7.7 s | 146.9 s | 22 of 22 identical |
+
+The full collections saved are offset by longer young collections, and the wall time doesn't improve. The defaults stay.
+
 ## The JIT, checked (patch 0016, JDK 21)
 
 The quick suite was run once with `-XX:+LogCompilation` and a JFR recording, two games at once (110 s wall time), to check what the JIT does with Forge after the huge-method flag:
