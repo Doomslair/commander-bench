@@ -1,0 +1,169 @@
+diff --git a/forge-game/src/main/java/forge/game/Game.java b/forge-game/src/main/java/forge/game/Game.java
+--- a/forge-game/src/main/java/forge/game/Game.java
++++ b/forge-game/src/main/java/forge/game/Game.java
+@@ -115,6 +115,9 @@
+     // may: with Monte Carlo off, such a card is never cast or activated, not even a commander in the command zone.
+     // Their abilities still go through the usual per-ability AI logic. Off by default; copies inherit it.
+     public boolean AI_PLAY_FLAGGED_CARDS = false;
++    // Whether the heuristic AI's removal aims first at an opponent's permanent that is part of a combo that opponent
++    // has assembled (or nearly) on the battlefield (forge.ai.simulation.ComboTargeting). Off by default; copies inherit it.
++    public boolean AI_COMBO_TARGETING = false;
+ 
+     public boolean EXPERIMENTAL_RESTORE_SNAPSHOT = false;
+ 
+diff --git a/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java b/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java
+--- a/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java
++++ b/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java
+@@ -290,6 +290,7 @@
+         newGame.EXPERIMENTAL_RESTORE_SNAPSHOT = origGame.EXPERIMENTAL_RESTORE_SNAPSHOT;
+         newGame.AI_TIMEOUT = origGame.AI_TIMEOUT;
+         newGame.AI_PLAY_FLAGGED_CARDS = origGame.AI_PLAY_FLAGGED_CARDS;
++        newGame.AI_COMBO_TARGETING = origGame.AI_COMBO_TARGETING;
+         newGame.setAge(origGame.getAge());
+ 
+         // TODO countersAddedThisTurn
+diff --git a/forge-ai/src/main/java/forge/ai/ComputerUtilCard.java b/forge-ai/src/main/java/forge/ai/ComputerUtilCard.java
+--- a/forge-ai/src/main/java/forge/ai/ComputerUtilCard.java
++++ b/forge-ai/src/main/java/forge/ai/ComputerUtilCard.java
+@@ -621,7 +621,10 @@
+         if (Iterables.isEmpty(list)) {
+             return null;
+         }
+-        return Aggregates.itemWithMax(list, c -> evaluateRemovalTargetPriority(ai, c));
++        // a piece of a combo its controller has assembled, or nearly, comes first (Game.AI_COMBO_TARGETING)
++        final Map<Card, Integer> combo = ai.getGame().AI_COMBO_TARGETING
++                ? forge.ai.simulation.ComboTargeting.bonuses(ai, list) : Collections.emptyMap();
++        return Aggregates.itemWithMax(list, c -> evaluateRemovalTargetPriority(ai, c) + combo.getOrDefault(c, 0));
+     }
+ 
+     /** An effect that changes the whole board for everyone (Doran, the Siege Tower): removing it matters more than its stats. */
+diff --git a/forge-gui/res/lists/ai-combos.txt b/forge-gui/res/lists/ai-combos.txt
+--- a/forge-gui/res/lists/ai-combos.txt
++++ b/forge-gui/res/lists/ai-combos.txt
+@@ -77,3 +77,8 @@
+ lock | Solemnity + Decree of Silence | Solemnity | Decree of Silence
+ lock | Narset, Parter of Veils + Geier Reach Sanitarium | Narset, Parter of Veils | Geier Reach Sanitarium
+ lock | Unburial Rites + Iona, Shield of Emeria | Unburial Rites | Iona, Shield of Emeria
++
++# Commander engines of three cards (the two card combos of the Commander lists are read from those lists).
++win | Ghave + Ashnod's Altar + Doubling Season | Ghave, Guru of Spores | Ashnod's Altar | Doubling Season
++win | Ghave + Ashnod's Altar + Parallel Lives | Ghave, Guru of Spores | Ashnod's Altar | Parallel Lives / Anointed Procession
++win | Ghave + Phyrexian Altar + Doubling Season | Ghave, Guru of Spores | Phyrexian Altar | Doubling Season
+diff --git a/forge-ai/src/main/java/forge/ai/simulation/ComboTargeting.java b/forge-ai/src/main/java/forge/ai/simulation/ComboTargeting.java
+new file mode 100644
+--- /dev/null
++++ b/forge-ai/src/main/java/forge/ai/simulation/ComboTargeting.java
+@@ -0,0 +1,113 @@
++package forge.ai.simulation;
++
++import java.util.ArrayList;
++import java.util.Collections;
++import java.util.HashMap;
++import java.util.HashSet;
++import java.util.IdentityHashMap;
++import java.util.List;
++import java.util.Map;
++import java.util.Set;
++
++import forge.game.card.Card;
++import forge.game.player.Player;
++import forge.game.zone.ZoneType;
++
++/**
++ * Combo-aware removal targets for the normal AI (no rollouts): an opponent's permanent that is part of a combo that the
++ * same opponent has assembled on the battlefield, or that is one card short of it, is worth more as a target than its
++ * stats say. The combos are those of {@link ComboCatalog#assemblyEntries()}: the lines of {@code ai-combos.txt} and the
++ * two card combos of the Commander lists.
++ *
++ * <p>A lone piece gets nothing: most Commander staples (Sol Ring, Ashnod's Altar, Doubling Season) are a piece of some
++ * two card combo, and aiming every removal spell at them would be worse play, not better. A two card combo counts only
++ * when both cards are out; a longer one also when one card is missing. Only the battlefield counts: a combo has to be
++ * working, or nearly, for breaking it now to matter.
++ *
++ * <p>Cost: an index from card name to the combos it is in, built once; per decision, a name set per opponent whose
++ * permanent is a candidate and is in some combo. Nothing is computed for a candidate in no combo.
++ */
++public final class ComboTargeting {
++    private ComboTargeting() {
++    }
++
++    /** A piece of a combo its controller has assembled on the battlefield: above any creature's evaluation. */
++    public static final int ASSEMBLED_BONUS = 1000;
++    /** A piece of a combo of three or more cards with one card missing. */
++    public static final int ONE_SHORT_BONUS = 300;
++
++    private static Map<String, List<ComboCatalog.Entry>> byName;
++
++    private static synchronized Map<String, List<ComboCatalog.Entry>> index() {
++        if (byName == null) {
++            final Map<String, List<ComboCatalog.Entry>> m = new HashMap<>();
++            for (final ComboCatalog.Entry e : ComboCatalog.assemblyEntries()) {
++                final Set<String> names = new HashSet<>();
++                for (final Set<String> slot : e.slots) {
++                    names.addAll(slot);
++                }
++                for (final String n : names) {
++                    m.computeIfAbsent(n, k -> new ArrayList<>()).add(e);
++                }
++            }
++            byName = m;
++        }
++        return byName;
++    }
++
++    /** The bonus of each candidate that has one (an opponent's permanent in an assembled or nearly assembled combo). */
++    public static Map<Card, Integer> bonuses(final Player ai, final Iterable<Card> candidates) {
++        final Map<String, List<ComboCatalog.Entry>> idx = index();
++        Map<Card, Integer> out = null;
++        Map<Player, Set<String>> names = null;
++        for (final Card c : candidates) {
++            final Player owner = c.getController();
++            if (owner == null || !owner.isOpponentOf(ai) || !c.isInZone(ZoneType.Battlefield)) {
++                continue;
++            }
++            final List<ComboCatalog.Entry> combos = idx.get(AiCardLists.normalize(c.getName()));
++            if (combos == null) {
++                continue;
++            }
++            if (names == null) {
++                names = new IdentityHashMap<>();
++            }
++            final Set<String> board = names.computeIfAbsent(owner, ComboTargeting::battlefieldNames);
++            int best = 0;
++            for (final ComboCatalog.Entry e : combos) {
++                final int n = e.slots.size();
++                int hit = 0;
++                for (final Set<String> slot : e.slots) {
++                    if (!Collections.disjoint(slot, board)) {
++                        hit++;
++                    }
++                }
++                if (hit < n - 1 || (hit < n && n < 3)) {
++                    continue;
++                }
++                // the names say it may be there; count it the catalog's way (a card fills one slot only)
++                final List<Card> fillers = e.fillers(owner.getCardsIn(ZoneType.Battlefield));
++                if (fillers.size() == n) {
++                    best = Math.max(best, ASSEMBLED_BONUS);
++                } else if (n >= 3 && fillers.size() == n - 1 && e.fillsSomeSlot(c)) {
++                    best = Math.max(best, ONE_SHORT_BONUS);
++                }
++            }
++            if (best > 0) {
++                if (out == null) {
++                    out = new IdentityHashMap<>();
++                }
++                out.put(c, best);
++            }
++        }
++        return out == null ? Collections.emptyMap() : out;
++    }
++
++    private static Set<String> battlefieldNames(final Player p) {
++        final Set<String> s = new HashSet<>();
++        for (final Card c : p.getCardsIn(ZoneType.Battlefield)) {
++            s.add(AiCardLists.normalize(c.getName()));
++        }
++        return s;
++    }
++}

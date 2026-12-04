@@ -144,6 +144,7 @@ public final class GameRun {
                 g.AI_FLAT_MONTE_CARLO = ctx.config.aiSearch;
                 g.AI_FLAT_MONTE_CARLO_MAX = ctx.config.aiSearch; // the desktop game's setting
                 g.AI_PLAY_FLAGGED_CARDS = ctx.config.aiPlaysFlaggedCards;
+                g.AI_COMBO_TARGETING = ctx.config.aiComboTargeting;
                 g.subscribeToEvents(new StopOnRequest(ctx, g));
                 gameRef.set(g);
                 created.countDown();

@@ -723,6 +723,7 @@ public final class TournamentRunner {
         gc.cancel = cfg.cancel;
         gc.aiPlaysFlaggedCards = cfg.aiPlaysFlaggedCards;
         gc.aiEngines = cfg.aiEngines;
+        gc.aiComboTargeting = cfg.aiComboTargeting;
         gc.aiSearch = cfg.aiSearch;
         TrialContext ctx = new TrialContext(gc, null, Integer.MAX_VALUE, rec.seed, null, false, PodConfig.defaultPilot());
         ctx.podMode = true;

@@ -25,6 +25,8 @@ public class TournamentConfig {
     public boolean aiPlaysFlaggedCards = true;
     /** See {@link GoldfishConfig#aiEngines}. */
     public boolean aiEngines = Boolean.getBoolean("bench.engines");
+    /** See {@link GoldfishConfig#aiComboTargeting}. */
+    public boolean aiComboTargeting = Boolean.getBoolean("bench.comboTargeting");
     /** See {@link GoldfishConfig#aiSearch}. Not reproducible. */
     public boolean aiSearch = false;
     /** Forge AI profile for every deck. */

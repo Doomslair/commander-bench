@@ -34,6 +34,12 @@ public class GoldfishConfig {
     /** Forge AI seats look for repeatable resource engines on their board and run them ({@link ResourceEngine}). Off by default until accepted; -Dbench.engines=true turns it on. */
     public boolean aiEngines = Boolean.getBoolean("bench.engines");
     /**
+     * Combo-aware removal targets (Forge's Game.AI_COMBO_TARGETING, patch 0030): the AI's removal aims first at an
+     * opponent's permanent that is part of a combo that opponent has assembled, or nearly, on the battlefield. Off by
+     * default; {@code -Dbench.comboTargeting=true} turns it on.
+     */
+    public boolean aiComboTargeting = Boolean.getBoolean("bench.comboTargeting");
+    /**
      * Forge's full AI search (flat Monte Carlo rollouts), as in Forge's own games. Stronger, but its budget is
      * wall-clock time, so results depend on machine load and are NOT reproducible. Off by default.
      */

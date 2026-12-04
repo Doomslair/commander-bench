@@ -251,6 +251,7 @@ public final class PodRunner {
         gc.cancel = cfg.cancel;
         gc.aiPlaysFlaggedCards = cfg.aiPlaysFlaggedCards;
         gc.aiEngines = cfg.aiEngines;
+        gc.aiComboTargeting = cfg.aiComboTargeting;
         gc.aiSearch = cfg.aiSearch;
         TrialContext ctx = new TrialContext(gc, null, Integer.MAX_VALUE, t.seed, null, false, cfg.pilot);
         ctx.podMode = true;
