@@ -1,0 +1,2605 @@
+{
+  "config": "docs/results/tournament-ghave-v2/config.json",
+  "games": [
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 111,
+      "game": 0,
+      "seed": 112,
+      "seats": [
+        8,
+        5,
+        15,
+        14
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 170,
+      "game": 0,
+      "seed": 171,
+      "seats": [
+        2,
+        10,
+        14,
+        9
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 3,
+      "game": 0,
+      "seed": 4,
+      "seats": [
+        14,
+        6,
+        8,
+        9
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 142,
+      "game": 0,
+      "seed": 143,
+      "seats": [
+        15,
+        1,
+        9,
+        14
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 153,
+      "game": 0,
+      "seed": 154,
+      "seats": [
+        0,
+        6,
+        12,
+        15
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 172,
+      "game": 0,
+      "seed": 173,
+      "seats": [
+        3,
+        10,
+        12,
+        11
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 2,
+      "game": 0,
+      "seed": 3,
+      "seats": [
+        15,
+        2,
+        3,
+        5
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 6,
+      "game": 0,
+      "seed": 7,
+      "seats": [
+        7,
+        15,
+        1,
+        6
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 62,
+      "game": 0,
+      "seed": 63,
+      "seats": [
+        12,
+        2,
+        10,
+        9
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 74,
+      "game": 0,
+      "seed": 75,
+      "seats": [
+        11,
+        3,
+        9,
+        14
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 29,
+      "game": 0,
+      "seed": 30,
+      "seats": [
+        9,
+        1,
+        8,
+        3
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 176,
+      "game": 0,
+      "seed": 177,
+      "seats": [
+        10,
+        0,
+        7,
+        14
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 174,
+      "game": 0,
+      "seed": 175,
+      "seats": [
+        0,
+        8,
+        6,
+        13
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 136,
+      "game": 0,
+      "seed": 137,
+      "seats": [
+        1,
+        13,
+        6,
+        11
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 8,
+      "game": 0,
+      "seed": 9,
+      "seats": [
+        10,
+        14,
+        2,
+        7
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 1,
+      "game": 0,
+      "seed": 2,
+      "seats": [
+        0,
+        12,
+        10,
+        1
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 92,
+      "game": 0,
+      "seed": 93,
+      "seats": [
+        13,
+        9,
+        11,
+        8
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 181,
+      "game": 0,
+      "seed": 182,
+      "seats": [
+        14,
+        8,
+        1,
+        11
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 163,
+      "game": 0,
+      "seed": 164,
+      "seats": [
+        6,
+        12,
+        10,
+        7
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 113,
+      "game": 0,
+      "seed": 114,
+      "seats": [
+        10,
+        9,
+        14,
+        7
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 45,
+      "game": 0,
+      "seed": 46,
+      "seats": [
+        14,
+        1,
+        3,
+        10
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 94,
+      "game": 0,
+      "seed": 95,
+      "seats": [
+        6,
+        1,
+        10,
+        2
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 187,
+      "game": 0,
+      "seed": 188,
+      "seats": [
+        11,
+        0,
+        14,
+        13
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 185,
+      "game": 0,
+      "seed": 186,
+      "seats": [
+        12,
+        5,
+        10,
+        15
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 159,
+      "game": 0,
+      "seed": 160,
+      "seats": [
+        1,
+        3,
+        0,
+        10
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 30,
+      "game": 0,
+      "seed": 31,
+      "seats": [
+        14,
+        2,
+        13,
+        0
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 107,
+      "game": 0,
+      "seed": 108,
+      "seats": [
+        12,
+        6,
+        9,
+        10
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 184,
+      "game": 0,
+      "seed": 185,
+      "seats": [
+        4,
+        7,
+        3,
+        8
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 18,
+      "game": 0,
+      "seed": 19,
+      "seats": [
+        12,
+        13,
+        9,
+        7
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 197,
+      "game": 0,
+      "seed": 198,
+      "seats": [
+        9,
+        8,
+        13,
+        10
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 99,
+      "game": 0,
+      "seed": 100,
+      "seats": [
+        0,
+        10,
+        1,
+        5
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 122,
+      "game": 0,
+      "seed": 123,
+      "seats": [
+        7,
+        8,
+        10,
+        5
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 23,
+      "game": 0,
+      "seed": 24,
+      "seats": [
+        10,
+        6,
+        12,
+        13
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 56,
+      "game": 0,
+      "seed": 57,
+      "seats": [
+        11,
+        15,
+        6,
+        14
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 167,
+      "game": 0,
+      "seed": 168,
+      "seats": [
+        15,
+        4,
+        13,
+        10
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 191,
+      "game": 0,
+      "seed": 192,
+      "seats": [
+        3,
+        11,
+        15,
+        9
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 112,
+      "game": 0,
+      "seed": 113,
+      "seats": [
+        6,
+        11,
+        8,
+        1
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 144,
+      "game": 0,
+      "seed": 145,
+      "seats": [
+        9,
+        10,
+        1,
+        7
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 0,
+      "game": 0,
+      "seed": 1,
+      "seats": [
+        4,
+        7,
+        11,
+        13
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 89,
+      "game": 0,
+      "seed": 90,
+      "seats": [
+        1,
+        3,
+        9,
+        14
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 34,
+      "game": 0,
+      "seed": 35,
+      "seats": [
+        2,
+        3,
+        7,
+        14
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 151,
+      "game": 0,
+      "seed": 152,
+      "seats": [
+        13,
+        0,
+        11,
+        10
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 51,
+      "game": 0,
+      "seed": 52,
+      "seats": [
+        13,
+        5,
+        15,
+        2
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 7,
+      "game": 0,
+      "seed": 8,
+      "seats": [
+        9,
+        10,
+        5,
+        11
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 4,
+      "game": 0,
+      "seed": 5,
+      "seats": [
+        2,
+        8,
+        12,
+        4
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 193,
+      "game": 0,
+      "seed": 194,
+      "seats": [
+        2,
+        10,
+        1,
+        3
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 86,
+      "game": 0,
+      "seed": 87,
+      "seats": [
+        14,
+        13,
+        12,
+        6
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 135,
+      "game": 0,
+      "seed": 136,
+      "seats": [
+        2,
+        14,
+        7,
+        13
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 125,
+      "game": 0,
+      "seed": 126,
+      "seats": [
+        14,
+        15,
+        10,
+        11
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 84,
+      "game": 0,
+      "seed": 85,
+      "seats": [
+        1,
+        2,
+        11,
+        5
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 36,
+      "game": 0,
+      "seed": 37,
+      "seats": [
+        14,
+        8,
+        1,
+        12
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 126,
+      "game": 0,
+      "seed": 127,
+      "seats": [
+        8,
+        5,
+        9,
+        3
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 132,
+      "game": 0,
+      "seed": 133,
+      "seats": [
+        10,
+        3,
+        11,
+        15
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 117,
+      "game": 0,
+      "seed": 118,
+      "seats": [
+        12,
+        15,
+        7,
+        8
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 186,
+      "game": 0,
+      "seed": 187,
+      "seats": [
+        9,
+        1,
+        2,
+        6
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 100,
+      "game": 0,
+      "seed": 101,
+      "seats": [
+        15,
+        9,
+        0,
+        6
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 139,
+      "game": 0,
+      "seed": 140,
+      "seats": [
+        9,
+        12,
+        5,
+        3
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 156,
+      "game": 0,
+      "seed": 157,
+      "seats": [
+        11,
+        6,
+        14,
+        8
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 158,
+      "game": 0,
+      "seed": 159,
+      "seats": [
+        12,
+        7,
+        15,
+        2
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 61,
+      "game": 0,
+      "seed": 62,
+      "seats": [
+        3,
+        6,
+        5,
+        15
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 67,
+      "game": 0,
+      "seed": 68,
+      "seats": [
+        2,
+        9,
+        6,
+        8
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 85,
+      "game": 0,
+      "seed": 86,
+      "seats": [
+        3,
+        7,
+        15,
+        8
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 83,
+      "game": 0,
+      "seed": 84,
+      "seats": [
+        2,
+        14,
+        8,
+        1
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 53,
+      "game": 0,
+      "seed": 54,
+      "seats": [
+        7,
+        0,
+        13,
+        11
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 121,
+      "game": 0,
+      "seed": 122,
+      "seats": [
+        3,
+        6,
+        15,
+        2
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 25,
+      "game": 0,
+      "seed": 26,
+      "seats": [
+        7,
+        10,
+        8,
+        1
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 108,
+      "game": 0,
+      "seed": 109,
+      "seats": [
+        11,
+        10,
+        4,
+        13
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 189,
+      "game": 0,
+      "seed": 190,
+      "seats": [
+        7,
+        13,
+        5,
+        1
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 64,
+      "game": 0,
+      "seed": 65,
+      "seats": [
+        0,
+        10,
+        11,
+        3
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 188,
+      "game": 0,
+      "seed": 189,
+      "seats": [
+        4,
+        14,
+        6,
+        10
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 146,
+      "game": 0,
+      "seed": 147,
+      "seats": [
+        12,
+        13,
+        8,
+        14
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 41,
+      "game": 0,
+      "seed": 42,
+      "seats": [
+        1,
+        2,
+        5,
+        13
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 140,
+      "game": 0,
+      "seed": 141,
+      "seats": [
+        3,
+        8,
+        2,
+        0
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 194,
+      "game": 0,
+      "seed": 195,
+      "seats": [
+        13,
+        12,
+        15,
+        14
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 141,
+      "game": 0,
+      "seed": 142,
+      "seats": [
+        13,
+        6,
+        10,
+        5
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 130,
+      "game": 0,
+      "seed": 131,
+      "seats": [
+        11,
+        7,
+        13,
+        2
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 145,
+      "game": 0,
+      "seed": 146,
+      "seats": [
+        0,
+        11,
+        2,
+        5
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 80,
+      "game": 0,
+      "seed": 81,
+      "seats": [
+        15,
+        6,
+        7,
+        10
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 78,
+      "game": 0,
+      "seed": 79,
+      "seats": [
+        11,
+        7,
+        6,
+        1
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 96,
+      "game": 0,
+      "seed": 97,
+      "seats": [
+        9,
+        13,
+        2,
+        7
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 13,
+      "game": 0,
+      "seed": 14,
+      "seats": [
+        12,
+        11,
+        6,
+        14
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 168,
+      "game": 0,
+      "seed": 169,
+      "seats": [
+        13,
+        7,
+        3,
+        6
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 190,
+      "game": 0,
+      "seed": 191,
+      "seats": [
+        8,
+        2,
+        12,
+        0
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 44,
+      "game": 0,
+      "seed": 45,
+      "seats": [
+        12,
+        15,
+        0,
+        2
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 95,
+      "game": 0,
+      "seed": 96,
+      "seats": [
+        5,
+        4,
+        3,
+        7
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 60,
+      "game": 0,
+      "seed": 61,
+      "seats": [
+        8,
+        13,
+        14,
+        0
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 72,
+      "game": 0,
+      "seed": 73,
+      "seats": [
+        15,
+        13,
+        1,
+        10
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 68,
+      "game": 0,
+      "seed": 69,
+      "seats": [
+        1,
+        9,
+        7,
+        15
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 114,
+      "game": 0,
+      "seed": 115,
+      "seats": [
+        2,
+        5,
+        4,
+        12
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 91,
+      "game": 0,
+      "seed": 92,
+      "seats": [
+        12,
+        6,
+        5,
+        13
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 58,
+      "game": 0,
+      "seed": 59,
+      "seats": [
+        7,
+        3,
+        2,
+        10
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 192,
+      "game": 0,
+      "seed": 193,
+      "seats": [
+        7,
+        11,
+        9,
+        4
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 131,
+      "game": 0,
+      "seed": 132,
+      "seats": [
+        10,
+        8,
+        0,
+        1
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 147,
+      "game": 0,
+      "seed": 148,
+      "seats": [
+        6,
+        15,
+        3,
+        4
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 82,
+      "game": 0,
+      "seed": 83,
+      "seats": [
+        9,
+        12,
+        4,
+        11
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 116,
+      "game": 0,
+      "seed": 117,
+      "seats": [
+        9,
+        2,
+        13,
+        0
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 9,
+      "game": 0,
+      "seed": 10,
+      "seats": [
+        11,
+        0,
+        15,
+        8
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 129,
+      "game": 0,
+      "seed": 130,
+      "seats": [
+        14,
+        12,
+        3,
+        6
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 42,
+      "game": 0,
+      "seed": 43,
+      "seats": [
+        8,
+        4,
+        10,
+        0
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 16,
+      "game": 0,
+      "seed": 17,
+      "seats": [
+        6,
+        0,
+        3,
+        10
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 138,
+      "game": 0,
+      "seed": 139,
+      "seats": [
+        7,
+        14,
+        4,
+        0
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 38,
+      "game": 0,
+      "seed": 39,
+      "seats": [
+        10,
+        6,
+        2,
+        11
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 102,
+      "game": 0,
+      "seed": 103,
+      "seats": [
+        7,
+        11,
+        5,
+        14
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 93,
+      "game": 0,
+      "seed": 94,
+      "seats": [
+        0,
+        15,
+        14,
+        12
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 109,
+      "game": 0,
+      "seed": 110,
+      "seats": [
+        2,
+        7,
+        6,
+        0
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 155,
+      "game": 0,
+      "seed": 156,
+      "seats": [
+        4,
+        10,
+        8,
+        2
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 152,
+      "game": 0,
+      "seed": 153,
+      "seats": [
+        14,
+        1,
+        13,
+        3
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 115,
+      "game": 0,
+      "seed": 116,
+      "seats": [
+        0,
+        3,
+        13,
+        15
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 17,
+      "game": 0,
+      "seed": 18,
+      "seats": [
+        1,
+        4,
+        14,
+        5
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 22,
+      "game": 0,
+      "seed": 23,
+      "seats": [
+        2,
+        11,
+        1,
+        9
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 40,
+      "game": 0,
+      "seed": 41,
+      "seats": [
+        3,
+        12,
+        7,
+        6
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 101,
+      "game": 0,
+      "seed": 102,
+      "seats": [
+        13,
+        8,
+        10,
+        3
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 33,
+      "game": 0,
+      "seed": 34,
+      "seats": [
+        0,
+        12,
+        11,
+        1
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 24,
+      "game": 0,
+      "seed": 25,
+      "seats": [
+        5,
+        15,
+        14,
+        12
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 11,
+      "game": 0,
+      "seed": 12,
+      "seats": [
+        1,
+        5,
+        13,
+        6
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 133,
+      "game": 0,
+      "seed": 134,
+      "seats": [
+        5,
+        0,
+        1,
+        12
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 14,
+      "game": 0,
+      "seed": 15,
+      "seats": [
+        8,
+        13,
+        10,
+        15
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 71,
+      "game": 0,
+      "seed": 72,
+      "seats": [
+        14,
+        11,
+        13,
+        2
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 180,
+      "game": 0,
+      "seed": 181,
+      "seats": [
+        2,
+        12,
+        13,
+        9
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 182,
+      "game": 0,
+      "seed": 183,
+      "seats": [
+        6,
+        15,
+        0,
+        7
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 28,
+      "game": 0,
+      "seed": 29,
+      "seats": [
+        6,
+        7,
+        15,
+        4
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 49,
+      "game": 0,
+      "seed": 50,
+      "seats": [
+        3,
+        11,
+        8,
+        12
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 43,
+      "game": 0,
+      "seed": 44,
+      "seats": [
+        11,
+        14,
+        9,
+        15
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 20,
+      "game": 0,
+      "seed": 21,
+      "seats": [
+        4,
+        14,
+        0,
+        15
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 46,
+      "game": 0,
+      "seed": 47,
+      "seats": [
+        13,
+        9,
+        7,
+        8
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 48,
+      "game": 0,
+      "seed": 49,
+      "seats": [
+        6,
+        1,
+        0,
+        9
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 97,
+      "game": 0,
+      "seed": 98,
+      "seats": [
+        8,
+        11,
+        12,
+        15
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 5,
+      "game": 0,
+      "seed": 6,
+      "seats": [
+        13,
+        3,
+        0,
+        14
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 32,
+      "game": 0,
+      "seed": 33,
+      "seats": [
+        6,
+        5,
+        13,
+        8
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 148,
+      "game": 0,
+      "seed": 149,
+      "seats": [
+        2,
+        9,
+        14,
+        6
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 150,
+      "game": 0,
+      "seed": 151,
+      "seats": [
+        8,
+        3,
+        7,
+        12
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 73,
+      "game": 0,
+      "seed": 74,
+      "seats": [
+        0,
+        2,
+        12,
+        7
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 31,
+      "game": 0,
+      "seed": 32,
+      "seats": [
+        11,
+        5,
+        12,
+        10
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 124,
+      "game": 0,
+      "seed": 125,
+      "seats": [
+        1,
+        7,
+        0,
+        6
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 157,
+      "game": 0,
+      "seed": 158,
+      "seats": [
+        9,
+        4,
+        5,
+        13
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 166,
+      "game": 0,
+      "seed": 167,
+      "seats": [
+        6,
+        2,
+        11,
+        1
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 19,
+      "game": 0,
+      "seed": 20,
+      "seats": [
+        15,
+        8,
+        2,
+        11
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 66,
+      "game": 0,
+      "seed": 67,
+      "seats": [
+        12,
+        7,
+        14,
+        5
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 119,
+      "game": 0,
+      "seed": 120,
+      "seats": [
+        11,
+        3,
+        1,
+        4
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 198,
+      "game": 0,
+      "seed": 199,
+      "seats": [
+        11,
+        6,
+        12,
+        5
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 79,
+      "game": 0,
+      "seed": 80,
+      "seats": [
+        10,
+        12,
+        13,
+        3
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 196,
+      "game": 0,
+      "seed": 197,
+      "seats": [
+        15,
+        4,
+        2,
+        0
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 37,
+      "game": 0,
+      "seed": 38,
+      "seats": [
+        7,
+        0,
+        4,
+        5
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 76,
+      "game": 0,
+      "seed": 77,
+      "seats": [
+        8,
+        14,
+        2,
+        4
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 195,
+      "game": 0,
+      "seed": 196,
+      "seats": [
+        5,
+        6,
+        0,
+        8
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 21,
+      "game": 0,
+      "seed": 22,
+      "seats": [
+        8,
+        7,
+        5,
+        3
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 55,
+      "game": 0,
+      "seed": 56,
+      "seats": [
+        15,
+        12,
+        3,
+        1
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 106,
+      "game": 0,
+      "seed": 107,
+      "seats": [
+        15,
+        1,
+        7,
+        13
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 12,
+      "game": 0,
+      "seed": 13,
+      "seats": [
+        5,
+        9,
+        7,
+        0
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 54,
+      "game": 0,
+      "seed": 55,
+      "seats": [
+        10,
+        14,
+        9,
+        5
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 127,
+      "game": 0,
+      "seed": 128,
+      "seats": [
+        4,
+        13,
+        2,
+        12
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 143,
+      "game": 0,
+      "seed": 144,
+      "seats": [
+        4,
+        11,
+        12,
+        7
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 105,
+      "game": 0,
+      "seed": 106,
+      "seats": [
+        5,
+        2,
+        3,
+        11
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 110,
+      "game": 0,
+      "seed": 111,
+      "seats": [
+        3,
+        1,
+        12,
+        9
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 161,
+      "game": 0,
+      "seed": 162,
+      "seats": [
+        3,
+        2,
+        5,
+        14
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 87,
+      "game": 0,
+      "seed": 88,
+      "seats": [
+        4,
+        10,
+        0,
+        9
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 52,
+      "game": 0,
+      "seed": 53,
+      "seats": [
+        2,
+        8,
+        4,
+        6
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 65,
+      "game": 0,
+      "seed": 66,
+      "seats": [
+        1,
+        15,
+        4,
+        13
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 88,
+      "game": 0,
+      "seed": 89,
+      "seats": [
+        10,
+        4,
+        2,
+        15
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 171,
+      "game": 0,
+      "seed": 172,
+      "seats": [
+        4,
+        12,
+        1,
+        0
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 179,
+      "game": 0,
+      "seed": 180,
+      "seats": [
+        13,
+        5,
+        6,
+        4
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 50,
+      "game": 0,
+      "seed": 51,
+      "seats": [
+        4,
+        10,
+        14,
+        7
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 183,
+      "game": 0,
+      "seed": 184,
+      "seats": [
+        10,
+        5,
+        4,
+        3
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 177,
+      "game": 0,
+      "seed": 178,
+      "seats": [
+        1,
+        9,
+        8,
+        12
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 175,
+      "game": 0,
+      "seed": 176,
+      "seats": [
+        14,
+        4,
+        9,
+        15
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 134,
+      "game": 0,
+      "seed": 135,
+      "seats": [
+        8,
+        4,
+        6,
+        9
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 137,
+      "game": 0,
+      "seed": 138,
+      "seats": [
+        10,
+        2,
+        15,
+        8
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 98,
+      "game": 0,
+      "seed": 99,
+      "seats": [
+        6,
+        14,
+        3,
+        4
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 154,
+      "game": 0,
+      "seed": 155,
+      "seats": [
+        7,
+        5,
+        9,
+        11
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 15,
+      "game": 0,
+      "seed": 16,
+      "seats": [
+        3,
+        1,
+        4,
+        2
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 199,
+      "game": 0,
+      "seed": 200,
+      "seats": [
+        1,
+        3,
+        14,
+        7
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 104,
+      "game": 0,
+      "seed": 105,
+      "seats": [
+        14,
+        0,
+        8,
+        4
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 123,
+      "game": 0,
+      "seed": 124,
+      "seats": [
+        12,
+        0,
+        11,
+        9
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 70,
+      "game": 0,
+      "seed": 71,
+      "seats": [
+        5,
+        8,
+        10,
+        12
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 26,
+      "game": 0,
+      "seed": 27,
+      "seats": [
+        0,
+        9,
+        6,
+        2
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 10,
+      "game": 0,
+      "seed": 11,
+      "seats": [
+        3,
+        4,
+        9,
+        12
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 27,
+      "game": 0,
+      "seed": 28,
+      "seats": [
+        13,
+        3,
+        11,
+        4
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 57,
+      "game": 0,
+      "seed": 58,
+      "seats": [
+        9,
+        4,
+        12,
+        13
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 77,
+      "game": 0,
+      "seed": 78,
+      "seats": [
+        9,
+        5,
+        15,
+        0
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 149,
+      "game": 0,
+      "seed": 150,
+      "seats": [
+        5,
+        15,
+        4,
+        1
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 63,
+      "game": 0,
+      "seed": 64,
+      "seats": [
+        4,
+        1,
+        11,
+        7
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 90,
+      "game": 0,
+      "seed": 91,
+      "seats": [
+        7,
+        8,
+        0,
+        11
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 47,
+      "game": 0,
+      "seed": 48,
+      "seats": [
+        5,
+        11,
+        6,
+        4
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 81,
+      "game": 0,
+      "seed": 82,
+      "seats": [
+        13,
+        0,
+        5,
+        3
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 173,
+      "game": 0,
+      "seed": 174,
+      "seats": [
+        7,
+        1,
+        2,
+        5
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 128,
+      "game": 0,
+      "seed": 129,
+      "seats": [
+        15,
+        9,
+        5,
+        4
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 103,
+      "game": 0,
+      "seed": 104,
+      "seats": [
+        4,
+        12,
+        1,
+        2
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 118,
+      "game": 0,
+      "seed": 119,
+      "seats": [
+        5,
+        14,
+        6,
+        10
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 39,
+      "game": 0,
+      "seed": 40,
+      "seats": [
+        9,
+        13,
+        15,
+        3
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 178,
+      "game": 0,
+      "seed": 179,
+      "seats": [
+        15,
+        3,
+        11,
+        2
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 169,
+      "game": 0,
+      "seed": 170,
+      "seats": [
+        11,
+        15,
+        8,
+        5
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 75,
+      "game": 0,
+      "seed": 76,
+      "seats": [
+        4,
+        5,
+        8,
+        6
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 165,
+      "game": 0,
+      "seed": 166,
+      "seats": [
+        8,
+        9,
+        7,
+        3
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 69,
+      "game": 0,
+      "seed": 70,
+      "seats": [
+        6,
+        4,
+        3,
+        0
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 120,
+      "game": 0,
+      "seed": 121,
+      "seats": [
+        13,
+        4,
+        14,
+        1
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 162,
+      "game": 0,
+      "seed": 163,
+      "seats": [
+        0,
+        11,
+        4,
+        9
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 35,
+      "game": 0,
+      "seed": 36,
+      "seats": [
+        15,
+        10,
+        4,
+        9
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 59,
+      "game": 0,
+      "seed": 60,
+      "seats": [
+        5,
+        0,
+        1,
+        8
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 160,
+      "game": 0,
+      "seed": 161,
+      "seats": [
+        1,
+        13,
+        15,
+        8
+      ]
+    },
+    {
+      "label": "tournament",
+      "stage": "qualification",
+      "pod": 164,
+      "game": 0,
+      "seed": 165,
+      "seats": [
+        5,
+        14,
+        0,
+        12
+      ]
+    }
+  ]
+}

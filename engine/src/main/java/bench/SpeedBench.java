@@ -42,6 +42,9 @@ public final class SpeedBench {
         public String end;
         public Integer winner;
         public int gameTurns;
+        /** Entrant ids in seat order, and each seat's points (3/2/1/0, ties share; null for a void game). */
+        public List<Integer> seats;
+        public double[] points;
         /** SHA-256 of the game log: equal hashes mean the same game, decision for decision. */
         public String logSha256;
         /** Milliseconds of each AI decision by kind, in game order. */
@@ -54,6 +57,8 @@ public final class SpeedBench {
         public String javaVersion;
         public String javaOpts;
         public double wallSeconds;
+        /** Deck names by entrant id. */
+        public List<String> decks = new ArrayList<>();
         public List<GameResult> games = new ArrayList<>();
     }
 
@@ -79,6 +84,9 @@ public final class SpeedBench {
         r.threads = threads;
         r.javaVersion = System.getProperty("java.version") + " (" + System.getProperty("java.vm.name") + ")";
         r.javaOpts = String.join(" ", java.lang.management.ManagementFactory.getRuntimeMXBean().getInputArguments());
+        for (TournamentConfig.Entry e : cfg.entrants) {
+            r.decks.add(e.name);
+        }
         GameResult[] res = new GameResult[todo.size()];
         ExecutorService pool = Executors.newFixedThreadPool(threads);
         long t0 = System.nanoTime();
@@ -103,6 +111,8 @@ public final class SpeedBench {
                 gr.end = rec.end;
                 gr.winner = rec.winner;
                 gr.gameTurns = rec.gameTurns;
+                gr.seats = new ArrayList<>(rec.seats);
+                gr.points = rec.points;
                 gr.logSha256 = rec.log == null ? null : sha256(logs.resolve(rec.log));
                 if (rec.decisionNanos != null) {
                     gr.decisionMillis = new TreeMap<>();
@@ -252,7 +262,131 @@ public final class SpeedBench {
             b.append(String.format(Locale.ROOT, "  games that ended the same way: %.1f s -> %.1f s (%+.1f%%); per-game time ratio median %.3f, p10 %.3f, p90 %.3f%n",
                     tOld, tNew, tOld == 0 ? 0 : (tNew / tOld - 1) * 100, percentile(rs, 50), percentile(rs, 10), percentile(rs, 90)));
             b.append(String.format(Locale.ROOT, "  wall time: %.1f s -> %.1f s%n", base.wallSeconds, r.wallSeconds));
+            if (same < compared) {
+                appendOutcomes(b, r, old);
+            }
         }
         return b.toString();
+    }
+
+    /**
+     * For a change that alters games: how the results moved, with paired tests over the games both runs played. Deck
+     * points: the statistic is the sum over decks of the squared change in points; its p-value is the share of random
+     * swaps of the two runs' results within games that give at least as large a value. Game length: sign-flip test of
+     * the mean change. The random swaps use a fixed seed, so the report is reproducible.
+     */
+    static void appendOutcomes(StringBuilder b, Result r, Map<String, GameResult> old) {
+        List<GameResult[]> pairs = new ArrayList<>();
+        for (GameResult g : r.games) {
+            GameResult o = old.get(g.key);
+            if (o != null && g.points != null && o.points != null && g.seats != null && o.seats != null) {
+                pairs.add(new GameResult[] {o, g});
+            }
+        }
+        if (pairs.isEmpty()) {
+            b.append("  (no per-seat results recorded: run both builds with this version to compare outcomes)\n");
+            return;
+        }
+        int sameWinner = 0;
+        int sameWinnerAndLength = 0;
+        int decks = 0;
+        for (GameResult[] p : pairs) {
+            if (Objects.equals(p[0].winner, p[1].winner)) {
+                sameWinner++;
+                if (p[0].gameTurns == p[1].gameTurns) {
+                    sameWinnerAndLength++;
+                }
+            }
+            for (int id : p[0].seats) {
+                decks = Math.max(decks, id + 1);
+            }
+        }
+        double[][] contrib = new double[pairs.size()][decks]; // per game: points in this run minus points in the baseline
+        double[] ptsOld = new double[decks];
+        double[] ptsNew = new double[decks];
+        int[] winsOld = new int[decks];
+        int[] winsNew = new int[decks];
+        int[] seatWinsOld = new int[4];
+        int[] seatWinsNew = new int[4];
+        double[] turnDiff = new double[pairs.size()];
+        for (int i = 0; i < pairs.size(); i++) {
+            GameResult o = pairs.get(i)[0];
+            GameResult n = pairs.get(i)[1];
+            for (int s = 0; s < o.seats.size(); s++) {
+                contrib[i][o.seats.get(s)] -= o.points[s];
+                ptsOld[o.seats.get(s)] += o.points[s];
+                if (o.winner != null && o.winner.equals(o.seats.get(s))) {
+                    winsOld[o.seats.get(s)]++;
+                    seatWinsOld[Math.min(s, 3)]++;
+                }
+            }
+            for (int s = 0; s < n.seats.size(); s++) {
+                contrib[i][n.seats.get(s)] += n.points[s];
+                ptsNew[n.seats.get(s)] += n.points[s];
+                if (n.winner != null && n.winner.equals(n.seats.get(s))) {
+                    winsNew[n.seats.get(s)]++;
+                    seatWinsNew[Math.min(s, 3)]++;
+                }
+            }
+            turnDiff[i] = n.gameTurns - o.gameTurns;
+        }
+        Random rnd = new Random(7);
+        final int swaps = 2000;
+        double observed = swapStatistic(contrib, null);
+        int atLeast = 0;
+        for (int k = 0; k < swaps; k++) {
+            boolean[] flip = new boolean[pairs.size()];
+            for (int i = 0; i < flip.length; i++) {
+                flip[i] = rnd.nextBoolean();
+            }
+            if (swapStatistic(contrib, flip) >= observed - 1e-9) {
+                atLeast++;
+            }
+        }
+        double meanTurns = Arrays.stream(turnDiff).sum() / turnDiff.length;
+        int turnsAtLeast = 0;
+        for (int k = 0; k < swaps; k++) {
+            double sum = 0;
+            for (double d : turnDiff) {
+                sum += rnd.nextBoolean() ? d : -d;
+            }
+            if (Math.abs(sum) >= Math.abs(meanTurns * turnDiff.length) - 1e-9) {
+                turnsAtLeast++;
+            }
+        }
+        b.append(String.format(Locale.ROOT, "Outcomes (%d games in both runs):%n", pairs.size()));
+        b.append(String.format(Locale.ROOT, "  same winner: %d; same winner and length: %d%n", sameWinner, sameWinnerAndLength));
+        b.append(String.format(Locale.ROOT, "  deck points changed: statistic %.0f, paired permutation p = %.3f (%d swaps)%n", observed,
+                (atLeast + 1.0) / (swaps + 1), swaps));
+        b.append(String.format(Locale.ROOT, "  game length: mean change %+.2f turns, sign-flip p = %.3f%n", meanTurns, (turnsAtLeast + 1.0) / (swaps + 1)));
+        b.append(String.format(Locale.ROOT, "  wins by seat: %s -> %s%n", Arrays.toString(seatWinsOld), Arrays.toString(seatWinsNew)));
+        b.append("  deck                                        points before -> after   wins before -> after\n");
+        Integer[] order = new Integer[decks];
+        for (int i = 0; i < decks; i++) {
+            order[i] = i;
+        }
+        Arrays.sort(order, (x, y) -> Double.compare(ptsOld[y], ptsOld[x]));
+        for (int id : order) {
+            String name = id < r.decks.size() ? r.decks.get(id) : "deck " + id;
+            b.append(String.format(Locale.ROOT, "  %-42.42s %7.1f -> %6.1f %+6.1f   %4d -> %4d%n", name, ptsOld[id], ptsNew[id], ptsNew[id] - ptsOld[id],
+                    winsOld[id], winsNew[id]));
+        }
+    }
+
+    /** Sum over decks of the squared total change, with the games marked in flip counted the other way round. */
+    static double swapStatistic(double[][] contrib, boolean[] flip) {
+        int decks = contrib.length == 0 ? 0 : contrib[0].length;
+        double[] tot = new double[decks];
+        for (int i = 0; i < contrib.length; i++) {
+            double sign = flip != null && flip[i] ? -1 : 1;
+            for (int d = 0; d < decks; d++) {
+                tot[d] += sign * contrib[i][d];
+            }
+        }
+        double s = 0;
+        for (double t : tot) {
+            s += t * t;
+        }
+        return s;
     }
 }
