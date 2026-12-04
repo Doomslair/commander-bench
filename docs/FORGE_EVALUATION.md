@@ -458,6 +458,21 @@ Verify mode: 0 mismatches and 0 impure answers on the quick suite and the mixed 
 
 (two pairs each; 258: medians of 11–12 runs, 508: of 5.)
 
+## Where attack selection stands (patch 0016, every board)
+
+Choosing attackers, by board composition (one run each, two boards at a time; growth k from time ~ N^k over 108–508 permanents). The starting point of this work was k ≈ 3.5 on the bears board (0008: 160 s at 508 permanents).
+
+| board | 108 | 258 | 508 permanents | k |
+|---|---:|---:|---:|---:|
+| bears | 0.21 s | 1.3 s | 9.7 s | 2.46 |
+| tokens | 0.22 s | 1.7 s | 12.9 s | 2.60 |
+| mixed | 0.29 s | 1.2 s | 14.9 s | 2.50 |
+| triggers | 0.31 s | 1.7 s | 14.0 s | 2.43 |
+| lure | 0.40 s | 0.9 s | 13.8 s | 2.23 |
+| pumps | 0.66 s | 11.1 s | 129 s | 3.40 |
+
+Five of the six boards are at or below N^2.5. The exception is a board where every creature has an activated keyword pump. There, block prediction alone grows as N^2 (8.5 s against 10 attackers at 508 permanents), because each "could this creature gain first strike?" check finds an ability whose cost must be checked against the controller's mana sources.
+
 ## The JIT, checked (patch 0016, JDK 21)
 
 The quick suite was run once with `-XX:+LogCompilation` and a JFR recording, two games at once (110 s wall time), to check what the JIT does with Forge after the huge-method flag:
