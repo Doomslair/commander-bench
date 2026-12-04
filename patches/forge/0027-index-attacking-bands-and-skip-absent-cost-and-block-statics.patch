@@ -1,8 +1,8 @@
 diff --git a/forge-game/src/main/java/forge/game/combat/Combat.java b/forge-game/src/main/java/forge/game/combat/Combat.java
-index 1d2decd1..33566dd6 100644
+index 1d2decd1..72d291ff 100644
 --- a/forge-game/src/main/java/forge/game/combat/Combat.java
 +++ b/forge-game/src/main/java/forge/game/combat/Combat.java
-@@ -68,6 +68,47 @@ public class Combat {
+@@ -68,6 +68,50 @@ public class Combat {
      private final Supplier<Map<Card, CardCollection>> attackersOrderedForDamageAssignment = Suppliers.memoize(Maps::newHashMap);
      private final Supplier<Map<Card, CardCollection>> blockersOrderedForDamageAssignment = Suppliers.memoize(Maps::newHashMap);
      private final Supplier<CardCollection> lkiCache = Suppliers.memoize(CardCollection::new);
@@ -15,7 +15,8 @@ index 1d2decd1..33566dd6 100644
 +    /** The band of each attacker and the defender of each band, as of one value of bandsVersion (null until asked). */
 +    private volatile BandIndex bandIndex;
 +
-+    private record BandIndex(int version, Map<Card, AttackingBand> bandOf, Map<AttackingBand, GameEntity> defenderOf) {
++    private record BandIndex(int version, Map<Card, AttackingBand> bandOf, Map<AttackingBand, GameEntity> defenderOf,
++            CardCollectionView attackers) {
 +    }
 +
 +    private void bandsChanged() {
@@ -37,20 +38,22 @@ index 1d2decd1..33566dd6 100644
 +        }
 +        final Map<Card, AttackingBand> bandOf = new HashMap<>();
 +        final Map<AttackingBand, GameEntity> defenderOf = new IdentityHashMap<>();
++        final CardCollection attackers = new CardCollection();
 +        for (Entry<GameEntity, AttackingBand> e : attackedByBands.get().entries()) {
 +            defenderOf.putIfAbsent(e.getValue(), e.getKey());
 +            for (Card c : e.getValue().getAttackers()) {
 +                bandOf.putIfAbsent(c, e.getValue());
 +            }
++            attackers.addAll(e.getValue().getAttackers()); // as getAttackers: values() is in the order of entries()
 +        }
-+        index = new BandIndex(version, bandOf, defenderOf);
++        index = new BandIndex(version, bandOf, defenderOf, attackers);
 +        bandIndex = index;
 +        return index;
 +    }
      private final Supplier<CardDamageTable> damageMap = Suppliers.memoize(CardDamageTable::new);
  
      // List holds creatures who have dealt 1st strike damage to disallow them deal damage on regular basis (unless they have double-strike KW)
-@@ -110,6 +151,7 @@ public class Combat {
+@@ -110,6 +154,7 @@ public class Combat {
                  attackedByBands.get().put(map.map(defender), newBand);
              }
          }
@@ -58,7 +61,7 @@ index 1d2decd1..33566dd6 100644
          for (Entry<AttackingBand, Card> entry : combat.blockedBands.get().entries()) {
              blockedBands.get().put(bandsMap.get(entry.getKey()), map.map(entry.getValue()));
          }
-@@ -171,6 +213,7 @@ public class Combat {
+@@ -171,6 +216,7 @@ public class Combat {
          //clear all combat-related collections
          attackableEntries.get().clear();
          attackedByBands.get().clear();
@@ -66,7 +69,7 @@ index 1d2decd1..33566dd6 100644
          blockedBands.get().clear();
          attackersOrderedForDamageAssignment.get().clear();
          blockersOrderedForDamageAssignment.get().clear();
-@@ -286,6 +329,7 @@ public class Combat {
+@@ -286,6 +332,7 @@ public class Combat {
          } else {
              band.addAttacker(c);
          }
@@ -74,7 +77,7 @@ index 1d2decd1..33566dd6 100644
          if (isRealCombat()) {
              c.updateAttackingForView();
          }
-@@ -306,12 +350,7 @@ public class Combat {
+@@ -306,12 +353,7 @@ public class Combat {
          return result;
      }
      public final GameEntity getDefenderByAttacker(final AttackingBand c) {
@@ -88,7 +91,7 @@ index 1d2decd1..33566dd6 100644
      }
  
      public final Player getDefenderPlayerByAttacker(final Card c) {
-@@ -338,10 +377,9 @@ public class Combat {
+@@ -338,10 +380,9 @@ public class Combat {
          if (c == null) {
              return null;
          }
@@ -102,7 +105,7 @@ index 1d2decd1..33566dd6 100644
          }
          CombatLki lki = lkiCache.get().get(c).getCombatLKI();
          return lki == null || !lki.isAttacker ? null : lki.getFirstBand();
-@@ -373,12 +411,7 @@ public class Combat {
+@@ -373,12 +414,15 @@ public class Combat {
       * Checks if a card is currently attacking, returns false if the card is not currently attacking, even if its LKI was.
       */
      public final boolean isAttacking(Card card) {
@@ -113,10 +116,18 @@ index 1d2decd1..33566dd6 100644
 -        }
 -        return false;
 +        return card != null && bandIndex().bandOf.containsKey(card);
++    }
++
++    /**
++     * The attackers, as getAttackers gives them, for reading only and only until the combat changes; not copied on
++     * every call (the lure checks ask for them for every pair of attacker and blocker).
++     */
++    public final CardCollectionView getAttackersView() {
++        return bandIndex().attackers;
      }
  
      public final CardCollection getAttackers() {
-@@ -638,6 +671,7 @@ public class Combat {
+@@ -638,6 +682,7 @@ public class Combat {
          if (ab != null) {
              unregisterAttacker(c, ab);
              ab.removeAttacker(c);
@@ -124,7 +135,7 @@ index 1d2decd1..33566dd6 100644
              if (isRealCombat()) {
                  c.updateAttackingForView();
              }
-@@ -665,6 +699,7 @@ public class Combat {
+@@ -665,6 +710,7 @@ public class Combat {
                  }
                  bands.clear();
                  attackedByBands.get().putAll(attackerBuffer);
@@ -133,7 +144,7 @@ index 1d2decd1..33566dd6 100644
              }
          }
 diff --git a/forge-game/src/main/java/forge/game/combat/CombatUtil.java b/forge-game/src/main/java/forge/game/combat/CombatUtil.java
-index 84dc0751..ec2b9346 100644
+index 84dc0751..ef764253 100644
 --- a/forge-game/src/main/java/forge/game/combat/CombatUtil.java
 +++ b/forge-game/src/main/java/forge/game/combat/CombatUtil.java
 @@ -385,7 +385,9 @@ public class CombatUtil {
@@ -147,6 +158,16 @@ index 84dc0751..ec2b9346 100644
              for (final StaticAbility stAb : card.getStaticAbilities()) {
                  Cost c1 = stAb.getBlockCost(blocker, attacker);
                  if (c1 != null) {
+@@ -818,7 +820,8 @@ public class CombatUtil {
+             return false;
+         }
+ 
+-        final CardCollectionView attackers = combat.getAttackers();
++        // read only: nothing below changes the combat
++        final CardCollectionView attackers = combat.getAttackersView();
+ 
+         final CardCollection requirementCards = new CardCollection();
+         final Player defender = blocker.getController();
 diff --git a/forge-game/src/main/java/forge/game/cost/CostAdjustment.java b/forge-game/src/main/java/forge/game/cost/CostAdjustment.java
 index 2954e4d0..dec1c312 100644
 --- a/forge-game/src/main/java/forge/game/cost/CostAdjustment.java
