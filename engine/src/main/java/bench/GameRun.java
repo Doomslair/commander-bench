@@ -38,6 +38,8 @@ public final class GameRun {
         public transient List<String> log = new ArrayList<>();
         /** With -Dbench.rngTrace=true: the game's random-number draws so far at each line of log (to find where two runs part). */
         public transient List<Long> rng = new ArrayList<>();
+        /** Nanoseconds of each AI decision by kind (TrialContext.decisionNanos). */
+        public transient java.util.Map<String, List<Long>> decisionNanos;
         // pod games
         public String outcome;
         public List<String> seats = new ArrayList<>();
@@ -161,6 +163,7 @@ public final class GameRun {
             }
         }
         r.millis = System.currentTimeMillis() - t0;
+        r.decisionNanos = ctx.decisionNanos;
         r.endedAtPilotTurn = ctx.pilotTurn();
         if (ctx.pilot == null) {
             // all-AI game (tournament): no pilot outcome to read, but cancels, timeouts and crashes still count

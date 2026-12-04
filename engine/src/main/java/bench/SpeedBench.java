@@ -44,6 +44,8 @@ public final class SpeedBench {
         public int gameTurns;
         /** SHA-256 of the game log: equal hashes mean the same game, decision for decision. */
         public String logSha256;
+        /** Milliseconds of each AI decision by kind, in game order. */
+        public Map<String, double[]> decisionMillis;
     }
 
     public static final class Result {
@@ -102,6 +104,14 @@ public final class SpeedBench {
                 gr.winner = rec.winner;
                 gr.gameTurns = rec.gameTurns;
                 gr.logSha256 = rec.log == null ? null : sha256(logs.resolve(rec.log));
+                if (rec.decisionNanos != null) {
+                    gr.decisionMillis = new TreeMap<>();
+                    rec.decisionNanos.forEach((kind, ns) -> {
+                        synchronized (ns) {
+                            gr.decisionMillis.put(kind, ns.stream().mapToDouble(n -> n / 1e6).toArray());
+                        }
+                    });
+                }
                 res[idx] = gr;
                 synchronized (SpeedBench.class) {
                     System.out.printf(Locale.ROOT, "%-28s %-12s %8.1f s  %-12s turns %3d%n", gr.key, gr.label, gr.seconds, gr.end, gr.gameTurns);
@@ -149,6 +159,41 @@ public final class SpeedBench {
                 s.length == 0 ? Double.NaN : s[s.length - 1], total);
     }
 
+    /** All decisions of one kind across the run's games, sorted (empty if the run did not record them). */
+    static double[] decisions(Result r, String kind) {
+        return r.games.stream().filter(g -> g.decisionMillis != null && g.decisionMillis.containsKey(kind))
+                .flatMapToDouble(g -> Arrays.stream(g.decisionMillis.get(kind))).sorted().toArray();
+    }
+
+    static String decisionLine(String name, double[] s) {
+        return String.format(Locale.ROOT, "%-18s n=%6d  median %8.1f  p90 %8.1f  p95 %8.1f  p99 %8.1f  max %9.1f ms  total %7.1f s",
+                name, s.length, percentile(s, 50), percentile(s, 90), percentile(s, 95), percentile(s, 99),
+                s.length == 0 ? Double.NaN : s[s.length - 1], Arrays.stream(s).sum() / 1000);
+    }
+
+    /** Per-decision latency of the AI (wall clock, so it includes waiting for the CPU when games run side by side). */
+    static void appendDecisions(StringBuilder b, Result r, Result base) {
+        final Set<String> kinds = new TreeSet<>();
+        for (GameResult g : r.games) {
+            if (g.decisionMillis != null) {
+                kinds.addAll(g.decisionMillis.keySet());
+            }
+        }
+        if (kinds.isEmpty()) {
+            return;
+        }
+        b.append("Milliseconds per AI decision (all games):\n");
+        for (String kind : kinds) {
+            b.append("  ").append(decisionLine(kind, decisions(r, kind))).append('\n');
+            if (base != null) {
+                final double[] old = decisions(base, kind);
+                if (old.length > 0) {
+                    b.append("  ").append(decisionLine("  baseline", old)).append('\n');
+                }
+            }
+        }
+    }
+
     /** The text report: time percentiles per label and overall, and the comparison with a baseline if one is given. */
     public static String report(Result r, Result base) {
         StringBuilder b = new StringBuilder();
@@ -163,6 +208,7 @@ public final class SpeedBench {
             b.append("  ").append(summaryLine(e.getKey(), e.getValue())).append('\n');
         }
         b.append("  ").append(summaryLine("all", r.games)).append('\n');
+        appendDecisions(b, r, base);
         if (base != null) {
             Map<String, GameResult> old = new HashMap<>();
             for (GameResult g : base.games) {

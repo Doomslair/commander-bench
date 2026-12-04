@@ -72,6 +72,8 @@ public final class TournamentRunner {
         public long millis;
         public String log;
         public String note;
+        /** Nanoseconds of each AI decision by kind (not written to the tournament's JSON). */
+        public transient java.util.Map<String, List<Long>> decisionNanos;
     }
 
     public static final class Standing {
@@ -738,6 +740,7 @@ public final class TournamentRunner {
         }
         GameRun.Result g = GameRun.play(players, ctx, cfg.gameTimeoutSeconds, cfg.keepLogs);
         rec.millis = g.millis;
+        rec.decisionNanos = g.decisionNanos;
         rec.gameTurns = tracker.gameTurns;
         Game game = ctx.game;
         if (g.end.startsWith("cancelled")) {

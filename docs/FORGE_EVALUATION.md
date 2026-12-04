@@ -545,6 +545,20 @@ The full 22-game suite, run by the 0012 and 0021 builds side by side, two games 
 
 In the side-by-side run of the whole suite the ordinary games looked 29% slower, every one of them. They run last: 0021 reached them while 0012 was still playing its expensive games, and 0012 then played its ordinary games with the machine to itself. The row above is a separate run of only the ordinary games, both builds at once (10 of 10 identical). The largest single gain is the most expensive pathological game, qualification/181/0, at 97.8 s → 46.4 s.
 
+## Per-decision latency (speed benchmark, patch 0021)
+
+The speed benchmark now times every decision of Forge's AI, measured in the bench's seat controller so Forge is unchanged: declaring attackers, declaring blockers, and choosing a spell or ability to play. It reports percentiles per kind, and the baseline's too when it has them. The times are wall-clock, so they include waiting for the CPU when games run side by side. Reading the clock draws nothing from the game's random stream, and the quick suite played identically with the timing on.
+
+The quick suite on 0021 (two games at once):
+
+| decision | count | median | p90 | p95 | p99 | worst | total |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| choose spell or ability | 15,155 | 2.4 ms | 9.5 ms | 14.9 ms | 53.4 ms | 549 ms | 79.8 s |
+| declare attackers | 177 | 9.9 ms | 58.9 ms | 155 ms | 229 ms | 267 ms | 4.7 s |
+| declare blockers | 53 | 1.5 ms | 13.8 ms | 41.6 ms | 93.0 ms | 93.0 ms | 0.3 s |
+
+The five games took 132 s, so choosing what to cast is 60% of the game time in real games, and attack declaration is under 4% now. On large synthetic boards attack declaration still dominates (see the scale benchmark), but in the tournament's games the next target is spell choice: `AiController.chooseSpellAbilityToPlay`, with its `getAllPossibleAbilities` and `canPlaySa`.
+
 ## Where attack selection stands (patch 0016, every board)
 
 Choosing attackers, by board composition (one run each, two boards at a time; growth k from time ~ N^k over 108–508 permanents). The starting point of this work was k ≈ 3.5 on the bears board (0008: 160 s at 508 permanents).

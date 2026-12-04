@@ -24,6 +24,12 @@ public final class TrialContext {
     public final MetricsTracker tracker;
     public final LoopGuard loop;
     public final List<String> notes = new ArrayList<>();
+    /** Wall-clock nanoseconds of each AI decision by kind ("declare attackers", ...), see SeatedAiController. */
+    public final java.util.Map<String, List<Long>> decisionNanos = new java.util.concurrent.ConcurrentHashMap<>();
+
+    void noteDecision(final String kind, final long nanos) {
+        decisionNanos.computeIfAbsent(kind, k -> java.util.Collections.synchronizedList(new ArrayList<>())).add(nanos);
+    }
 
     Game game;
     Player pilot;
