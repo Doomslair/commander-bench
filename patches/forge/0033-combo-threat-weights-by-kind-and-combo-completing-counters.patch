@@ -1,0 +1,102 @@
+diff --git a/forge-ai/src/main/java/forge/ai/simulation/ComboTargeting.java b/forge-ai/src/main/java/forge/ai/simulation/ComboTargeting.java
+--- a/forge-ai/src/main/java/forge/ai/simulation/ComboTargeting.java
++++ b/forge-ai/src/main/java/forge/ai/simulation/ComboTargeting.java
+@@ -32,10 +32,29 @@
+     private ComboTargeting() {
+     }
+ 
+-    /** A piece of a combo its controller has assembled on the battlefield: above any creature's evaluation. */
++    /** A piece of a winning (or locking) combo its controller has assembled on the battlefield: above any creature. */
+     public static final int ASSEMBLED_BONUS = 1000;
+-    /** A piece of a combo of three or more cards with one card missing. */
++    /** A piece of a winning combo of three or more cards with one card missing. */
+     public static final int ONE_SHORT_BONUS = 300;
++    /**
++     * An assembled combo that makes unbounded mana, or other unbounded resources (tokens, counters, triggers) with no
++     * win of its own. Unbounded mana usually finds an outlet: about a big creature's evaluation (Craterhoof Behemoth
++     * evaluates at 266). A resource loop is a tie-breaker among permanents of similar value, so that an independently
++     * lethal creature stays the better target. Only a deck's own combo list ({@link DeckCombos}) has these kinds; the
++     * catalogue's combos are all wins or locks.
++     */
++    public static final int ASSEMBLED_MANA_BONUS = 250;
++    public static final int ASSEMBLED_RESOURCE_BONUS = 50;
++
++    /** The bonus of a piece of the combo, by its kind and how much of it is out (the combos' bonuses are not added). */
++    static int bonus(final ComboCatalog.Type type, final boolean assembled) {
++        final int full = switch (type) {
++            case WIN, LOCK -> ASSEMBLED_BONUS;
++            case MANA -> ASSEMBLED_MANA_BONUS;
++            case RESOURCE -> ASSEMBLED_RESOURCE_BONUS;
++        };
++        return assembled ? full : full * ONE_SHORT_BONUS / ASSEMBLED_BONUS;
++    }
+ 
+     private static Map<String, List<ComboCatalog.Entry>> byName;
+ 
+@@ -91,9 +110,9 @@
+                 // the names say it may be there; count it the catalog's way (a card fills one slot only)
+                 final List<Card> fillers = e.fillers(owner.getCardsIn(ZoneType.Battlefield));
+                 if (fillers.size() == n) {
+-                    best = Math.max(best, ASSEMBLED_BONUS);
++                    best = Math.max(best, bonus(e.type, true));
+                 } else if (n >= 3 && fillers.size() == n - 1 && e.fillsSomeSlot(c)) {
+-                    best = Math.max(best, ONE_SHORT_BONUS);
++                    best = Math.max(best, bonus(e.type, false));
+                 }
+             }
+             if (best > 0) {
+@@ -106,6 +125,37 @@
+         return out == null ? Collections.emptyMap() : out;
+     }
+ 
++    /**
++     * Whether the spell on the stack is the last card of a winning or locking combo of its controller: every other
++     * card of the combo is on that player's battlefield, and this one would complete it when it resolves. (For a
++     * counterspell: countering it keeps the combo one card short.) Same combos as {@link #bonuses}.
++     */
++    public static boolean completesWinningCombo(final Player ai, final Card spell) {
++        final Player owner = spell == null ? null : spell.getController();
++        if (owner == null || !owner.isOpponentOf(ai) || !spell.isPermanent()) {
++            return false;
++        }
++        final DeckCombos decks = DeckCombos.of(ai.getGame());
++        final List<ComboCatalog.Entry> combos = (decks == null ? index() : decks.index(owner)).get(AiCardLists.normalize(spell.getName()));
++        if (combos == null) {
++            return false;
++        }
++        final List<Card> board = new ArrayList<>(owner.getCardsIn(ZoneType.Battlefield));
++        final int before = board.size();
++        board.add(spell);
++        for (final ComboCatalog.Entry e : combos) {
++            if ((e.type != ComboCatalog.Type.WIN && e.type != ComboCatalog.Type.LOCK) || e.slots.size() < 2) {
++                continue;
++            }
++            final List<Card> fillers = e.fillers(board);
++            if (fillers.size() == e.slots.size() && fillers.contains(spell)
++                    && e.fillers(board.subList(0, before)).size() == e.slots.size() - 1) {
++                return true;
++            }
++        }
++        return false;
++    }
++
+     private static Set<String> battlefieldNames(final Player p) {
+         final Set<String> s = new HashSet<>();
+         for (final Card c : p.getCardsIn(ZoneType.Battlefield)) {
+diff --git a/forge-ai/src/main/java/forge/ai/ability/CounterAi.java b/forge-ai/src/main/java/forge/ai/ability/CounterAi.java
+--- a/forge-ai/src/main/java/forge/ai/ability/CounterAi.java
++++ b/forge-ai/src/main/java/forge/ai/ability/CounterAi.java
+@@ -248,6 +248,13 @@
+             }
+         }
+ 
++        // the last card of an opponent's winning combo is countered whatever its mana value (patch 0033); the draws
++        // above are made either way, so the random stream doesn't depend on it
++        if (dontCounter && tgtSA != null && tgtSA.isSpell() && ai.getGame().AI_COMBO_TARGETING
++                && forge.ai.simulation.ComboTargeting.completesWinningCombo(ai, tgtSA.getHostCard())) {
++            dontCounter = false;
++        }
++
+         if (dontCounter) {
+             return new AiAbilityDecision(0, AiPlayDecision.CantPlayAi);
+         }

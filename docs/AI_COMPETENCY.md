@@ -276,6 +276,38 @@ Measurement is the whole cost; the rest is noise.
 
 **Decision:** off by default, with combo targeting (change 2), until item 7 weighs the kinds (a resource loop is not a win) and the engine-heavy population measures it.
 
+## Change 6: threat weights by kind, and combo-completing counters (patch 0033, with `aiComboTargeting`)
+
+**Weights.** Still a score added to Forge's removal-target evaluation, looked up by card name. A piece's bonus is that of the best combo it is in, never a sum, and the board is read afresh each time: a piece that leaves takes its combos' bonuses with it.
+
+| combo of the opponent's (own deck, with `aiDeckKnowledge`; else the catalogue) | assembled on the battlefield | one card short (3+ cards) |
+|---|---|---|
+| win or lock | +1000, and the removal is used now | +300 |
+| unbounded mana | +250 | +75 |
+| other unbounded resources (tokens, counters, triggers) | +50 | +15 |
+| a lone piece, or a two card combo with one card out | 0 | 0 |
+
+- **Why these sizes:** a resource loop with no outlet is a tie-breaker among permanents of similar value, so an independently lethal creature stays the better target. Craterhoof Behemoth evaluates at 266; Primal Vigor, a piece of Ghave + Ashnod's Altar + Primal Vigor, at 200. Unbounded mana usually finds an outlet, so it is about a big creature's worth.
+- **Thin margin:** the Behemoth wins at +50 by 16 points. These are judgment values checked by the fixtures' ordering, not tuned weights.
+- **Catalogue only:** without deck knowledge every combo is a win or a lock, as in change 2, so those choices are unchanged.
+
+**Counterspells.** Forge's counter AI counters by mana value: always from 3, 75% at 2, 30% at 1. Now a permanent spell that would complete an opponent's win or lock combo is always countered: every other card of the combo must be on that player's battlefield. The random draws are made first either way, so the random stream doesn't change. Spells that win from the stack or another zone (Thassa's Oracle with Demonic Consultation) are not covered: the check is for permanents only.
+
+**Fixtures** (`ThreatWeightingFixturesTest`; P0 holds Beast Within unless said otherwise):
+
+| board | result |
+|---|---|
+| P1: Ghave (1 counter) + Ashnod's Altar + Primal Vigor + Craterhoof Behemoth, the loop known as a win | Primal Vigor destroyed |
+| the same loop known as what Spellbook says it is, a resource loop | Craterhoof Behemoth destroyed |
+| P1: Exquisite Blood + Sanguine Bond (win); P2: Ghave + Ashnod's Altar + Primal Vigor (resource) | Exquisite Blood destroyed |
+| overlapping definitions: the same combo twice, a four card superset, a mana combo and a resource pair sharing pieces | every piece +1000, exactly: not added up |
+| P1: Warren Soultrader + Blood Artist out, casts Gravecrawler (1 mana, the last card of a Spellbook win); P0 holds Counterspell; 8 seeds | P1 cast it 8 times; the stock AI countered 5, with combo weights 8 |
+| change 2's three boards (`ComboTargetingFixturesTest`) | unchanged |
+
+**22-game suite, combo targeting on** (`runs/full-combo2`, against change 2's run): 22 of 22 games identical. In this field no spell completed a catalogued combo while someone held a counterspell.
+
+**22-game suite, combo targeting + deck knowledge** (`runs/full-combo-deck3`, against change 5's `runs/full-combo-deck2`): 21 of 22 identical. In game 7 the Ghave deck had Ghave + Ashnod's Altar + Primal Vigor out (Spellbook: unbounded tokens and counters, a resource loop, now +50) next to Phyrexian Altar (one card short of the catalogue's Ghave + Phyrexian Altar + Doubling Season win, +300). Krosan Grip went to Phyrexian Altar instead of Primal Vigor, and a different seat won, on turn 25 instead of 34. That is one game: the weights are judged by the fixtures, not by this outcome. The 21 unchanged games took 4% less time (noise), so there is no measurable cost.
+
 ## Audit: which planning components need Monte Carlo
 
 | component | rollouts, clock or game copies? | how it is gated | finding |
