@@ -152,6 +152,7 @@ public final class PodRunner {
         long t0 = System.currentTimeMillis();
         r.status = "running";
         r.config = cfg;
+        cfg.aiInformationAccess = cfg.aiDeckKnowledge ? DeckKnowledge.source() : "none";
         r.engine.put("name", "Forge");
         r.engine.put("version", ForgeRuntime.forgeVersion());
         r.engine.put("commit", System.getProperty("bench.forgeCommit", "unknown"));
@@ -254,6 +255,7 @@ public final class PodRunner {
         gc.aiComboTargeting = cfg.aiComboTargeting;
         gc.aiSurePlays = cfg.aiSurePlays;
         gc.aiComboAssembly = cfg.aiComboAssembly;
+        gc.aiDeckKnowledge = cfg.aiDeckKnowledge;
         gc.aiSearch = cfg.aiSearch;
         TrialContext ctx = new TrialContext(gc, null, Integer.MAX_VALUE, t.seed, null, false, cfg.pilot);
         ctx.podMode = true;

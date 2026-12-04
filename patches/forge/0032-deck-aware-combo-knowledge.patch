@@ -1,0 +1,159 @@
+diff --git a/forge-game/src/main/java/forge/game/Game.java b/forge-game/src/main/java/forge/game/Game.java
+--- a/forge-game/src/main/java/forge/game/Game.java
++++ b/forge-game/src/main/java/forge/game/Game.java
+@@ -126,6 +126,10 @@
+     // (ComboAssembly, which includes the two card pairs of the Commander lists). Separate, as it reorders ordinary
+     // plays (a Sol Ring of some pair). Off by default; copies inherit it.
+     public boolean AI_COMBO_ASSEMBLY = false;
++    // What every AI seat knows of the decks in the game: the combos each player's deck can make (forge.ai.simulation
++    // .DeckCombos, built by the front end from the decklists; forge-game can't name the type). Null: none, and the AI
++    // uses the general combo lists. Copies share it (it doesn't change during a game).
++    public Object AI_DECK_COMBOS = null;
+ 
+     public boolean EXPERIMENTAL_RESTORE_SNAPSHOT = false;
+ 
+diff --git a/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java b/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java
+--- a/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java
++++ b/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java
+@@ -293,6 +293,7 @@
+         newGame.AI_COMBO_TARGETING = origGame.AI_COMBO_TARGETING;
+         newGame.AI_SURE_PLAYS = origGame.AI_SURE_PLAYS;
+         newGame.AI_COMBO_ASSEMBLY = origGame.AI_COMBO_ASSEMBLY;
++        newGame.AI_DECK_COMBOS = origGame.AI_DECK_COMBOS;
+         newGame.setAge(origGame.getAge());
+ 
+         // TODO countersAddedThisTurn
+diff --git a/forge-ai/src/main/java/forge/ai/simulation/ComboCatalog.java b/forge-ai/src/main/java/forge/ai/simulation/ComboCatalog.java
+--- a/forge-ai/src/main/java/forge/ai/simulation/ComboCatalog.java
++++ b/forge-ai/src/main/java/forge/ai/simulation/ComboCatalog.java
+@@ -28,8 +28,12 @@
+  * opponent's pair is worth breaking. {@code LOCK} combos do not win by themselves: they stop the opponent from playing.
+  */
+ public final class ComboCatalog {
+-    /** Whether the combo wins the game or locks the opponent out of it. */
+-    public enum Type { WIN, LOCK }
++    /**
++     * Whether the combo wins the game or locks the opponent out of it; for the combos of a deck's own list
++     * ({@link DeckCombos}) also one that makes unbounded mana, or other unbounded resources (tokens, counters, triggers).
++     * The catalogue files have WIN and LOCK only.
++     */
++    public enum Type { WIN, LOCK, MANA, RESOURCE }
+ 
+     /** One combo: its name and the slots that must all be filled. */
+     public static final class Entry {
+diff --git a/forge-ai/src/main/java/forge/ai/simulation/ComboTargeting.java b/forge-ai/src/main/java/forge/ai/simulation/ComboTargeting.java
+--- a/forge-ai/src/main/java/forge/ai/simulation/ComboTargeting.java
++++ b/forge-ai/src/main/java/forge/ai/simulation/ComboTargeting.java
+@@ -17,7 +17,8 @@
+  * Combo-aware removal targets for the normal AI (no rollouts): an opponent's permanent that is part of a combo that the
+  * same opponent has assembled on the battlefield, or that is one card short of it, is worth more as a target than its
+  * stats say. The combos are those of {@link ComboCatalog#assemblyEntries()}: the lines of {@code ai-combos.txt} and the
+- * two card combos of the Commander lists.
++ * two card combos of the Commander lists; or, when the game gives the seats deck knowledge ({@link DeckCombos}), the
++ * combos of that opponent's own deck.
+  *
+  * <p>A lone piece gets nothing: most Commander staples (Sol Ring, Ashnod's Altar, Doubling Season) are a piece of some
+  * two card combo, and aiming every removal spell at them would be worse play, not better. A two card combo counts only
+@@ -57,7 +58,9 @@
+ 
+     /** The bonus of each candidate that has one (an opponent's permanent in an assembled or nearly assembled combo). */
+     public static Map<Card, Integer> bonuses(final Player ai, final Iterable<Card> candidates) {
+-        final Map<String, List<ComboCatalog.Entry>> idx = index();
++        // with deck knowledge, the combos of the permanent's controller's own deck; else every catalogued combo
++        final DeckCombos decks = DeckCombos.of(ai.getGame());
++        final Map<String, List<ComboCatalog.Entry>> all = decks == null ? index() : null;
+         Map<Card, Integer> out = null;
+         Map<Player, Set<String>> names = null;
+         for (final Card c : candidates) {
+@@ -65,7 +68,7 @@
+             if (owner == null || !owner.isOpponentOf(ai) || !c.isInZone(ZoneType.Battlefield)) {
+                 continue;
+             }
+-            final List<ComboCatalog.Entry> combos = idx.get(AiCardLists.normalize(c.getName()));
++            final List<ComboCatalog.Entry> combos = (decks == null ? all : decks.index(owner)).get(AiCardLists.normalize(c.getName()));
+             if (combos == null) {
+                 continue;
+             }
+diff --git a/forge-ai/src/main/java/forge/ai/simulation/DeckCombos.java b/forge-ai/src/main/java/forge/ai/simulation/DeckCombos.java
+new file mode 100644
+--- /dev/null
++++ b/forge-ai/src/main/java/forge/ai/simulation/DeckCombos.java
+@@ -0,0 +1,78 @@
++package forge.ai.simulation;
++
++import java.util.ArrayList;
++import java.util.Collections;
++import java.util.HashMap;
++import java.util.HashSet;
++import java.util.List;
++import java.util.Map;
++import java.util.Set;
++
++import forge.game.Game;
++import forge.game.player.Player;
++
++/**
++ * The combos each player's deck can make, as the AI seats know them ({@link Game#AI_DECK_COMBOS}): built once per game
++ * by the front end from the decklists and a combo list (Forge's catalogue, a local snapshot of Commander Spellbook).
++ * Every seat gets the same object, so every seat knows the same things. A combo is listed for a deck only when every
++ * one of its cards is in that deck: what a player could theoretically assemble with cards they don't have is left out.
++ *
++ * <p>Imported combos are candidate information, not rules: they only weight decisions (which permanent to remove),
++ * and every play still goes through Forge's rules.
++ */
++public final class DeckCombos {
++    /** One combo of a deck: its name (an id of the source list), its kind and the cards it uses (slots). */
++    public record Combo(String name, ComboCatalog.Type type, List<String> slots) {
++    }
++
++    private final Map<Integer, List<ComboCatalog.Entry>> byPlayer = new HashMap<>();
++    private final Map<Integer, Map<String, List<ComboCatalog.Entry>>> indexByPlayer = new HashMap<>();
++    private final String description;
++
++    /**
++     * @param combos the combos of each player's deck, by player id
++     * @param description what the seats were given, for the run's record ("open decklists, Spellbook 7.4.4 + catalogue")
++     */
++    public DeckCombos(final Map<Integer, List<Combo>> combos, final String description) {
++        this.description = description;
++        int number = 1_000_000;
++        for (final Map.Entry<Integer, List<Combo>> e : combos.entrySet()) {
++            final List<ComboCatalog.Entry> entries = new ArrayList<>();
++            final Map<String, List<ComboCatalog.Entry>> index = new HashMap<>();
++            for (final Combo c : e.getValue()) {
++                final ComboCatalog.Entry entry = new ComboCatalog.Entry(number++, c.type(), false, c.name(),
++                        c.slots().toArray(new String[0]));
++                entries.add(entry);
++                final Set<String> names = new HashSet<>();
++                for (final Set<String> slot : entry.slots) {
++                    names.addAll(slot);
++                }
++                for (final String n : names) {
++                    index.computeIfAbsent(n, k -> new ArrayList<>()).add(entry);
++                }
++            }
++            byPlayer.put(e.getKey(), Collections.unmodifiableList(entries));
++            indexByPlayer.put(e.getKey(), index);
++        }
++    }
++
++    /** The knowledge the game's AI seats were given, or null. */
++    public static DeckCombos of(final Game game) {
++        return game.AI_DECK_COMBOS instanceof DeckCombos d ? d : null;
++    }
++
++    /** The combos of the player's deck. */
++    public List<ComboCatalog.Entry> combos(final Player p) {
++        return byPlayer.getOrDefault(p.getId(), Collections.emptyList());
++    }
++
++    /** The combos of the player's deck by normalized card name. */
++    public Map<String, List<ComboCatalog.Entry>> index(final Player p) {
++        return indexByPlayer.getOrDefault(p.getId(), Collections.emptyMap());
++    }
++
++    @Override
++    public String toString() {
++        return description;
++    }
++}

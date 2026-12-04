@@ -227,6 +227,55 @@ Measurement is the whole cost; the rest is noise.
 
 **Where the remaining cost is.** About 110 ms per measured board: a full `GameSimulator` copy per ability (22 ms) plus playing it with Forge's AI payment and stack resolution. Cutting it further needs measurement without a copy: reading what an ability does from its script, which replacement effects and triggers make hard. Or a copy of only the relevant parts of the game. Neither is attempted: with engines on, the unchanged games of the subset differ from engines off by −0.8% to +3%, within same-machine noise.
 
+## Change 5: offline combo knowledge and deck-aware seats (patch 0032, setting `aiDeckKnowledge`)
+
+**Commander Spellbook.**
+
+- **Source:** the bulk export `https://json.commanderspellbook.com/variants.json`, 773 MB, 127,711 combo variants. Snapshot used here: Spellbook 7.4.4, exported 2026-12-04T22:13Z, sha256 `f4979cb1…`.
+- **Licensing:** the backend and site repositories are MIT licensed, but that license covers their source code. No page we could read states a license for the combo data (the site's own about and terms pages could not be reached from this environment). So the data is **not committed**:
+  - `scripts/spellbook-snapshot.py` converts a downloaded export into `data/spellbook/variants-<version>.tsv.gz`: 3 MB, git-ignored, byte-for-byte reproducible from the same export.
+  - `data/spellbook/SNAPSHOT.json` (committed) pins the version, export timestamp and sha256.
+  - Without the snapshot file, the bench uses Forge's catalogue only, and every run's record says which.
+  - Before committing Spellbook data, ask its maintainers or check the site's terms.
+- **Kept:** 125,826 variants, those with status OK and legal in Commander. Each is one line: cards with their zones and must-be-commander flags, generic requirements, produced features, and a kind read from the features:
+
+  | kind | variants | from features such as |
+  |---|---|---|
+  | win | 24,624 | "Win the game", "loses the game", infinite damage, lifeloss or opponent mill |
+  | lock | 6,833 | "Lock", "Infinite turns", opponents skip their untap steps |
+  | mana | 33,602 | infinite mana of some kind |
+  | resource | 60,767 | everything else: tokens, counters, triggers |
+- **No network at runtime:** the bench never downloads anything. Refreshing the snapshot is a manual step and a new pin.
+
+**Per deck** (`DeckKnowledge`):
+
+- **Which combos:** a deck's list holds only the combos all of whose cards are in the deck. A card that must be the commander counts only when it is the commander. It merges Forge's catalogue (`ai-combos.txt`, the Commander pairs; each slot keeps every alternative the deck has) and the Spellbook variants. Combos with the same cards are listed once, at their strongest kind.
+- **Left out:** Spellbook variants with a generic requirement ("a sacrifice outlet"), 6,890 of them. Which card fills a requirement can't be checked by name.
+- **Cost and caching:** computed once per deck version and knowledge source, 6–50 ms per deck. Kept in `runs/deck-combos/v2_<source>/<deck hash>.tsv`. The source key holds the catalogue hash and the snapshot's version and export hash, so a new snapshot or catalogue never reuses an old list.
+- **The M0 field:** 13 of the 16 decks have no combo at all. Blight Curse and Draconic Rage have 2 each. The Ghave deck has 23: 7 win, 6 mana, 10 resource, including several Forge's catalogue lacks (Ghave + Ashnod's Altar + Primal Vigor). Item 10's engine-heavy population is needed to exercise this.
+
+**In the game** (patch 0032):
+
+- `Game.AI_DECK_COMBOS` carries a `DeckCombos`: each player's combos, by player id, indexed by card name. Every seat gets the same object (open decklists for everyone), and game copies share it.
+- `ComboTargeting` (change 2) weighs an opponent's permanent by the combos of that opponent's own deck, instead of every catalogued pair. A piece of a combo the opponent's deck can't make gets nothing.
+- Imported combos are candidate information: they only weight a choice that Forge's rules then carry out.
+- **Recorded:** a tournament's or pod's config records `aiInformationAccess`, for example "open decklists; Forge catalogue 618c8c17 + Commander Spellbook 7.4.4 (export f4979cb1517b, 118936 combos)", or "none". Speed reports print it.
+
+**Fixtures** (`DeckKnowledgeTest`):
+
+| test | result |
+|---|---|
+| the combos of each tournament deck, computed twice and read back from the cache | identical lists; the Ghave deck lists Ghave + Ashnod's Altar |
+| P1: Ghave (1 counter) + Ashnod's Altar + Doubling Season + Craterhoof Behemoth; P0 holds Beast Within. Combo in P1's deck knowledge | Doubling Season destroyed |
+| the same board, the combo not in P1's deck | Craterhoof Behemoth destroyed (the pieces are a 1/1 and two staples) |
+
+**22-game suite, combo targeting + deck knowledge** (`runs/full-combo-deck2`, against combo targeting alone):
+
+- 21 of 22 games identical; wall time 134.8 s → 122.1 s (noise).
+- The changed game, 6/0: Enhanced Evolution's Krosan Grip now hits Primal Vigor, a piece of Ghave + Ashnod's Altar + Primal Vigor. Spellbook lists that combo, it was assembled, and Forge's catalogue doesn't have it. Before, the Grip hit Phyrexian Altar, a piece of a catalogued combo one card short.
+
+**Decision:** off by default, with combo targeting (change 2), until item 7 weighs the kinds (a resource loop is not a win) and the engine-heavy population measures it.
+
 ## Audit: which planning components need Monte Carlo
 
 | component | rollouts, clock or game copies? | how it is gated | finding |

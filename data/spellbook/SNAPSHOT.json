@@ -1,0 +1,16 @@
+{
+ "source": "https://json.commanderspellbook.com/variants.json",
+ "version": "7.4.4",
+ "exportTimestamp": "2026-12-04T22:13:07.350975+00:00",
+ "exportSha256": "f4979cb1517bbfc8f2cf4b91b550739d3bd603c7b98dea38da1bf89003815099",
+ "file": "variants-7.4.4.tsv.gz",
+ "variants": 127711,
+ "kept": 125826,
+ "kinds": {
+  "win": 24624,
+  "mana": 33602,
+  "resource": 60767,
+  "lock": 6833
+ },
+ "kept_rule": "status OK and legal in Commander"
+}

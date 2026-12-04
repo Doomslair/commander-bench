@@ -2,3 +2,6 @@ vendor/
 engine/target/
 runs/
 *.class
+
+# Commander Spellbook snapshot: generated locally by scripts/spellbook-snapshot.py (no data license stated; not committed)
+data/spellbook/variants-*.tsv.gz

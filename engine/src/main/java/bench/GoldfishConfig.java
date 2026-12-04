@@ -47,6 +47,12 @@ public class GoldfishConfig {
     /** With {@link #aiSurePlays}: also assemble catalogued combos (Game.AI_COMBO_ASSEMBLY). {@code -Dbench.comboAssembly=true}. */
     public boolean aiComboAssembly = Boolean.getBoolean("bench.comboAssembly");
     /**
+     * Deck knowledge for the AI seats ({@code DeckCombos}, patch 0032): every seat knows every deck's combos, from the
+     * decklists, Forge's combo catalogue and, when it has been generated, the local Commander Spellbook snapshot
+     * ({@code data/spellbook}, see {@link DeckKnowledge}). Same knowledge for every seat; off by default.
+     */
+    public boolean aiDeckKnowledge = Boolean.getBoolean("bench.deckKnowledge");
+    /**
      * Forge's full AI search (flat Monte Carlo rollouts), as in Forge's own games. Stronger, but its budget is
      * wall-clock time, so results depend on machine load and are NOT reproducible. Off by default.
      */

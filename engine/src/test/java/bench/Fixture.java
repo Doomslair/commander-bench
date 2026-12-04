@@ -105,6 +105,10 @@ final class Fixture {
      * Plays the state for {@code turns} turns (the state's own turn counts as the first) on a game thread, with seed
      * {@code seed}, and returns what happened. Each line of {@code state} is one {@link GameState} entry.
      */
+    /** Extra settings of the next games, applied after the ones above (a test sets it and puts it back). */
+    static volatile java.util.function.Consumer<Game> setup = g -> {
+    };
+
     static Outcome play(String state, int turns, long seed) throws Exception {
         return play(state, turns, seed, false);
     }
@@ -162,6 +166,7 @@ final class Fixture {
                 g.AI_PLAY_FLAGGED_CARDS = cfg.aiPlaysFlaggedCards;
                 g.AI_COMBO_TARGETING = comboTargeting;
                 g.AI_SURE_PLAYS = surePlays;
+                setup.accept(g);
                 g.subscribeToEvents(new StopAfterTurns(g, turns));
                 game[0] = g;
                 Board gs = new Board();

@@ -31,6 +31,13 @@ public class TournamentConfig {
     public boolean aiSurePlays = Boolean.getBoolean("bench.surePlays");
     /** See {@link GoldfishConfig#aiComboAssembly}. */
     public boolean aiComboAssembly = Boolean.getBoolean("bench.comboAssembly");
+    /** See {@link GoldfishConfig#aiDeckKnowledge}. */
+    public boolean aiDeckKnowledge = Boolean.getBoolean("bench.deckKnowledge");
+    /**
+     * Recorded by the run, not set: what every AI seat knew of the decks ("open decklists; Forge catalogue ... +
+     * Commander Spellbook 7.4.4 (export ...)"), or "none" with deck knowledge off.
+     */
+    public String aiInformationAccess;
     /** See {@link GoldfishConfig#aiSearch}. Not reproducible. */
     public boolean aiSearch = false;
     /** Forge AI profile for every deck. */
