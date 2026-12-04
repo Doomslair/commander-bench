@@ -153,6 +153,47 @@ The conclusion of the audit: on these decks, single cards the AI ignores are a s
 | time of the 21 identical games | −1.0% summed; wall time 138.7 s → 134.8 s |
 | decision | **off by default** for now: 1 changed game is not evidence of better play. Next evidence: a tournament subset that holds the games where it fires |
 
+## Change 3: engines that start, wait, convert and answer demand (`ResourceEngine` v2, setting `aiEngines`)
+
+**Why.** In the first engines-on tournament the planner acted in 3 of 200 games. Most plans it found were dropped at their first step: the round began with a step that the board couldn't pay for at that moment (lands tapped, no token yet), even when another order could start. Boards with no closed cycle (Ghave and an Altar without Doubling Season) were left alone, though each counter converts to mana, a token and drain.
+
+**What changed** (all in `engine/src/main/java/bench/ResourceEngine.java`; no Forge patch):
+
+- **Feasibility before starting.** Each step's needs are read from its cost parts: mana, counters to remove, a creature to sacrifice. The resources on the board are counted the same way: pool, untapped free mana sources, tokens, and counters not keeping a creature alive. A cycle starts only if a greedy simulation in that resource space can complete a round. The simulation picks any order that can be paid, so the fodder goes to the Altar first when the lands are tapped. Up to 16 cycles are kept, in preference order, and the first feasible one starts.
+- **Waiting instead of dropping.** When no cycle can start, the planner remembers the resources and the demand it saw. It does no work until either changes (a token appears, lands untap, a spell is drawn). It is not disabled for the turn. A step that can't be taken mid-round (a piece destroyed in response) ends the round and counts a stall. After 3 stalls in a turn, it stops for that turn.
+- **Demand instead of a round count.**
+  - A draining cycle runs until the opponents are dead, and stops at once when a round drains nothing.
+  - A cycle that makes mana runs only when a spell in hand can't be paid for: its mana value, plus X equal to the smallest opponent's life for an X spell. It runs until the spell can be paid (pool plus untapped sources), not beyond. The spell's colored sources are held back from paying the cycle's generic costs (Forge's own `HELD_MANA_SOURCES_FOR_NEXT_SPELL`), so the {B}{B} of Exsanguinate survives.
+  - A cycle that only grows the board keeps the 8-round bound. Nothing else asks for tokens or counters, so that bound is the safeguard against generating without use.
+  - The per-turn cap of 300 steps is unchanged.
+- **Finite conversions.** When the normal AI passes with no cycle running, the planner looks for a finite sequence: drain steps whenever they can be paid, and makers only when a drain needs fodder. It plays the sequence when it is lethal. Otherwise it plays the longest beginning of it that drains and keeps the tokens and counters the turn started with. Ghave keeps its counters, and only spare mana is spent. A non-lethal conversion runs only in the second main phase: in the first, the normal AI keeps mana for combat and main 2. The tournament showed this (below).
+- Each step is still one ordinary, legal activation, revalidated before it is played, with priority passed as usual.
+
+**Fixtures** (`EngineFixturesTest`, 11 tests, 12 s):
+
+| board | engines off | engines on |
+|---|---|---|
+| Ghave + Ashnod's Altar + Mirkwood Bats, no Season, opponents at 8 | 1 opponent dead | finite conversion, lethal: 3 opponents dead; Ghave kept |
+| the same at 40 life | opponents at 36/29/36 | only spare mana converted, in main 2 (a counter to a Saproling and back): 30/30/23; Ghave's counters not below the stock AI's |
+| Ghave + Altar + Season + Bats, all lands tapped, one Saproling | | starts with the Saproling to the Altar; 3 opponents dead |
+| Ghave + Altar + Season, Exsanguinate in hand, 3 Swamps, opponents at 10 | Exsanguinate for X=3 | cycle runs for the missing mana, Swamps held back; Exsanguinate for X=10, 3 opponents dead |
+| the 7 boards of change 1 | | unchanged results |
+
+**Engine-heavy benchmark** (`bench/speed-suite-ghave.json`): the 48 tournament-suite games in which the Ghave deck has a seat and that take under 60 s (all 3 games change 1 altered are in it). Run with engines on and with engines off, on the same machine, one after the other (`runs/ghave-off`, `runs/ghave-eng-v3`):
+
+| item | result |
+|---|---|
+| games changed | 7 of 48 (change 1: 3 of the whole 200) |
+| Ghave deck | 10 → 13 wins, 57 → 62 points (no significance claimed; p = 0.25 for the field) |
+| time, games that ended the same way | −0.8% summed (median ratio 0.97): no measurable cost |
+| determinism | a second engines-on run: 48 of 48 games identical |
+| errors | 0 |
+| what the main-2 rule fixed | the first run had conversions in main 1. In game 35/0 the Ghave deck spent its mana before combat and lost the turn-27 win it has with engines off. With the rule, the game is won on turn 27 again |
+
+**22-game suite, engines on** (`runs/eng-v2`, before the main-2 rule): 21 of 22 same winner; wall time 138.7 s → 123.0 s against the reference (noise); 0 errors.
+
+**Decision:** stays **off by default**, as a recorded setting. In a field with engine decks it is a clear gain at no measured cost. The default for the M0 field waits for the combined-budget run (item 11).
+
 ## Audit: which planning components need Monte Carlo
 
 | component | rollouts, clock or game copies? | how it is gated | finding |
@@ -179,6 +220,7 @@ The conclusion of the audit: on these decks, single cards the AI ignores are a s
 | + 0029, + 0030, both settings off (default) | 545.9 s (−0.1%) | not rerun; the 22 games are identical | 0 of 22 |
 | + engines on | | 637.1 s (+4.5%, within run-to-run noise) | 3 of 200 |
 | + combo targeting on | 502.6 s for the 21 unchanged games (−1.0%) | | 1 of 22 |
+| + engines v2 on (change 3) | 22-game suite: wall time −11% (noise), 21 of 22 same winner | Ghave subset: −0.8% for the 41 unchanged games against engines off | 7 of 48 Ghave-deck games |
 
 ## Patch 0029: game copies that outlive a commander
 

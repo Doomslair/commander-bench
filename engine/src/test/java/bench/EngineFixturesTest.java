@@ -114,6 +114,82 @@ class EngineFixturesTest {
         assertEquals(1, on.onBattlefield(0, "Ghave, Guru of Spores"));
     }
 
+    private static java.util.List<String> engineNotes(Fixture.Outcome o) {
+        return o.player(0).getController() instanceof SeatedAiController sc && sc.engine() != null ? sc.engine().notes : java.util.List.of();
+    }
+
+    static String lowLife(String p0battlefield, int life, String... extra) {
+        return board(p0battlefield, extra).replace("p1life=40", "p1life=" + life).replace("p2life=40", "p2life=" + life)
+                .replace("p3life=40", "p3life=" + life);
+    }
+
+    /**
+     * No Doubling Season: Ghave and the Altar make no closed cycle, but each counter converts to a token, 2 mana and 2
+     * life from each opponent (Mirkwood Bats). A finite conversion, spent when it is lethal.
+     */
+    @Test
+    void finiteConversionIsSpentWhenItIsLethal() throws Exception {
+        String state = lowLife(GHAVE + ";Ashnod's Altar;Mirkwood Bats;" + LANDS, 8);
+        Fixture.Outcome off = play("ghave + altar + bats, opponents at 8", state, false);
+        Fixture.Outcome on = play("ghave + altar + bats, opponents at 8", state, true);
+        assertEquals(3, on.lines("has lost because life total reached 0").size(), on.dump());
+        assertTrue(on.lines("has lost").size() > off.lines("has lost").size(), "the conversion wins where the stock AI does not");
+        assertEquals(1, on.onBattlefield(0, "Ghave, Guru of Spores"), "Ghave is never the fodder");
+    }
+
+    /**
+     * The same board when it is not lethal: only spare mana is converted (a counter to a Saproling and the Saproling
+     * back to a counter, 2 life from each opponent for 2 mana); Ghave's counters are kept.
+     */
+    @Test
+    void finiteConversionKeepsResourcesWhenNotLethal() throws Exception {
+        String state = board(GHAVE + ";Ashnod's Altar;Mirkwood Bats;" + LANDS);
+        Fixture.Outcome off = play("ghave + altar + bats, opponents at 40", state, false);
+        Fixture.Outcome on = play("ghave + altar + bats, opponents at 40", state, true);
+        final int counters = ghaveCounters(on);
+        System.out.println("  Ghave's counters " + counters + ", stock AI " + ghaveCounters(off));
+        assertTrue(engineNotes(on).stream().anyMatch(n -> n.startsWith("finite")), engineNotes(on).toString());
+        assertTrue(counters >= ghaveCounters(off), "the engine spends no counters the stock AI keeps: " + counters);
+        assertTrue(oppLife(on) < oppLife(off), "spare mana became drain");
+    }
+
+    private static int ghaveCounters(Fixture.Outcome o) {
+        return o.player(0).getCardsIn(forge.game.zone.ZoneType.Battlefield).stream().filter(c -> c.getName().equals("Ghave, Guru of Spores"))
+                .mapToInt(c -> c.getCounters(forge.game.card.CounterEnumType.P1P1)).sum();
+    }
+
+    private static int oppLife(Fixture.Outcome o) {
+        return o.player(1).getLife() + o.player(2).getLife() + o.player(3).getLife();
+    }
+
+    /**
+     * Lands tapped, Ghave's first step unpayable; a Saproling on the battlefield. The loop starts with a different step:
+     * the fodder to the Altar first, then Ghave with that mana.
+     */
+    @Test
+    void loopStartsWithTheFodderWhenTheFirstStepCannotBePaid() throws Exception {
+        String state = board(GHAVE + ";Ashnod's Altar;Doubling Season;Mirkwood Bats;T:g_1_1_saproling;"
+                + "Forest|Tapped;Forest|Tapped;Forest|Tapped;Plains|Tapped;Swamp|Tapped");
+        Fixture.Outcome on = play("tapped out, one saproling", state, true);
+        assertEquals(3, on.lines("has lost because life total reached 0").size(), on.dump());
+        assertEquals(1, on.onBattlefield(0, "Ghave, Guru of Spores"));
+    }
+
+    /**
+     * Ghave, Altar and Season make mana in a closed cycle; with no outlet the mana is worth nothing, unless a spell in
+     * hand needs it: an X drain (Exsanguinate) for the opponents' life.
+     */
+    @Test
+    void manaCycleRunsForASpellThatNeedsTheMana() throws Exception {
+        String state = lowLife(GHAVE + ";Ashnod's Altar;Doubling Season;Swamp;Swamp;Swamp;Forest;Forest", 10, "p0hand=Exsanguinate");
+        Fixture.Outcome off = play("all three + Exsanguinate, opponents at 10", state, false);
+        Fixture.Outcome on = play("all three + Exsanguinate, opponents at 10", state, true);
+        System.out.println("  exsanguinate: " + on.lines("Exsanguinate|Swamp"));
+        assertTrue(engineNotes(on).stream().anyMatch(n -> n.contains("mana")), engineNotes(on).toString());
+        assertEquals(3, on.lines("has lost because life total reached 0").size(), on.dump());
+        assertTrue(on.lines("has lost").size() > off.lines("has lost").size());
+    }
+
     /**
      * A copy of the game ({@code GameSimulator}, which the engine measures with) after a player has left: the commander
      * damage the leaver's commander dealt is still recorded, but the commander is no longer in the game. Before patch

@@ -88,7 +88,15 @@ public class SeatedAiController extends PlayerControllerAi {
             if (step != null) {
                 return step;
             }
-            return super.chooseSpellAbilityToPlay();
+            final List<SpellAbility> chosen = super.chooseSpellAbilityToPlay();
+            if ((chosen == null || chosen.isEmpty()) && engine != null) {
+                // the normal AI has nothing more to do: what is left over can still be turned into damage
+                final SpellAbility spare = engine.finite();
+                if (spare != null) {
+                    return List.of(spare);
+                }
+            }
+            return chosen;
         } finally {
             ctx.noteDecision("choose spell", System.nanoTime() - t0);
         }
