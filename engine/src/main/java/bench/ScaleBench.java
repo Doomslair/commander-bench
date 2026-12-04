@@ -48,7 +48,9 @@ public final class ScaleBench {
      * with common keywords and abilities; pumps: a creature with an activated keyword pump (Pestilent Wolf: {2}{G},
      * gains deathtouch), so the AI's "could it gain a keyword?" checks find something; triggers: a creature with an
      * attack trigger (Blood-Chin Rager), for the combat-trigger scans; lure: creatures that all able blockers must block,
-     * by keyword (Prized Unicorn) or through a pump that grants it hidden (Mortipede), for the lure checks.
+     * by keyword (Prized Unicorn) or through a pump that grants it hidden (Mortipede), for the lure checks; artifacts:
+     * artifact creatures and non-creature artifacts (a mana rock, unattached equipment); enchantments: enchantment creatures
+     * and creature anthems (Honor of the Pure, Favorable Winds), so the number of continuous effects grows with the board.
      */
     static final Map<String, String[]> BOARDS = new LinkedHashMap<>();
     static {
@@ -60,6 +62,10 @@ public final class ScaleBench {
         BOARDS.put("pumps", new String[] {"Pestilent Wolf"});
         BOARDS.put("triggers", new String[] {"Blood-Chin Rager"});
         BOARDS.put("lure", new String[] {"Prized Unicorn", "Mortipede"});
+        BOARDS.put("artifacts", new String[] {"Ornithopter", "Bronze Sable", "Mind Stone", "Myr Sire", "Bonesplitter",
+                "Steel Wall"});
+        BOARDS.put("enchantments", new String[] {"Savannah Lions", "Honor of the Pure", "Nyxborn Shieldmate",
+                "Favorable Winds", "Leafcrown Dryad", "Observant Alseid"});
     }
     static final String FILLER_LAND = "Forest";
     /** The AI block prediction is given this many attackers, whatever the board size. */
