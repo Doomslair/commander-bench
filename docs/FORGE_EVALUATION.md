@@ -570,7 +570,22 @@ All 150 alternative-cost abilities in Forge's card scripts restrict the abilitie
 
 Not done: when a spell is cast from an alternate state (the back of a modal double-faced card, an adventure, bestow, prototype), `getAlternativeCosts` copies the card and runs the whole static-ability pass twice per call (5% of samples). The copy takes a timestamp in the prototype case. Avoiding it exactly needs care.
 
-## Where attack selection stands (patch 0016, every board)
+## Twenty-first round: spell choice measured; two attempts rejected (no patch)
+
+Measurements on patch 0022, quick suite (5 games), with counting builds put ahead of the jar:
+
+- **Board evaluation can't be kept across decisions.** `ComputerUtil.evaluateBoardPosition` is cached in `AiCache`, which is cleared at the start of every spell choice (15,155 times). Within a decision it hits 12,128 times and misses 7,768 times. The misses cost 36–44 s of the run's CPU time, almost all of it predicting each opponent's next attack and the AI's blocks. To see what a longer-lived cache could save, each miss was keyed by a fingerprint of the board: turn, phase, stack size, life totals, hands, library sizes, and every permanent's id, tapped and sick state, power and toughness, damage, counters, timestamp and controller. 4,760 misses repeated an earlier fingerprint, but 4,723 of those gave a different answer. 6,663 of the 7,768 computations draw random numbers (the blocking AI's random trades, `AiBlockController.wouldLikeToRandomlyTrade`, whose rolls decide blocks), so the value is not a function of the board. Reusing it would change the random stream and every later decision.
+- **A more accurate profile.** Recorded again with `-XX:+DebugNonSafepoints`, so samples are no longer attributed to the nearest safepoint. The earlier "13% in `Card.hasRemoveIntrinsic`" was a misattribution. That method was called 438 million times, all but 22,000 of them on an empty table. The time is in `CardState.getStaticAbilities` (12% of samples), where the cache validation reads `FSnapshotTable.versionOf` of the card's two trait tables (7.7% of samples as self time).
+- **Where the static-ability pass spends its time.** `GameAction.checkStaticAbilities` is 24% of samples. 9.5% of all samples come from the state-based check before every priority, and 4.9% from `getAlternativeCosts` for spells cast from an alternate state, which runs the pass twice. Inside the pass, visiting every card is 7% of all samples, and finding affected cards is 5%. A counting build found 79,950 passes visiting 32.7 million cards. 20.7 million of those visits (63%) are library cards, of which 0.5% contribute an ability (characteristic-defining abilities). Battlefield cards are 12% of visits.
+
+Rejected:
+
+- **One change counter per card for the trait tables** (v30). `FSnapshotTable` got an optional write listener, `Card` kept a counter bumped by writes to its two trait tables and the remove-intrinsic flag worked out on write, and the three `CardState` caches compared the counter instead of the tables' versions. Identical games, −0.4% time (noise). The loads it removed were not the cost: the cache miss on each card moves to the next field read.
+- **Cheapest checks first in `hasStaticAbilityAffectingZone`** (v31: mode, layer and affected zone before the conditions). Identical games, −0.2% (noise).
+
+Not done: skipping library cards in the static-ability pass would remove most of its visits. It is exact only if every way a library card can gain a continuous ability (characteristic-defining abilities, `EffectZone$ Library`, abilities granted by effects, keyword changes, counters) marks the card. That is many mutation points in the rules engine, for an estimated 3–4% of time.
+
+## Where attack selection stands (patches 0016–0022, every board)
 
 Choosing attackers, by board composition (one run each, two boards at a time; growth k from time ~ N^k over 108–508 permanents). The starting point of this work was k ≈ 3.5 on the bears board (0008: 160 s at 508 permanents).
 
@@ -583,8 +598,12 @@ Choosing attackers, by board composition (one run each, two boards at a time; gr
 | lure | 0.40 s | 0.9 s | 13.8 s | 2.23 |
 | pumps | 0.66 s | 11.1 s | 129 s | 3.40 |
 | pumps, 0018 | 0.38 s | 4.5 s | 32 s | 2.86 |
+| pumps, 0022 | 0.80 s | 3.9 s | 26.5 s | 2.33 |
+| bears, 0022 | 0.22 s | 1.4 s | 9.9 s | 2.53 |
 
 Five of the six boards are at or below N^2.5. The exception is a board where every creature has an activated keyword pump. On 0016, each "could this creature gain first strike?" check found an ability whose cost had to be checked against the controller's mana sources. Patch 0017 keeps those answers, and choosing attackers there now grows as N^2.86 (pumps, 0018 row: one run per size). Block prediction alone still grows as N^2.65 on that board (9.6 s against 10 attackers at 508 permanents). It is the remaining gap to N^2.5.
+
+Re-measured on 0022 (pumps and bears, the two boards run side by side, one run per size; sizes 116, 266 and 516 permanents, since the 8 rules-relevant cards are now counted). On pumps, choosing attackers now grows as N^2.33: 26.5 s at 516 permanents, against 129 s on 0016. Block prediction against 10 attackers takes 0.72 s there, down from 9.6 s, after 0019 put the whole block assignment in one memo scope. Bears is unchanged within noise (9.9 s, k = 2.53 against 2.46). Every board is now at or near N^2.5, the target of this work.
 
 ## The JIT, checked (patch 0016, JDK 21)
 
