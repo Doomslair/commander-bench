@@ -531,6 +531,20 @@ To find the source the next time it happens, `-Dbench.rngTrace=true` makes the b
 
 What this means for the measurements: a before/after pair that differs in a game is not by itself proof that a change altered play. It should be repeated. All comparisons reported above were identical, so none of them is affected.
 
+## Full-suite check of patches 0013–0021
+
+The full 22-game suite, run by the 0012 and 0021 builds side by side, two games at a time each. The 0012 build is the current jar with the 0012 versions of the ten files that 0013–0021 change put ahead of it. Both runs recorded the random-draw trace.
+
+| | 0012 | 0021 | change |
+|---|---:|---:|---:|
+| Identical game logs | | 22 of 22 | |
+| Expensive games (8), total | 374.0 s | 259.4 s | −30.6% |
+| Pathological games (4), total | 348.2 s | 247.9 s | −28.8% |
+| Ordinary games (10), run on their own | 221.4 s | 211.9 s | −4.3% |
+| Wall time of the suite | 414.8 s | 322.8 s | −22% |
+
+In the side-by-side run of the whole suite the ordinary games looked 29% slower, every one of them. They run last: 0021 reached them while 0012 was still playing its expensive games, and 0012 then played its ordinary games with the machine to itself. The row above is a separate run of only the ordinary games, both builds at once (10 of 10 identical). The largest single gain is the most expensive pathological game, qualification/181/0, at 97.8 s → 46.4 s.
+
 ## Where attack selection stands (patch 0016, every board)
 
 Choosing attackers, by board composition (one run each, two boards at a time; growth k from time ~ N^k over 108–508 permanents). The starting point of this work was k ≈ 3.5 on the bears board (0008: 160 s at 508 permanents).
