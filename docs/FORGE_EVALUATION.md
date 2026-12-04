@@ -568,9 +568,11 @@ All 150 alternative-cost abilities in Forge's card scripts restrict the abilitie
 - Quick suite, two A/B runs: −2.6% and −1.8% time, identical games both times (median per-game ratio 0.97 both times).
 - The gain is smaller than the call site's share. In games where some deck has an Equip or Cycling alternative cost, the flag is set and the scan stays.
 
+- Full suite (22 games, four at a time, random-draw trace on) against the 0021 full-suite run: 22 of 22 game logs identical.
+
 Not done: when a spell is cast from an alternate state (the back of a modal double-faced card, an adventure, bestow, prototype), `getAlternativeCosts` copies the card and runs the whole static-ability pass twice per call (5% of samples). The copy takes a timestamp in the prototype case. Avoiding it exactly needs care.
 
-## Twenty-first round: spell choice measured; two attempts rejected (no patch)
+## Twenty-first round: spell choice measured; three attempts rejected (no patch)
 
 Measurements on patch 0022, quick suite (5 games), with counting builds put ahead of the jar:
 
@@ -584,6 +586,7 @@ Rejected:
 
 - **One change counter per card for the trait tables** (v30). `FSnapshotTable` got an optional write listener, `Card` kept a counter bumped by writes to its two trait tables and the remove-intrinsic flag worked out on write, and the three `CardState` caches compared the counter instead of the tables' versions. Identical games, −0.4% time (noise). The loads it removed were not the cost: the cache miss on each card moves to the next field read.
 - **Cheapest checks first in `hasStaticAbilityAffectingZone`** (v31: mode, layer and affected zone before the conditions). Identical games, −0.2% (noise).
+- **One card visit shared by the five replacement layers** (v34). `ReplacementHandler.run` checks each layer (can't happen, control, copy, transform, other) with its own visit of every card in the game. For events other than a move to the battlefield, the variant visited once, kept the cards with an effect of the event's mode, and checked each layer against those, collecting again after any layer that found a replacer. Identical games both times, −1.3% and +0.5% time: no gain. Replacement handling is 6.7% of samples, but almost half of that is the move-to-battlefield check, which this leaves alone. It recomputes static abilities twice per layer for a copy of the entering card.
 
 Not done: skipping library cards in the static-ability pass would remove most of its visits. It is exact only if every way a library card can gain a continuous ability (characteristic-defining abilities, `EffectZone$ Library`, abilities granted by effects, keyword changes, counters) marks the card. That is many mutation points in the rules engine, for an estimated 3–4% of time.
 
