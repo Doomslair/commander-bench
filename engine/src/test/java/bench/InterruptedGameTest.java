@@ -2,6 +2,7 @@ package bench;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -79,7 +80,10 @@ class InterruptedGameTest {
         Thread.sleep(3000);
         cancelCfg.cancel.request();
         TournamentRunner.play(timedOut, timeoutCfg, ents, tmp.resolve("timeout"));
-        other.join();
+        other.join(120_000);
+        if (other.isAlive()) {
+            fail("the cancelled game's caller did not return within 2 minutes\n" + ThreadDumps.all("cancelled game did not return"));
+        }
         assertEquals("cancelled", cancelled.end);
         assertEquals("timeout", timedOut.end);
 

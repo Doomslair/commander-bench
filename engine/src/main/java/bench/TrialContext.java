@@ -44,6 +44,11 @@ public final class TrialContext {
     /** Tournament game: every seat is Forge's AI, no pilot; this is bound to the game at set-up. */
     java.util.function.Consumer<Game> allAiBinder;
     /** Pod game stopped by the turn limit. */
+    /**
+     * Set by another thread (a cancel or the per-game timeout) to end the game. The game thread ends it at its next
+     * event (GameRun.StopOnRequest): ending a game from another thread can deadlock with the bench's event subscribers.
+     */
+    volatile boolean stopRequested;
     boolean turnLimitReached;
     /** Game stopped because the battlefield exploded ({@link BoardLimit}). */
     boolean boardLimitReached;

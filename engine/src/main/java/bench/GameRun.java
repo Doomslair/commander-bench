@@ -17,6 +17,27 @@ public final class GameRun {
 
     private GameRun() { }
 
+    /** How long a game thread gets to end after it is interrupted, beyond the first 2 s of waiting. */
+    static final long STOP_WAIT_MILLIS = 28_000;
+
+    /** Ends the game on its own thread once another thread has asked for it (TrialContext.stopRequested). */
+    public static final class StopOnRequest {
+        private final TrialContext ctx;
+        private final Game game;
+
+        StopOnRequest(TrialContext ctx, Game game) {
+            this.ctx = ctx;
+            this.game = game;
+        }
+
+        @com.google.common.eventbus.Subscribe
+        public void onEvent(forge.game.event.GameEvent ev) {
+            if (ctx.stopRequested && !game.isGameOver()) {
+                game.setGameOver(GameEndReason.Draw);
+            }
+        }
+    }
+
     public static final class Result {
         public long seed;
         public String objective;
@@ -117,6 +138,7 @@ public final class GameRun {
                 g.AI_FLAT_MONTE_CARLO = ctx.config.aiSearch;
                 g.AI_FLAT_MONTE_CARLO_MAX = ctx.config.aiSearch; // the desktop game's setting
                 g.AI_PLAY_FLAGGED_CARDS = ctx.config.aiPlaysFlaggedCards;
+                g.subscribeToEvents(new StopOnRequest(ctx, g));
                 gameRef.set(g);
                 created.countDown();
                 match.startGame(g);
@@ -129,15 +151,20 @@ public final class GameRun {
         }, "bench-game-" + ctx.seed);
         t.setDaemon(true);
         t.start();
-        try {
-            created.await();
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-        }
         long deadline = t0 + timeoutSeconds * 1000L;
         boolean cancelled = false;
         try {
-            while (t.isAlive()) {
+            // creating the game counts against the same deadline and can be cancelled like the rest of it
+            while (!created.await(Math.max(1, Math.min(250, deadline - System.currentTimeMillis())), java.util.concurrent.TimeUnit.MILLISECONDS)) {
+                if (System.currentTimeMillis() >= deadline) {
+                    break;
+                }
+                if (Cancel.requested(ctx.config.cancel)) {
+                    cancelled = true;
+                    break;
+                }
+            }
+            while (!cancelled && t.isAlive()) {
                 long left = deadline - System.currentTimeMillis();
                 if (left <= 0) {
                     break;
@@ -153,13 +180,27 @@ public final class GameRun {
         }
         boolean timedOut = t.isAlive() && !cancelled;
         Game game = gameRef.get();
-        if (t.isAlive() && game != null) {
-            game.setGameOver(GameEndReason.Draw);
-            t.interrupt();
+        String stuck = null;
+        if (t.isAlive()) {
+            // The game thread ends the game itself at its next event (StopOnRequest). Calling game.setGameOver here
+            // deadlocked: it holds the Game's lock while it posts an event to the bench's subscriber, whose lock the
+            // game thread may hold while it calls a synchronized Game method (seen as an intermittent test hang).
+            ctx.stopRequested = true;
             try {
-                t.join(5000);
+                t.join(2000);
+                if (t.isAlive()) {
+                    // between events (inside a long AI decision, or waiting): interruption may end it sooner
+                    t.interrupt();
+                    t.join(STOP_WAIT_MILLIS);
+                }
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
+            }
+            if (t.isAlive()) {
+                // the game thread did not stop: record where it is, so a game that can't be ended is diagnosable
+                stuck = ThreadDumps.of(t);
+                System.err.print("[bench] game seed " + ctx.seed + " did not stop " + (2000 + STOP_WAIT_MILLIS) / 1000
+                        + " s after it was ended:\n" + stuck);
             }
         }
         r.millis = System.currentTimeMillis() - t0;
@@ -212,6 +253,9 @@ public final class GameRun {
         r.notes = ctx.notes;
         if (failure[0] != null) {
             r.notes.add("game thread failed: " + failure[0]);
+        }
+        if (stuck != null) {
+            r.notes.add("game thread still running " + (2000 + STOP_WAIT_MILLIS) / 1000 + " s after the game was ended");
         }
         if (keepLog && game != null) {
             List<GameLogEntry> entries = new ArrayList<>(game.getGameLog().getLogEntries(null));

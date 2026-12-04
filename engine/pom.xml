@@ -53,6 +53,8 @@
             <bench.root>${project.basedir}/..</bench.root>
           </systemPropertyVariables>
           <trimStackTrace>false</trimStackTrace>
+          <!-- a hung test JVM is killed after this long (TestWatchdog has dumped its threads by then) -->
+          <forkedProcessTimeoutInSeconds>1200</forkedProcessTimeoutInSeconds>
         </configuration>
       </plugin>
       <plugin>
