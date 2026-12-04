@@ -1,0 +1,75 @@
+diff --git a/forge-game/src/main/java/forge/game/Game.java b/forge-game/src/main/java/forge/game/Game.java
+index e412bd77..606192df 100644
+--- a/forge-game/src/main/java/forge/game/Game.java
++++ b/forge-game/src/main/java/forge/game/Game.java
+@@ -1332,6 +1332,11 @@ public class Game {
+         }
+     }
+ 
++    /** Whether the AI is in a stretch in which it doesn't change the board (see beginUnchangedBoard). */
++    public boolean isUnchangedBoard() {
++        return unchangedBoardValues != null;
++    }
++
+     /** compute's value, worked out once per unchanged-board stretch (every time outside one). */
+     @SuppressWarnings("unchecked")
+     public <T> T unchangedBoardValue(final Object key, final java.util.function.Supplier<T> compute) {
+diff --git a/forge-game/src/main/java/forge/game/replacement/ReplacementHandler.java b/forge-game/src/main/java/forge/game/replacement/ReplacementHandler.java
+index a7497838..5fa085d6 100644
+--- a/forge-game/src/main/java/forge/game/replacement/ReplacementHandler.java
++++ b/forge-game/src/main/java/forge/game/replacement/ReplacementHandler.java
+@@ -116,7 +116,7 @@ public class ReplacementHandler {
+         }
+ 
+         // Round up Static replacement effects
+-        game.forEachCardInGame(crd -> {
++        final Visitor<Card> visitor = crd -> {
+             Card c = preList == null ? crd : preList.get(crd);
+ 
+             // only when not prelist
+@@ -176,7 +176,19 @@ public class ReplacementHandler {
+                 }
+             }
+             return true;
+-        }, affectedCard != null && affectedCard.isInZone(ZoneType.Sideboard));
++        };
++        if (preList == null && event != ReplacementType.Moved && game.isUnchangedBoard()) {
++            // while the AI predicts on an unchanged board, only the cards with an effect of this event's mode are
++            // visited, in the same order: for any other event than Moved, modeCheck is a test of the mode, and a card
++            // whose effects all fail it adds nothing and changes nothing
++            for (final Card c : game.unchangedBoardValue(new ReplacementHolders(event), () -> cardsWithReplacementMode(event))) {
++                if (!visitor.visit(c)) {
++                    break;
++                }
++            }
++        } else {
++            game.forEachCardInGame(visitor, affectedCard != null && affectedCard.isInZone(ZoneType.Sideboard));
++        }
+ 
+         if (affectedLKI != null) {
+             // need to set the Host Card there so it is not connected to LKI anymore?
+@@ -204,6 +216,24 @@ public class ReplacementHandler {
+      * Adds the replacement effect to possibleReplacers if it applies.
+      * @return false if the scan must stop (a CantHappen effect was found), true to continue
+      */
++    private record ReplacementHolders(ReplacementType event) {
++    }
++
++    /** The cards of the game, in forEachCardInGame order, with a replacement effect of this mode. */
++    private List<Card> cardsWithReplacementMode(final ReplacementType event) {
++        final List<Card> found = new ArrayList<>();
++        game.forEachCardInGame(c -> {
++            for (final ReplacementEffect re : c.getReplacementEffects()) {
++                if (event.equals(re.getMode())) {
++                    found.add(c);
++                    break;
++                }
++            }
++            return true;
++        });
++        return found;
++    }
++
+     private boolean collectReplacer(final ReplacementEffect replacementEffect, final ReplacementType event,
+         final Map<AbilityKey, Object> runParams, final ReplacementLayer layer, final Zone cardZone,
+         final List<ReplacementEffect> possibleReplacers) {

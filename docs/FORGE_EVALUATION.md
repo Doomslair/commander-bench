@@ -430,6 +430,19 @@ Patch 0014 gives `Game` a value cache for stretches in which the AI only predict
 
 (one run each, one after the other; bears is unchanged within noise.) Quick suite: identical games, +0.2%.
 
+## Thirteenth round: replacement checks visit only cards that could replace (patch 0015)
+
+After 0014, the next scan was `ReplacementHandler.getReplacementList`, reached from `ComputerUtilCombat.isCombatDamagePrevented` for each predicted attacker. It visits every card in the game, libraries and hands included, and lists each card's replacement effects. For any event other than a zone change (Moved), the first test that can differ between effects is a test of the effect's mode, and the tests before it have no side effects. So a card with no effect of the event's mode adds nothing and changes nothing.
+
+Patch 0015 uses the unchanged-board stretch of 0014. Within it, the cards that have an effect of the event's mode are listed once per event type (in the order the full visit uses), and only those are visited, with the original checks. Zone-change events, and everything outside the stretch, take the full visit as before. Verify mode: 0 mismatches on the quick suite and the mixed board. The quick suite played identically (time −0.5%).
+
+| choosing attackers, mixed board | 258 permanents | 508 permanents |
+|---|---:|---:|
+| 0014 | 1.59 s / 1.46 s | 20.8 s / 21.1 s |
+| 0015 | 1.38 s / 1.27 s | 17.2 s / 16.9 s |
+
+(258: two pairs of runs of 15 s each, medians of 10–12 runs. Shorter runs of 1 s had shown 0015 6% slower at this size, which the longer runs did not confirm. Bears board: 9.2 / 8.8 s against 10.3 / 8.8 s, no difference beyond noise.)
+
 ## Known limits of the reuse
 
 - **Speed.** Forge re-evaluates static abilities and state-based actions often. Games with large boards (many tokens) slow down sharply late in the game; profiling showed the time is inside Forge's rules engine. This is why a 100-trial run takes hours rather than minutes.
