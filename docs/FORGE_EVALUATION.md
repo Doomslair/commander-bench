@@ -502,6 +502,35 @@ After 0019, `canGainKeyword` was still 40% of choosing attackers on the pumps bo
 
 What is left on that board is that each `notNeededAsBlockers` call opens its own scope, so every pump cost is checked again for each attack the AI considers. One scope over the whole attack declaration would keep the answers between those calls. But the memo caches a combat's signature by object identity, and the attack declaration adds attackers to the combat it is building, so this needs the signature to be invalidated when attackers change. It is not done: it would pay only on boards full of keyword pumps.
 
+## Nineteenth round: static abilities looked up only on cards that have them (patch 0021)
+
+A profile of the quick suite on 0020 had `CardState.getStaticAbilities` as the top frame, at 20.6% of all samples. Its cache (patch 0006) is re-validated on every read, and many rules checks read it for every card in the static-ability zones: "can this creature block?", "can this be blocked by that?", "can this be targeted despite hexproof?", alternative costs, and the static-ability pass. `Game.getStaticAbilitySourcesFor(mode)` already returned no cards when no card of the game ever had a static ability of that mode. Otherwise it returned every card in those zones.
+
+Patch 0021 narrows that list inside the AI's unchanged-board windows (the memo scopes, where 0014 and 0015 keep other board values). There it returns only the cards that now have a static ability of one of the modes, worked out once per window. Each caller looks only at static abilities of the modes it passed (all 77 call sites were checked), so the other cards added nothing. The order of the remaining cards is kept. "Can't be blocked by" (`cantBlockBy`) walked the zones itself; it now uses the same list inside a window. `IgnoreHexproofShroud.ignore` scanned every card in the zones; it now uses the hexproof or shroud list when the keyword is one of those. For any other keyword, every static ability can apply, so it still scans every card.
+
+About half of the `getStaticAbilities` samples came from inside memo scopes; the static-ability pass and spell choice run outside them and are unchanged.
+
+- Quick suite: identical games, −9.9% time (233.4 s → 210.3 s; wall time 127.6 s → 110.6 s).
+- Verify mode: 0 mismatches of the board values (each kept list is rebuilt and compared on every reuse) on the quick suite and on the mixed, lure and triggers boards.
+- Scale benchmark (one run each, 508 permanents): predicting blocks on the mixed board 0.54 s → 0.46 s. Choosing attackers on the mixed and lure boards is unchanged within the noise of single runs.
+
+## Determinism: two runs out of sixty played three games differently
+
+While checking 0021, two quick-suite runs played three of the five games differently from every other run. Those games were qualification/109/0, 170/0 and 62/0, which won on turns 39, 47 and 42 or 53 instead of 50, 85 and 65. One of these runs was a verify-mode run of 0021; the other ran with the combat memo switched off. Every other quick-suite run in `runs/` agreed game for game, 58 runs at one, two, three and five games at a time. These included runs of the same builds with the same settings: a repeat of the memo-off run, and normal runs of 0021 at three threads. So the difference is not caused by any patch. Some state outside a game's own seed affects it rarely.
+
+In qualification/109/0 the first visible difference is on turn 10: which opponent the AI attacks. `choosePreferredDefenderPlayer` picks at random among the opponents whose threat score is close to the highest, so the random stream had already parted earlier without anything showing in the log. Ruled out so far:
+
+- **Thread count:** the same build at two and three threads plays identically.
+- **The AI's wall-clock deadline:** the bench sets it to 600 s, and no decision comes close.
+- **JVM-wide "seen in this game" flags** (`Game.*_WITHOUT_GAME`, set by cards created outside a game): a traced run set only one, for an event that is always treated as possible.
+- **The AI's evaluation thread:** it is created by the game's thread and inherits that game's random generator.
+
+Two runs with all five games at once played normally too. Not yet checked: caches shared across games, such as `Card.getCardForUi`'s `cp2card` and the static maps keyed by `Player` in `DoomsdayPile`. Cards and players of concurrent games can compare equal, because ids are per game since patch 0003.
+
+To find the source the next time it happens, `-Dbench.rngTrace=true` makes the bench write, beside each game log, the number of random draws the game had made at each line (`*.rng.gz`). The first line where two runs' draw counts differ marks where the random streams parted, even when the log lines themselves still match. The log and its hash are unchanged.
+
+What this means for the measurements: a before/after pair that differs in a game is not by itself proof that a change altered play. It should be repeated. All comparisons reported above were identical, so none of them is affected.
+
 ## Where attack selection stands (patch 0016, every board)
 
 Choosing attackers, by board composition (one run each, two boards at a time; growth k from time ~ N^k over 108–508 permanents). The starting point of this work was k ≈ 3.5 on the bears board (0008: 160 s at 508 permanents).
@@ -546,7 +575,7 @@ To measure everything together, the full 22-game suite was played by two builds 
 | All 22 games: total / median / worst | 2,994 s / 104 s / 490 s | 706 s / 31 s / 79 s |
 | Wall time of the suite | 1,500 s | 354 s |
 
-The suite takes 4.2 times less time. That understates it slightly: the latest build finished after 354 s, and the original then had the machine to itself. The one game that played differently (qualification/62/0, a win on turn 65 either way) is consistent with the attack-order fix in 0006, the only patch here meant to change play. Every later patch was checked game by game to play identically.
+The suite takes 4.2 times less time. That understates it slightly: the latest build finished after 354 s, and the original then had the machine to itself. The one game that played differently (qualification/62/0, a win on turn 65 either way) is consistent with the attack-order fix in 0006, the only patch here meant to change play. That game is also one of the three that played differently in two out of sixty runs of a single build (see "Determinism" below), so the difference may not come from 0006. Every later patch was checked game by game to play identically.
 
 ## What speculative AI queries consume
 

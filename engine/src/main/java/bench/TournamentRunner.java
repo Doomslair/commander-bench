@@ -777,6 +777,14 @@ public final class TournamentRunner {
             rec.log = rec.stage + "-" + (rec.stage.equals("semifinal") ? POD_NAMES[rec.pod] : String.valueOf(rec.pod + 1))
                     + "-g" + (rec.game + 1) + "-seed" + rec.seed + ".txt.gz";
             GoldfishRunner.writeLog(logs.resolve(rec.log), g.log);
+            if (!g.rng.isEmpty()) {
+                // beside the log, not in it: the log's hash stays comparable with runs made without the trace
+                final List<String> lines = new ArrayList<>(g.rng.size());
+                for (int i = 0; i < g.rng.size(); i++) {
+                    lines.add(g.rng.get(i) + "\t" + g.log.get(i));
+                }
+                GoldfishRunner.writeLog(logs.resolve(rec.log.replace(".txt.gz", ".rng.gz")), lines);
+            }
         }
     }
 

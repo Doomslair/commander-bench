@@ -12,6 +12,9 @@ import forge.util.MyRandom;
 
 /** Runs one seeded Forge game for the benchmark and returns its checkpoints, log and flags. */
 public final class GameRun {
+    /** Records the random-number draws at each game-log line (Result.rng), for finding where two replays part. */
+    static final boolean RNG_TRACE = Boolean.getBoolean("bench.rngTrace");
+
     private GameRun() { }
 
     public static final class Result {
@@ -33,6 +36,8 @@ public final class GameRun {
         public long millis;
         public List<String> notes = new ArrayList<>();
         public transient List<String> log = new ArrayList<>();
+        /** With -Dbench.rngTrace=true: the game's random-number draws so far at each line of log (to find where two runs part). */
+        public transient List<Long> rng = new ArrayList<>();
         // pod games
         public String outcome;
         public List<String> seats = new ArrayList<>();
@@ -80,11 +85,27 @@ public final class GameRun {
         final java.util.concurrent.atomic.AtomicReference<Game> gameRef = new java.util.concurrent.atomic.AtomicReference<>();
         final java.util.concurrent.CountDownLatch created = new java.util.concurrent.CountDownLatch(1);
         final Throwable[] failure = new Throwable[1];
+        // draws so far when the log had i+1 entries (see Result.rng)
+        final List<Long> drawsAtEntry = RNG_TRACE ? java.util.Collections.synchronizedList(new ArrayList<>()) : null;
         Thread t = new Thread(() -> {
             GameScope.begin();
             try {
                 MyRandom.setRandom(new Random(ctx.seed));
                 Game g = match.createGame();
+                if (drawsAtEntry != null) {
+                    g.getGameLog().addObserver((o, arg) -> {
+                        final int n = g.getGameLog().size();
+                        final long draws = MyRandom.callCount();
+                        synchronized (drawsAtEntry) {
+                            while (drawsAtEntry.size() > n) {
+                                drawsAtEntry.remove(drawsAtEntry.size() - 1);
+                            }
+                            while (drawsAtEntry.size() < n) {
+                                drawsAtEntry.add(draws);
+                            }
+                        }
+                    });
+                }
                 g.setNoGUIUser(); // no UI: skip ability-text view updates
                 // Forge's AI stops evaluating after AI_TIMEOUT seconds of wall-clock time and plays what it approved
                 // so far, which makes decisions depend on machine load. A deadline far above any real decision keeps
@@ -193,12 +214,17 @@ public final class GameRun {
             List<GameLogEntry> entries = new ArrayList<>(game.getGameLog().getLogEntries(null));
             Collections.reverse(entries);
             String lastCheckpoint = "--- checkpoint: end of pilot turn " + ctx.config.lastCheckpoint() + ":";
+            int entryIndex = -1;
             for (GameLogEntry e : entries) {
+                entryIndex++;
                 if (e.type() == GameLogEntryType.PHASE || e.type() == GameLogEntryType.MANA
                         || e.message().startsWith("Match Duration")) { // wall-clock time
                     continue;
                 }
                 r.log.add(e.type() == GameLogEntryType.INFORMATION ? e.message() : e.type().getCaption() + ": " + e.message());
+                if (drawsAtEntry != null) {
+                    r.rng.add(entryIndex < drawsAtEntry.size() ? drawsAtEntry.get(entryIndex) : -1L);
+                }
                 if ((ctx.turnLimitReached && e.message().startsWith("[bench] Turn limit reached"))
                         || (ctx.boardLimitReached && e.message().startsWith(BoardLimit.MARKER))
                         || (ctx.actionLimitReached && e.message().startsWith(BoardLimit.ACTION_MARKER))) {

@@ -1,0 +1,81 @@
+diff --git a/forge-game/src/main/java/forge/game/Game.java b/forge-game/src/main/java/forge/game/Game.java
+index 606192df..7f8856fe 100644
+--- a/forge-game/src/main/java/forge/game/Game.java
++++ b/forge-game/src/main/java/forge/game/Game.java
+@@ -806,12 +806,38 @@ public class Game {
+     public CardCollectionView getStaticAbilitySourcesFor(final forge.game.staticability.StaticAbilityMode... modes) {
+         for (final forge.game.staticability.StaticAbilityMode mode : modes) {
+             if (mayHaveStaticAbility(mode)) {
++                if (isUnchangedBoard()) {
++                    // on a board that doesn't change, only the cards that have such an ability now: the others add
++                    // nothing to a caller, which looks only at static abilities of these modes
++                    return unchangedBoardValue(new StaticAbilityHolders(java.util.List.of(modes)),
++                            () -> staticAbilityHolders(modes));
++                }
+                 return getCardsIn(ZoneType.STATIC_ABILITIES_SOURCE_ZONES);
+             }
+         }
+         return CardCollection.EMPTY;
+     }
+ 
++    private record StaticAbilityHolders(java.util.List<forge.game.staticability.StaticAbilityMode> modes) {
++    }
++
++    /** The cards in the static ability source zones with a static ability of one of these modes, in zone order. */
++    private CardCollection staticAbilityHolders(final forge.game.staticability.StaticAbilityMode... modes) {
++        final CardCollection holders = new CardCollection();
++        for (final Card ca : getCardsIn(ZoneType.STATIC_ABILITIES_SOURCE_ZONES)) {
++            holder:
++            for (final forge.game.staticability.StaticAbility stAb : ca.getStaticAbilities()) {
++                for (final forge.game.staticability.StaticAbilityMode mode : modes) {
++                    if (stAb.checkMode(mode)) {
++                        holders.add(ca);
++                        break holder;
++                    }
++                }
++            }
++        }
++        return holders;
++    }
++
+     public CardCollectionView getCardsIn(final Iterable<ZoneType> zones) {
+         if (zones == null) {
+             return CardCollection.EMPTY;
+diff --git a/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantAttackBlock.java b/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantAttackBlock.java
+index 70fac89b..2b3dcbf3 100644
+--- a/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantAttackBlock.java
++++ b/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantAttackBlock.java
+@@ -228,6 +228,14 @@ public class StaticAbilityCantAttackBlock {
+         if (!game.mayHaveCantBlockByForOthers()) {
+             return false;
+         }
++        if (game.isUnchangedBoard()) {
++            for (final Card ca : game.getStaticAbilitySourcesFor(StaticAbilityMode.CantBlockBy)) {
++                if (!ca.equals(attacker) && !ca.equals(blocker) && cantBlockByFrom(ca, attacker, blocker)) {
++                    return true;
++                }
++            }
++            return false;
++        }
+         for (final ZoneType z : ZoneType.STATIC_ABILITIES_SOURCE_ZONES) {
+             if (z == ZoneType.Stack) {
+                 for (final Card ca : game.getStackZone().getCards()) {
+diff --git a/forge-game/src/main/java/forge/game/staticability/StaticAbilityIgnoreHexproofShroud.java b/forge-game/src/main/java/forge/game/staticability/StaticAbilityIgnoreHexproofShroud.java
+index 694da6b2..c4e68211 100644
+--- a/forge-game/src/main/java/forge/game/staticability/StaticAbilityIgnoreHexproofShroud.java
++++ b/forge-game/src/main/java/forge/game/staticability/StaticAbilityIgnoreHexproofShroud.java
+@@ -12,7 +12,13 @@ public class StaticAbilityIgnoreHexproofShroud {
+ 
+     static public boolean ignore(GameEntity entity, final SpellAbility spellAbility, StaticAbility keyword) {
+         final Game game = entity.getGame();
+-        for (final Card ca : game.getCardsIn(ZoneType.STATIC_ABILITIES_SOURCE_ZONES)) {
++        // only abilities of the matching mode can apply to hexproof or shroud; for another keyword, any ability can
++        final Iterable<Card> sources = keyword.isKeyword(Keyword.HEXPROOF)
++                ? game.getStaticAbilitySourcesFor(StaticAbilityMode.IgnoreHexproof)
++                : keyword.isKeyword(Keyword.SHROUD)
++                ? game.getStaticAbilitySourcesFor(StaticAbilityMode.IgnoreShroud)
++                : game.getCardsIn(ZoneType.STATIC_ABILITIES_SOURCE_ZONES);
++        for (final Card ca : sources) {
+             for (final StaticAbility stAb : ca.getStaticAbilities()) {
+                 if (keyword.isKeyword(Keyword.HEXPROOF) && !stAb.checkConditions(StaticAbilityMode.IgnoreHexproof)) {
+                     continue;
