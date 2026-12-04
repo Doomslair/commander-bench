@@ -1,0 +1,45 @@
+diff --git a/forge-ai/src/main/java/forge/ai/CombatMemo.java b/forge-ai/src/main/java/forge/ai/CombatMemo.java
+index 34295558..6bdea143 100644
+--- a/forge-ai/src/main/java/forge/ai/CombatMemo.java
++++ b/forge-ai/src/main/java/forge/ai/CombatMemo.java
+@@ -16,6 +16,7 @@ import forge.game.GameScope;
+ import forge.game.card.Card;
+ import forge.game.combat.Combat;
+ import forge.game.player.Player;
++import forge.game.spellability.SpellAbility;
+ import forge.game.trigger.Trigger;
+ import forge.game.zone.ZoneType;
+ import forge.util.MyRandom;
+@@ -141,6 +142,19 @@ public final class CombatMemo {
+                 null, memo.keywordSetId(keywords)), compute);
+     }
+ 
++    /**
++     * Whether the controller can pay for an activated keyword pump (canGainKeyword). The answer depends on neither the
++     * creature asked about nor the combat, so it is kept per ability for the whole scope.
++     */
++    static boolean canPayPumpCost(final SpellAbility ability, final Player controller, final BooleanSupplier compute) {
++        final CombatMemo memo = CURRENT.get();
++        if (memo == null || controller.getGame() != memo.game) {
++            return compute.getAsBoolean();
++        }
++        return memo.answer(new Key(7, controller, ability.getHostCard(), null, false, false, 0, null, ability.getId()),
++                compute);
++    }
++
+     private final Map<List<String>, Integer> keywordSets = new HashMap<>();
+ 
+     private int keywordSetId(final List<String> keywords) {
+diff --git a/forge-ai/src/main/java/forge/ai/ComputerUtilCombat.java b/forge-ai/src/main/java/forge/ai/ComputerUtilCombat.java
+index cb768611..74dd28d2 100644
+--- a/forge-ai/src/main/java/forge/ai/ComputerUtilCombat.java
++++ b/forge-ai/src/main/java/forge/ai/ComputerUtilCombat.java
+@@ -2412,7 +2412,7 @@ public class ComputerUtilCombat {
+ 	            	}
+ 
+ 	            }
+-	            if (ComputerUtilCost.canPayCost(ability, controller, false)) {
++	            if (CombatMemo.canPayPumpCost(ability, controller, () -> ComputerUtilCost.canPayCost(ability, controller, false))) {
+ 	                return true;
+ 	            }
+ 	        }

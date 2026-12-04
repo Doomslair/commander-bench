@@ -492,6 +492,16 @@ Choosing attackers, one run each at 508 permanents: pumps 33.6 s → 29.3 s, mix
 
 Quick suite: identical games, −0.7% time. Verify mode: 0 mismatches. That covers 7.2 million reused answers on the quick suite and 0.5–5.1 million on the pumps, mixed and lure boards.
 
+## Eighteenth round: pump costs checked once per ability (patch 0020)
+
+After 0019, `canGainKeyword` was still 40% of choosing attackers on the pumps board. Its answer is kept per creature, keyword set and attacker signature, and the attacker signature differs between most of the combats the AI tries. The costly part inside it, "can the controller pay for this pump ability?", depends on neither the creature nor the combat. Patch 0020 keeps that answer per ability for the whole scope.
+
+- Pumps board, choosing attackers: 27.5 s → 24.0 s at 508 permanents; unchanged at 258 (3.45 s / 3.42 s).
+- Quick suite: identical games, −0.8% time (within noise).
+- Verify mode on the pumps and mixed boards: 0 mismatches.
+
+What is left on that board is that each `notNeededAsBlockers` call opens its own scope, so every pump cost is checked again for each attack the AI considers. One scope over the whole attack declaration would keep the answers between those calls. But the memo caches a combat's signature by object identity, and the attack declaration adds attackers to the combat it is building, so this needs the signature to be invalidated when attackers change. It is not done: it would pay only on boards full of keyword pumps.
+
 ## Where attack selection stands (patch 0016, every board)
 
 Choosing attackers, by board composition (one run each, two boards at a time; growth k from time ~ N^k over 108–508 permanents). The starting point of this work was k ≈ 3.5 on the bears board (0008: 160 s at 508 permanents).
