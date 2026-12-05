@@ -35,7 +35,7 @@ final class TournamentTab extends JPanel {
     private final JSpinner rounds = new JSpinner(new SpinnerNumberModel(25, 5, 200, 1));
     private final JSpinner minutes = new JSpinner(new SpinnerNumberModel(30, 1, 120, 1));
     private final JCheckBox flaggedCards = new JCheckBox("AI plays cards Forge marks as hard for it", true);
-    private final JCheckBox aiSearch = new JCheckBox("Forge's full AI search (stronger, slower, NOT reproducible)", false);
+    private final JCheckBox aiSearch = new JCheckBox("Default Monte Carlo (slower, NOT reproducible)", false);
     private final JButton run = new JButton("Run tournament");
     private final JButton resume = new JButton("Resume…");
     private final JButton stop = new JButton("Stop");
@@ -66,7 +66,7 @@ final class TournamentTab extends JPanel {
             @Override
             public Component getListCellRendererComponent(JList<?> l, Object v, int i, boolean sel, boolean focus) {
                 TournamentConfig.Entry e = (TournamentConfig.Entry) v;
-                return super.getListCellRendererComponent(l, (i + 1) + ". " + e.name + ("list".equals(e.kind) ? "   (your list)" : ""), i, sel, focus);
+                return super.getListCellRendererComponent(l, (i + 1) + ". " + e.name + (e.usesSearch(aiSearch.isSelected()) ? " [MC ON]" : " [MC OFF]") + (e.aiSearch == null ? " (default)" : "") + ("list".equals(e.kind) ? "   (your list)" : ""), i, sel, focus);
             }
         });
         JButton addPrecons = new JButton("Add precons…");
@@ -85,11 +85,53 @@ final class TournamentTab extends JPanel {
             entrants.clear();
             updateInfo();
         });
+        JButton search = new JButton("Set Monte Carlo…");
+        search.setToolTipText("Override Monte Carlo for the selected entrants, regardless of their rotating seat");
+        search.addActionListener(e -> {
+            if (!run.isEnabled() || entrantList.isSelectionEmpty()) {
+                return;
+            }
+            Object choice = JOptionPane.showInputDialog(this, "Monte Carlo for selected decks:", "Per-player AI",
+                    JOptionPane.PLAIN_MESSAGE, null, new String[]{"Follow default", "On", "Off"}, "Follow default");
+            if (choice != null) {
+                Boolean enabled = "Follow default".equals(choice) ? null : "On".equals(choice);
+                for (TournamentConfig.Entry x : entrantList.getSelectedValuesList()) {
+                    x.aiSearch = enabled;
+                }
+                entrantList.repaint();
+            }
+        });
+        aiSearch.addActionListener(e -> entrantList.repaint());
+        JButton duplicate = new JButton("Duplicate selected");
+        duplicate.addActionListener(e -> {
+            if (!run.isEnabled()) {
+                return;
+            }
+            Set<String> names = new HashSet<>();
+            for (int i = 0; i < entrants.size(); i++) {
+                names.add(entrants.get(i).name);
+            }
+            for (TournamentConfig.Entry original : entrantList.getSelectedValuesList()) {
+                TournamentConfig.Entry copy = Json.GSON.fromJson(Json.GSON.toJson(original), TournamentConfig.Entry.class);
+                for (int k = 2; ; k++) {
+                    copy.name = original.name + " (" + k + ")";
+                    if (names.add(copy.name)) {
+                        break;
+                    }
+                }
+                entrants.addElement(copy);
+            }
+            updateInfo();
+        });
+        JButton quickMatch = new JButton("Quick match (2–4 selected)");
+        quickMatch.addActionListener(e -> quickMatch());
         JPanel left = new JPanel(new BorderLayout(4, 4));
         left.setBorder(BorderFactory.createTitledBorder("Decks"));
         JPanel lbtn = new JPanel(new GridLayout(0, 1));
         lbtn.add(Ui.row(addPrecons, addDeck));
         lbtn.add(Ui.row(remove, clear));
+        lbtn.add(Ui.row(search, duplicate));
+        lbtn.add(quickMatch);
         left.add(lbtn, BorderLayout.NORTH);
         left.add(new JScrollPane(entrantList), BorderLayout.CENTER);
         entrantInfo.setVerticalAlignment(SwingConstants.TOP);
@@ -292,6 +334,7 @@ final class TournamentTab extends JPanel {
         minutes.setValue(Math.max(1, c.gameTimeoutSeconds / 60));
         flaggedCards.setSelected(c.aiPlaysFlaggedCards);
         aiSearch.setSelected(c.aiSearch);
+        entrantList.repaint();
         updateInfo();
     }
 
@@ -392,6 +435,93 @@ final class TournamentTab extends JPanel {
         updateInfo();
     }
 
+    /** One unpaced match, watched live, with settings snapshotted and results saved separately. */
+    private void quickMatch() {
+        if (!run.isEnabled()) {
+            Ui.error(this, "Stop the running tournament first.");
+            return;
+        }
+        List<TournamentConfig.Entry> selected = entrantList.getSelectedValuesList();
+        if (selected.size() < 2 || selected.size() > 4) {
+            Ui.error(this, "Select two to four entrants (Ctrl-click to select multiple).");
+            return;
+        }
+        TournamentConfig cfg = new TournamentConfig();
+        for (TournamentConfig.Entry entry : selected) {
+            cfg.entrants.add(Json.GSON.fromJson(Json.GSON.toJson(entry), TournamentConfig.Entry.class));
+        }
+        cfg.baseSeed = ((Integer) seed.getValue()).longValue();
+        cfg.aiProfile = (String) profile.getSelectedItem();
+        cfg.aiSearch = aiSearch.isSelected();
+        cfg.aiPlaysFlaggedCards = flaggedCards.isSelected();
+        cfg.maxRounds = (Integer) rounds.getValue();
+        cfg.gameTimeoutSeconds = Math.min(300, (Integer) minutes.getValue() * 60);
+        cfg.cancel = new Cancel();
+        String[] names = cfg.entrants.stream().map(e -> e.name).toArray(String[]::new);
+        JComboBox<String> first = new JComboBox<>(names);
+        JPanel options = new JPanel(new GridLayout(0, 1));
+        options.add(new JLabel("Seat 1 (takes the first turn):"));
+        options.add(first);
+        for (TournamentConfig.Entry entry : cfg.entrants) {
+            options.add(new JLabel(entry.name + ": Monte Carlo " + (entry.usesSearch(cfg.aiSearch) ? "ON" : "OFF")));
+        }
+        options.add(new JLabel("Safety limit: " + cfg.gameTimeoutSeconds + " seconds; search is not seed-reproducible."));
+        if (JOptionPane.showConfirmDialog(this, options, "Quick match", JOptionPane.OK_CANCEL_OPTION) != JOptionPane.OK_OPTION) {
+            return;
+        }
+        Collections.rotate(cfg.entrants, -first.getSelectedIndex());
+        Path dir;
+        try {
+            dir = Ui.newRunDir("match");
+        } catch (Exception ex) {
+            Ui.error(this, "Cannot create results folder: " + ex.getMessage());
+            return;
+        }
+        GameWatch watch = new GameWatch("Quick match (seed " + cfg.baseSeed + ")", cfg.entrants.stream().map(e -> e.name).toList(), false);
+        WatchPanel view = new WatchPanel(false);
+        view.setWatch(watch);
+        JDialog dialog = new JDialog(SwingUtilities.getWindowAncestor(this), "Quick match", Dialog.ModalityType.APPLICATION_MODAL);
+        dialog.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+        dialog.addWindowListener(new java.awt.event.WindowAdapter() {
+            @Override
+            public void windowClosed(java.awt.event.WindowEvent e) {
+                cfg.cancel.request();
+                view.dispose();
+            }
+        });
+        JPanel content = new JPanel(new BorderLayout());
+        content.add(view, BorderLayout.CENTER);
+        JButton stopMatch = new JButton("Stop match");
+        stopMatch.addActionListener(e -> { cfg.cancel.request(); stopMatch.setEnabled(false); });
+        JButton folder = new JButton("Open results folder");
+        folder.addActionListener(e -> Ui.openFolder(this, dir));
+        content.add(Ui.row(stopMatch, folder), BorderLayout.SOUTH);
+        dialog.add(content);
+        dialog.setSize(1300, 850);
+        dialog.setLocationRelativeTo(this);
+        Thread worker = new Thread(() -> {
+            String message;
+            try {
+                GameRecord result = TournamentRunner.quickMatch(cfg, dir, watch);
+                message = result.winner != null
+                        ? "Winner: " + cfg.entrants.get(result.winner).name
+                        : "Ended: " + result.end;
+                message += " | " + result.gameTurns + " game turns | " + Ui.duration(result.millis)
+                        + " | Saved: " + dir;
+            } catch (Exception ex) {
+                message = "Match failed: " + ex;
+            }
+            String verdict = Ui.esc(message);
+            SwingUtilities.invokeLater(() -> {
+                view.setVerdict(verdict);
+                stopMatch.setEnabled(false);
+            });
+        }, "bench-quick-match");
+        worker.setDaemon(true);
+        worker.start();
+        dialog.setVisible(true);
+    }
+
     private void pickResume() {
         JFileChooser fc = new JFileChooser(Ui.runsDir().toFile());
         fc.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
@@ -423,7 +553,7 @@ final class TournamentTab extends JPanel {
         } else {
             cfg = new TournamentConfig();
             for (int i = 0; i < entrants.size(); i++) {
-                cfg.entrants.add(entrants.get(i));
+                cfg.entrants.add(Json.GSON.fromJson(Json.GSON.toJson(entrants.get(i)), TournamentConfig.Entry.class));
             }
             cfg.maxQualificationPods = (Integer) maxPods.getValue();
             cfg.playoffGames = (Integer) playoffGames.getValue();
