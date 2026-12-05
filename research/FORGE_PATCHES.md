@@ -4,11 +4,11 @@ What `scripts/setup.sh` changes in Forge, and how the speed of the bench was mea
 
 ## Patches
 
-Forge's rules are not changed. `setup.sh` applies the 33 patches in `patches/forge/`, in order. They fall into three groups:
+Forge's rules are not changed. `setup.sh` applies the 34 patches in `patches/forge/`, in order. They fall into three groups:
 
 - **Fixes and integration** (0001–0004, 0026, 0029): the deck importer, the home-screen button, games that don't affect each other, AI play of cards Forge marks as hard for its AI, thread safety, game copies.
 - **Speed** (0005–0025, 0027, 0028): every game plays exactly as before, only faster.
-- **AI play** (0030–0033): combo-aware removal and counterspells, deck knowledge, deterministic combo plays. Each has a switch.
+- **AI play** (0030–0034): combo-aware removal and counterspells, deck knowledge, deterministic combo plays, board wipes with several opponents. Each has a switch.
 
 | Patch | What it does |
 |---|---|
@@ -45,6 +45,7 @@ Forge's rules are not changed. `setup.sh` applies the 33 patches in `patches/for
 | `0031` deterministic combo plays without Monte Carlo (off by default) | `Game.AI_SURE_PLAYS` (`-Dbench.surePlays=true`) gives the normal AI the loops and sure wins of Forge's planning layer, which need no rollouts: Heliod + Walking Ballista goes round its loop. `Game.AI_COMBO_ASSEMBLY` adds combo assembly separately. The Affinity cast order, written for the rollouts, now comes with Monte Carlo only. Off, play is unchanged. Details in [AI_COMPETENCY.md](AI_COMPETENCY.md#audit-which-planning-components-need-monte-carlo). |
 | `0032` deck-aware combo knowledge (on by default in the bench) | `Game.AI_DECK_COMBOS` hands every AI seat the same list of each deck's combos (`DeckCombos`). The bench builds it from the decklists, Forge's catalogue and a local Commander Spellbook snapshot (`-Dbench.deckKnowledge=false` turns it off). Combo-aware removal then weighs an opponent's pieces by the combos of that opponent's own deck. Off, play is unchanged. Details in [AI_COMPETENCY.md](AI_COMPETENCY.md#change-5-offline-combo-knowledge-and-deck-aware-seats-patch-0032-setting-aideckknowledge). |
 | `0033` combo threat weights by kind; combo-completing counters (with `0030`'s setting) | Combo-aware removal weighs a combo by what it does. A win or lock combo gets +1000, unbounded mana +250, a resource loop +50, so a lethal creature stays the target over a loop with no outlet. Forge's counter AI always counters the last card of an opponent's winning combo. Off (combo targeting off), play is unchanged. Details in [AI_COMPETENCY.md](AI_COMPETENCY.md#change-6-threat-weights-by-kind-and-combo-completing-counters-patch-0033-with-aicombotargeting). |
+| `0034` board wipes judged against every opponent (`Game.AI_MULTIPLAYER_WIPES`, setting `aiMultiplayerWipes`) | Forge weighs a wipe (damage, -X/-X, -1/-1 counters or destroy, to every creature) against one opponent picked by life or turn order. With several opponents it now counts them all: the hardest-hit opponent must lose more than the AI by 200 / opponents, and all of them together by 200. -1/-1 counters also cost what the survivors keep losing, and X is the smallest that gets the most. Off, play is unchanged. Details in [AI_COMPETENCY.md](AI_COMPETENCY.md#change-8-board-wipes-judged-against-every-opponent-patch-0034-setting-aimultiplayerwipes). |
 
 All speed patches together (0005–0025 with the JIT flag) against Forge with only the functional patches: the 22-game speed suite takes 612 s of game time instead of 4,474 s (−86%; worst game 64 s instead of 846 s; 8.2× the games per hour at four games at once), and all 22 games play identically. See [FORGE_EVALUATION.md](FORGE_EVALUATION.md#cumulative-original-forge-against-patches-through-0025). Patches 0026–0028 changed no game of the 200-game tournament suite; they fix state shared between games and speed up attack selection on large boards.
 

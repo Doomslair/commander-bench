@@ -174,6 +174,7 @@ final class Fixture {
                 g.AI_PLAY_FLAGGED_CARDS = cfg.aiPlaysFlaggedCards;
                 g.AI_COMBO_TARGETING = comboTargeting;
                 g.AI_SURE_PLAYS = surePlays;
+                g.AI_MULTIPLAYER_WIPES = cfg.aiMultiplayerWipes;
                 shared.accept(g);
                 thisGame.accept(g);
                 g.subscribeToEvents(new StopAfterTurns(g, turns));

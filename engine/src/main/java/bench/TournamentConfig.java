@@ -33,6 +33,8 @@ public class TournamentConfig {
     public boolean aiComboAssembly = Boolean.getBoolean("bench.comboAssembly");
     /** See {@link GoldfishConfig#aiDeckKnowledge}. */
     public boolean aiDeckKnowledge = GoldfishConfig.onByDefault("bench.deckKnowledge");
+    /** See {@link GoldfishConfig#aiMultiplayerWipes}. */
+    public boolean aiMultiplayerWipes = GoldfishConfig.onByDefault("bench.multiplayerWipes");
     /**
      * Recorded by the run, not set: what every AI seat knew of the decks ("open decklists; Forge catalogue ... +
      * Commander Spellbook 7.4.4 (export ...)"), or "none" with deck knowledge off.

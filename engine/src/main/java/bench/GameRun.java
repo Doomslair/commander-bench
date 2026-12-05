@@ -147,6 +147,7 @@ public final class GameRun {
                 g.AI_COMBO_TARGETING = ctx.config.aiComboTargeting;
                 g.AI_SURE_PLAYS = ctx.config.aiSurePlays;
                 g.AI_COMBO_ASSEMBLY = ctx.config.aiComboAssembly;
+                g.AI_MULTIPLAYER_WIPES = ctx.config.aiMultiplayerWipes;
                 if (ctx.config.aiDeckKnowledge) {
                     g.AI_DECK_COMBOS = DeckKnowledge.forGame(g);
                 }

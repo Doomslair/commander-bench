@@ -34,7 +34,7 @@ public class GoldfishConfig {
     /**
      * The AI improvements that met the acceptance rule (fixtures, tests, reproducibility, budget; research/AI_COMPETENCY.md)
      * are on unless turned off: {@code -Dbench.engines=false}, {@code -Dbench.comboTargeting=false},
-     * {@code -Dbench.deckKnowledge=false}.
+     * {@code -Dbench.deckKnowledge=false}, {@code -Dbench.multiplayerWipes=false}.
      */
     static boolean onByDefault(String property) {
         return Boolean.parseBoolean(System.getProperty(property, "true"));
@@ -62,6 +62,12 @@ public class GoldfishConfig {
      * ({@code -Dbench.deckKnowledge=false} turns it off).
      */
     public boolean aiDeckKnowledge = GoldfishConfig.onByDefault("bench.deckKnowledge");
+    /**
+     * Board wipes judged against every opponent (Forge's Game.AI_MULTIPLAYER_WIPES, patch 0034): a wipe is weighed
+     * against the opponent who loses the most, not one picked without looking at the board. On by default;
+     * {@code -Dbench.multiplayerWipes=false} turns it off.
+     */
+    public boolean aiMultiplayerWipes = GoldfishConfig.onByDefault("bench.multiplayerWipes");
     /**
      * Forge's full AI search (flat Monte Carlo rollouts), as in Forge's own games. Stronger, but its budget is
      * wall-clock time, so results depend on machine load and are NOT reproducible. Off by default.

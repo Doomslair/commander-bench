@@ -386,6 +386,85 @@ Measurement is the whole cost; the rest is noise.
 - With the new defaults, the 22-game suite plays exactly as the all-on run (22 of 22).
 - **Comparisons with older runs:** results made before this change, and their configs (which don't name these settings), were made with the three off. To replay them, pass the three `=false` switches.
 
+## Audit 2: which cards the AI leaves unused, and why (`CardProbeTest`)
+
+The card-usage audit (`scripts/card-usage.py`) reads real games, so a card that is never drawn looks the same as one the AI refuses. `CardProbeTest` (opt-in: `-Dbench.probe=CONFIG`) removes that doubt. Each nonland card of a config's decks goes in P0's hand on a rich board:
+
+- fifteen lands of every colour, creatures and tokens to sacrifice, cards in graveyard and library;
+- opponents with creatures, an artifact and an enchantment to target.
+
+If the card is a permanent with an activated ability, it also goes on the battlefield. The AI plays P0's turn, or a full round. At each of P0's main-phase priorities the probe records the AI's verdict on every legal, affordable spell or ability. Where `canPlaySa` folds a refusal into `CantPlayAi`, it records the API logic's own reason (`TargetingFailed`, `MissingPhaseRestrictions`, `CostNotAcceptable`, ...).
+
+On the 818 nonland cards of the engine population (`bench/engine-population/config.json`):
+
+| | one turn | a full round, for the cards still unused |
+|---|---|---|
+| not cast from hand | 100 (91 with a legal, affordable choice declined) | 90 (83) |
+| abilities never activated | 155 (100) | 131 (76) |
+
+A full round clears the instant-speed cards, which Forge keeps for an opponent's end step. What is left, by the API's reason, is mostly right on this board:
+
+- counterspells with nothing to counter;
+- -2/-2 effects against 4/4s;
+- sacrifice outlets with no payoff;
+- recursion with nothing worth returning.
+
+The leads that hold up:
+
+- **Board wipes, by kind.** Blasphemous Act, Chain Reaction, Famine and Vampires' Vengeance (DamageAll); Languish (PumpAll); Black Sun's Zenith (PutCounterAll); Toxic Deluge (PumpAll with an X life cost, flagged `AI:RemoveDeck:All`). All of them were declined on a board where two opponents hold the big creatures. Two of the precons never cast Toxic Deluge in eight games each. The cause is the same in four AI classes: each weighs the wipe against one opponent picked without looking at the board. Fixed in change 8, except Toxic Deluge.
+- **Creatures with a mandatory drawback trigger on entering** (`BadEtbEffects`: Channeler Initiate, Druid of Purification, Puppeteer Clique, ...): never cast, even when the drawback has a harmless target such as the creature itself.
+- **X life costs** (Fire Covenant `CantAfford`, Toxic Deluge): the AI doesn't choose an X paid in life.
+- **Sacrifice costs** (`CostNotAcceptable`: Carnage Altar, Yavimaya Elder, Stronghold Assassin, Deadly Dispute with tokens to spare): declined even when a token is there to pay.
+
+## Change 8: board wipes judged against every opponent (patch 0034, setting `aiMultiplayerWipes`)
+
+Forge's AI for an effect that kills creatures on every side weighs what one opponent loses against what the AI loses. That opponent is picked without looking at the board:
+
+| wipe | Forge AI class | the opponent it looks at |
+|---|---|---|
+| damage to each creature (Blasphemous Act, Chain Reaction) | `DamageAllAi` | lowest life |
+| -X/-X to each creature (Languish) | `PumpAllAi` | highest life |
+| -1/-1 counters on each creature (Black Sun's Zenith) | `CountersPutAllAi` | lowest life; counts that player's kills only, ignores its own losses, and always spends all its mana on X |
+| destroy (Wrath of God, Austere Command, Massacre) | `DestroyAllAi` | the first in turn order; the threshold is shared among the opponents (200 / opponents) |
+
+A wipe that would clear the board of the player to fear is judged on a player who may have nothing to lose, and held.
+
+**The change.** With more than one opponent, every opponent's losses count (`forge.ai.MassRemoval`, in Forge's own creature-evaluation units). The wipe is cast when both of these hold:
+
+1. **The hardest-hit opponent loses more than the AI**, by Forge's multiplayer threshold (200 / opponents). The AI doesn't trade into the table when it is the one ahead.
+2. **All opponents together lose more than the AI**, by Forge's original 200. A wipe isn't spent as removal for one small creature.
+
+-1/-1 counters stay, so a creature that survives them is costed by what it keeps losing (15 a point of power, 10 of toughness, the evaluator's own weights). The smallest X that gets the most out of the wipe is chosen, as Forge already does for damage wipes. One-shot effects only: a repeatable source (Pestilence) and anything that targets keep Forge's logic. With one opponent nothing changes.
+
+**Fixtures** (`BoardWipeTest`). P0 has a Grizzly Bears, a Llanowar Elves, the wipe and the mana. The opponents:
+
+- P1: lowest life and an Elf.
+- P2: Serra Angel, Hill Giant and Craw Wurm.
+- P3: highest life and a Bear.
+
+| | stock | `aiMultiplayerWipes` |
+|---|---|---|
+| Blasphemous Act, Languish, Black Sun's Zenith, Wrath of God against that board | held, all four | cast, all four; P2's board gone |
+| the same with P0 holding the three big creatures and P2 a Bear | | held, all four. The first version cast Black Sun's Zenith for X=1 to kill the Elf: condition 2 and the counter cost are what stop that |
+
+**Speed.** With the switch off, the 22-game suite plays exactly as the previous default (22 of 22). With it on, 13 of 22 games change, and wipe casts go from 17 to 21. Some first differences are not wipes: when a wipe's verdict changes, the order of later random draws in the game changes too. Two cast wipes, checked in the logs:
+
+- Black Sun's Zenith for X=3, exactly enough for an opponent's two 3-toughness dragons.
+- Austere Command, cast free from Chaos Wand.
+
+Cost, measured on the 9 games that play the same either way. Six runs alternated on, off, off, on, on, off; for each game, the median of the three runs:
+
+| class | off | on | change |
+|---|---|---|---|
+| ordinary (3) | 35.4 s | 34.4 s | −3.0% |
+| expensive (5) | 145.0 s | 151.2 s | +4.3% |
+| pathological (1) | 51.7 s | 54.1 s | +4.7% |
+| all (9) | 232.1 s | 239.7 s | +3.3% |
+
+Each of the three on/off pairs came out between +1.7% and +4.6%. Two runs with the switch off differed by 10% on the full suite the same afternoon, so read these as an upper bound near the noise. The cost is the evaluation of every player's creatures each time a wipe in hand is considered. Collecting each player's creatures once per evaluation, and capping X at the toughest creature's toughness, is already in. No data is kept between decisions, so memory is unchanged.
+
+**Default: on.** It meets the acceptance rule: fixtures both ways, tests pass (54 run, 0 failures, 3 opt-in skipped), reproducible, and within budget (tournament +5%, expensive +5%). Whether the decks win more often with it is an acceptance question, deferred. `-Dbench.multiplayerWipes=false` turns it off.
+
 ## Audit: which planning components need Monte Carlo
 
 | component | rollouts, clock or game copies? | how it is gated | finding |
@@ -416,6 +495,7 @@ Measurement is the whole cost; the rest is noise.
 | + deck knowledge with combo targeting (change 5) | 21 of 22 identical against combo targeting alone | | 1 of 22 |
 | + threat weights by kind (change 6) | 21 of 22 identical against change 5 | | 1 of 22 |
 | all three on, the new default (change 7), against the same day with them off | ordinary +0.7%, unchanged expensive −1.0%, pathological −1.1%; P95 −4%; live heap −3.6% | not rerun (over 5 minutes); engine suite: unchanged games within ±4% noise, 1.1% measured engine cost | 2 of 22; 4 of 32 engine games |
+| + multiplayer wipes (change 8), against the same day with it off | the 9 unchanged games, median of 3 alternated runs: ordinary −3.0%, expensive +4.3%, pathological +4.7%, all +3.3%; no retained data | not rerun | 13 of 22 |
 
 ## Patch 0029: game copies that outlive a commander
 
