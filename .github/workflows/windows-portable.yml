@@ -5,6 +5,8 @@ on:
     tags: ['v*']
   pull_request:
     paths:
+      - 'engine/**'
+      - 'patches/forge/**'
       - 'scripts/package-windows.ps1'
       - '.github/workflows/windows-portable.yml'
 permissions:
