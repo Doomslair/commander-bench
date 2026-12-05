@@ -1,17 +1,17 @@
 # Tournament results: Ghave and 15 precons
 
-Results of one real run of the tournament mode, with the code at this commit (Forge patches 0001–0005). Every number below comes from that run's own output, copied unchanged into [`docs/results/tournament-ghave-v2/`](results/tournament-ghave-v2/):
+Results of one real run of the tournament mode, with the code at this commit (Forge patches 0001–0005). Every number below comes from that run's own output, copied unchanged into [`research/results/tournament-ghave-v2/`](results/tournament-ghave-v2/):
 
 | File | What it holds |
 |---|---|
 | [`report.txt`](results/tournament-ghave-v2/report.txt) | The full text report: standings, every playoff game, how it was run, limitations |
 | [`standings.csv`](results/tournament-ghave-v2/standings.csv) | One row per deck: points, average placement, wins, placement shares, seat counts, final rank |
 | [`games.csv`](results/tournament-ghave-v2/games.csv) | One row per seat per game (880 rows): seed, end, turns, points, placement, elimination turn, seconds |
-| [`config.json`](results/tournament-ghave-v2/config.json) | The exact settings and decklists, to run it again |
+| [`config.json`](../bench/tournament-ghave.json) | The exact settings and decklists, to run it again |
 
 These are results between these decks **under Forge's AI**, with every seat played by the same AI. They are not predictions of how the decks do at a real table.
 
-An earlier run of the same tournament, before patch 0005 and the action limit, is kept in [`docs/results/tournament-ghave-final/`](results/tournament-ghave-final/) for comparison; see [Compared with the earlier run](#compared-with-the-earlier-run).
+An earlier run of the same tournament, before patch 0005 and the action limit, is kept in [`research/results/tournament-ghave-final/`](results/tournament-ghave-final/) for comparison; see [Compared with the earlier run](#compared-with-the-earlier-run).
 
 ## The field and the settings
 
@@ -137,7 +137,7 @@ Every game can be replayed exactly from its seed. Game logs aren't committed (2 
 - **From the command line:**
 
 ```bash
-scripts/run.sh tournament --config docs/results/tournament-ghave-v2/config.json --out runs/tournament-ghave-rerun
+scripts/run.sh tournament --config bench/tournament-ghave.json --out runs/tournament-ghave-rerun
 ```
 
 With the same seed and settings, every game that doesn't hit the 30-minute safety net plays out identically, and on similar hardware the whole tournament should match this one.

@@ -40,7 +40,7 @@ class LargeBoardPerfTest {
     @Test
     void attackAndBlockDecisionsStayFastOnLargeBoards() throws Exception {
         Path root = Path.of(System.getProperty("bench.root", ".."));
-        TournamentConfig cfg = Json.read(root.resolve("docs/results/tournament-ghave-v2/config.json"), TournamentConfig.class);
+        TournamentConfig cfg = Json.read(root.resolve("bench/tournament-ghave.json"), TournamentConfig.class);
         List<String> lines = new ArrayList<>();
         lines.add("board\toperation\tpermanents\tseconds\tlimit\tmeasured_0028");
         List<String> failures = new ArrayList<>();

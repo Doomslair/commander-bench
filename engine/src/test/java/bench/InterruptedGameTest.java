@@ -27,7 +27,7 @@ class InterruptedGameTest {
 
     private static TournamentConfig config() throws Exception {
         Path root = Path.of(System.getProperty("bench.root", ".."));
-        return Json.read(root.resolve("docs/results/tournament-ghave-v2/config.json"), TournamentConfig.class);
+        return Json.read(root.resolve("bench/tournament-ghave.json"), TournamentConfig.class);
     }
 
     private static TournamentRunner.GameRecord record(int pod, long seed, List<Integer> seats) {

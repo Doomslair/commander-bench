@@ -6,7 +6,7 @@ For each deck (Forge's official precons, plus any decklists given), count:
   - the Commander Spellbook combos the deck can assemble (local snapshot; generic requirements left out,
     must-be-commander checked), by kind.
 
-Used to choose the engine-heavy benchmark population (docs/AI_COMPETENCY.md). Offline: no network.
+Used to choose the engine-heavy benchmark population (research/AI_COMPETENCY.md). Offline: no network.
 
   scripts/engine-population.py [--top 30] [decks/*.txt ...]
 """

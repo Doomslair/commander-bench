@@ -3,7 +3,7 @@ package bench;
 import java.util.*;
 
 /**
- * Small runnable proof that the Forge rules engine can be reused here (see docs/FORGE_EVALUATION.md):
+ * Small runnable proof that the Forge rules engine can be reused here (see research/FORGE_EVALUATION.md):
  *
  *  1. Forge starts headless in this JVM and reports its card coverage;
  *  2. a plain-text decklist resolves against Forge's card database, and an unknown card is reported, not dropped;

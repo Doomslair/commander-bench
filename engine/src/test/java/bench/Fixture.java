@@ -127,7 +127,7 @@ final class Fixture {
     static Outcome play(String state, int turns, long seed, boolean engines, boolean comboTargeting, boolean surePlays)
             throws Exception {
         Path root = Path.of(System.getProperty("bench.root", ".."));
-        TournamentConfig cfg = Json.read(root.resolve("docs/results/tournament-ghave-v2/config.json"), TournamentConfig.class);
+        TournamentConfig cfg = Json.read(root.resolve("bench/tournament-ghave.json"), TournamentConfig.class);
         List<TournamentRunner.Entrant> ents = TournamentRunner.loadEntrants(cfg);
         Game[] game = new Game[1];
         Throwable[] failure = new Throwable[1];

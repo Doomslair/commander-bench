@@ -31,7 +31,7 @@ class InterruptionStressTest {
 
     private static TournamentConfig config() throws Exception {
         Path root = Path.of(System.getProperty("bench.root", ".."));
-        TournamentConfig cfg = Json.read(root.resolve("docs/results/tournament-ghave-v2/config.json"), TournamentConfig.class);
+        TournamentConfig cfg = Json.read(root.resolve("bench/tournament-ghave.json"), TournamentConfig.class);
         cfg.keepLogs = true;
         return cfg;
     }

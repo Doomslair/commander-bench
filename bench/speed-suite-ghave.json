@@ -1,5 +1,5 @@
 {
- "config": "docs/results/tournament-ghave-v2/config.json",
+ "config": "bench/tournament-ghave.json",
  "games": [
   {
    "label": "tournament",

@@ -133,7 +133,7 @@ public final class Main {
             case "scale": {
                 // board-size scaling: --sizes 10,50,100,250,500,1000 --seconds 1 [--ops TEXT,... (operations whose name contains one)] [--board bears|tokens|mixed|pumps|triggers|lure] [--config tournament config] [--out DIR]
                 ForgeRuntime.init();
-                TournamentConfig cfg = Json.read(path(opt.getOrDefault("config", "docs/results/tournament-ghave-v2/config.json")),
+                TournamentConfig cfg = Json.read(path(opt.getOrDefault("config", "bench/tournament-ghave.json")),
                         TournamentConfig.class);
                 int[] sizes = Arrays.stream(opt.getOrDefault("sizes", "10,50,100,250,500,1000").split(",")).mapToInt(Integer::parseInt).toArray();
                 List<ScaleBench.Row> rows = ScaleBench.run(cfg, sizes, Double.parseDouble(opt.getOrDefault("seconds", "1")), opt.get("ops"),

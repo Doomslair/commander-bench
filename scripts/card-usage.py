@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Card usage audit over a tournament or speed run's game logs.
 
-    python3 scripts/card-usage.py RUN_DIR [--config docs/results/tournament-ghave-v2/config.json] [--min-games 20]
+    python3 scripts/card-usage.py RUN_DIR [--config bench/tournament-ghave.json] [--min-games 20]
 
 For every card of every deck that played in the run: in how many games its deck played, how often it was cast,
 activated or triggered (from the game logs), and whether its script carries an AI flag (AI:RemoveDeck:All or
@@ -58,7 +58,7 @@ def script_text(name):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("run")
-    ap.add_argument("--config", default=os.path.join(ROOT, "docs/results/tournament-ghave-v2/config.json"))
+    ap.add_argument("--config", default=os.path.join(ROOT, "bench/tournament-ghave.json"))
     ap.add_argument("--min-games", type=int, default=20)
     a = ap.parse_args()
     cfg = json.load(open(a.config))

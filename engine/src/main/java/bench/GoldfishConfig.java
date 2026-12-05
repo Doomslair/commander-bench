@@ -32,7 +32,7 @@ public class GoldfishConfig {
      */
     public boolean aiPlaysFlaggedCards = true;
     /**
-     * The AI improvements that met the acceptance rule (fixtures, tests, reproducibility, budget; docs/AI_COMPETENCY.md)
+     * The AI improvements that met the acceptance rule (fixtures, tests, reproducibility, budget; research/AI_COMPETENCY.md)
      * are on unless turned off: {@code -Dbench.engines=false}, {@code -Dbench.comboTargeting=false},
      * {@code -Dbench.deckKnowledge=false}.
      */

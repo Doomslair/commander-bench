@@ -199,7 +199,7 @@ Tried and changed before it went in: the first version of the gang-block cache a
 
 ## Scaling with board size
 
-`scripts/run.sh scale` builds boards of 10 to 1,000 permanents and times the rules engine's and the AI's common operations on each. Every board has the same 8 rules-relevant cards (two anthems, Ghostly Prison, Propaganda, Doubling Season, Soul Warden, a flyer, a deathtouch creature); the rest are Grizzly Bears and Forests split over four players, which interact with nothing. An operation whose time grows with the number of permanents is therefore doing work for cards that can't affect its answer. Measured on the 0006 build ([`docs/results/scale-0006`](results/scale-0006/scale.txt); part of that run shared the machine with a benchmark, so its times are approximate) and on the 0007 build ([`docs/results/scale-0007`](results/scale-0007/scale.txt), run alone):
+`scripts/run.sh scale` builds boards of 10 to 1,000 permanents and times the rules engine's and the AI's common operations on each. Every board has the same 8 rules-relevant cards (two anthems, Ghostly Prison, Propaganda, Doubling Season, Soul Warden, a flyer, a deathtouch creature); the rest are Grizzly Bears and Forests split over four players, which interact with nothing. An operation whose time grows with the number of permanents is therefore doing work for cards that can't affect its answer. Measured on the 0006 build ([`research/results/scale-0006`](results/scale-0006/scale.txt); part of that run shared the machine with a benchmark, so its times are approximate) and on the 0007 build ([`research/results/scale-0007`](results/scale-0007/scale.txt), run alone):
 
 | Operation | 508 permanents: 0006 → 0007 | 1,008 permanents: 0006 → 0007 | Growth k (time ~ N^k): 0006 → 0007 |
 |---|---:|---:|---:|
@@ -873,7 +873,7 @@ None of the changes in game length (p ≥ 0.78) or time per game (p ≥ 0.67) is
 
 ## Tournament throughput: the committed results' build against today's
 
-The committed ghave-v2 tournament (`docs/results/tournament-ghave-v2`) was played with patch 0005. Replaying it with every patch through 0025 (4 game threads) gives:
+The committed ghave-v2 tournament (`research/results/tournament-ghave-v2`) was played with patch 0005. Replaying it with every patch through 0025 (4 game threads) gives:
 
 | | patch 0005 (committed) | patches through 0025 | change |
 |---|---:|---:|---:|

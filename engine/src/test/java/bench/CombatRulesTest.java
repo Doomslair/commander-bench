@@ -51,7 +51,7 @@ class CombatRulesTest {
     /** A four-player Commander game with empty battlefields, player 0 in its declare-attackers step; run on a game thread. */
     private static void withGame(Consumer<Game> test) throws Exception {
         Path root = Path.of(System.getProperty("bench.root", ".."));
-        TournamentConfig cfg = Json.read(root.resolve("docs/results/tournament-ghave-v2/config.json"), TournamentConfig.class);
+        TournamentConfig cfg = Json.read(root.resolve("bench/tournament-ghave.json"), TournamentConfig.class);
         List<TournamentRunner.Entrant> ents = TournamentRunner.loadEntrants(cfg);
         Throwable[] failure = new Throwable[1];
         Thread t = new Thread(() -> {
