@@ -8,9 +8,6 @@ import forge.game.Game;
 import forge.game.card.Card;
 import forge.game.card.CounterEnumType;
 import forge.game.zone.ZoneType;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.List;
 import java.util.function.Consumer;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -28,11 +25,8 @@ class SequencingTest {
     }
 
     private static Fixture.Outcome play(String scenario, Consumer<Game> settings) throws Exception {
-        final List<String> lines = Files.readAllLines(Path.of(System.getProperty("bench.root", ".."), "bench/scenarios/sequencing", scenario + ".txt"));
-        final int turns = Integer.parseInt(lines.get(0).replace("turns=", "").trim());
-        final String state = String.join("\n", lines.subList(1, lines.size()))
-                .replace("$LIB", CardProbeTest.LIBRARY).replace("$WASTES", Fixture.LIBRARY);
-        return Fixture.play(state, turns, 7, true, true, false, settings);
+        final Scenario sc = Scenario.load("sequencing", scenario);
+        return Fixture.play(sc.state(), sc.turns(), 7, true, true, false, settings);
     }
 
     private static Fixture.Outcome defaults(String scenario) throws Exception {
@@ -117,5 +111,31 @@ class SequencingTest {
         final Fixture.Outcome two = defaults("x-hylda-two-blockers");
         assertEquals(0, two.count("P0 activated Icy Manipulator"), "two blockers each: tapping one opens no one\n" + two.dump());
         assertFalse(two.count("P0 assigned Hylda") > 0, two.dump());
+    }
+
+    // ---- engines the AI refused for want of logic (AI_ENGINE_COVERAGE) ----
+
+    @Test
+    void alaundoIsActivatedAndUntappedRoundAfterRound() throws Exception {
+        final Fixture.Outcome off = play("alaundo-untap-chain", g -> g.AI_ENGINE_COVERAGE = false);
+        final Fixture.Outcome on = play("alaundo-untap-chain", g -> g.AI_ENGINE_COVERAGE = true);
+        final int before = off.count("P0 activated Alaundo the Seer"), after = on.count("P0 activated Alaundo the Seer");
+        System.out.println("=== Alaundo with Seeker of Skybreak and Kiora's Follower, the real deck: activations stock " + before
+                + ", engine coverage " + after + "; untaps of Alaundo " + on.count("P0 activated .* targeting \\[Alaundo"));
+        assertEquals(0, before, "stock: the time-counter part of the ability vetoed all of it\n" + off.dump());
+        assertTrue(after >= 3, on.dump());
+        assertTrue(on.count("P0 activated .* targeting \\[Alaundo") >= 2, "the untappers go after Alaundo has been used\n" + on.dump());
+    }
+
+    // ---- madness with the real deck (already right: the deck plan is what change 14 reads) ----
+
+    @Test
+    void anjeUsesMadnessWithTheRealDeck() throws Exception {
+        final Fixture.Outcome o = defaults("anje-madness-deck");
+        assertEquals(1, o.count("P0 activated Anje Falkenrath"), o.dump());
+        assertEquals(1, o.count("P0 cast Fiery Temper"), "cast for its madness cost after Anje discards it\n" + o.dump());
+        final Fixture.Outcome keep = defaults("anje-keep-mana-for-madness");
+        assertEquals(1, keep.count("P0 cast Fiery Temper"), keep.dump());
+        assertEquals(1, keep.count("P0 cast Hill Giant"), "{R} for the madness, the rest for Hill Giant\n" + keep.dump());
     }
 }

@@ -78,6 +78,8 @@ public class PodConfig {
     public boolean aiCostBenefits = GoldfishConfig.onByDefault("bench.costBenefits");
     /** See {@link GoldfishConfig#aiSequencing}. */
     public boolean aiSequencing = GoldfishConfig.onByDefault("bench.sequencing");
+    /** See {@link GoldfishConfig#aiEngineCoverage}. */
+    public boolean aiEngineCoverage = GoldfishConfig.onByDefault("bench.engineCoverage");
     /**
      * Recorded by the run, not set: what every AI seat knew of the decks ("open decklists; Forge catalogue ... +
      * Commander Spellbook 7.4.4 (export ...)"), or "none" with deck knowledge off.

@@ -161,6 +161,12 @@
    "reproduced": "SequencingTest", "corrected": "0049 aiCostBenefits"},
   {"group": "A", "capability": "value a token ability by the number of tokens", "cards": ["Krenko, Mob Boss"], "decks": [],
    "rules": "yes", "recognizes": "yes", "evaluates": "yes", "executes": "yes",
-   "reproduced": "SequencingTest", "corrected": "0049 aiCostBenefits"}
+   "reproduced": "SequencingTest", "corrected": "0049 aiCostBenefits"},
+  {"group": "B", "capability": "use a tap engine and untap it after each use", "cards": ["Alaundo the Seer", "Seeker of Skybreak", "Kiora's Follower", "Aphetto Alchemist"], "decks": ["alaundo-apocalypse-engine"],
+   "rules": "yes", "recognizes": "yes", "evaluates": "yes", "executes": "yes",
+   "reproduced": "SequencingTest", "corrected": "0050 aiEngineCoverage"},
+  {"group": "C", "capability": "discard a madness card to an outlet and keep mana for it", "cards": ["Anje Falkenrath", "Fiery Temper"], "decks": ["anje-full-madness"],
+   "rules": "yes", "recognizes": "yes", "evaluates": "yes", "executes": "yes",
+   "reproduced": "SequencingTest (real deck)", "corrected": "no (already right with the deck; change 14)"}
  ]
 }

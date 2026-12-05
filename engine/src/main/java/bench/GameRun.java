@@ -165,6 +165,7 @@ public final class GameRun {
                 g.AI_TRIGGER_TARGETS = ctx.config.aiTriggerTargets;
                 g.AI_COST_BENEFITS = ctx.config.aiCostBenefits;
                 g.AI_SEQUENCING = ctx.config.aiSequencing;
+                g.AI_ENGINE_COVERAGE = ctx.config.aiEngineCoverage;
                 if (ctx.config.aiDeckKnowledge) {
                     g.AI_DECK_COMBOS = DeckKnowledge.forGame(g);
                 }

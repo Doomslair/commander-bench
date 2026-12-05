@@ -751,6 +751,7 @@ public final class TournamentRunner {
         gc.aiTriggerTargets = cfg.aiTriggerTargets;
         gc.aiCostBenefits = cfg.aiCostBenefits;
         gc.aiSequencing = cfg.aiSequencing;
+        gc.aiEngineCoverage = cfg.aiEngineCoverage;
         gc.aiSearch = cfg.aiSearch;
         TrialContext ctx = new TrialContext(gc, null, Integer.MAX_VALUE, rec.seed, null, false, PodConfig.defaultPilot());
         ctx.podMode = true;

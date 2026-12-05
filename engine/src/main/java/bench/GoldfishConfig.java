@@ -41,7 +41,8 @@ public class GoldfishConfig {
      * {@code -Dbench.attachCreated=false}, {@code -Dbench.landfallLands=false},
      * {@code -Dbench.openDefender=false}, {@code -Dbench.thresholds=false},
      * {@code -Dbench.tapAbilityValue=false}, {@code -Dbench.triggerTargets=false},
-     * {@code -Dbench.costBenefits=false}, {@code -Dbench.sequencing=false}.
+     * {@code -Dbench.costBenefits=false}, {@code -Dbench.sequencing=false},
+     * {@code -Dbench.engineCoverage=false}.
      */
     static boolean onByDefault(String property) {
         return Boolean.parseBoolean(System.getProperty(property, "true"));
@@ -182,6 +183,13 @@ public class GoldfishConfig {
      * {@code -Dbench.sequencing=false} turns it off.
      */
     public boolean aiSequencing = GoldfishConfig.onByDefault("bench.sequencing");
+
+    /**
+     * Engine coverage (Forge's Game.AI_ENGINE_COVERAGE, patch 0050): engine effects the AI refused for want of any logic
+     * (Alaundo the Seer's "remove a time counter from each other card you own in exile"). On by default;
+     * {@code -Dbench.engineCoverage=false} turns it off.
+     */
+    public boolean aiEngineCoverage = GoldfishConfig.onByDefault("bench.engineCoverage");
     /**
      * Forge's full AI search (flat Monte Carlo rollouts), as in Forge's own games. Stronger, but its budget is
      * wall-clock time, so results depend on machine load and are NOT reproducible. Off by default.

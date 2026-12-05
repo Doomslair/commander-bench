@@ -267,9 +267,10 @@ Every seat is played by Forge's AI, with these additions (all on by default; eac
 | Targets for the AI's triggers | Willbreaker: harmless targeted abilities steal opposing creatures. Eriette: Auras go on opposing permanents. A face-down creature is not turned up for a trigger with no target | `-Dbench.triggerTargets=false` |
 | Costs with a benefit | A tap that sets off a trigger worth having is used (Relic of Legends taps Kilo to proliferate; with Freed from the Real, round after round). A Clue taps for Jaheira's mana before it is sacrificed. Token abilities count their tokens; a creature held back for an ability that then went unused attacks again | `-Dbench.costBenefits=false` |
 | Tap a blocker before combat | On its own turn the AI taps an opponent's only blocker with a reusable tapper, then attacks that opponent | `-Dbench.sequencing=false` |
+| Engine coverage | Abilities with a part Forge had no logic for are no longer refused whole (Alaundo the Seer, whose ability removes time counters from cards in exile) | `-Dbench.engineCoverage=false` |
 | AI plays cards Forge marks as hard for it | See [Test a deck against precons](#test-a-deck-against-precons-inside-forge) | the checkbox, or `aiPlaysFlaggedCards` in a config |
 
-With the first twenty-one off, games play exactly as they did before these were added. How they were built and measured: [research/AI_COMPETENCY.md](../research/AI_COMPETENCY.md).
+With the first twenty-two off, games play exactly as they did before these were added. How they were built and measured: [research/AI_COMPETENCY.md](../research/AI_COMPETENCY.md).
 
 ## How long things take
 

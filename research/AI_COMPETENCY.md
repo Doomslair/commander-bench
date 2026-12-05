@@ -1062,6 +1062,39 @@ Negative cases, with every default on:
 - A finite tap and untap, where the untap costs more than the tap makes, is not taken: that would trade mana for one trigger, and the AI has no measure of that trade yet.
 - Sacrificed permanents chosen for another ability's cost (a sacrifice outlet) are not tapped for mana first. Only the source of the ability is.
 
+## Change 23: real decklists in scenarios, madness with Anje's deck, and Alaundo's untap chain (patch 0050, setting `aiEngineCoverage`)
+
+**Scenarios with the real deck.** A scenario's library can now be `$DECK:name`: the main list of `decks/custom/name.txt`. Forge reads the deck plan from all of a player's cards, including madness (change 14) and the combos, so a behavior that depends on what the deck is for is only tested with the real list. (`bench.Scenario` loads scenarios for `ScenarioFilesTest` and `SequencingTest`. Split cards such as the Pathways are entered by their front face.)
+
+**Anje Falkenrath with her deck** (`anje-full-madness`, 33 madness cards):
+- Anje discards Fiery Temper and casts it for {R}, killing the Hill Giant.
+- With five lands and Hill Giant in hand, the AI casts both: {R} goes to the madness cost, the rest to Hill Giant.
+
+Change 21's open item was a fixture artifact, as noted there. These two are regression checks now.
+
+**Alaundo the Seer** (`alaundo-apocalypse-engine`, with Seeker of Skybreak and Kiora's Follower in play). Alaundo was never activated: not in the AI's turn, and not at any opponent's end step over four turns.
+- **Cause.** The ability ends with "remove a time counter from each other card you own in exile", which is Forge's RemoveCounterAll. Forge maps that to `CannotPlayAi`, and a refused part vetoes the whole ability.
+- **Fix** (`CountersRemoveAllAi`, setting `aiEngineCoverage`). Removing time counters from the AI's own cards is approved: its exiled cards come sooner. So is removing counters from opponents' cards when those counters are not negative for them. Everything else is refused as before (20 cards use RemoveCounterAll).
+- **Result with the fix.** Alaundo is activated 6 times in one main phase:
+  - Seeker of Skybreak, Kiora's Follower and Aphetto Alchemist each untap him after he has been used;
+  - the untappers he exiles are cast free when their last time counter comes off, and join the chain.
+
+Nothing else was needed for the order "use, then untap".
+
+Other API types mapped to `CannotPlayAi` were counted. Only ManaReflected (23 cards, used as mana abilities, which this check does not reach) and a handful of control-exchange effects remain, so no further change was made.
+
+**Fixtures** (`SequencingTest`):
+
+| situation | off | on |
+|---|---|---|
+| Alaundo, Seeker of Skybreak, Kiora's Follower, the real deck | 0 activations | 6 activations, 5 untaps of Alaundo |
+| Anje, Fiery Temper, the real deck | (already right) Temper cast for its madness cost | |
+| Anje with five lands, Temper and Hill Giant | (already right) both cast | |
+
+**Speed suite**, against change 22's run with the setting on: 22 of 22 games identical (no deck in it uses the effect), 370.5 s → 368.2 s.
+
+**Default: on.** `-Dbench.engineCoverage=false` turns it off.
+
 ## Audit: which planning components need Monte Carlo
 
 | component | rollouts, clock or game copies? | how it is gated | finding |
@@ -1109,6 +1142,7 @@ Negative cases, with every default on:
 | + attacking an open opponent (change 20), against change 19 | 409 s instead of 433 s (−5.6%): games 4% shorter, attack decisions 7.7 s instead of 8.8 s | not rerun (over 5 minutes) | 21 of 22 |
 | + contextual action values (change 21), against change 20 | 399 s instead of 409 s (−2.5%, within run-to-run noise); with the settings off, 22 of 22 identical | not rerun (over 5 minutes) | 10 of 22 |
 | + cost benefits and sequencing (change 22), against change 21 | 370.5 s on, 359.1 s off the same day (+3%, noise); with the settings off, 22 of 22 identical | not rerun (over 5 minutes) | 1 of 22 |
+| + engine coverage (change 23), against change 22 | 22 of 22 identical; 368.2 s (−0.6%) | not rerun (over 5 minutes) | 0 of 22 |
 
 ## Patch 0029: game copies that outlive a commander
 
