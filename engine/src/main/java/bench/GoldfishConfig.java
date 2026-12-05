@@ -34,7 +34,8 @@ public class GoldfishConfig {
     /**
      * The AI improvements that met the acceptance rule (fixtures, tests, reproducibility, budget; research/AI_COMPETENCY.md)
      * are on unless turned off: {@code -Dbench.engines=false}, {@code -Dbench.comboTargeting=false},
-     * {@code -Dbench.deckKnowledge=false}, {@code -Dbench.multiplayerWipes=false}, {@code -Dbench.tokenFodder=false}, {@code -Dbench.optionalSubs=false}.
+     * {@code -Dbench.deckKnowledge=false}, {@code -Dbench.multiplayerWipes=false}, {@code -Dbench.tokenFodder=false}, {@code -Dbench.optionalSubs=false},
+     * {@code -Dbench.lifeX=false}.
      */
     static boolean onByDefault(String property) {
         return Boolean.parseBoolean(System.getProperty(property, "true"));
@@ -80,6 +81,12 @@ public class GoldfishConfig {
      * has nothing to do. {@code -Dbench.optionalSubs=false} turns it off.
      */
     public boolean aiOptionalSubs = GoldfishConfig.onByDefault("bench.optionalSubs");
+    /**
+     * X paid in life (Forge's Game.AI_LIFE_X, patch 0037): X is chosen within the life the AI keeps for life costs, so
+     * spells such as Fire Covenant are cast instead of refused; a divided X pays only what its targets need.
+     * {@code -Dbench.lifeX=false} turns it off.
+     */
+    public boolean aiLifeX = GoldfishConfig.onByDefault("bench.lifeX");
     /**
      * Forge's full AI search (flat Monte Carlo rollouts), as in Forge's own games. Stronger, but its budget is
      * wall-clock time, so results depend on machine load and are NOT reproducible. Off by default.

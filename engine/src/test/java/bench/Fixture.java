@@ -177,6 +177,7 @@ final class Fixture {
                 g.AI_MULTIPLAYER_WIPES = cfg.aiMultiplayerWipes;
                 g.AI_TOKEN_FODDER = cfg.aiTokenFodder;
                 g.AI_OPTIONAL_SUBS = cfg.aiOptionalSubs;
+                g.AI_LIFE_X = cfg.aiLifeX;
                 shared.accept(g);
                 thisGame.accept(g);
                 g.subscribeToEvents(new StopAfterTurns(g, turns));

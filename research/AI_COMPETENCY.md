@@ -384,7 +384,7 @@ Measurement is the whole cost; the rest is noise.
 
 - Each switch turns off with `-Dbench.engines=false`, `-Dbench.comboTargeting=false` or `-Dbench.deckKnowledge=false`. With all three off, the 22-game suite plays exactly as the reference (22 of 22).
 - With the new defaults, the 22-game suite plays exactly as the all-on run (22 of 22).
-- **Comparisons with older runs:** results made before this change, and their configs (which don't name these settings), were made with the three off. To replay them, pass the three `=false` switches. Results made before changes 8–10 were made with those three off too: replaying one of them also needs `-Dbench.multiplayerWipes=false -Dbench.tokenFodder=false -Dbench.optionalSubs=false`.
+- **Comparisons with older runs:** results made before this change, and their configs (which don't name these settings), were made with the three off. To replay them, pass the three `=false` switches. Results made before changes 8–11 were made with those four off too: replaying one of them also needs `-Dbench.multiplayerWipes=false -Dbench.tokenFodder=false -Dbench.optionalSubs=false -Dbench.lifeX=false`.
 
 ## Audit 2: which cards the AI leaves unused, and why (`CardProbeTest`)
 
@@ -555,6 +555,33 @@ The 15 unchanged games took 4.6% longer. The new code runs only after a sub-effe
 
 **Default: on.** Fixture both ways, tests pass (60 run, 0 failures, 3 opt-in skipped), reproducible. `-Dbench.optionalSubs=false` turns it off.
 
+## Change 11: X paid in life (patch 0037, setting `aiLifeX`)
+
+For a spell with X in its cost, Forge's AI takes the most X it can pay (`setMaxXValue`). When X is paid in life, that is the AI's whole life total. The damage logic then checks the life cost (`checkLifeCost`, which keeps 4 life) and refuses: Fire Covenant (pay X life, X damage divided among any number of creatures) is never cast, whatever the board. The card probe gave it `CantAfford` at every priority.
+
+**The change.**
+
+- An X paid in life is capped at what the AI can pay and still keep the life it keeps for life costs (the script's `AILifeThreshold`, else 4), and at half its life.
+- A divided X (damage divided as you choose) is then set to the damage its chosen targets were given. Each target gets what kills it, so X is the sum of what the targets need, not the most that could be paid. Before, X stayed at the maximum while the shares added up to less.
+
+This is in `setMaxXValue`, so it applies to every X paid in life whose API logic uses it. Toxic Deluge already chose its own X (change 8).
+
+**Fixture** (`LifeXTest`): Fire Covenant against a Serra Angel (4/4) and a Grizzly Bears (2/2).
+
+- At 40 life: stock, not cast. With the setting, both die for 6 life.
+- At 7 life: X is capped at 3, so only the Bears dies, for 2 life. The Angel stays.
+
+**Card probe.** The four still-unused cards refused with `CantAfford` were probed again. Fire Covenant is now cast. The other three are right to wait on that board:
+
+- Siege-Gang Commander and Siege-Gang Lieutenant: the only Goblin to sacrifice is the card itself.
+- Vile Requiem: it has no verse counters yet.
+
+**Speed suite.** With the switch off, 22 of 22 games play exactly as the previous default. With it on, 3 of 22 change, each first at a Fire Covenant: 15 life against five creatures, 5 against one, and 1 against an Inkling token. One winner changed.
+
+The 19 unchanged games took 6.6% longer in that pair of runs. Four alternated runs (off, on, on, off) of the 9 timing games, all identical both ways, gave −5.8% (ordinary −6.0%, expensive −5.5%, pathological −6.8%). So there is no measurable cost: the new code is one loop over the cost parts when X is chosen.
+
+**Default: on.** Fixture both ways, tests pass (62 run, 0 failures, 3 opt-in skipped), reproducible. `-Dbench.lifeX=false` turns it off.
+
 ## Audit: which planning components need Monte Carlo
 
 | component | rollouts, clock or game copies? | how it is gated | finding |
@@ -589,6 +616,7 @@ The 15 unchanged games took 4.6% longer. The new code runs only after a sub-effe
 | + token fodder (change 9), against the same day with it off | 19 unchanged games: −4.5% (noise); no retained data | not rerun | 3 of 22 |
 | + Toxic Deluge (change 8, second part), against change 9 | 22 of 22 identical (no deck plays it); +6.5% with no code path reached (noise) | | 0 of 22 |
 | + optional sub-effects (change 10), against the same day with it off | 15 unchanged games: +4.6% (noise: the code runs only after a refusal) | | 7 of 22 |
+| + X paid in life (change 11), against the same day with it off | 19 unchanged games +6.6% in one pair; 9 timing games, 4 alternated runs: −5.8% (noise) | | 3 of 22 |
 
 ## Patch 0029: game copies that outlive a commander
 

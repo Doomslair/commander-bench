@@ -736,6 +736,7 @@ public final class TournamentRunner {
         gc.aiMultiplayerWipes = cfg.aiMultiplayerWipes;
         gc.aiTokenFodder = cfg.aiTokenFodder;
         gc.aiOptionalSubs = cfg.aiOptionalSubs;
+        gc.aiLifeX = cfg.aiLifeX;
         gc.aiSearch = cfg.aiSearch;
         TrialContext ctx = new TrialContext(gc, null, Integer.MAX_VALUE, rec.seed, null, false, PodConfig.defaultPilot());
         ctx.podMode = true;

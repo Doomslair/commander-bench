@@ -1,0 +1,59 @@
+diff --git a/forge-game/src/main/java/forge/game/Game.java b/forge-game/src/main/java/forge/game/Game.java
+--- a/forge-game/src/main/java/forge/game/Game.java
++++ b/forge-game/src/main/java/forge/game/Game.java
+@@ -144,6 +144,10 @@
+     // proliferate with nothing to proliferate). With this on it can't: declining it costs nothing. Off by default;
+     // copies inherit it.
+     public boolean AI_OPTIONAL_SUBS = false;
++    // Whether an X paid in life (Fire Covenant: pay X life, X damage divided) is chosen within the life the AI keeps for
++    // life costs. Without it the AI asks for its whole life total, then refuses the spell because that would leave it
++    // below the life it keeps; a divided X then pays only what its targets need. Off by default; copies inherit it.
++    public boolean AI_LIFE_X = false;
+ 
+     public boolean EXPERIMENTAL_RESTORE_SNAPSHOT = false;
+ 
+diff --git a/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java b/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java
+--- a/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java
++++ b/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java
+@@ -296,6 +296,7 @@
+         newGame.AI_MULTIPLAYER_WIPES = origGame.AI_MULTIPLAYER_WIPES;
+         newGame.AI_TOKEN_FODDER = origGame.AI_TOKEN_FODDER;
+         newGame.AI_OPTIONAL_SUBS = origGame.AI_OPTIONAL_SUBS;
++        newGame.AI_LIFE_X = origGame.AI_LIFE_X;
+         newGame.AI_DECK_COMBOS = origGame.AI_DECK_COMBOS;
+         newGame.setAge(origGame.getAge());
+ 
+diff --git a/forge-ai/src/main/java/forge/ai/ComputerUtilCost.java b/forge-ai/src/main/java/forge/ai/ComputerUtilCost.java
+--- a/forge-ai/src/main/java/forge/ai/ComputerUtilCost.java
++++ b/forge-ai/src/main/java/forge/ai/ComputerUtilCost.java
+@@ -935,6 +935,16 @@
+ 
+         val = ObjectUtils.min(val, abCost.getMaxForNonManaX(root, ai, effect));
+ 
++        // X paid in life: no more than the AI can pay and keep the life it keeps for life costs (checkLifeCost), nor more
++        // than half its life
++        if (val != null && ai.getGame().AI_LIFE_X && !ai.cantLoseForZeroOrLessLife()) {
++            for (final CostPart part : abCost.getCostParts()) {
++                if (part instanceof CostPayLife && "X".equals(part.getAmount())) {
++                    val = Math.max(0, Math.min(val, Math.min(ai.getLife() / 2, ai.getLife() - lifeToKeep(sa, 4))));
++                }
++            }
++        }
++
+         if (val != null && val > 0) {
+             // filter cost parts for preferences, don't choose X > than possible preferences
+             for (final CostPart part : abCost.getCostParts()) {
+diff --git a/forge-ai/src/main/java/forge/ai/ability/DamageDealAi.java b/forge-ai/src/main/java/forge/ai/ability/DamageDealAi.java
+--- a/forge-ai/src/main/java/forge/ai/ability/DamageDealAi.java
++++ b/forge-ai/src/main/java/forge/ai/ability/DamageDealAi.java
+@@ -297,6 +297,10 @@
+             final Integer lethalX = sa.usesTargeting() ? minimalX(sa, dmg - ferociousBonus, source, sa.hasParam("NoPrevention")) : null;
+             if (lethalX != null) {
+                 sa.setXManaCostPaid(lethalX);
++            } else if (sa.usesTargeting() && sa.isDividedAsYouChoose() && ai.getGame().AI_LIFE_X
++                    && sa.getTotalDividedValue() > 0 && sa.getTotalDividedValue() < dmg) {
++                // divided: X is what the chosen targets were given, not the most that could be paid
++                sa.setXManaCostPaid(sa.getTotalDividedValue());
+             } else if (sa.usesTargeting() && !sa.getTargets().isTargetingAnyPlayer() && !sa.isDividedAsYouChoose()) {
+                 int actualPay = dmg;
+                 final boolean noPrevention = sa.hasParam("NoPrevention");
