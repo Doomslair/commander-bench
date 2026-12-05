@@ -668,7 +668,7 @@ public final class TournamentRunner {
         TournamentConfig cfg = Json.GSON.fromJson(Json.GSON.toJson(r.config), TournamentConfig.class);
         cfg.cancel = cancel;
         cfg.keepLogs = false;
-        cfg.gameTimeoutSeconds = 7 * 24 * 3600; // a paused replay must not time out
+        cfg.gameTimeoutSeconds = 0; // a paused replay must not time out
         List<Entrant> ents = loadEntrants(cfg);
         GameRecord n = job(g.stage, g.pod, g.game, g.seed, g.seats);
         play(n, cfg, ents, null, watch);
@@ -1134,9 +1134,10 @@ public final class TournamentRunner {
         r.method.add("Game end: a game with no winner after " + cfg.maxRounds + " rounds (" + cfg.maxRounds * 4 + " game turns) stops at the turn limit and is scored "
                 + "as above (survivors by life). So does a game whose battlefield passes " + BoardLimit.MAX_PERMANENTS + " permanents (runaway "
                 + "token loops would otherwise exhaust memory) and one with more than " + BoardLimit.MAX_ACTIONS_PER_TURN + " spells, abilities and "
-                + "land plays in a single turn (a loop). These limits count, so where they stop a game does not depend on the machine. A game "
-                + "over " + cfg.gameTimeoutSeconds + " s of computer time is stopped as a timeout and scored the same way; this is only a safety net, "
-                + "and unlike the limits above, where it stops a game depends on the machine. Games that crash are void (no points) and listed.");
+                + "land plays in a single turn (a loop). These limits count, so where they stop a game does not depend on the machine. "
+                + (cfg.gameTimeoutSeconds == 0 ? "The wall-clock game timeout is disabled. "
+                : "A game over " + cfg.gameTimeoutSeconds + " s of computer time is stopped as a timeout and scored the same way; this safety net depends on the machine. ")
+                + "Games that crash are void (no points) and listed.");
         r.method.add("Seeds: qualification pod i uses seed " + cfg.baseSeed + " + i; semifinal pod p game g uses " + cfg.baseSeed
                 + " + 10,000,000 + 1000p + g; final game g uses " + cfg.baseSeed + " + 20,000,000 + g. The seed sets the shuffles and "
                 + "every random choice, so any game can be replayed exactly.");
