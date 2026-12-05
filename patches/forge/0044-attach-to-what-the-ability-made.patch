@@ -1,0 +1,60 @@
+diff --git a/forge-game/src/main/java/forge/game/Game.java b/forge-game/src/main/java/forge/game/Game.java
+--- a/forge-game/src/main/java/forge/game/Game.java
++++ b/forge-game/src/main/java/forge/game/Game.java
+@@ -176,6 +176,11 @@
+     // vetoes the ability it belongs to (Seven of Nine's loot, whose reflexive trigger puts counters on up to one
+     // artifact). Off by default; copies inherit it.
+     public boolean AI_UP_TO_TARGETS = false;
++    // An Aura or Equipment that attaches itself to what an earlier step of the same ability put onto the battlefield (a
++    // manifested or cloaked card, a token made a step before, an amassed Army) is approved: the AI could not see that
++    // card when judging the ability, so the attach step vetoed it (Cloudform, Cryptic Coat, Killer's Mask). Off by
++    // default; copies inherit it.
++    public boolean AI_ATTACH_CREATED = false;
+ 
+     public boolean EXPERIMENTAL_RESTORE_SNAPSHOT = false;
+ 
+diff --git a/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java b/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java
+--- a/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java
++++ b/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java
+@@ -303,6 +303,7 @@
+         newGame.AI_FREE_TRIGGERS = origGame.AI_FREE_TRIGGERS;
+         newGame.AI_SHARED_DRAW = origGame.AI_SHARED_DRAW;
+         newGame.AI_UP_TO_TARGETS = origGame.AI_UP_TO_TARGETS;
++        newGame.AI_ATTACH_CREATED = origGame.AI_ATTACH_CREATED;
+         newGame.AI_DECK_COMBOS = origGame.AI_DECK_COMBOS;
+         newGame.setAge(origGame.getAge());
+ 
+diff --git a/forge-ai/src/main/java/forge/ai/ability/AttachAi.java b/forge-ai/src/main/java/forge/ai/ability/AttachAi.java
+--- a/forge-ai/src/main/java/forge/ai/ability/AttachAi.java
++++ b/forge-ai/src/main/java/forge/ai/ability/AttachAi.java
+@@ -1021,10 +1021,30 @@
+             && !sa.usesTargeting()) {
+             // Sword of the Meek: comes back from the graveyard, then attaches itself to the 1/1 that entered
+             return new AiAbilityDecision(100, AiPlayDecision.WillPlay);
++        } else if (sa.getHostCard().getGame().AI_ATTACH_CREATED && "Remembered".equals(sa.getParam("Defined"))
++                && !sa.usesTargeting() && attachesWhatChainMade(sa)) {
++            // the card to attach to is made by an earlier step (Game.AI_ATTACH_CREATED)
++            return new AiAbilityDecision(100, AiPlayDecision.WillPlay);
+         }
+         return new AiAbilityDecision(0, AiPlayDecision.CantPlayAi);
+     }
+ 
++    /** What an earlier step remembers when it puts cards onto the battlefield (Game.AI_ATTACH_CREATED). */
++    private static final String[] MADE_BY_CHAIN = {"RememberTokens", "RememberManifested", "RememberCloaked",
++            "RememberChanged", "RememberAmass", "RememberFound"};
++
++    /** Whether an earlier step of the chain remembers cards it put onto the battlefield, for this step to attach to. */
++    static boolean attachesWhatChainMade(final SpellAbility sa) {
++        for (SpellAbility p = sa.getParent(); p != null; p = p.getParent()) {
++            for (final String k : MADE_BY_CHAIN) {
++                if (p.hasParam(k)) {
++                    return true;
++                }
++            }
++        }
++        return false;
++    }
++
+     private static boolean isAuraSpell(final SpellAbility sa) {
+         return sa.isSpell() && sa.getHostCard().isAura();
+     }

@@ -224,6 +224,7 @@ final class Fixture {
                 g.AI_FREE_TRIGGERS = cfg.aiFreeTriggers;
                 g.AI_SHARED_DRAW = cfg.aiSharedDraw;
                 g.AI_UP_TO_TARGETS = cfg.aiUpToTargets;
+                g.AI_ATTACH_CREATED = cfg.aiAttachCreated;
                 shared.accept(g);
                 thisGame.accept(g);
                 g.subscribeToEvents(new StopAfterTurns(g, turns));

@@ -1,0 +1,83 @@
+// Commander
+1 Acererak the Archlich
+// Main
+1 Sol Ring
+1 Arcane Signet
+1 Charcoal Diamond
+1 Mind Stone
+1 Wayfarer's Bauble
+1 Jet Medallion
+1 Bontu's Monument
+1 Cloud Key
+1 Herald's Horn
+1 Urza's Incubator
+1 Heartless Summoning
+1 Semblance Anvil
+1 Crypt Ghast
+1 Nirkana Revenant
+1 Caged Sun
+1 Thran Dynamo
+1 Dungeon Map
+1 Yuan-Ti Fang-Blade
+1 Zombie Ogre
+1 Clattering Skeletons
+1 Precipitous Drop
+1 Fates' Reversal
+1 Dungeon Crawler
+1 Ravenloft Adventurer
+1 Passageway Seer
+1 Vicious Battlerager
+1 From the Catacombs
+1 The Book of Vile Darkness
+1 Eye of Vecna
+1 Hand of Vecna
+1 K'rrik, Son of Yawgmoth
+1 Ayara, First of Locthwain
+1 Aetherflux Reservoir
+1 Defiler of Flesh
+1 Vito, Thorn of the Dusk Rose
+1 Gray Merchant of Asphodel
+1 Panharmonicon
+1 Dread Presence
+1 Mirkwood Bats
+1 Basilica Screecher
+1 Pontiff of Blight
+1 Black Market Connections
+1 Night's Whisper
+1 Sign in Blood
+1 Read the Bones
+1 Phyrexian Arena
+1 Morbid Opportunist
+1 Bolas's Citadel
+1 Expedition Map
+1 Greed
+1 Feed the Swarm
+1 Withering Torment
+1 Infernal Grasp
+1 Go for the Throat
+1 Baleful Mastery
+1 Hero's Downfall
+1 Damnation
+1 Imp's Mischief
+1 Sphere of Annihilation
+1 Reanimate
+1 Victimize
+1 Living Death
+1 Exsanguinate
+1 Torment of Hailfire
+1 Rise of the Dark Realms
+1 Cabal Coffers
+1 Cabal Stronghold
+1 Urborg, Tomb of Yawgmoth
+1 Nykthos, Shrine to Nyx
+1 Castle Locthwain
+1 War Room
+1 Bojuka Bog
+1 Takenuma, Abandoned Mire
+1 Myriad Landscape
+1 Witch's Cottage
+1 Dungeon Descent
+1 Path of Ancestry
+1 Buried Ruin
+1 Reliquary Tower
+20 Swamp

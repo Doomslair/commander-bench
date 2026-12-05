@@ -4,11 +4,11 @@ What `scripts/setup.sh` changes in Forge, and how the speed of the bench was mea
 
 ## Patches
 
-Forge's rules are not changed. `setup.sh` applies the 43 patches in `patches/forge/`, in order. They fall into three groups:
+Forge's rules are not changed. `setup.sh` applies the 44 patches in `patches/forge/`, in order. They fall into three groups:
 
 - **Fixes and integration** (0001–0004, 0026, 0029): the deck importer, the home-screen button, games that don't affect each other, AI play of cards Forge marks as hard for its AI, thread safety, game copies.
 - **Speed** (0005–0025, 0027, 0028): every game plays exactly as before, only faster.
-- **AI play** (0030–0043): combo-aware removal and counterspells, deck knowledge, deterministic combo plays, board wipes with several opponents, tokens as sacrifice fodder, optional sub-effects, X paid in life, harmless enters triggers, repeated modes, madness without Monte Carlo, free triggers, draws shared with an opponent, "up to" targets. Each has a switch.
+- **AI play** (0030–0044): combo-aware removal and counterspells, deck knowledge, deterministic combo plays, board wipes with several opponents, tokens as sacrifice fodder, optional sub-effects, X paid in life, harmless enters triggers, repeated modes, madness without Monte Carlo, free triggers, draws shared with an opponent, "up to" targets, Auras and Equipment that attach to what they made. Each has a switch.
 
 | Patch | What it does |
 |---|---|
@@ -55,6 +55,7 @@ Forge's rules are not changed. `setup.sh` applies the 43 patches in `patches/for
 | `0041` free triggers (`Game.AI_FREE_TRIGGERS`, setting `aiFreeTriggers`) | A free venture trigger is taken whatever the phase, and a creature is not held for an untargeted enters trigger that only does something for the AI (its tokens, a search of its own library, animating its artifacts). Off, play is unchanged. Details in [AI_COMPETENCY.md](AI_COMPETENCY.md#change-15-free-triggers-that-only-help-patch-0041-setting-aifreetriggers). |
 | `0042` shared draws (`Game.AI_SHARED_DRAW`, setting `aiSharedDraw`) | "You and target opponent each draw" (Loran of the Third Path, Commander William Riker, Sphinx of Enlightenment) goes to the weakest opponent when the AI draws more, or as many with two or more opponents. Stock Forge never gives an opponent a card. Off, play is unchanged. Details in [AI_COMPETENCY.md](AI_COMPETENCY.md#change-16-card-draw-shared-with-an-opponent-patch-0042-setting-aishareddraw). |
 | `0043` up-to targets (`Game.AI_UP_TO_TARGETS`, setting `aiUpToTargets`) | A sub-effect aimed at "up to N" targets that finds none it likes takes none instead of vetoing the ability (Seven of Nine's loot). A noncreature permanent with other value is cast when its enters trigger allows zero targets (Communal Brewing). A fight trigger with up to one target fights only when the AI wants to. Off, play is unchanged. Details in [AI_COMPETENCY.md](AI_COMPETENCY.md#change-17-up-to-n-targets-with-none-worth-choosing-patch-0043-setting-aiuptotargets). |
+| `0044` attach to what the ability made (`Game.AI_ATTACH_CREATED`, setting `aiAttachCreated`) | An Aura or Equipment whose ability attaches it to a card an earlier step manifested, cloaked, amassed or created (Cloudform, Cryptic Coat, Killer's Mask, Fractal Harness) is no longer held because the AI could not see that card yet. Off, play is unchanged. Details in [AI_COMPETENCY.md](AI_COMPETENCY.md#change-18-auras-and-equipment-that-attach-to-what-they-made-patch-0044-setting-aiattachcreated). |
 
 All speed patches together (0005–0025 with the JIT flag) against Forge with only the functional patches: the 22-game speed suite takes 612 s of game time instead of 4,474 s (−86%; worst game 64 s instead of 846 s; 8.2× the games per hour at four games at once), and all 22 games play identically. See [FORGE_EVALUATION.md](FORGE_EVALUATION.md#cumulative-original-forge-against-patches-through-0025). Patches 0026–0028 changed no game of the 200-game tournament suite; they fix state shared between games and speed up attack selection on large boards.
 

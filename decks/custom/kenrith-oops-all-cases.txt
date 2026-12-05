@@ -1,0 +1,98 @@
+// Commander
+1 Kenrith, the Returned King
+// Main
+1 Case of the Burning Masks
+1 Case of the Crimson Pulse
+1 Case of the Filched Falcon
+1 Case of the Gateway Express
+1 Case of the Gorgon's Kiss
+1 Case of the Locked Hothouse
+1 Case of the Pilfered Proof
+1 Case of the Ransacked Lab
+1 Case of the Shattered Pact
+1 Case of the Shifting Visage
+1 Case of the Stashed Skeleton
+1 Case of the Trampled Garden
+1 Case of the Uneaten Feast
+1 Morska, Undersea Sleuth
+1 Alquist Proft, Master Sleuth
+1 Case File Auditor
+1 Evidence Examiner
+1 Forensic Gadgeteer
+1 Wojek Investigator
+1 Novice Inspector
+1 Detective of the Month
+1 Lonis, Cryptozoologist
+1 Teysa, Opulent Oligarch
+1 Homicide Investigator
+1 Academy Manufactor
+1 Copy Enchantment
+1 Mirrormade
+1 Estrid's Invocation
+1 Yenna, Redtooth Regent
+1 Ondu Spiritdancer
+1 Court of Vantress
+1 Extravagant Replication
+1 Clever Impersonator
+1 Tamiyo's Journal
+1 Idyllic Tutor
+1 Sterling Grove
+1 Enlightened Tutor
+1 Resurgent Belief
+1 Sol Ring
+1 Arcane Signet
+1 Birds of Paradise
+1 Nature's Lore
+1 Three Visits
+1 Fertile Ground
+1 Wild Growth
+1 Leyline of the Guildpact
+1 Village Rites
+1 Deadly Dispute
+1 Fanatical Offering
+1 Deduce
+1 Brainstorm
+1 Ponder
+1 Preordain
+1 Faithless Looting
+1 Thought Scour
+1 Swords to Plowshares
+1 Assassin's Trophy
+1 Happily Ever After
+1 Mechanized Production
+1 Approach of the Second Sun
+1 Heroic Intervention
+1 Teferi's Protection
+1 Search the Premises
+1 Command Tower
+1 Exotic Orchard
+1 City of Brass
+1 Mana Confluence
+1 Reflecting Pool
+1 Scene of the Crime
+1 Hall of Heliod's Generosity
+1 Breeding Pool
+1 Hallowed Fountain
+1 Temple Garden
+1 Godless Shrine
+1 Watery Grave
+1 Blood Crypt
+1 Steam Vents
+1 Stomping Ground
+1 Overgrown Tomb
+1 Sacred Foundry
+1 Raffine's Tower
+1 Spara's Headquarters
+1 Ziatora's Proving Ground
+1 Jetmir's Garden
+1 Xander's Lounge
+1 Flooded Strand
+1 Windswept Heath
+1 Misty Rainforest
+1 Marsh Flats
+1 Verdant Catacombs
+2 Forest
+2 Island
+2 Plains
+2 Swamp
+1 Mountain

@@ -384,7 +384,7 @@ Measurement is the whole cost; the rest is noise.
 
 - Each switch turns off with `-Dbench.engines=false`, `-Dbench.comboTargeting=false` or `-Dbench.deckKnowledge=false`. With all three off, the 22-game suite plays exactly as the reference (22 of 22).
 - With the new defaults, the 22-game suite plays exactly as the all-on run (22 of 22).
-- **Comparisons with older runs:** results made before this change, and their configs (which don't name these settings), were made with the three off. To replay them, pass the three `=false` switches. Results made before changes 8–17 were made with those ten off too: replaying one of them also needs `-Dbench.multiplayerWipes=false -Dbench.tokenFodder=false -Dbench.optionalSubs=false -Dbench.lifeX=false -Dbench.harmlessEtb=false -Dbench.repeatModes=false -Dbench.madnessPlays=false -Dbench.freeTriggers=false -Dbench.sharedDraw=false -Dbench.upToTargets=false`.
+- **Comparisons with older runs:** results made before this change, and their configs (which don't name these settings), were made with the three off. To replay them, pass the three `=false` switches. Results made before changes 8–18 were made with those eleven off too: replaying one of them also needs `-Dbench.multiplayerWipes=false -Dbench.tokenFodder=false -Dbench.optionalSubs=false -Dbench.lifeX=false -Dbench.harmlessEtb=false -Dbench.repeatModes=false -Dbench.madnessPlays=false -Dbench.freeTriggers=false -Dbench.sharedDraw=false -Dbench.upToTargets=false -Dbench.attachCreated=false`.
 
 ## Audit 2: which cards the AI leaves unused, and why (`CardProbeTest`)
 
@@ -758,6 +758,45 @@ An effect aimed at "up to one target" or "any number of targets" may legally hav
 
 **Default: on.** `-Dbench.upToTargets=false` turns it off.
 
+## Change 18: Auras and Equipment that attach to what they made (patch 0044, setting `aiAttachCreated`)
+
+Six more of the user's Drive decks are now workloads:
+- Kadena (face-down);
+- The Necrobloom (dredge and landfall);
+- Acererak (dungeons);
+- Kenrith "Oops! All Cases";
+- Omnath (fetch landfall);
+- Felix Five-Boots (combat-damage triggers).
+
+Forge has a script for every card in them. On the rich board, 30 of their 326 nonland cards were not cast and 36 permanents were never activated.
+
+**Grouped by the evaluator that said no**, most refusals are right:
+- counterspells and protection held with nothing to answer;
+- graveyard cards with no lands in the graveyard (Life from the Loam, Splendid Reclamation);
+- land-from-hand abilities with no land in hand;
+- Cases not yet solved;
+- the two Case enters triggers (3 damage, or 1 from each creature) find no creature they kill on the rich board, so holding them is right.
+
+The one shared cause was in the Kadena deck. Cloudform manifests the top card of the library and attaches itself to it; Cryptic Coat does the same by cloaking. The attach step names the card the step before remembers. That card does not exist while the AI judges the trigger, so the attach failed and the permanent was held. Fifty-three scripts attach to a remembered card. Forge already allowed this when the step directly before makes a token or returns a card, but not for:
+- manifest, manifest dread and cloak;
+- amass;
+- chains with a step in between (Cloudform's Aura conversion, Fractal Harness's counters, Helm of Kaldra).
+
+**The change.** An attach that names a remembered card, without targets, is approved when an earlier step of the chain remembers what it put onto the battlefield: tokens, manifested, cloaked, amassed, returned or found cards.
+
+**Fixture** (`AttachCreatedTest`): Cloudform, Cryptic Coat and Killer's Mask on the rich board. Stock: held. With the setting: cast, and attached to the face-down card.
+
+**Probe** (`research/results/probe/attach-created-{off,on}.tsv`, the 56 cards whose scripts attach to a remembered card, one thread):
+- Cast: 42 → 52. The newly cast are Cloudform, Lightform, Rageform, Cryptic Coat, Killer's Mask, Cursed Windbreaker, Conductive Machete, Dissection Tools, Fractal Harness and Goblin Plate Mail.
+- None lost.
+- The four still held need a target the board lacks.
+
+The baseline probe of all 11 custom decks with this change is `research/results/probe/custom-rich.tsv`: 578 cards, 48 not cast, 102 permanents never activated.
+
+**Speed suite**, against change 17's run: 19 of 22 games identical. In the other three, Quantum Quandrix casts Fractal Harness. Against the same day with the switch off, the unchanged games took 1.6% less time with it on (noise).
+
+**Default: on.** `-Dbench.attachCreated=false` turns it off.
+
 ## Audit: which planning components need Monte Carlo
 
 | component | rollouts, clock or game copies? | how it is gated | finding |
@@ -799,6 +838,7 @@ An effect aimed at "up to one target" or "any number of targets" may legally hav
 | + free triggers (change 15), against change 14 | 19 unchanged games: −2.1% (noise) | | 3 of 22 |
 | same build, changes 16–17 off, against change 15's run (machine check) | 22 of 22 identical; +8.8% (a slower machine that day) | | 0 of 22 |
 | + shared draws and up-to targets (changes 16–17), against the same day with them off | 19 unchanged games: −3.8% (noise); with only change 16 and 17's first part, 22 of 22 identical at +1.0% | | 3 of 22 |
+| + attach to what the ability made (change 18), against the same day with it off | 19 unchanged games: −1.6% (noise) | | 3 of 22 |
 
 ## Patch 0029: game copies that outlive a commander
 

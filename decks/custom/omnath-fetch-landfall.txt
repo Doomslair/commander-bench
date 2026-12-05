@@ -1,0 +1,96 @@
+// Commander
+1 Omnath, Locus of Creation
+// Main
+1 Arid Mesa
+1 Bloodstained Mire
+1 Flooded Strand
+1 Marsh Flats
+1 Misty Rainforest
+1 Polluted Delta
+1 Scalding Tarn
+1 Verdant Catacombs
+1 Windswept Heath
+1 Wooded Foothills
+1 Prismatic Vista
+1 Fabled Passage
+1 Evolving Wilds
+1 Terramorphic Expanse
+1 Escape Tunnel
+1 Brokers Hideout
+1 Cabaretti Courtyard
+1 Maestros Theater
+1 Obscura Storefront
+1 Riveteers Overlook
+1 Myriad Landscape
+1 Krosan Verge
+1 Blighted Woodland
+1 Breeding Pool
+1 Hallowed Fountain
+1 Steam Vents
+1 Stomping Ground
+1 Temple Garden
+1 Sacred Foundry
+1 Ketria Triome
+1 Jetmir's Garden
+1 Spara's Headquarters
+4 Forest
+2 Island
+2 Plains
+2 Mountain
+1 Exploration
+1 Burgeoning
+1 Azusa, Lost but Seeking
+1 Oracle of Mul Daya
+1 Dryad of the Ilysian Grove
+1 Wayward Swordtooth
+1 Explore
+1 Growth Spiral
+1 Summer Bloom
+1 Sakura-Tribe Scout
+1 Walking Atlas
+1 Crucible of Worlds
+1 Ramunap Excavator
+1 Ancient Greenwarden
+1 Life from the Loam
+1 Conduit of Worlds
+1 Splendid Reclamation
+1 World Shaper
+1 Aftermath Analyst
+1 Lumra, Bellow of the Woods
+1 Sun Titan
+1 Perennial Behemoth
+1 Wrenn and Six
+1 Lotus Cobra
+1 Tireless Provisioner
+1 Tireless Tracker
+1 Tatyova, Benthic Druid
+1 Aesi, Tyrant of Gyre Strait
+1 Courser of Kruphix
+1 Nissa, Resurgent Animist
+1 Scute Swarm
+1 Rampaging Baloths
+1 Felidar Retreat
+1 Omnath, Locus of Rage
+1 Roil Elemental
+1 Valakut Exploration
+1 Moraug, Fury of Akoum
+1 Retreat to Coralhelm
+1 Spitfire Lagac
+1 Harrow
+1 Roiling Regrowth
+1 Crop Rotation
+1 Scapeshift
+1 Nature's Lore
+1 Three Visits
+1 Skyshroud Claim
+1 Springbloom Druid
+1 Entish Restoration
+1 Amulet of Vigor
+1 Swords to Plowshares
+1 Path to Exile
+1 Beast Within
+1 Generous Gift
+1 Aura Shards
+1 Heroic Intervention
+1 Teferi's Protection
+1 Farewell

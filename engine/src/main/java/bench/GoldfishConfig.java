@@ -37,7 +37,8 @@ public class GoldfishConfig {
      * {@code -Dbench.deckKnowledge=false}, {@code -Dbench.multiplayerWipes=false}, {@code -Dbench.tokenFodder=false}, {@code -Dbench.optionalSubs=false},
      * {@code -Dbench.lifeX=false}, {@code -Dbench.harmlessEtb=false},
      * {@code -Dbench.repeatModes=false}, {@code -Dbench.madnessPlays=false}, {@code -Dbench.freeTriggers=false},
-     * {@code -Dbench.sharedDraw=false}, {@code -Dbench.upToTargets=false}.
+     * {@code -Dbench.sharedDraw=false}, {@code -Dbench.upToTargets=false},
+     * {@code -Dbench.attachCreated=false}.
      */
     static boolean onByDefault(String property) {
         return Boolean.parseBoolean(System.getProperty(property, "true"));
@@ -123,6 +124,12 @@ public class GoldfishConfig {
      * it likes does nothing instead of vetoing the ability. {@code -Dbench.upToTargets=false} turns it off.
      */
     public boolean aiUpToTargets = GoldfishConfig.onByDefault("bench.upToTargets");
+    /**
+     * Attach to what the ability made (Forge's Game.AI_ATTACH_CREATED, patch 0044): an Aura or Equipment that attaches
+     * itself to a card an earlier step manifested, cloaked or created is no longer vetoed by that step.
+     * {@code -Dbench.attachCreated=false} turns it off.
+     */
+    public boolean aiAttachCreated = GoldfishConfig.onByDefault("bench.attachCreated");
     /**
      * Forge's full AI search (flat Monte Carlo rollouts), as in Forge's own games. Stronger, but its budget is
      * wall-clock time, so results depend on machine load and are NOT reproducible. Off by default.

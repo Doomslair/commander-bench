@@ -259,9 +259,10 @@ Every seat is played by Forge's AI, with these additions (all on by default; eac
 | Free triggers | A free "venture into the dungeon" trigger is taken, and a creature is no longer kept in hand because its enters ability (tokens, a library search, animating its own artifacts) has nothing to do right now (Radiant Solar, Threefold Thunderhulk, Tower Winder) | `-Dbench.freeTriggers=false` |
 | Shared draws | "You and target opponent each draw" is used when the AI comes out ahead: it draws more, or as many with several opponents (Loran of the Third Path, Sphinx of Enlightenment) | `-Dbench.sharedDraw=false` |
 | "Up to" targets | An effect that may have no target no longer stops the AI using the card when there is nothing worth targeting: Seven of Nine loots, Communal Brewing is cast, a fight aura doesn't fight a bigger creature | `-Dbench.upToTargets=false` |
+| Attach to what it made | An Aura or Equipment that manifests, cloaks or makes a creature and attaches itself to it is cast (Cloudform, Cryptic Coat, Killer's Mask) | `-Dbench.attachCreated=false` |
 | AI plays cards Forge marks as hard for it | See [Test a deck against precons](#test-a-deck-against-precons-inside-forge) | the checkbox, or `aiPlaysFlaggedCards` in a config |
 
-With the first thirteen off, games play exactly as they did before these were added. How they were built and measured: [research/AI_COMPETENCY.md](../research/AI_COMPETENCY.md).
+With the first fourteen off, games play exactly as they did before these were added. How they were built and measured: [research/AI_COMPETENCY.md](../research/AI_COMPETENCY.md).
 
 ## How long things take
 

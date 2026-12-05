@@ -266,6 +266,7 @@ public final class PodRunner {
         gc.aiFreeTriggers = cfg.aiFreeTriggers;
         gc.aiSharedDraw = cfg.aiSharedDraw;
         gc.aiUpToTargets = cfg.aiUpToTargets;
+        gc.aiAttachCreated = cfg.aiAttachCreated;
         gc.aiSearch = cfg.aiSearch;
         TrialContext ctx = new TrialContext(gc, null, Integer.MAX_VALUE, t.seed, null, false, cfg.pilot);
         ctx.podMode = true;

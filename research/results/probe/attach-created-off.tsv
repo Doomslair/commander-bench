@@ -1,0 +1,57 @@
+state	card	type	cost	cast_from_hand	activated_on_battlefield	ai_verdict_hand	ai_verdict_battlefield
+rich	A-Cori-Steel Cutter	Artifact - Equipment	{1}{R}	1	-	M1 PermanentNoncreature:WillPlay	-
+rich	A-Elven Bow	Artifact - Equipment	{G}	1	-	M1 PermanentNoncreature:WillPlay	-
+rich	Ajani's Chosen	Creature - Cat Soldier	{2}{W}{W}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+rich	Ancestral Blade	Artifact - Equipment	{1}{W}	1	-	M1 PermanentNoncreature:WillPlay	-
+rich	Animate Dead	Enchantment - Aura	{1}{B}	1	-	M1 Attach:WillPlay	-
+rich	Armored Skyhunter	Creature - Cat Knight	{3}{W}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+rich	Atraxa, Praetors' Voice	Legendary Creature - Phyrexian Angel Horror	{G}{W}{U}{B}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+rich	Auxiliary Boosters	Artifact - Equipment	{4}{W}	1	-	M1 PermanentNoncreature:WillPlay	-
+rich	Barbed Spike	Artifact - Equipment	{1}{W}	1	-	M1 PermanentNoncreature:WillPlay	-
+rich	Citizen's Crowbar	Artifact - Equipment	{1}{W}	1	-	M1 PermanentNoncreature:WillPlay	-
+rich	Cloudform	Enchantment	{1}{U}{U}	0	-	M1 PermanentNoncreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentNoncreature:BadEtbEffects	-
+rich	Conductive Machete	Artifact - Equipment	{4}	0	-	M1 PermanentNoncreature:BadEtbEffects | M2 PermanentNoncreature:BadEtbEffects	-
+rich	Cori-Steel Cutter	Artifact - Equipment	{1}{R}	1	-	M1 PermanentNoncreature:WillPlay	-
+rich	Cryptic Coat	Artifact - Equipment	{2}{U}	0	0	M1 PermanentNoncreature:BadEtbEffects | M2 PermanentNoncreature:BadEtbEffects	M1 ChangeZone:CantPlayAi/CantPlayAi | M2 ChangeZone:CantPlayAi/CantPlayAi
+rich	Cursed Windbreaker	Artifact - Equipment	{2}{U}	0	-	M1 PermanentNoncreature:BadEtbEffects | M2 PermanentNoncreature:BadEtbEffects	-
+rich	Dance of the Dead	Enchantment - Aura	{1}{B}	1	-	M1 Attach:WillPlay	-
+rich	Deathrender	Artifact - Equipment	{4}	1	-	M1 PermanentNoncreature:WillPlay	-
+rich	Dissection Tools	Artifact - Equipment	{5}	0	-	M1 PermanentNoncreature:BadEtbEffects | M2 PermanentNoncreature:BadEtbEffects	-
+rich	Draugr's Helm	Artifact - Equipment	{1}{B}	1	-	M1 PermanentNoncreature:WillPlay	-
+rich	Dwarven Hammer	Artifact - Equipment	{2}{R}	1	-	M1 PermanentNoncreature:WillPlay	-
+rich	Dwarven Shortsword	Artifact - Equipment	{3}{W}	1	-	M1 PermanentNoncreature:WillPlay	-
+rich	Elven Bow	Artifact - Equipment	{G}	1	-	M1 PermanentNoncreature:WillPlay	-
+rich	Field-Tested Frying Pan	Artifact - Equipment	{2}{W}	1	-	M1 PermanentNoncreature:WillPlay	-
+rich	Foot Chopper	Artifact - Equipment	{1}{B}	1	-	M1 PermanentNoncreature:WillPlay	-
+rich	Fractal Harness	Artifact - Equipment	{X}{2}{G}	0	-	M1 PermanentNoncreature:BadEtbEffects | M2 PermanentNoncreature:unaffordable	-
+rich	Giant's Amulet	Artifact - Equipment	{U}	1	-	M1 PermanentNoncreature:WillPlay	-
+rich	Goblin Morningstar	Artifact - Equipment	{1}{R}	1	-	M1 PermanentNoncreature:WillPlay	-
+rich	Goblin Plate Mail	Artifact - Equipment	{1}{B/R}	0	-	M1 PermanentNoncreature:BadEtbEffects | M2 PermanentNoncreature:BadEtbEffects	-
+rich	Grip of Phyresis	Instant	{2}{U}	0	-	M1 GainControl:CantPlayAi/TargetingFailed | M2 GainControl:CantPlayAi/TargetingFailed	-
+rich	HYDRA Disintegrator	Artifact - Equipment	{4}{B}	1	-	M1 PermanentNoncreature:WillPlay	-
+rich	Headsplitter	Artifact - Equipment	{1}{R}	1	-	M1 PermanentNoncreature:WillPlay	-
+rich	Helm of Kaldra	Legendary Artifact - Equipment	{3}	1	1	M1 PermanentNoncreature:WillPlay	M1 Token:CantPlayAi/CantPlayAi,Attach:CantPlayAi/TargetingFailed | M2 Token:CantPlayAi/CantPlayAi,Attach:CantPlayAi/TargetingFailed
+rich	Hook Swords	Artifact - Equipment	{2}{R/W}	1	-	M1 PermanentNoncreature:WillPlay	-
+rich	Killer's Mask	Artifact - Equipment	{2}{B}	0	-	M1 PermanentNoncreature:BadEtbEffects | M2 PermanentNoncreature:BadEtbEffects	-
+rich	Kyoshi Battle Fan	Artifact - Equipment	{2}	1	-	M1 PermanentNoncreature:WillPlay	-
+rich	Last Voyage of the _____	Enchantment	{3}{B}	1	-	M1 PermanentNoncreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentNoncreature:WillPlay	-
+rich	Lightform	Enchantment	{1}{W}{W}	0	-	M1 PermanentNoncreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentNoncreature:BadEtbEffects	-
+rich	Mask of Immolation	Artifact - Equipment	{1}{R}	1	-	M1 PermanentNoncreature:WillPlay	-
+rich	Midnight Angel Armor	Artifact - Equipment	{3}{W}{W}	1	-	M1 PermanentNoncreature:WillPlay	-
+rich	Nahiri, Heir of the Ancients	Legendary Planeswalker - Nahiri	{2}{R}{W}	1	0	M1 PermanentNoncreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentNoncreature:WillPlay	-
+rich	Nahiri, the Lithomancer	Legendary Planeswalker - Nahiri	{3}{W}{W}	1	0	M1 PermanentNoncreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentNoncreature:WillPlay	-
+rich	Necromancy	Enchantment	{2}{B}	1	-	M1 PermanentNoncreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentNoncreature:WillPlay	-
+rich	Nim Deathmantle	Artifact - Equipment	{2}	1	-	M1 PermanentNoncreature:WillPlay	-
+rich	Pre-War Formalwear	Artifact - Equipment	{2}{W}	1	-	M1 PermanentNoncreature:WillPlay	-
+rich	Rageform	Enchantment	{2}{R}{R}	0	-	M1 PermanentNoncreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentNoncreature:BadEtbEffects	-
+rich	Reckless Crew	Sorcery	{3}{R}	0	-	M1 Token:CantPlayAi/MissingPhaseRestrictions | M2 Token:CantPlayAi/MissingPhaseRestrictions	-
+rich	Scythe of the Wretched	Artifact - Equipment	{2}	1	-	M1 PermanentNoncreature:WillPlay	-
+rich	Segovian Sword	Artifact - Equipment	{3}	1	-	M1 PermanentNoncreature:WillPlay	-
+rich	Shifting Shadow	Enchantment - Aura	{2}{R}	0	-	M1 Attach:CantPlayAi/TargetingFailed | M2 Attach:CantPlayAi/TargetingFailed	-
+rich	Soul Seizer	Creature - Spirit	{3}{U}{U}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+rich	Stolen Uniform	Instant	{U}	0	-	M1 TargetOnly:CantPlayAi/MissingPhaseRestrictions | M2 TargetOnly:CantPlayAi/MissingPhaseRestrictions	-
+rich	Tony Stark	Legendary Creature - Human Artificer Hero	{1}{U}	1	1	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions,PermanentCreature:CantPlayAi/MissingPhaseRestrictions	M1 Dig:CantPlayAi/CantPlayAi,SetState:WillPlay
+rich	Valkyrie's Sword	Artifact - Equipment	{1}{W}	1	-	M1 PermanentNoncreature:WillPlay	-
+rich	Vault 101: Birthday Party	Enchantment - Saga	{3}{W}	1	-	M1 PermanentNoncreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentNoncreature:WillPlay	-
+rich	Wolfrider's Saddle	Artifact - Equipment	{3}{G}	1	-	M1 PermanentNoncreature:WillPlay	-
+rich	Wooden Cane	Artifact - Equipment	{3}{W}	1	-	M1 PermanentNoncreature:WillPlay	-
