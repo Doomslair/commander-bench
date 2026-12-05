@@ -179,7 +179,8 @@ public final class GameRun {
         }, "bench-game-" + ctx.seed);
         t.setDaemon(true);
         t.start();
-        long deadline = t0 + timeoutSeconds * 1000L;
+        // Zero disables the wall-clock safety net, but cancellation is still polled.
+        long deadline = timeoutSeconds == 0 ? Long.MAX_VALUE : t0 + timeoutSeconds * 1000L;
         boolean cancelled = false;
         try {
             // creating the game counts against the same deadline and can be cancelled like the rest of it
@@ -204,9 +205,10 @@ public final class GameRun {
                 t.join(Math.min(left, 250));
             }
         } catch (InterruptedException e) {
+            cancelled = true;
             Thread.currentThread().interrupt();
         }
-        boolean timedOut = t.isAlive() && !cancelled;
+        boolean timedOut = timeoutSeconds > 0 && t.isAlive() && !cancelled;
         Game game = gameRef.get();
         String stuck = null;
         if (t.isAlive()) {
