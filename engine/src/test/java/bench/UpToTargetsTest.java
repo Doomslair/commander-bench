@@ -33,7 +33,7 @@ class UpToTargetsTest {
                 "p1battlefield=Plains", "p2battlefield=Hill Giant;Plains", "p3battlefield=Island",
                 "p0library=" + CardProbeTest.LIBRARY, "p1library=" + Fixture.LIBRARY,
                 "p2library=" + Fixture.LIBRARY, "p3library=" + Fixture.LIBRARY);
-        return Fixture.play(state, 1, 7, true, true, false, g -> { g.AI_UP_TO_TARGETS = upTo; g.AI_OPEN_DEFENDER = false; }); // Seven of Nine would attack the open P1 instead of looting
+        return Fixture.play(state, 1, 7, true, true, false, g -> g.AI_UP_TO_TARGETS = upTo); // every other default on: with AI_TAP_ABILITY_VALUE it loots rather than attack the open P1
     }
 
     @Test

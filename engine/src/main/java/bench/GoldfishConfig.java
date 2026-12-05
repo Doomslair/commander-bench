@@ -39,7 +39,8 @@ public class GoldfishConfig {
      * {@code -Dbench.repeatModes=false}, {@code -Dbench.madnessPlays=false}, {@code -Dbench.freeTriggers=false},
      * {@code -Dbench.sharedDraw=false}, {@code -Dbench.upToTargets=false},
      * {@code -Dbench.attachCreated=false}, {@code -Dbench.landfallLands=false},
-     * {@code -Dbench.openDefender=false}.
+     * {@code -Dbench.openDefender=false}, {@code -Dbench.thresholds=false},
+     * {@code -Dbench.tapAbilityValue=false}, {@code -Dbench.triggerTargets=false}.
      */
     static boolean onByDefault(String property) {
         return Boolean.parseBoolean(System.getProperty(property, "true"));
@@ -143,6 +144,27 @@ public class GoldfishConfig {
      * no untapped creature that can block. On by default; {@code -Dbench.openDefender=false} turns it off.
      */
     public boolean aiOpenDefender = GoldfishConfig.onByDefault("bench.openDefender");
+
+    /**
+     * Thresholds (Forge's Game.AI_THRESHOLDS, patch 0048): an action that completes a threshold now is taken now. Maze's
+     * End is activated when its Gate makes ten; the last instant or sorcery an end-step condition counts (Case of the
+     * Ransacked Lab) is cast in the main phase. On by default; {@code -Dbench.thresholds=false} turns it off.
+     */
+    public boolean aiThresholds = GoldfishConfig.onByDefault("bench.thresholds");
+
+    /**
+     * Tap abilities against attacking (Forge's Game.AI_TAP_ABILITY_VALUE, patch 0048): a creature without Forge's
+     * NonCombatPriority hint stays home when its tap ability is worth at least the damage it would deal and that damage
+     * would not kill the weakest opponent. On by default; {@code -Dbench.tapAbilityValue=false} turns it off.
+     */
+    public boolean aiTapAbilityValue = GoldfishConfig.onByDefault("bench.tapAbilityValue");
+
+    /**
+     * Targets for the AI's steal triggers (Forge's Game.AI_TRIGGER_TARGETS, patch 0048): with Willbreaker, a harmless
+     * targeted ability is aimed at the best opposing creature; with Eriette, the Beguiler, an Aura goes on the best
+     * opposing permanent it can take. On by default; {@code -Dbench.triggerTargets=false} turns it off.
+     */
+    public boolean aiTriggerTargets = GoldfishConfig.onByDefault("bench.triggerTargets");
     /**
      * Forge's full AI search (flat Monte Carlo rollouts), as in Forge's own games. Stronger, but its budget is
      * wall-clock time, so results depend on machine load and are NOT reproducible. Off by default.

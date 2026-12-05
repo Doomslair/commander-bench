@@ -1,0 +1,528 @@
+diff --git a/forge-ai/src/main/java/forge/ai/ContextValue.java b/forge-ai/src/main/java/forge/ai/ContextValue.java
+new file mode 100644
+--- /dev/null
++++ b/forge-ai/src/main/java/forge/ai/ContextValue.java
+@@ -0,0 +1,416 @@
++package forge.ai;
++
++import forge.game.Game;
++import forge.game.ability.AbilityUtils;
++import forge.game.ability.ApiType;
++import forge.game.card.Card;
++import forge.game.card.CardCollection;
++import forge.game.card.CardLists;
++import forge.game.card.CardPredicates;
++import forge.game.card.CardUtil;
++import forge.game.keyword.Keyword;
++import forge.game.phase.PhaseHandler;
++import forge.game.phase.PhaseType;
++import forge.game.player.Player;
++import forge.game.spellability.SpellAbility;
++import forge.game.spellability.TargetRestrictions;
++import forge.game.trigger.Trigger;
++import forge.game.trigger.TriggerType;
++import forge.game.zone.ZoneType;
++
++import java.util.HashSet;
++import java.util.List;
++import java.util.Set;
++
++/**
++ * Cheap contextual corrections to how the AI values an action: what another permanent makes of it, what it completes,
++ * and what the same resource could do instead. Each reads triggers and counts already on the battlefield; none plays
++ * anything out. Three groups, each behind its own game flag:
++ * <ul>
++ * <li>{@link Game#AI_THRESHOLDS}: an action that completes a threshold now (Maze's End with the tenth Gate, the fourth
++ * instant or sorcery a Case counts at the end step) is taken now, not at the usual time.</li>
++ * <li>{@link Game#AI_TAP_ABILITY_VALUE}: a creature whose tap ability is worth more than the damage it would deal stays
++ * home, like Forge's per-card NonCombatPriority hint, for the creatures that have no such hint.</li>
++ * <li>{@link Game#AI_TRIGGER_TARGETS}: a target is worth more when choosing it sets off a trigger of the AI's: an
++ * opposing creature an ability targets is stolen (Willbreaker), an Aura on an opponent's permanent takes it
++ * (Eriette, the Beguiler).</li>
++ * </ul>
++ */
++public final class ContextValue {
++
++    private ContextValue() {
++    }
++
++    // ---------------------------------------------------------------- thresholds
++
++    /** Maze's End: the Gate it fetches makes ten different Gates, so activating it now wins the game. */
++    public static boolean mazesEndWinsNow(final Player ai) {
++        if (!ai.getGame().AI_THRESHOLDS) {
++            return false;
++        }
++        final Set<String> names = new HashSet<>();
++        for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
++            if (c.getType().hasSubtype("Gate")) {
++                names.add(c.getName());
++            }
++        }
++        if (names.size() < 9) {
++            return false;
++        }
++        for (final Card c : ai.getCardsIn(ZoneType.Library)) {
++            if (c.getType().hasSubtype("Gate") && !names.contains(c.getName())) {
++                return true;
++            }
++        }
++        return names.size() >= 10; // ten already: any Gate (even none to find) wins on resolution
++    }
++
++    /**
++     * The spell counts toward an end-step condition of the AI's ("you've cast four or more instant and sorcery spells
++     * this turn", Case of the Ransacked Lab) that is not met yet, and with the matching spells the AI can still cast this
++     * turn it will be. An instant the AI would hold for an opponent's turn is then worth casting now. Only on the AI's own
++     * turn before the end step.
++     */
++    public static boolean completesTurnThreshold(final Player ai, final SpellAbility sa) {
++        final Game game = ai.getGame();
++        if (!game.AI_THRESHOLDS || !sa.isSpell()) {
++            return false;
++        }
++        final PhaseHandler ph = game.getPhaseHandler();
++        if (!ph.isPlayerTurn(ai) || !ph.getPhase().isBefore(PhaseType.END_OF_TURN)) {
++            return false;
++        }
++        final Card host = sa.getHostCard();
++        for (final Card perm : ai.getCardsIn(ZoneType.Battlefield)) {
++            for (final Trigger t : perm.getTriggers()) {
++                if (t.getMode() != TriggerType.Phase || !"End of Turn".equals(t.getParam("Phase"))
++                        || !"You".equals(t.getParam("ValidPlayer"))) {
++                    continue;
++                }
++                final String check = t.getParam("CheckSVar");
++                final String compare = t.getParamOrDefault("SVarCompare", "");
++                if (check == null || !check.startsWith("Count$ThisTurnCast_") || !compare.startsWith("GE")) {
++                    continue;
++                }
++                if (t.getParamOrDefault("IsPresent", "").contains("!IsSolved") && perm.isSolved()) {
++                    continue;
++                }
++                final int need;
++                try {
++                    need = Integer.parseInt(compare.substring(2));
++                } catch (final NumberFormatException e) {
++                    continue;
++                }
++                final String[] valid = check.substring("Count$ThisTurnCast_".length()).split(",");
++                if (!host.isValid(valid, ai, perm, sa)) {
++                    continue;
++                }
++                final int cast = AbilityUtils.calculateAmount(perm, check, t);
++                if (cast >= need) {
++                    continue;
++                }
++                int castable = 0;
++                for (final Card c : ai.getCardsIn(ZoneType.Hand)) {
++                    if (c.isValid(valid, ai, perm, sa) && canCastSomeSpell(ai, c)) {
++                        castable++;
++                    }
++                }
++                if (cast + castable >= need) {
++                    return true;
++                }
++            }
++        }
++        return false;
++    }
++
++    private static boolean canCastSomeSpell(final Player ai, final Card c) {
++        for (final SpellAbility sp : c.getSpells()) {
++            sp.setActivatingPlayer(ai);
++            if (sp.canPlay() && ComputerUtilCost.canPayCost(sp, ai, false)) {
++                return true;
++            }
++        }
++        return false;
++    }
++
++    // ---------------------------------------------------------------- tap abilities and attacking
++
++    /**
++     * For a creature with no NonCombatPriority hint: it stays home when one of its tap abilities can be used and is worth
++     * at least the damage it would deal, unless that damage would kill the weakest opponent or the attack sets off a
++     * trigger of its own (an attacking or combat-damage trigger is value the tap ability does not give). Attacking taps
++     * the creature until the AI's next untap step, so the activation is lost for the whole turn cycle.
++     */
++    public static boolean tapAbilityOutweighsAttack(final Player ai, final Card attacker) {
++        if (!ai.getGame().AI_TAP_ABILITY_VALUE || attacker.hasSVar("NonCombatPriority")
++                || attacker.hasKeyword(Keyword.VIGILANCE)) {
++            return false;
++        }
++        final int damage = Math.max(0, attacker.getNetCombatDamage());
++        if (damage >= ai.getOpponentsSmallestLifeTotal()) {
++            return false;
++        }
++        if (hasOwnCombatTrigger(attacker)) {
++            return false;
++        }
++        double best = 0;
++        for (final SpellAbility sa : attacker.getSpellAbilities()) {
++            if (!sa.isActivatedAbility() || sa.isManaAbility() || sa.getPayCosts() == null || !sa.getPayCosts().hasTapCost()
++                    || sa.getApi() == null) {
++                continue;
++            }
++            sa.setActivatingPlayer(ai);
++            if (!sa.getRestrictions().canPlay(attacker, sa) || !ComputerUtilCost.canPayCost(sa, ai, false)) {
++                continue;
++            }
++            final TargetRestrictions tgt = sa.getTargetRestrictions();
++            if (tgt != null && !tgt.hasCandidates(sa)) {
++                continue;
++            }
++            best = Math.max(best, abilityValue(ai, sa));
++        }
++        return best > 0 && best >= damage;
++    }
++
++    private static boolean hasOwnCombatTrigger(final Card c) {
++        if (c.hasSVar("HasAttackEffect") || c.hasSVar("HasCombatEffect") || c.hasSVar("MustAttack")) {
++            return true;
++        }
++        for (final Trigger t : c.getTriggers()) {
++            final TriggerType mode = t.getMode();
++            final String valid = t.getParamOrDefault(mode == TriggerType.DamageDone || mode == TriggerType.DamageDoneOnce
++                    ? "ValidSource" : "ValidCard", "");
++            if ((mode == TriggerType.Attacks || mode == TriggerType.DamageDone || mode == TriggerType.DamageDoneOnce
++                    || mode == TriggerType.AttackerUnblocked || mode == TriggerType.Taps) && valid.contains("Self")) {
++                return true;
++            }
++        }
++        return false;
++    }
++
++    /** What one activation is worth, in points of damage to an opponent (a card is worth about two). */
++    static double abilityValue(final Player ai, final SpellAbility sa) {
++        double v;
++        switch (sa.getApi()) {
++            case Draw: {
++                final int n = Math.max(1, amount(sa, "NumCards"));
++                v = 2.0 * n;
++                for (SpellAbility sub = sa.getSubAbility(); sub != null; sub = sub.getSubAbility()) {
++                    if (sub.getApi() == ApiType.Discard) {
++                        v -= 1.0; // a loot sorts the hand, it does not add a card
++                    }
++                }
++                break;
++            }
++            case DealDamage: {
++                final int n = Math.max(1, amount(sa, "NumDmg"));
++                v = n;
++                for (final Player opp : ai.getOpponents()) {
++                    for (final Card c : opp.getCreaturesInPlay()) {
++                        if (sa.canTarget(c) && ComputerUtilCombat.getDamageToKill(c, false) <= n) {
++                            v = Math.max(v, 3.0); // it can kill a creature
++                        }
++                    }
++                }
++                break;
++            }
++            case GainControl:
++            case Destroy:
++            case Sacrifice:
++                v = 4.0;
++                break;
++            case ChangeZone:
++            case Token:
++            case CopyPermanent:
++                v = 2.0;
++                break;
++            case LoseLife:
++                v = Math.max(1, amount(sa, "LifeAmount"));
++                break;
++            case GainLife:
++                v = 0.5;
++                break;
++            default:
++                v = 1.0;
++        }
++        return v;
++    }
++
++    private static int amount(final SpellAbility sa, final String param) {
++        if (!sa.hasParam(param)) {
++            return 1;
++        }
++        try {
++            return AbilityUtils.calculateAmount(sa.getHostCard(), sa.getParam(param), sa);
++        } catch (final RuntimeException e) {
++            return 1;
++        }
++    }
++
++    // ---------------------------------------------------------------- targets that set off triggers
++
++    /**
++     * Willbreaker and its kind ("whenever a creature an opponent controls becomes the target of a spell or ability you
++     * control, gain control of it"): any targeted ability of the AI that does no harm to the creature once it is the AI's
++     * own (tap, untap, a pump, a +1/+1 counter, damage it survives) steals the best opposing creature it can target.
++     * Sets that target and returns true; leaves the ability alone otherwise.
++     */
++    public static boolean aimAtStealTrigger(final Player ai, final SpellAbility sa) {
++        if (!ai.getGame().AI_TRIGGER_TARGETS || !sa.usesTargeting() || sa.isManaAbility() || sa.getApi() == null
++                || sa.getSubAbility() != null && sa.getSubAbility().usesTargeting()) {
++            return false;
++        }
++        final TargetRestrictions tgt = sa.getTargetRestrictions();
++        if (tgt.getMinTargets(sa.getHostCard(), sa) > 1 || tgt.getMaxTargets(sa.getHostCard(), sa) < 1) {
++            return false;
++        }
++        final int damage;
++        switch (sa.getApi()) {
++            case Tap:
++            case TapOrUntap:
++            case Untap:
++                damage = 0;
++                break;
++            case Pump:
++                if (sa.isCurse() || sa.getParamOrDefault("NumAtt", "").startsWith("-")
++                        || sa.getParamOrDefault("NumDef", "").startsWith("-")) {
++                    return false;
++                }
++                damage = 0;
++                break;
++            case PutCounter:
++                if (sa.getParamOrDefault("CounterType", "").startsWith("M")) {
++                    return false;
++                }
++                damage = 0;
++                break;
++            case DealDamage:
++                damage = Math.max(1, amount(sa, "NumDmg"));
++                break;
++            default:
++                return false;
++        }
++        final List<Trigger> steals = stealTriggers(ai, TriggerType.BecomesTarget);
++        if (steals.isEmpty()) {
++            return false;
++        }
++        sa.setActivatingPlayer(ai);
++        Card best = null;
++        int bestValue = 0;
++        for (final Card c : CardUtil.getValidCardsToTarget(sa)) {
++            if (!c.isCreature() || !ai.isOpponentOf(c.getController())) {
++                continue;
++            }
++            if (damage > 0 && ComputerUtilCombat.getDamageToKill(c, false) <= damage) {
++                continue; // it would die as it comes over
++            }
++            boolean stolen = false;
++            for (final Trigger t : steals) {
++                if (t.matchesValidParam("ValidTarget", c) && t.matchesValidParam("ValidSource", sa)) {
++                    stolen = true;
++                    break;
++                }
++            }
++            if (!stolen) {
++                continue;
++            }
++            final int value = ComputerUtilCard.evaluateCreature(c);
++            if (value > bestValue) {
++                bestValue = value;
++                best = c;
++            }
++        }
++        if (best == null) {
++            return false;
++        }
++        sa.resetTargets();
++        sa.getTargets().add(best);
++        return true;
++    }
++
++    /**
++     * Eriette, the Beguiler and its kind ("whenever an Aura you control becomes attached to a nonland permanent an
++     * opponent controls with mana value at most the Aura's, gain control of that permanent"): the best such permanent the
++     * Aura may enchant, or null. Whatever the Aura does to it, the permanent is then the AI's.
++     */
++    public static Card attachToSteal(final Player ai, final SpellAbility sa, final Card aura, final List<Card> options) {
++        if (!ai.getGame().AI_TRIGGER_TARGETS || aura == null || !aura.isAura() || options == null || options.isEmpty()) {
++            return null;
++        }
++        final List<Trigger> steals = stealTriggers(ai, TriggerType.Attached);
++        if (steals.isEmpty()) {
++            return null;
++        }
++        final CardCollection candidates = new CardCollection();
++        for (final Card c : options) {
++            if (c.isLand() || !ai.isOpponentOf(c.getController())) {
++                continue;
++            }
++            for (final Trigger t : steals) {
++                if (t.matchesValidParam("ValidSource", aura) && t.matchesValidParam("ValidTarget", c)
++                        && t.matchesValidParam("TargetRelativeToSource", c, aura)) {
++                    candidates.add(c);
++                    break;
++                }
++            }
++        }
++        if (candidates.isEmpty()) {
++            return null;
++        }
++        final CardCollection creatures = CardLists.filter(candidates, CardPredicates.CREATURES);
++        return creatures.isEmpty() ? ComputerUtilCard.getMostExpensivePermanentAI(candidates)
++                : ComputerUtilCard.getBestCreatureAI(creatures);
++    }
++
++    /**
++     * A face-down creature whose "when this is turned face up" trigger needs a target and has none: turning it up now
++     * spends the mana for the stats alone and throws the trigger away. It waits, unless it is in combat, where the
++     * stats may be what it is turned up for.
++     */
++    public static boolean faceUpTriggerWasted(final Player ai, final Card faceDown) {
++        if (!ai.getGame().AI_TRIGGER_TARGETS || !faceDown.isFaceDown()) {
++            return false;
++        }
++        final forge.game.combat.Combat combat = ai.getGame().getCombat();
++        if (combat != null && (combat.isAttacking(faceDown) || combat.isBlocking(faceDown))) {
++            return false;
++        }
++        final forge.game.card.CardState up = faceDown.getState(forge.card.CardStateName.Original);
++        if (up == null) {
++            return false;
++        }
++        for (final Trigger t : up.getTriggers()) {
++            if (t.getMode() != TriggerType.TurnFaceUp || !t.getParamOrDefault("ValidCard", "").contains("Self")) {
++                continue;
++            }
++            final SpellAbility effect = t.ensureAbility();
++            if (effect == null || !effect.usesTargeting()) {
++                continue;
++            }
++            effect.setActivatingPlayer(ai);
++            final TargetRestrictions tgt = effect.getTargetRestrictions();
++            if (tgt.getMinTargets(faceDown, effect) > 0 && !tgt.hasCandidates(effect)) {
++                return true;
++            }
++        }
++        return false;
++    }
++
++    /** The AI's battlefield triggers of a mode whose effect gains control of the object they are about. */
++    private static List<Trigger> stealTriggers(final Player ai, final TriggerType mode) {
++        final List<Trigger> out = new java.util.ArrayList<>();
++        for (final Card perm : ai.getCardsIn(ZoneType.Battlefield)) {
++            for (final Trigger t : perm.getTriggers()) {
++                if (t.getMode() != mode) {
++                    continue;
++                }
++                final SpellAbility effect = t.ensureAbility();
++                if (effect != null && effect.getApi() == ApiType.GainControl && !effect.hasParam("NewController")
++                        || effect != null && effect.getApi() == ApiType.GainControl && "You".equals(effect.getParam("NewController"))) {
++                    out.add(t);
++                }
++            }
++        }
++        return out;
++    }
++}
+diff --git a/forge-game/src/main/java/forge/game/Game.java b/forge-game/src/main/java/forge/game/Game.java
+--- a/forge-game/src/main/java/forge/game/Game.java
++++ b/forge-game/src/main/java/forge/game/Game.java
+@@ -189,6 +189,15 @@
+     // opponent it prefers has blockers, it plans the attack once more against an opponent with no untapped creature that
+     // can block. Off by default; copies inherit it.
+     public boolean AI_OPEN_DEFENDER = false;
++    // Contextual action values (forge.ai.ContextValue), each off by default; copies inherit them.
++    // Thresholds: an action that completes a threshold now is taken now (Maze's End with the tenth Gate; the last
++    // instant or sorcery an end-step condition of the AI's counts, Case of the Ransacked Lab).
++    public boolean AI_THRESHOLDS = false;
++    // A creature with no NonCombatPriority hint stays home when its tap ability is worth at least the damage it would deal.
++    public boolean AI_TAP_ABILITY_VALUE = false;
++    // Targets that set off the AI's own steal triggers: Willbreaker (an ability targets an opposing creature) and Eriette,
++    // the Beguiler (an Aura goes on an opponent's permanent).
++    public boolean AI_TRIGGER_TARGETS = false;
+ 
+     public boolean EXPERIMENTAL_RESTORE_SNAPSHOT = false;
+ 
+diff --git a/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java b/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java
+--- a/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java
++++ b/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java
+@@ -306,6 +306,9 @@
+         newGame.AI_ATTACH_CREATED = origGame.AI_ATTACH_CREATED;
+         newGame.AI_LANDFALL_LANDS = origGame.AI_LANDFALL_LANDS;
+         newGame.AI_OPEN_DEFENDER = origGame.AI_OPEN_DEFENDER;
++        newGame.AI_THRESHOLDS = origGame.AI_THRESHOLDS;
++        newGame.AI_TAP_ABILITY_VALUE = origGame.AI_TAP_ABILITY_VALUE;
++        newGame.AI_TRIGGER_TARGETS = origGame.AI_TRIGGER_TARGETS;
+         newGame.AI_DECK_COMBOS = origGame.AI_DECK_COMBOS;
+         newGame.setAge(origGame.getAge());
+ 
+diff --git a/forge-ai/src/main/java/forge/ai/AiController.java b/forge-ai/src/main/java/forge/ai/AiController.java
+--- a/forge-ai/src/main/java/forge/ai/AiController.java
++++ b/forge-ai/src/main/java/forge/ai/AiController.java
+@@ -1355,7 +1355,12 @@
+             Sentry.setExtra("Card", card.getName());
+             Sentry.setExtra("SA", sa.toString());
+ 
+-            final AiAbilityDecision apiDecision = SpellApiToAi.Converter.get(sa).canPlayWithSubs(player, sa);
++            // what another permanent of the AI's makes of this play (forge.ai.ContextValue): it steals the creature it
++            // targets, or it completes an end-step count; then it is played now, past the ability's usual timing
++            final AiAbilityDecision apiDecision = ContextValue.aimAtStealTrigger(player, sa)
++                    || sa.isSpell() && !sa.usesTargeting() && ContextValue.completesTurnThreshold(player, sa)
++                    ? new AiAbilityDecision(100, AiPlayDecision.WillPlay)
++                    : SpellApiToAi.Converter.get(sa).canPlayWithSubs(player, sa);
+             boolean canPlay = apiDecision.willingToPlay();
+ 
+             // remove added extra
+diff --git a/forge-ai/src/main/java/forge/ai/AiAttackController.java b/forge-ai/src/main/java/forge/ai/AiAttackController.java
+--- a/forge-ai/src/main/java/forge/ai/AiAttackController.java
++++ b/forge-ai/src/main/java/forge/ai/AiAttackController.java
+@@ -2175,6 +2175,9 @@
+      * one the AI can pay for.
+      */
+     private boolean holdsBackForTapAbility(final Card attacker) {
++        if (ContextValue.tapAbilityOutweighsAttack(ai, attacker)) {
++            return true; // no hint in the script: the tap ability's value against the damage (forge.ai.ContextValue)
++        }
+         if (attacker.hasSVar("NonCombatPriority") && !attacker.hasKeyword(Keyword.VIGILANCE)) {
+             // the lower the priority, the less willing the AI is to use the creature for attacking.
+             // TODO Somehow subtract expected damage of other attacking creatures from enemy life total
+diff --git a/forge-ai/src/main/java/forge/ai/SpecialCardAi.java b/forge-ai/src/main/java/forge/ai/SpecialCardAi.java
+--- a/forge-ai/src/main/java/forge/ai/SpecialCardAi.java
++++ b/forge-ai/src/main/java/forge/ai/SpecialCardAi.java
+@@ -1201,6 +1201,9 @@
+             PhaseHandler ph = ai.getGame().getPhaseHandler();
+             CardCollection availableGates = CardLists.filter(ai.getCardsIn(ZoneType.Library), CardPredicates.isType("Gate"));
+ 
++            if (ContextValue.mazesEndWinsNow(ai)) {
++                return new AiAbilityDecision(1000, AiPlayDecision.WillPlay); // the tenth Gate wins: not at the next end step
++            }
+             if (ph.is(PhaseType.END_OF_TURN) && ph.isPlayerNextTurn(ai) && !availableGates.isEmpty()) {
+                 return new AiAbilityDecision(100, AiPlayDecision.WillPlay);
+             }
+diff --git a/forge-ai/src/main/java/forge/ai/ability/AttachAi.java b/forge-ai/src/main/java/forge/ai/ability/AttachAi.java
+--- a/forge-ai/src/main/java/forge/ai/ability/AttachAi.java
++++ b/forge-ai/src/main/java/forge/ai/ability/AttachAi.java
+@@ -1453,6 +1453,12 @@
+         // Filter AI-specific targets if provided
+         prefList = ComputerUtil.filterAITgts(sa, aiPlayer, prefList, true);
+ 
++        // an Aura that takes the permanent it goes on (Eriette, the Beguiler) is worth more there than on the AI's own
++        final Card stolen = forge.ai.ContextValue.attachToSteal(aiPlayer, sa, attachSource, prefList);
++        if (stolen != null) {
++            return stolen;
++        }
++
+         Card c = attachGeneralAI(aiPlayer, sa, prefList, mandatory, attachSource, sa.getParam("AILogic"));
+ 
+         AiController aic = ((PlayerControllerAi)aiPlayer.getController()).getAi();
+diff --git a/forge-ai/src/main/java/forge/ai/ability/SetStateAi.java b/forge-ai/src/main/java/forge/ai/ability/SetStateAi.java
+--- a/forge-ai/src/main/java/forge/ai/ability/SetStateAi.java
++++ b/forge-ai/src/main/java/forge/ai/ability/SetStateAi.java
+@@ -144,7 +144,11 @@
+             // non-permanent facedown can't be turned face up
+             if (!card.getRules().getType().isPermanent() || !card.canBeTurnedFaceUp()) {
+                 return false;
+-            }            
++            }
++            // Nantuko Vigilante: the trigger it is turned up for has nothing to target yet (forge.ai.ContextValue)
++            if (ContextValue.faceUpTriggerWasted(ai, card)) {
++                return false;
++            }
+         } else {
+             if ("TurnFaceUp".equals(mode)) {
+                 return false;

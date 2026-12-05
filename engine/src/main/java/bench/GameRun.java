@@ -160,6 +160,9 @@ public final class GameRun {
                 g.AI_ATTACH_CREATED = ctx.config.aiAttachCreated;
                 g.AI_LANDFALL_LANDS = ctx.config.aiLandfallLands;
                 g.AI_OPEN_DEFENDER = ctx.config.aiOpenDefender;
+                g.AI_THRESHOLDS = ctx.config.aiThresholds;
+                g.AI_TAP_ABILITY_VALUE = ctx.config.aiTapAbilityValue;
+                g.AI_TRIGGER_TARGETS = ctx.config.aiTriggerTargets;
                 if (ctx.config.aiDeckKnowledge) {
                     g.AI_DECK_COMBOS = DeckKnowledge.forGame(g);
                 }

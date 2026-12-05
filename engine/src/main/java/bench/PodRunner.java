@@ -269,6 +269,9 @@ public final class PodRunner {
         gc.aiAttachCreated = cfg.aiAttachCreated;
         gc.aiLandfallLands = cfg.aiLandfallLands;
         gc.aiOpenDefender = cfg.aiOpenDefender;
+        gc.aiThresholds = cfg.aiThresholds;
+        gc.aiTapAbilityValue = cfg.aiTapAbilityValue;
+        gc.aiTriggerTargets = cfg.aiTriggerTargets;
         gc.aiSearch = cfg.aiSearch;
         TrialContext ctx = new TrialContext(gc, null, Integer.MAX_VALUE, t.seed, null, false, cfg.pilot);
         ctx.podMode = true;

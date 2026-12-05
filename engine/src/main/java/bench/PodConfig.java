@@ -68,6 +68,12 @@ public class PodConfig {
     public boolean aiLandfallLands = GoldfishConfig.onByDefault("bench.landfallLands");
     /** See {@link GoldfishConfig#aiOpenDefender}. */
     public boolean aiOpenDefender = GoldfishConfig.onByDefault("bench.openDefender");
+    /** See {@link GoldfishConfig#aiThresholds}. */
+    public boolean aiThresholds = GoldfishConfig.onByDefault("bench.thresholds");
+    /** See {@link GoldfishConfig#aiTapAbilityValue}. */
+    public boolean aiTapAbilityValue = GoldfishConfig.onByDefault("bench.tapAbilityValue");
+    /** See {@link GoldfishConfig#aiTriggerTargets}. */
+    public boolean aiTriggerTargets = GoldfishConfig.onByDefault("bench.triggerTargets");
     /**
      * Recorded by the run, not set: what every AI seat knew of the decks ("open decklists; Forge catalogue ... +
      * Commander Spellbook 7.4.4 (export ...)"), or "none" with deck knowledge off.

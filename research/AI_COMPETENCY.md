@@ -913,6 +913,96 @@ Two earlier fixtures turn it off to measure only their own mechanic. In both, th
 - Kadena: a face-down creature is turned face up for an effect with nothing to affect.
 - A creature with a useful tap ability (Seven of Nine) may now attack an open opponent instead of using it.
 
+## Change 21: contextual action values (patch 0048, settings `aiThresholds`, `aiTapAbilityValue`, `aiTriggerTargets`)
+
+Whether the AI sees what an action is worth because of something else: what another permanent makes of it, what it completes, and what else the same creature or mana could do. The 26 one-turn situations are in `bench/scenarios/value/`; the "x-" ones are negative cases. Five decks were imported from Drive for this round: Hylda, Eriette, Baylen, Kilo and the Wandering Minstrel. All 100 cards of each have Forge scripts.
+
+**Audit, every default on before this change:**
+
+| situation | what the AI did | verdict |
+|---|---|---|
+| Maze's End and nine different Gates, the tenth in the library | waits for the end step before its next turn | **wrong, fixed** |
+| Case of the Ransacked Lab, three spells cast, Opt in hand | keeps Opt for an opponent's turn: not solved | **wrong, fixed** |
+| Seven of Nine, an opponent with no blockers | attacks for 1 instead of looting | **wrong, fixed** |
+| Willbreaker with Goldmeadow Harrier, or with Prodigal Sorcerer | never points either at an opposing creature | **wrong, fixed** |
+| Eriette, the Beguiler with Flight of Fancy, an opponent's Hill Giant (mana value 4) | enchants Eriette | **wrong, fixed** |
+| Kadena: Nantuko Vigilante face down, nothing to destroy | pays {1}{G} to turn it up, though a second face-down spell was castable | **wrong, fixed** |
+| Hylda with Goldmeadow Harrier and Icy Manipulator | taps both opposing creatures and pays {1} for each trigger | right |
+| Lumen-Class Frigate, two creatures that can't attack well | stations with both, 1 → 7 counters | right |
+| Life from the Loam, Divination in hand, no blue source | returns the Island and casts Divination | right |
+| the same, with Mind Rot in hand too | returns Swamp, Forest and Island | right |
+| Nature's Lore with blue spells in hand | Breeding Pool; enters tapped, since the mana could not have cast anything | right |
+| Baylen and three tokens | attacks with Baylen, taps the tokens to draw | right |
+| Anje Falkenrath, Fiery Temper in hand | casts Temper for its full cost | wrong in the fixture only: Forge's madness logic (change 14) needs a madness deck, and the fixture's library is not one |
+| Kilo with Relic of Legends and charge counters | never taps Kilo for mana to proliferate | open |
+| Lotus Cobra and a fetchland, nothing to spend the mana on | cracks the fetchland: 1 life for mana it loses | open, minor |
+
+The earlier notes that Life from the Loam returns duplicate lands and that land tutors choose poorly did not hold up. When the hand needs a colour, the missing land is chosen. When nothing is needed, the choice does not matter.
+
+**What changed.** Each part is a small check in `forge.ai.ContextValue` that reads triggers and counts already on the battlefield. Nothing is played out.
+
+- **Thresholds** (`aiThresholds`):
+  - Maze's End is activated whenever the Gate it fetches makes ten different Gates. That wins the game.
+  - A non-targeted instant or sorcery is cast in the AI's main phase when it counts toward an end-step condition of the AI's ("four or more instant and sorcery spells this turn"), and the spells it can still cast reach that count. This bypasses the spell's usual timing.
+- **Tap ability against attacking** (`aiTapAbilityValue`). Forge already keeps a creature home for its tap ability, but only for the 88 creatures whose script carries a NonCombatPriority hint. A creature without the hint now stays home when all of these hold:
+  - it has a tap ability it can pay for, with a target if it needs one;
+  - that ability is worth at least the damage it would deal;
+  - the damage would not kill the weakest opponent;
+  - the attack does not set off a trigger of its own (an attack or combat-damage trigger, or a tapped trigger like Kilo's).
+
+  The ability's worth is a small table in points of damage. A card drawn is 2 and a loot 1. Damage is its amount, or 3 if it can kill a creature. Taking or destroying a permanent is 4, a token 2, anything else 1. Attacking taps the creature until the AI's next untap step, so attacking costs every use of the ability until then.
+- **Targets that set off the AI's triggers** (`aiTriggerTargets`):
+  - **Willbreaker** ("whenever a creature an opponent controls becomes the target of a spell or ability you control, gain control of it"): an ability that does no harm to a creature once it is the AI's is aimed at the best opposing creature it can target. That means tap, untap, a pump, a +1/+1 counter, or damage the creature survives.
+  - **Eriette**: an Aura goes on the best opposing permanent it can take.
+  - **Face-down creatures**: one is not turned face up for a "when turned face up" trigger that has nothing to target, unless it is in combat.
+
+**Fixtures** (`ContextValueTest`, each with the setting off and on):
+
+| situation | off | on |
+|---|---|---|
+| Maze's End, nine Gates | no win | wins this turn |
+| Ransacked Lab | Opt held | Opt cast, Case solved |
+| Seven of Nine, open opponent | attacks for 1 | loots |
+| Willbreaker with Harrier, then with Sorcerer | Serra Angel stays with P2 | P0 takes Serra Angel |
+| Eriette with Flight of Fancy | Hill Giant stays with P1 | P0 takes Hill Giant |
+| Kadena | Vigilante turned up for nothing | a second face-down creature cast for {3} instead |
+
+Negative cases, with every default on:
+- Eight Gates: Maze's End keeps its usual timing.
+- Only Opt and Brainstorm, which can't make four: Opt is still held.
+- Seven of Nine attacks when the open opponent is at 1 life.
+- Niv-Mizzet, the Firemind attacks (4 damage is worth more than a card).
+- Willbreaker does not take a creature that its Sorcerer's 1 damage would kill. It pings it as removal, as before.
+- Without Eriette, Flight of Fancy goes on the AI's own creature.
+- With an opposing Sol Ring, Vigilante is turned up and destroys it.
+
+**Interaction with change 20.** UpToTargetsTest no longer turns off the open-opponent attack: with every default on, Seven of Nine loots instead of attacking the open player, which was the trade-off change 20 recorded. RepeatModesTest still isolates its mechanic. Its extra attack at the open P2 is intended, but it changes the life total the test measures. DeckStrategyTest's Kadena check now allows the second face-down spell.
+
+**Speed suite**, against change 20's run:
+- With all three settings off: 22 of 22 games identical.
+- With them on: 12 of 22 identical, 19 with the same winner, game time 409 s → 399 s (−2.5%), the same number of turns (1,091 → 1,093).
+
+The first changed decision in each game:
+
+| game | first change | kind |
+|---|---|---|
+| 102, 162 | Emry, Lurker of the Loch stays home and is used for its ability (once instead of never; 5 times instead of 3) | intended |
+| 1, 182 | Master Transmuter stays home and is activated (2 times instead of 1) | intended |
+| 63, 110, 130, 154, 171, 173 | another seat's play or attack target, after an earlier change in what a creature did | consequence |
+
+- Combat damage to players fell from 3,799 to 3,150 and attack declarations per turn from 0.420 to 0.407. Most of the damage difference is three games that went another way: game 130 alone fell from 661 to 245, mostly Phyrexian Beast tokens that have no tap ability.
+- No illegal action or exception in any log.
+- Run-to-run timing varies by up to 8% between runs of the same build: the run with the settings off took 442 s, the one with them on 399 s.
+
+**Default: on**, all three. `-Dbench.thresholds=false`, `-Dbench.tapAbilityValue=false`, `-Dbench.triggerTargets=false` turn them off.
+
+**Still open:**
+- **Kilo** with Relic of Legends: tapping a creature for mana to set off its tapped trigger is not considered. Kilo does proliferate when it attacks or crews or stations, and the AI stations.
+- **Madness** with a lone madness card: the madness logic (change 14) needs a madness deck. A real Anje deck has one.
+- **Lotus Cobra**: a fetchland is cracked for mana with no use.
+- **Ability values**: the table is coarse. Krenko-style token makers are worth 2 whatever the count, and a creature held back for an ability the AI's own logic then declines to use loses its attack for nothing.
+- **Hylda**: tappers are used after combat rather than to clear blockers first. The triggers are still collected.
+
 ## Audit: which planning components need Monte Carlo
 
 | component | rollouts, clock or game copies? | how it is gated | finding |
@@ -958,6 +1048,7 @@ Two earlier fixtures turn it off to measure only their own mechanic. In both, th
 | + thread-safe token database (0045), against change 18 | 22 of 22 identical; +0.5% (noise) | | 0 of 22 |
 | + lands chosen for landfall (change 19), against 0045's run the same day | 20 unchanged games: −3.2% (noise) | | 2 of 22 |
 | + attacking an open opponent (change 20), against change 19 | 409 s instead of 433 s (−5.6%): games 4% shorter, attack decisions 7.7 s instead of 8.8 s | not rerun (over 5 minutes) | 21 of 22 |
+| + contextual action values (change 21), against change 20 | 399 s instead of 409 s (−2.5%, within run-to-run noise); with the settings off, 22 of 22 identical | not rerun (over 5 minutes) | 10 of 22 |
 
 ## Patch 0029: game copies that outlive a commander
 

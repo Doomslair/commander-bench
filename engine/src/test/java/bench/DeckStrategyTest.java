@@ -83,8 +83,10 @@ class DeckStrategyTest {
     @Test
     void kadenaCastsAFreeFaceDownCreature() throws Exception {
         final Fixture.Outcome o = play(state("Kadena, Slinking Sorcerer;Island;Forest", "Willbender;Kheru Spellsnatcher;Nantuko Vigilante"), true);
-        assertEquals(1, o.count("P0 cast Morph"), o.dump());
-        assertEquals(1, triggers(o, "Kadena, Slinking Sorcerer"), "drew a card\n" + o.dump());
+        // the free one, and since patch 0048 a second for {3} rather than turning Nantuko Vigilante up with nothing to
+        // destroy (ContextValueTest); Kadena draws for each
+        assertTrue(o.count("P0 cast Morph") >= 1, o.dump());
+        assertEquals(o.count("P0 cast Morph"), triggers(o, "Kadena, Slinking Sorcerer"), "drew a card each\n" + o.dump());
     }
 
     // ---- Felix Five-Boots: evasive creatures with combat-damage triggers attack, and each trigger fires twice ----

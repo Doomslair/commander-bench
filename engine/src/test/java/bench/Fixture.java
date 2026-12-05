@@ -227,6 +227,9 @@ final class Fixture {
                 g.AI_ATTACH_CREATED = cfg.aiAttachCreated;
                 g.AI_LANDFALL_LANDS = cfg.aiLandfallLands;
                 g.AI_OPEN_DEFENDER = cfg.aiOpenDefender;
+                g.AI_THRESHOLDS = cfg.aiThresholds;
+                g.AI_TAP_ABILITY_VALUE = cfg.aiTapAbilityValue;
+                g.AI_TRIGGER_TARGETS = cfg.aiTriggerTargets;
                 shared.accept(g);
                 thisGame.accept(g);
                 g.subscribeToEvents(new StopAfterTurns(g, turns));
