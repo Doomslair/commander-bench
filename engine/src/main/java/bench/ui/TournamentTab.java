@@ -455,7 +455,7 @@ final class TournamentTab extends JPanel {
         cfg.aiSearch = aiSearch.isSelected();
         cfg.aiPlaysFlaggedCards = flaggedCards.isSelected();
         cfg.maxRounds = (Integer) rounds.getValue();
-        cfg.gameTimeoutSeconds = Math.min(300, (Integer) minutes.getValue() * 60);
+        cfg.gameTimeoutSeconds = (Integer) minutes.getValue() * 60;
         cfg.cancel = new Cancel();
         String[] names = cfg.entrants.stream().map(e -> e.name).toArray(String[]::new);
         JComboBox<String> first = new JComboBox<>(names);
