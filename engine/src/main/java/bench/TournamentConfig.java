@@ -17,7 +17,7 @@ public class TournamentConfig {
     public int playoffGames = 4;
     /** A game with no winner after this many rounds ends at the turn limit; survivors are ranked by life. */
     public int maxRounds = 25;
-    /** Wall-clock safety net per game (load dependent; reported separately). The counted limits should stop runaway games first. */
+    /** Wall-clock safety net per game (load dependent; reported separately). Zero disables it. */
     public int gameTimeoutSeconds = 1800;
     public int threads = 1;
     public boolean keepLogs = true;
@@ -113,6 +113,9 @@ public class TournamentConfig {
     public void validate() {
         if (entrants.size() < 16) {
             throw new IllegalArgumentException("A tournament needs at least 16 decks (16 advance to the semifinals); got " + entrants.size() + ".");
+        }
+        if (gameTimeoutSeconds < 0) {
+            throw new IllegalArgumentException("gameTimeoutSeconds must be nonnegative (0 = never)");
         }
         if (maxQualificationPods < 1) {
             throw new IllegalArgumentException("maxQualificationPods must be at least 1");
