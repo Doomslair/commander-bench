@@ -41,7 +41,7 @@ public class SeatedAiController extends PlayerControllerAi {
         try {
             super.declareAttackers(attacker, combat);
         } finally {
-            ctx.noteDecision("declare attackers", System.nanoTime() - t0);
+            ctx.noteDecision("declare attackers", System.nanoTime() - t0, getPlayer());
         }
     }
 
@@ -55,7 +55,7 @@ public class SeatedAiController extends PlayerControllerAi {
         try {
             super.declareBlockers(defender, combat);
         } finally {
-            ctx.noteDecision("declare blockers", System.nanoTime() - t0);
+            ctx.noteDecision("declare blockers", System.nanoTime() - t0, getPlayer());
         }
     }
 
@@ -98,7 +98,7 @@ public class SeatedAiController extends PlayerControllerAi {
             }
             return chosen;
         } finally {
-            ctx.noteDecision("choose spell", System.nanoTime() - t0);
+            ctx.noteDecision("choose spell", System.nanoTime() - t0, getPlayer());
         }
     }
 }

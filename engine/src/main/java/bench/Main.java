@@ -234,6 +234,12 @@ public final class Main {
                 if (opt.containsKey("seed")) cfg.baseSeed = Long.parseLong(opt.get("seed"));
                 if (opt.containsKey("profile")) cfg.aiProfile = opt.get("profile");
                 cfg.aiSearch = opt.containsKey("default-mc");
+                String heuristics = opt.getOrDefault("ai", "enhanced");
+                if (heuristics.equals("stock")) {
+                    cfg.stockHeuristics();
+                } else if (!heuristics.equals("enhanced")) {
+                    throw new IllegalArgumentException("--ai: enhanced or stock, not " + heuristics);
+                }
                 limitOptions(opt, cfg);
                 java.util.Set<String> names = new java.util.HashSet<>();
                 if (opt.containsKey("precons")) {
@@ -272,13 +278,16 @@ public final class Main {
                 StringBuilder sb = new StringBuilder();
                 for (int s = 0; s < cfg.entrants.size(); s++) {
                     TournamentConfig.Entry e = cfg.entrants.get(s);
-                    sb.append(String.format("seat %d: %s  Monte Carlo %s%s%s%n", s + 1, e.name, e.usesSearch(cfg.aiSearch) ? "on" : "off",
+                    double[] d = rec.playerDecisions == null ? null : rec.playerDecisions.get(e.name);
+                    sb.append(String.format("seat %d: %s  Monte Carlo %s%s%s%s%n", s + 1, e.name, e.usesSearch(cfg.aiSearch) ? "on" : "off",
                             rec.monteCarlo == null ? "" : " (controller: " + (rec.monteCarlo[s] ? "on" : "off") + ")",
-                            rec.placement == null ? "" : String.format("  place %.1f", rec.placement[s])));
+                            rec.placement == null ? "" : String.format("  place %.1f", rec.placement[s]),
+                            d == null ? "" : String.format("  decisions %d, %.1f s (spells, attacks, blocks)", (long) d[0], d[1] / 1000)));
                 }
                 sb.append(String.format("end: %s%s  winner: %s  game turns: %d  time: %.1f s  seed: %d%n", rec.end,
                         rec.note == null ? "" : " (" + rec.note + ")", rec.winner == null ? "-" : cfg.entrants.get(rec.winner).name,
                         rec.gameTurns, rec.millis / 1000.0, rec.seed));
+                sb.append("heuristics: ").append(heuristics).append('\n');
                 sb.append("rollouts: ").append(forge.ai.simulation.FlatMonteCarloPicker.getTotalRollouts() - rolloutsBefore).append('\n');
                 String stats = forge.ai.simulation.FlatMonteCarloStats.summary();
                 sb.append(stats).append(stats.endsWith("\n") ? "" : "\n");
@@ -371,7 +380,7 @@ public final class Main {
                 + "  tournament --precons all|N|filter,... [--lists DIR|FILE,...] [--pods 1820] [--playoff-games 4] [--seed 1]\n"
                 + "           [--threads N] [--rounds 25] [--config tournament.json] [--out DIR] [--resume RUN_DIR]\n"
                 + "           [--timeout-min 30] [--max-permanents 1000] [--max-actions 500]   (0 switches a limit off)\n"
-                + "  match    --precons TITLE,TITLE[,...] [--lists FILE,...] [--mc on|off|default,...] [--default-mc] [--first SEAT]\n"
+                + "  match    --precons TITLE,TITLE[,...] [--lists FILE,...] [--mc on|off|default,...] [--default-mc] [--first SEAT] [--ai enhanced|stock]\n"
                 + "           [--seed 1] [--profile Default] [--rounds 25] [--timeout-min 30] [--max-permanents 1000] [--max-actions 500] [--out DIR]\n"
                 + "                                                           one 2-4 player game; a title given twice is a mirror\n"
                 + "  speed    [--suite bench/speed-suite.json] [--threads 4] [--only LABEL,...] [--baseline RUN_DIR] [--out DIR]\n"

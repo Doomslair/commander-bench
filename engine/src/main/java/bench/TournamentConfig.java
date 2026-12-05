@@ -127,6 +127,22 @@ public class TournamentConfig {
         }
     }
 
+    /**
+     * Stock Forge heuristics: every AI improvement of the bench switched off (all {@code ai*} switches but Monte Carlo,
+     * which stays as set). For comparisons with the improvements on, which is the default.
+     */
+    public void stockHeuristics() {
+        for (java.lang.reflect.Field f : TournamentConfig.class.getFields()) {
+            if (f.getType() == boolean.class && f.getName().startsWith("ai") && !f.getName().equals("aiSearch")) {
+                try {
+                    f.setBoolean(this, false);
+                } catch (IllegalAccessException e) {
+                    throw new IllegalStateException(e);
+                }
+            }
+        }
+    }
+
     /** The game limits; zero switches each off. */
     public void validateLimits() {
         if (gameTimeoutSeconds < 0) {

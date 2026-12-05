@@ -77,6 +77,8 @@ public final class TournamentRunner {
          * as configured). Recorded only when some entrant has Monte Carlo on; null otherwise and in older files.
          */
         public boolean[] monteCarlo;
+        /** Per seat name: AI decisions timed and their summed milliseconds (not written to the tournament's JSON). */
+        public transient java.util.Map<String, double[]> playerDecisions;
         /** Nanoseconds of each AI decision by kind (not written to the tournament's JSON). */
         public transient java.util.Map<String, List<Long>> decisionNanos;
     }
@@ -844,6 +846,8 @@ public final class TournamentRunner {
         GameRun.Result g = GameRun.play(players, ctx, cfg.gameTimeoutSeconds, cfg.keepLogs);
         rec.millis = g.millis;
         rec.decisionNanos = g.decisionNanos;
+        rec.playerDecisions = new java.util.TreeMap<>();
+        ctx.playerDecisionNanos.forEach((name, a) -> rec.playerDecisions.put(name, new double[] {a[0], a[1] / 1e6}));
         rec.gameTurns = tracker.gameTurns;
         Game game = ctx.game;
         if (game != null && rec.seats.stream().anyMatch(id -> cfg.entrants.get(id).usesSearch(cfg.aiSearch))) {
