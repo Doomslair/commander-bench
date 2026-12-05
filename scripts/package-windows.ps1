@@ -1,9 +1,12 @@
 # Run in Windows PowerShell 5.1 after scripts/setup.sh using a Windows x64 JDK 21.
-#   .\scripts\package-windows.ps1 [-OutputDirectory dist] [-SmokeTest]
-# -SmokeTest extracts the finished ZIP to a temporary folder and starts it the way a user would (CommanderBench.exe),
-# without windows: it passes when Forge reaches its home screen. See docs/WINDOWS-PORTABLE.md.
+#   .\scripts\package-windows.ps1 [-OutputDirectory dist] [-Installer] [-SmokeTest]
+# -Installer also builds CommanderBench-Setup.exe (Inno Setup 6, scripts/windows/CommanderBench.iss): the one file to
+# download, which installs for the current user, adds shortcuts and starts the app.
+# -SmokeTest starts the result the way a user would, without windows, and passes when Forge reaches its home screen:
+# with -Installer it runs the installer silently and starts the installed copy; otherwise it extracts the ZIP.
+# See docs/WINDOWS-PORTABLE.md.
 [CmdletBinding()]
-param([string]$OutputDirectory = 'dist', [switch]$SmokeTest)
+param([string]$OutputDirectory = 'dist', [switch]$Installer, [switch]$SmokeTest)
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
@@ -116,26 +119,60 @@ $zip = Join-Path $OutputDirectory 'CommanderBench-windows-x64.zip'
 & tar.exe -a -c -f $zip -C $OutputDirectory CommanderBench
 if ($LASTEXITCODE -ne 0) { throw 'ZIP creation failed.' }
 
-if ($SmokeTest) {
-    # Start the package as a user would: extract the ZIP to a fresh folder whose path has a space, start the launcher.
+$setup = $null
+if ($Installer) {
+    $iscc = @("${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:ProgramFiles\Inno Setup 6\ISCC.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
+    if (-not $iscc) {
+        $onPath = Get-Command ISCC.exe -ErrorAction SilentlyContinue
+        if ($onPath) { $iscc = $onPath.Source }
+    }
+    if (-not $iscc) { throw 'Inno Setup 6 (ISCC.exe) is needed for -Installer: https://jrsoftware.org/isdl.php, or choco install innosetup.' }
+    $version = (Get-Date).ToUniversalTime().ToString('yyyy.MM.dd.HHmm')
+    & $iscc /Q "/DAppDir=$app" "/DAppVersion=$version" "/DOutputDir=$OutputDirectory" "$root/scripts/windows/CommanderBench.iss"
+    $setup = Join-Path $OutputDirectory 'CommanderBench-Setup.exe'
+    if ($LASTEXITCODE -ne 0 -or -not (Test-Path $setup)) { throw 'Installer creation failed.' }
+    Write-Host ("Installer: {0} ({1:0} MB)" -f $setup, ((Get-Item $setup).Length / 1MB))
+}
+
+function Test-Start([string]$installed, [Diagnostics.Stopwatch]$watch) {
     # 32 processors are emulated (the card loader sizes its thread pool from the count). Passes at the home screen.
-    $trial = Join-Path ([IO.Path]::GetTempPath()) ("Commander Bench smoke " + [Guid]::NewGuid().ToString('N').Substring(0, 8))
-    New-Item -ItemType Directory -Path $trial | Out-Null
-    $watch = [Diagnostics.Stopwatch]::StartNew()
-    & tar.exe -x -f $zip -C $trial
-    if ($LASTEXITCODE -ne 0) { throw 'Smoke test: the ZIP did not extract.' }
-    Write-Host ("Smoke test: extracted in {0:0.0} s to {1}" -f $watch.Elapsed.TotalSeconds, $trial)
-    $exe = Join-Path $trial 'CommanderBench/CommanderBench.exe'
+    $exe = Join-Path $installed 'CommanderBench.exe'
     $process = Start-Process -FilePath $exe -ArgumentList '--smoke-test','-J-XX:ActiveProcessorCount=32' -PassThru
     $finished = $process.WaitForExit(900000)
-    $logFile = Join-Path $trial 'CommanderBench/launcher.log'
+    $logFile = Join-Path $installed 'launcher.log'
     if (Test-Path $logFile) {
         Copy-Item $logFile (Join-Path $OutputDirectory 'smoke-test-launcher.log')
         Get-Content $logFile | Where-Object { $_ -match '^\[(launcher|startup)\]|^Commander Bench launcher|^Windows:|Skipping card script' } | ForEach-Object { Write-Host $_ }
     }
     if (-not $finished) { $process.Kill(); throw 'Smoke test: Forge did not reach the home screen within 15 minutes.' }
     if ($process.ExitCode -ne 0) { throw "Smoke test failed: the launcher exited with code $($process.ExitCode). See smoke-test-launcher.log." }
-    Write-Host ("Smoke test passed in {0:0.0} s (extraction, first start, home screen)." -f $watch.Elapsed.TotalSeconds)
+    Write-Host ("Smoke test passed in {0:0.0} s (installation, first start, home screen)." -f $watch.Elapsed.TotalSeconds)
+}
+
+if ($SmokeTest) {
+    # A fresh folder whose path has a space, as a user's might.
+    $trial = Join-Path ([IO.Path]::GetTempPath()) ("Commander Bench smoke " + [Guid]::NewGuid().ToString('N').Substring(0, 8))
+    $watch = [Diagnostics.Stopwatch]::StartNew()
+    if ($setup) {
+        $install = Start-Process -FilePath $setup -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',"/DIR=`"$trial`"" -PassThru -Wait
+        if ($install.ExitCode -ne 0) { throw "Smoke test: the installer exited with code $($install.ExitCode)." }
+        Write-Host ("Smoke test: installed in {0:0.0} s to {1}" -f $watch.Elapsed.TotalSeconds, $trial)
+        $shortcut = Join-Path ([Environment]::GetFolderPath('Programs')) 'Commander Bench.lnk'
+        if (-not (Test-Path $shortcut)) { throw "Smoke test: no Start menu shortcut at $shortcut." }
+        Test-Start $trial $watch
+        $uninstall = Start-Process -FilePath (Join-Path $trial 'unins000.exe') -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -PassThru -Wait
+        if ($uninstall.ExitCode -ne 0) { throw "Smoke test: the uninstaller exited with code $($uninstall.ExitCode)." }
+        # The uninstaller may hand over to a copy of itself in the temp folder and return at once: wait for it.
+        for ($i = 0; $i -lt 60 -and (Test-Path $shortcut); $i++) { Start-Sleep -Seconds 1 }
+        if (Test-Path $shortcut) { throw 'Smoke test: the uninstaller left the Start menu shortcut.' }
+        Write-Host 'Smoke test: uninstalled.'
+    } else {
+        New-Item -ItemType Directory -Path $trial | Out-Null
+        & tar.exe -x -f $zip -C $trial
+        if ($LASTEXITCODE -ne 0) { throw 'Smoke test: the ZIP did not extract.' }
+        Write-Host ("Smoke test: extracted in {0:0.0} s to {1}" -f $watch.Elapsed.TotalSeconds, $trial)
+        Test-Start (Join-Path $trial 'CommanderBench') $watch
+    }
     Remove-Item -Recurse -Force $trial -ErrorAction SilentlyContinue
 }
 
@@ -147,6 +184,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Bench source archive failed.' }
 if ($LASTEXITCODE -ne 0) { throw 'Forge source archive failed.' }
 & tar.exe -a -c -f (Join-Path $OutputDirectory 'CommanderBench-source.zip') -C $OutputDirectory CommanderBench-source
 if ($LASTEXITCODE -ne 0) { throw 'Source ZIP creation failed.' }
-$hashes = @(Get-ChildItem $OutputDirectory -File -Filter 'CommanderBench-*.zip' | Sort-Object Name | ForEach-Object { "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant())  $($_.Name)" })
+$hashes = @(Get-ChildItem $OutputDirectory -File | Where-Object { $_.Name -like 'CommanderBench-*.zip' -or $_.Name -eq 'CommanderBench-Setup.exe' } | Sort-Object Name | ForEach-Object { "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant())  $($_.Name)" })
 $hashes | Set-Content "$OutputDirectory/SHA256SUMS.txt" -Encoding Ascii
 Write-Host "Portable package: $zip"
+if ($setup) { Write-Host "Installer: $setup" }

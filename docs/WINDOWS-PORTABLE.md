@@ -1,12 +1,20 @@
 # Portable Windows x64 build
 
 `scripts/package-windows.ps1` turns the developer build (`scripts/setup.sh`) into a folder that runs on Windows without Java, Git or Maven, and zips it. GitHub Actions (**Windows portable build**) builds it:
-- for every push to `main`: after its smoke test passes, it replaces the **latest** release, so [this link](https://github.com/Doomslair/commander-bench/releases/latest/download/CommanderBench-windows-x64.zip) always downloads the newest build;
+- for every push to `main`: after its smoke test passes (the installer is run silently, its Start menu shortcut checked, the installed app started to Forge's home screen, then uninstalled), it replaces the **latest** release, so [this link](https://github.com/Doomslair/commander-bench/releases/latest/download/CommanderBench-Setup.exe) always downloads the newest installer;
 - for pull requests that change the engine, the patches or the packaging (build and smoke test only; the ZIP is a workflow artifact);
 - for `v*` tags: a draft release, to review before publishing.
 
 ## End user
 
+**Installer (recommended):** download [CommanderBench-Setup.exe](https://github.com/Doomslair/commander-bench/releases/latest/download/CommanderBench-Setup.exe) and run it.
+- It installs for the current user, without administrator rights, into `%LOCALAPPDATA%\Programs\Commander Bench`.
+- It adds Start menu and desktop shortcuts and starts the app.
+- A newer installer replaces the installation and keeps `profile\` and `runs\`. Uninstalling (Settings, Apps) also keeps them.
+- The installer is not code-signed, so Windows SmartScreen may warn ("Windows protected your PC"): **More info**, **Run anyway**.
+- It is built with Inno Setup 6 from `scripts/windows/CommanderBench.iss` (`package-windows.ps1 -Installer`).
+
+**Portable ZIP** (a workflow artifact and `v*` releases):
 1. Extract `CommanderBench-windows-x64.zip` to a writable folder (right-click, **Extract All**). Do not start it from inside the ZIP, and do not put it under Program Files.
 2. Double-click `CommanderBench.exe`.
    - The first start unpacks Forge's data into `res\` and shows a progress window. Later starts skip this.

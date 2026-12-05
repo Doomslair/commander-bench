@@ -15,13 +15,13 @@ Everything runs on your own machine. Results are reproducible: the same seed alw
 
 ## Download (Windows)
 
-**[Download CommanderBench-windows-x64.zip](https://github.com/Doomslair/commander-bench/releases/latest/download/CommanderBench-windows-x64.zip)**. Windows 10 or 11, 64-bit; Java and everything else is included.
+**[Download CommanderBench-Setup.exe](https://github.com/Doomslair/commander-bench/releases/latest/download/CommanderBench-Setup.exe)** and run it. That's all: it installs Commander Bench, adds Start menu and desktop shortcuts and starts it. No administrator rights; Java and everything else is included. Windows 10 or 11, 64-bit.
 
-1. Right-click the ZIP, **Extract All**, into a folder you can write to (Documents is fine; not Program Files).
-2. Double-click **CommanderBench.exe**. The first start unpacks the card data, which takes about a minute.
-3. If it does not start, send `launcher.log` from the same folder.
+- Windows may show "Windows protected your PC", because the installer is not code-signed. Click **More info**, then **Run anyway**.
+- The first start unpacks the card data, which takes about a minute.
+- To remove it: Settings, Apps, Commander Bench, Uninstall.
 
-This link always gives the newest build of `main`: every change is built, started on a Windows machine as a check, and then published on the [releases page](https://github.com/Doomslair/commander-bench/releases/latest). More in [docs/WINDOWS-PORTABLE.md](docs/WINDOWS-PORTABLE.md).
+The link always gives the newest build of `main`. Every change is built, installed and started on a Windows machine as a check before it is published on the [releases page](https://github.com/Doomslair/commander-bench/releases/latest). More in [docs/WINDOWS-PORTABLE.md](docs/WINDOWS-PORTABLE.md).
 
 To build it yourself, or on Linux or macOS, use the setup below.
 
