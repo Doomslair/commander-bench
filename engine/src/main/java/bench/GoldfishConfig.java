@@ -38,7 +38,7 @@ public class GoldfishConfig {
      * {@code -Dbench.lifeX=false}, {@code -Dbench.harmlessEtb=false},
      * {@code -Dbench.repeatModes=false}, {@code -Dbench.madnessPlays=false}, {@code -Dbench.freeTriggers=false},
      * {@code -Dbench.sharedDraw=false}, {@code -Dbench.upToTargets=false},
-     * {@code -Dbench.attachCreated=false}.
+     * {@code -Dbench.attachCreated=false}, {@code -Dbench.landfallLands=false}.
      */
     static boolean onByDefault(String property) {
         return Boolean.parseBoolean(System.getProperty(property, "true"));
@@ -130,6 +130,12 @@ public class GoldfishConfig {
      * {@code -Dbench.attachCreated=false} turns it off.
      */
     public boolean aiAttachCreated = GoldfishConfig.onByDefault("bench.attachCreated");
+    /**
+     * Land drops with landfall payoffs (Forge's Game.AI_LANDFALL_LANDS, patch 0046): while the player has a "whenever a
+     * land you control enters" permanent (Omnath, Lotus Cobra, The Necrobloom), a fetchland it can crack this turn is
+     * played before a land that brings no second landfall. On by default; {@code -Dbench.landfallLands=false} turns it off.
+     */
+    public boolean aiLandfallLands = GoldfishConfig.onByDefault("bench.landfallLands");
     /**
      * Forge's full AI search (flat Monte Carlo rollouts), as in Forge's own games. Stronger, but its budget is
      * wall-clock time, so results depend on machine load and are NOT reproducible. Off by default.

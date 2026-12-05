@@ -809,6 +809,60 @@ The baseline probe of all 11 custom decks with this change is `research/results/
 
 **Default: on.** `-Dbench.attachCreated=false` turns it off.
 
+## Change 19: lands chosen for landfall (patch 0046, setting `aiLandfallLands`)
+
+From here the work moves from "is the card played" to "does the AI use what the deck is built around". The Omnath and Necrobloom decks are built on lands as resources: fetchlands for extra landfall, extra land drops, lands replayed from the graveyard, dredge. Eighteen one-turn situations from those decks (`LandStrategyTest` keeps ten of them) checked whether the AI exploits each interaction. The opponents are idle; P0 starts in its first main phase, or its upkeep for dredge.
+
+| interaction | situation | stock AI | verdict |
+|---|---|---|---|
+| extra land drops | Azusa, three lands in hand | plays all three | right |
+| landfall sequencing | Omnath and Exploration, a fetchland and a Forest in hand | plays both and cracks the fetch: three triggers, 4 life, {R}{G}{W}{U}, then 4 damage to each opponent | right |
+| commander-dependent land choice | Omnath, one land drop, a fetchland or a Forest | plays the Forest: one trigger | **wrong, fixed here** |
+| the same, no landfall card | no payoff, a fetchland or a Forest | plays the Forest | right (nothing to gain) |
+| lands from the graveyard | Crucible of Worlds or Ramunap Excavator with a fetchland in the graveyard | plays it from the graveyard and cracks it: two Omnath triggers, two Necrobloom Plants | right |
+| dredge selection | Life from the Loam and three lands in the graveyard, draw step | dredges Loam, casts it, plays a land it returned | right |
+| dredge selection | The Necrobloom (lands in the graveyard have dredge 2), draw step | dredges a land and plays it: a Plant | right |
+| fetchland timing | a fetchland on the battlefield at 1 life | does not crack it | right |
+| fetchland timing | Lotus Cobra, a fetchland on the battlefield | cracks it for the Cobra mana | right, though nothing in hand could use the mana |
+| land tutors | Nature's Lore or Three Visits with Omnath, W and G lands in play | takes Breeding Pool, tapped | acceptable; Ketria Triome would add both missing colours |
+| land tutors | Crop Rotation with Omnath | sacrifices a Forest for Ketria Triome | right |
+| resource recovery | Necrobloom and Life from the Loam | returns Swamp, Swamp and Tranquil Thicket and plays a Swamp | weak: Necrobloom's Zombies need lands with different names |
+
+**The one shared cause.** Forge picks the land to play by its mana and colours ("TODO handle fetchlands" in `AiController.chooseBestLandToPlay`). A fetchland makes no mana itself, so it lost to a basic even when it meant a second landfall trigger. The same choice affects every deck with Lotus Cobra, Scute Swarm, Omnath, Tireless Tracker or another "whenever a land you control enters" card.
+
+**The change** (`forge.ai.LandfallLands`). It applies while the player controls a permanent with a trigger on a land it controls entering. A land that puts another land onto the battlefield this turn is played before one that does not:
+- a fetchland it can activate now, with no mana cost and not entering tapped;
+- or one that sacrifices itself as it enters and fetches (Brokers Hideout and the other New Capenna lands).
+
+Both only when the library holds a land the ability can find, and its life cost leaves the player alive. Among several such lands, Forge's usual choice decides.
+
+The eighteen situations are in `bench/scenarios/land/`; `ScenarioFilesTest` plays a folder of them (`mvn -o test -Dtest=ScenarioFilesTest -Dscen=$PWD/../bench/scenarios/land`, from `engine/`).
+
+**Fixtures** (`LandStrategyTest`):
+
+| situation | stock | with the setting |
+|---|---|---|
+| Omnath, fetchland or Forest | 1 trigger | 2 triggers; the {R}{G}{W}{U} pays for Hill Giant and all four lands stay untapped |
+| Necrobloom, Brokers Hideout or Forest | 1 Plant | 2 Plants |
+| Lotus Cobra, fetchland or Forest | 1 mana | 2 mana |
+| negative: Misty Rainforest with no Forest or Island in the library | | plays the Forest |
+| negative: Omnath at 1 life | | plays the Forest |
+| negative: no landfall card | | plays the Forest |
+
+Five more tests keep the interactions that already worked: the Exploration line, Azusa, Crucible and Ramunap, Loam and Necrobloom dredge, and no fetch at 1 life.
+
+**Speed suite**, against the same day without it (change 0045's run):
+- 20 of 22 games identical.
+- The other two are this choice in precons: Landing Party plays Terramorphic Expanse with Scute Swarm out, and Blight Curse plays Evolving Wilds with a proliferate-on-landfall permanent. Same winners.
+- Time −3.2% (noise).
+
+**Default: on.** `-Dbench.landfallLands=false` turns it off.
+
+**Still open:**
+- Life from the Loam picks the lands to return without regard to The Necrobloom's different-names condition or to cycling lands.
+- Land tutors take the first good land rather than the one that adds the most missing colours.
+- A fetch is cracked for Lotus Cobra mana even when nothing can use it, which costs life for no gain.
+
 ## Audit: which planning components need Monte Carlo
 
 | component | rollouts, clock or game copies? | how it is gated | finding |
@@ -851,6 +905,8 @@ The baseline probe of all 11 custom decks with this change is `research/results/
 | same build, changes 16–17 off, against change 15's run (machine check) | 22 of 22 identical; +8.8% (a slower machine that day) | | 0 of 22 |
 | + shared draws and up-to targets (changes 16–17), against the same day with them off | 19 unchanged games: −3.8% (noise); with only change 16 and 17's first part, 22 of 22 identical at +1.0% | | 3 of 22 |
 | + attach to what the ability made (change 18), against the same day with it off | 19 unchanged games: −1.6% (noise) | | 3 of 22 |
+| + thread-safe token database (0045), against change 18 | 22 of 22 identical; +0.5% (noise) | | 0 of 22 |
+| + lands chosen for landfall (change 19), against 0045's run the same day | 20 unchanged games: −3.2% (noise) | | 2 of 22 |
 
 ## Patch 0029: game copies that outlive a commander
 

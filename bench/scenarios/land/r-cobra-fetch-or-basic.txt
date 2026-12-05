@@ -1,0 +1,17 @@
+turns=1
+turn=3
+activeplayer=p0
+p1life=40
+p2life=40
+p3life=40
+activephase=MAIN1
+p0life=40
+p0battlefield=Lotus Cobra;Forest;Island;Mountain
+p0hand=Forest;Misty Rainforest;Hill Giant
+p0library=Hill Giant;Divination;Breeding Pool;Ketria Triome;Forest;Island;Plains;Mountain;Swamp;Grizzly Bears;Hill Giant;Divination;Breeding Pool;Ketria Triome;Forest;Island;Plains;Mountain;Swamp;Grizzly Bears
+p1battlefield=Hill Giant;Forest
+p2battlefield=Plains
+p3battlefield=Island
+p1library=$WASTES
+p2library=$WASTES
+p3library=$WASTES

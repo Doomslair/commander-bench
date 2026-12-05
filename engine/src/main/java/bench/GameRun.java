@@ -158,6 +158,7 @@ public final class GameRun {
                 g.AI_SHARED_DRAW = ctx.config.aiSharedDraw;
                 g.AI_UP_TO_TARGETS = ctx.config.aiUpToTargets;
                 g.AI_ATTACH_CREATED = ctx.config.aiAttachCreated;
+                g.AI_LANDFALL_LANDS = ctx.config.aiLandfallLands;
                 if (ctx.config.aiDeckKnowledge) {
                     g.AI_DECK_COMBOS = DeckKnowledge.forGame(g);
                 }

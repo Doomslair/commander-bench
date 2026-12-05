@@ -64,6 +64,8 @@ public class PodConfig {
     public boolean aiUpToTargets = GoldfishConfig.onByDefault("bench.upToTargets");
     /** See {@link GoldfishConfig#aiAttachCreated}. */
     public boolean aiAttachCreated = GoldfishConfig.onByDefault("bench.attachCreated");
+    /** See {@link GoldfishConfig#aiLandfallLands}. */
+    public boolean aiLandfallLands = GoldfishConfig.onByDefault("bench.landfallLands");
     /**
      * Recorded by the run, not set: what every AI seat knew of the decks ("open decklists; Forge catalogue ... +
      * Commander Spellbook 7.4.4 (export ...)"), or "none" with deck knowledge off.

@@ -744,6 +744,7 @@ public final class TournamentRunner {
         gc.aiSharedDraw = cfg.aiSharedDraw;
         gc.aiUpToTargets = cfg.aiUpToTargets;
         gc.aiAttachCreated = cfg.aiAttachCreated;
+        gc.aiLandfallLands = cfg.aiLandfallLands;
         gc.aiSearch = cfg.aiSearch;
         TrialContext ctx = new TrialContext(gc, null, Integer.MAX_VALUE, rec.seed, null, false, PodConfig.defaultPilot());
         ctx.podMode = true;

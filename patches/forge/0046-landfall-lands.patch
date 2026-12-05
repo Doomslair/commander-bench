@@ -1,0 +1,178 @@
+diff --git a/forge-ai/src/main/java/forge/ai/LandfallLands.java b/forge-ai/src/main/java/forge/ai/LandfallLands.java
+new file mode 100644
+--- /dev/null
++++ b/forge-ai/src/main/java/forge/ai/LandfallLands.java
+@@ -0,0 +1,127 @@
++package forge.ai;
++
++import forge.game.ability.ApiType;
++import forge.game.card.Card;
++import forge.game.card.CardCollection;
++import forge.game.card.CardLists;
++import forge.game.cost.Cost;
++import forge.game.cost.CostPart;
++import forge.game.cost.CostPayLife;
++import forge.game.cost.CostSacrifice;
++import forge.game.player.Player;
++import forge.game.spellability.SpellAbility;
++import forge.game.trigger.Trigger;
++import forge.game.trigger.TriggerType;
++import forge.game.zone.ZoneType;
++
++import java.util.Map;
++import java.util.function.Predicate;
++
++/**
++ * Land drops with landfall payoffs (Game.AI_LANDFALL_LANDS). Forge chose the land to play by its mana and colours, so a
++ * fetchland, which makes none itself, lost to a basic even when the player had Omnath, Lotus Cobra, The Necrobloom or
++ * another "whenever a land you control enters" permanent: one landfall trigger instead of two. A land that puts another
++ * land onto the battlefield this turn (a fetchland it can crack now, or one that sacrifices itself as it enters, such as
++ * Brokers Hideout) is preferred while such a payoff is in play, provided the library holds a land it can find and its
++ * life cost leaves the player alive.
++ */
++public final class LandfallLands {
++    private LandfallLands() {
++    }
++
++    /** Whether a permanent the player controls triggers whenever a land the player controls enters. */
++    public static boolean hasLandfallPayoff(final Player p) {
++        for (final Card c : p.getCardsIn(ZoneType.Battlefield)) {
++            for (final Trigger t : c.getTriggers()) {
++                if (t.getMode() != TriggerType.ChangesZone || !t.hasParam("ValidCard")) {
++                    continue;
++                }
++                final String dest = t.getParam("Destination");
++                final String valid = t.getParam("ValidCard");
++                if (dest != null && dest.contains("Battlefield") && valid.startsWith("Land") && valid.contains("YouCtrl")) {
++                    return true;
++                }
++            }
++        }
++        return false;
++    }
++
++    /** The lands in the list that would put another land onto the battlefield this turn (null when none do, or all do). */
++    public static CardCollection extraLandfall(final Player p, final CardCollection lands, final Predicate<Card> entersTapped) {
++        final CardCollection out = new CardCollection();
++        for (final Card land : lands) {
++            if (fetchesNow(p, land, entersTapped) || fetchesAsItEnters(p, land)) {
++                out.add(land);
++            }
++        }
++        return out.isEmpty() || out.size() == lands.size() ? null : out;
++    }
++
++    private static boolean fetchesNow(final Player p, final Card land, final Predicate<Card> entersTapped) {
++        for (final SpellAbility sa : land.getSpellAbilities()) {
++            if (!sa.isActivatedAbility() || sa.getApi() != ApiType.ChangeZone || !putsLandFromLibrary(sa.getParam("Origin"),
++                    sa.getParam("Destination"))) {
++                continue;
++            }
++            final Cost cost = sa.getPayCosts();
++            if (cost == null || cost.hasManaCost() || (cost.hasTapCost() && entersTapped.test(land))) {
++                continue; // not this turn: mana to spare is not counted, and a tapped land can't pay {T}
++            }
++            boolean sacrificesItself = false;
++            int life = 0;
++            for (final CostPart part : cost.getCostParts()) {
++                if (part instanceof CostSacrifice && part.payCostFromSource()) {
++                    sacrificesItself = true;
++                } else if (part instanceof CostPayLife) {
++                    life += part.getAbilityAmount(sa);
++                }
++            }
++            if (sacrificesItself && p.getLife() > life && canFind(p, land, sa.getParam("ChangeType"), sa)) {
++                return true;
++            }
++        }
++        return false;
++    }
++
++    /** A land like Brokers Hideout: as it enters it is sacrificed and fetches a land. */
++    private static boolean fetchesAsItEnters(final Player p, final Card land) {
++        boolean selfEnters = false;
++        for (final Trigger t : land.getTriggers()) {
++            if (t.getMode() == TriggerType.ChangesZone && "Card.Self".equals(t.getParam("ValidCard"))
++                    && t.getParam("Destination") != null && t.getParam("Destination").contains("Battlefield")) {
++                selfEnters = true;
++            }
++        }
++        if (!selfEnters) {
++            return false;
++        }
++        boolean sacrifices = false;
++        String fetch = null;
++        for (final Map.Entry<String, String> e : land.getSVars().entrySet()) {
++            final String v = e.getValue();
++            if (v.contains("DB$ Sacrifice") && v.contains("Defined$ Self")) {
++                sacrifices = true;
++            }
++            if (v.contains("DB$ ChangeZone") && v.contains("Origin$ Library") && v.contains("Destination$ Battlefield")) {
++                final int i = v.indexOf("ChangeType$ ");
++                if (i >= 0) {
++                    final String rest = v.substring(i + "ChangeType$ ".length());
++                    fetch = rest.split("\\s*\\|")[0].trim();
++                }
++            }
++        }
++        return sacrifices && fetch != null && canFind(p, land, fetch, null);
++    }
++
++    private static boolean putsLandFromLibrary(final String origin, final String destination) {
++        return "Library".equals(origin) && destination != null && destination.equals("Battlefield");
++    }
++
++    private static boolean canFind(final Player p, final Card land, final String changeType, final SpellAbility sa) {
++        if (changeType == null) {
++            return false;
++        }
++        final CardCollection found = CardLists.getValidCards(p.getCardsIn(ZoneType.Library), changeType.split(","), p, land, sa);
++        return CardLists.count(found, Card::isLand) > 0;
++    }
++}
+diff --git a/forge-game/src/main/java/forge/game/Game.java b/forge-game/src/main/java/forge/game/Game.java
+--- a/forge-game/src/main/java/forge/game/Game.java
++++ b/forge-game/src/main/java/forge/game/Game.java
+@@ -181,6 +181,10 @@
+     // card when judging the ability, so the attach step vetoed it (Cloudform, Cryptic Coat, Killer's Mask). Off by
+     // default; copies inherit it.
+     public boolean AI_ATTACH_CREATED = false;
++    // Land drops with landfall payoffs (forge.ai.LandfallLands): while the player has a "whenever a land you control
++    // enters" permanent, a land that puts another land onto the battlefield this turn (a fetchland) is played before one
++    // that does not. Off by default; copies inherit it.
++    public boolean AI_LANDFALL_LANDS = false;
+ 
+     public boolean EXPERIMENTAL_RESTORE_SNAPSHOT = false;
+ 
+diff --git a/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java b/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java
+--- a/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java
++++ b/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java
+@@ -304,6 +304,7 @@
+         newGame.AI_SHARED_DRAW = origGame.AI_SHARED_DRAW;
+         newGame.AI_UP_TO_TARGETS = origGame.AI_UP_TO_TARGETS;
+         newGame.AI_ATTACH_CREATED = origGame.AI_ATTACH_CREATED;
++        newGame.AI_LANDFALL_LANDS = origGame.AI_LANDFALL_LANDS;
+         newGame.AI_DECK_COMBOS = origGame.AI_DECK_COMBOS;
+         newGame.setAge(origGame.getAge());
+ 
+diff --git a/forge-ai/src/main/java/forge/ai/AiController.java b/forge-ai/src/main/java/forge/ai/AiController.java
+--- a/forge-ai/src/main/java/forge/ai/AiController.java
++++ b/forge-ai/src/main/java/forge/ai/AiController.java
+@@ -828,6 +828,17 @@
+             }
+         }
+ 
++        // with a landfall payoff in play, a land that brings another land this turn means one more trigger (Game.AI_LANDFALL_LANDS)
++        if (landList.size() > 1 && game.AI_LANDFALL_LANDS && LandfallLands.hasLandfallPayoff(player)) {
++            final CardCollection extra = LandfallLands.extraLandfall(player, landList, this::landEntersTapped);
++            if (extra != null) {
++                landList = extra;
++                if (landList.size() == 1) {
++                    return landList.get(0);
++                }
++            }
++        }
++
+         // Plan the next land drops against the spells in hand (and the commander): which colours are needed when, and
+         // whether a land that enters tapped costs anything this turn. It answers only when one land is clearly better.
+         if (landList.size() > 1 && getBoolProperty(AiProps.LAND_PLANNER)) {

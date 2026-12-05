@@ -92,6 +92,24 @@
    "reproduced": "no", "corrected": "no"},
   {"group": "F", "capability": "alternative win progression", "cards": [], "decks": ["Peace Offering [BLC] [2024]"],
    "rules": "yes", "recognizes": "untested", "evaluates": "untested", "executes": "untested",
-   "reproduced": "no", "corrected": "no"}
+   "reproduced": "no", "corrected": "no"},
+  {"group": "D", "capability": "land choice for landfall payoffs (fetchland over basic)", "cards": ["Omnath, Locus of Creation", "Lotus Cobra", "The Necrobloom", "Misty Rainforest", "Brokers Hideout"], "decks": ["omnath-fetch-landfall", "necrobloom-dredge-landfall", "Landing Party [TRC] [2026]"],
+   "rules": "yes", "recognizes": "yes", "evaluates": "yes", "executes": "yes",
+   "reproduced": "LandStrategyTest", "corrected": "0046 aiLandfallLands"},
+  {"group": "E", "capability": "landfall sequencing with extra land drops", "cards": ["Omnath, Locus of Creation", "Exploration", "Azusa, Lost but Seeking"], "decks": ["omnath-fetch-landfall", "necrobloom-dredge-landfall"],
+   "rules": "yes", "recognizes": "yes", "evaluates": "yes", "executes": "yes",
+   "reproduced": "LandStrategyTest", "corrected": "no (already right)"},
+  {"group": "C", "capability": "lands played from the graveyard", "cards": ["Crucible of Worlds", "Ramunap Excavator"], "decks": ["omnath-fetch-landfall", "necrobloom-dredge-landfall"],
+   "rules": "yes", "recognizes": "yes", "evaluates": "yes", "executes": "yes",
+   "reproduced": "LandStrategyTest", "corrected": "no (already right)"},
+  {"group": "C", "capability": "dredge instead of drawing", "cards": ["Life from the Loam", "The Necrobloom"], "decks": ["necrobloom-dredge-landfall"],
+   "rules": "yes", "recognizes": "yes", "evaluates": "yes", "executes": "yes",
+   "reproduced": "LandStrategyTest", "corrected": "no (already right)"},
+  {"group": "C", "capability": "land recursion choice (which lands to return)", "cards": ["Life from the Loam", "The Necrobloom", "Tranquil Thicket"], "decks": ["necrobloom-dredge-landfall"],
+   "rules": "yes", "recognizes": "yes", "evaluates": "partial", "executes": "yes",
+   "reproduced": "scenario (AI_COMPETENCY change 19)", "corrected": "no"},
+  {"group": "E", "capability": "land tutor selection", "cards": ["Nature's Lore", "Three Visits", "Crop Rotation"], "decks": ["omnath-fetch-landfall", "necrobloom-dredge-landfall"],
+   "rules": "yes", "recognizes": "yes", "evaluates": "partial", "executes": "yes",
+   "reproduced": "scenario (AI_COMPETENCY change 19)", "corrected": "no"}
  ]
 }
