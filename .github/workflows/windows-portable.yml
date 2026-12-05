@@ -8,6 +8,7 @@ on:
       - 'engine/**'
       - 'patches/forge/**'
       - 'scripts/package-windows.ps1'
+      - 'scripts/windows/**'
       - '.github/workflows/windows-portable.yml'
 permissions:
   contents: read
@@ -29,9 +30,18 @@ jobs:
         run: |
           git config --global core.longpaths true
           bash scripts/setup.sh
-      - name: Package the Windows application and matching sources
+      - name: Package the Windows application and smoke-test the extracted package
         shell: powershell
-        run: .\scripts\package-windows.ps1
+        # The smoke test extracts the ZIP and starts CommanderBench.exe as a user would; it passes when Forge reaches
+        # its home screen (a start of Forge, not a game or benchmark).
+        run: .\scripts\package-windows.ps1 -SmokeTest
+      - name: Upload the smoke test's launcher log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-test-launcher-log
+          path: dist/smoke-test-launcher.log
+          if-no-files-found: ignore
       - name: Upload downloadable ZIPs
         uses: actions/upload-artifact@v4
         with:
