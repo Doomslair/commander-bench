@@ -414,7 +414,7 @@ The leads that hold up:
 - **Board wipes, by kind.** Blasphemous Act, Chain Reaction, Famine and Vampires' Vengeance (DamageAll); Languish (PumpAll); Black Sun's Zenith (PutCounterAll); Toxic Deluge (PumpAll with an X life cost, flagged `AI:RemoveDeck:All`). All of them were declined on a board where two opponents hold the big creatures. Two of the precons never cast Toxic Deluge in eight games each. The cause is the same in four AI classes: each weighs the wipe against one opponent picked without looking at the board. Fixed in change 8, except Toxic Deluge.
 - **Creatures with a mandatory drawback trigger on entering** (`BadEtbEffects`: Channeler Initiate, Druid of Purification, Puppeteer Clique, ...): never cast, even when the drawback has a harmless target such as the creature itself.
 - **X life costs** (Fire Covenant `CantAfford`, Toxic Deluge): the AI doesn't choose an X paid in life.
-- **Sacrifice costs** (`CostNotAcceptable`: Carnage Altar, Yavimaya Elder, Stronghold Assassin, Deadly Dispute with tokens to spare): declined even when a token is there to pay.
+- **Sacrifice costs** (`CostNotAcceptable`: Carnage Altar, Yavimaya Elder, Stronghold Assassin, Deadly Dispute with tokens to spare): declined even when a token is there to pay. Fixed in change 9 for costs that sacrifice another permanent; Yavimaya Elder, which sacrifices itself, is a separate rule.
 
 ## Change 8: board wipes judged against every opponent (patch 0034, setting `aiMultiplayerWipes`)
 
@@ -465,6 +465,46 @@ Each of the three on/off pairs came out between +1.7% and +4.6%. Two runs with t
 
 **Default: on.** It meets the acceptance rule: fixtures both ways, tests pass (54 run, 0 failures, 3 opt-in skipped), reproducible, and within budget (tournament +5%, expensive +5%). Whether the decks win more often with it is an acceptance question, deferred. `-Dbench.multiplayerWipes=false` turns it off.
 
+## Change 9: tokens as sacrifice fodder (patch 0035, setting `aiTokenFodder`)
+
+Forge's AI pays "sacrifice a creature" (or an artifact, ...) only with a permanent that one of these marks as expendable:
+
+- the paying card's script names one (`AIPreference:SacCost`);
+- the permanent's own script marks it as fodder (`SacMe`).
+
+Otherwise it gives up lands it no longer needs, or anything when about to die. Its generic rule, `SACRIFICE_DEFAULT_PREF_ENABLE`, is off in every profile but Experimental. That rule takes tokens and also nontoken cards of mana value 0–2, such as Sol Ring and the Signets. So every card whose script names no preference is never used:
+
+- spells with a sacrifice as an additional cost: Deadly Dispute;
+- outlets: Carnage Altar, Stronghold Assassin, Herald of Anguish.
+
+It doesn't matter how many tokens are on the board.
+
+**The change.** When no card-specific preference applies, a token is fodder: the part of Forge's default rule that gives up nothing the deck paid a card for.
+
+- A creature token counts when the creature evaluation puts it at the profile's own limit (`SACRIFICE_DEFAULT_PREF_MAX_CREATURE_EVAL`, 135: a 2/2 token, not a 3/3) or below.
+- A noncreature token counts at mana value 0: Treasure, Clue, Food, Powerstone, but not a token copy of a mana rock.
+- The cheapest is chosen by the same measure as sacrifices for mana (`ManaSacrifice.chooseFodder`).
+
+Mana abilities keep their own trade-off (change from M1). Whether the effect is worth playing is still each API's logic.
+
+**Fixtures** (`TokenFodderTest`). P0 has nine lands, two Saproling tokens and a Grizzly Bears; P1 has a Serra Angel.
+
+| board | stock | `aiTokenFodder` |
+|---|---|---|
+| Deadly Dispute in hand | not cast | cast; a Saproling paid, the Bears stays |
+| Stronghold Assassin in play | not activated | Serra Angel destroyed for a Saproling |
+| the same two with no tokens | | not used; the Bears is never fodder |
+| Carnage Altar, Goblin Bombardment | | the Altar draws two cards for the two Saprolings. Bombardment is not used at 40 life (the damage logic's call); the Bears is never fodder |
+
+**Speed suite.** With the switch off, 22 of 22 games play exactly as the previous default. With it on, 3 of 22 games change, all with the same winner:
+
+- Herald of Anguish sacrifices a Powerstone token, and in another game a 2/1 Myr token, each time to kill a creature;
+- Ghave's High Market sacrifices a Saproling for a life point and a Slimefoot drain.
+
+The 19 unchanged games took 4.5% less time, which is noise. The check is one filter over the candidates when a sacrifice cost is considered, and keeps no data.
+
+**Default: on.** Fixtures both ways, tests pass (58 run, 0 failures, 3 opt-in skipped), reproducible, no measurable cost. `-Dbench.tokenFodder=false` turns it off.
+
 ## Audit: which planning components need Monte Carlo
 
 | component | rollouts, clock or game copies? | how it is gated | finding |
@@ -496,6 +536,7 @@ Each of the three on/off pairs came out between +1.7% and +4.6%. Two runs with t
 | + threat weights by kind (change 6) | 21 of 22 identical against change 5 | | 1 of 22 |
 | all three on, the new default (change 7), against the same day with them off | ordinary +0.7%, unchanged expensive −1.0%, pathological −1.1%; P95 −4%; live heap −3.6% | not rerun (over 5 minutes); engine suite: unchanged games within ±4% noise, 1.1% measured engine cost | 2 of 22; 4 of 32 engine games |
 | + multiplayer wipes (change 8), against the same day with it off | the 9 unchanged games, median of 3 alternated runs: ordinary −3.0%, expensive +4.3%, pathological +4.7%, all +3.3%; no retained data | not rerun | 13 of 22 |
+| + token fodder (change 9), against the same day with it off | 19 unchanged games: −4.5% (noise); no retained data | not rerun | 3 of 22 |
 
 ## Patch 0029: game copies that outlive a commander
 

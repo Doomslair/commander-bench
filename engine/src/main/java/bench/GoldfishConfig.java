@@ -34,7 +34,7 @@ public class GoldfishConfig {
     /**
      * The AI improvements that met the acceptance rule (fixtures, tests, reproducibility, budget; research/AI_COMPETENCY.md)
      * are on unless turned off: {@code -Dbench.engines=false}, {@code -Dbench.comboTargeting=false},
-     * {@code -Dbench.deckKnowledge=false}, {@code -Dbench.multiplayerWipes=false}.
+     * {@code -Dbench.deckKnowledge=false}, {@code -Dbench.multiplayerWipes=false}, {@code -Dbench.tokenFodder=false}.
      */
     static boolean onByDefault(String property) {
         return Boolean.parseBoolean(System.getProperty(property, "true"));
@@ -68,6 +68,12 @@ public class GoldfishConfig {
      * {@code -Dbench.multiplayerWipes=false} turns it off.
      */
     public boolean aiMultiplayerWipes = GoldfishConfig.onByDefault("bench.multiplayerWipes");
+    /**
+     * Tokens as sacrifice fodder (Forge's Game.AI_TOKEN_FODDER, patch 0035): a sacrifice cost with no card-specific
+     * preference may be paid with a small creature token or a Treasure-like token, so Deadly Dispute, Carnage Altar or
+     * Stronghold Assassin get used. {@code -Dbench.tokenFodder=false} turns it off.
+     */
+    public boolean aiTokenFodder = GoldfishConfig.onByDefault("bench.tokenFodder");
     /**
      * Forge's full AI search (flat Monte Carlo rollouts), as in Forge's own games. Stronger, but its budget is
      * wall-clock time, so results depend on machine load and are NOT reproducible. Off by default.

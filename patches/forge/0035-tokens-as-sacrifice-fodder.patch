@@ -1,0 +1,48 @@
+diff --git a/forge-game/src/main/java/forge/game/Game.java b/forge-game/src/main/java/forge/game/Game.java
+--- a/forge-game/src/main/java/forge/game/Game.java
++++ b/forge-game/src/main/java/forge/game/Game.java
+@@ -134,6 +134,11 @@
+     // opponent who loses the most, instead of one picked without looking at the board (forge.ai.MassRemoval). Only
+     // with more than one opponent. Off by default; copies inherit it.
+     public boolean AI_MULTIPLAYER_WIPES = false;
++    // Whether a sacrifice cost with no card-specific preference (AIPreference:SacCost) may be paid with a token: a
++    // creature token the creature evaluation puts at the AI profile's SACRIFICE_DEFAULT_PREF_MAX_CREATURE_EVAL or
++    // below, or a token with mana value 0 (Treasure, Clue, Food). Forge's own default preference, which also takes
++    // nontoken cards of low mana value (Sol Ring), is off in its profiles. Off by default; copies inherit it.
++    public boolean AI_TOKEN_FODDER = false;
+ 
+     public boolean EXPERIMENTAL_RESTORE_SNAPSHOT = false;
+ 
+diff --git a/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java b/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java
+--- a/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java
++++ b/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java
+@@ -294,6 +294,7 @@
+         newGame.AI_SURE_PLAYS = origGame.AI_SURE_PLAYS;
+         newGame.AI_COMBO_ASSEMBLY = origGame.AI_COMBO_ASSEMBLY;
+         newGame.AI_MULTIPLAYER_WIPES = origGame.AI_MULTIPLAYER_WIPES;
++        newGame.AI_TOKEN_FODDER = origGame.AI_TOKEN_FODDER;
+         newGame.AI_DECK_COMBOS = origGame.AI_DECK_COMBOS;
+         newGame.setAge(origGame.getAge());
+ 
+diff --git a/forge-ai/src/main/java/forge/ai/ComputerUtil.java b/forge-ai/src/main/java/forge/ai/ComputerUtil.java
+--- a/forge-ai/src/main/java/forge/ai/ComputerUtil.java
++++ b/forge-ai/src/main/java/forge/ai/ComputerUtil.java
+@@ -415,6 +415,18 @@
+                 }
+             }
+ 
++            // Game.AI_TOKEN_FODDER: a token is fodder, the part of the default preference above that gives up nothing
++            // the deck paid a card for. Not for mana abilities, which weigh the trade themselves (ManaSacrifice).
++            if (game.AI_TOKEN_FODDER && (sa == null || !sa.isManaAbility())
++                    && !AiProfileUtil.getBoolProperty(ai, AiProps.SACRIFICE_DEFAULT_PREF_ENABLE)) {
++                final int maxCreatureEval = AiProfileUtil.getIntProperty(ai, AiProps.SACRIFICE_DEFAULT_PREF_MAX_CREATURE_EVAL);
++                final Card token = ManaSacrifice.chooseFodder(ai, CardLists.filter(typeList, c -> c.isToken()
++                        && (c.isCreature() ? ComputerUtilCard.evaluateCreature(c) <= maxCreatureEval : c.getCMC() == 0)));
++                if (token != null) {
++                    return token;
++                }
++            }
++
+             // Sac lands
+             final CardCollection landsToSac = CardLists.getType(typeList, "Land");
+             if (!landsToSac.isEmpty()) {
