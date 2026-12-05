@@ -34,6 +34,7 @@ final class TournamentTab extends JPanel {
     private final JSpinner threads = new JSpinner(new SpinnerNumberModel(Ui.defaultThreads(), 1, 16, 1));
     private final JSpinner rounds = new JSpinner(new SpinnerNumberModel(25, 5, 200, 1));
     private final JSpinner minutes = new JSpinner(new SpinnerNumberModel(30, 1, 120, 1));
+    private final JCheckBox neverTimeout = new JCheckBox("Never timeout", false);
     private final JCheckBox flaggedCards = new JCheckBox("AI plays cards Forge marks as hard for it", true);
     private final JCheckBox aiSearch = new JCheckBox("Default Monte Carlo (slower, NOT reproducible)", false);
     private final JButton run = new JButton("Run tournament");
@@ -144,9 +145,11 @@ final class TournamentTab extends JPanel {
                 .field("AI for every deck", profile)
                 .field("Games at once", threads)
                 .field("Turn limit (rounds)", rounds)
-                .field("Safety limit (minutes per game)", minutes)
+                .field("Safety limit (minutes per game)", Ui.row(minutes, neverTimeout))
                 .field("AI", flaggedCards)
                 .field("", aiSearch);
+        neverTimeout.setToolTipText("Disable the per-game wall-clock timeout. Manual Stop and counted game limits still apply.");
+        neverTimeout.addActionListener(e -> minutes.setEnabled(!neverTimeout.isSelected()));
         maxPods.setToolTipText("<html>If every combination of 4 decks fits under this number the qualification is exhaustive (16 decks = 1820 pods).<br>"
                 + "Otherwise this many pods are drawn so every deck plays equally often and meets the others as evenly as possible.</html>");
         playoffGames.setToolTipText("Games in each semifinal pod and in the final; seats rotate each game, so 4 = every deck sits in every seat once.");
@@ -331,7 +334,11 @@ final class TournamentTab extends JPanel {
         seed.setValue((int) Math.min(Integer.MAX_VALUE, Math.max(1, c.baseSeed)));
         profile.setSelectedItem(c.aiProfile);
         rounds.setValue(c.maxRounds);
-        minutes.setValue(Math.max(1, c.gameTimeoutSeconds / 60));
+        neverTimeout.setSelected(c.gameTimeoutSeconds == 0);
+        minutes.setEnabled(!neverTimeout.isSelected());
+        if (c.gameTimeoutSeconds > 0) {
+            minutes.setValue(Math.max(1, Math.min(120, c.gameTimeoutSeconds / 60)));
+        }
         flaggedCards.setSelected(c.aiPlaysFlaggedCards);
         aiSearch.setSelected(c.aiSearch);
         entrantList.repaint();
@@ -455,7 +462,7 @@ final class TournamentTab extends JPanel {
         cfg.aiSearch = aiSearch.isSelected();
         cfg.aiPlaysFlaggedCards = flaggedCards.isSelected();
         cfg.maxRounds = (Integer) rounds.getValue();
-        cfg.gameTimeoutSeconds = (Integer) minutes.getValue() * 60;
+        cfg.gameTimeoutSeconds = neverTimeout.isSelected() ? 0 : (Integer) minutes.getValue() * 60;
         cfg.cancel = new Cancel();
         String[] names = cfg.entrants.stream().map(e -> e.name).toArray(String[]::new);
         JComboBox<String> first = new JComboBox<>(names);
@@ -465,7 +472,7 @@ final class TournamentTab extends JPanel {
         for (TournamentConfig.Entry entry : cfg.entrants) {
             options.add(new JLabel(entry.name + ": Monte Carlo " + (entry.usesSearch(cfg.aiSearch) ? "ON" : "OFF")));
         }
-        options.add(new JLabel("Safety limit: " + cfg.gameTimeoutSeconds + " seconds; search is not seed-reproducible."));
+        options.add(new JLabel("Safety limit: " + (cfg.gameTimeoutSeconds == 0 ? "Never timeout" : cfg.gameTimeoutSeconds + " seconds") + "; search is not seed-reproducible."));
         if (JOptionPane.showConfirmDialog(this, options, "Quick match", JOptionPane.OK_CANCEL_OPTION) != JOptionPane.OK_OPTION) {
             return;
         }
@@ -560,7 +567,7 @@ final class TournamentTab extends JPanel {
             cfg.baseSeed = ((Integer) seed.getValue()).longValue();
             cfg.aiProfile = (String) profile.getSelectedItem();
             cfg.maxRounds = (Integer) rounds.getValue();
-            cfg.gameTimeoutSeconds = (Integer) minutes.getValue() * 60;
+            cfg.gameTimeoutSeconds = neverTimeout.isSelected() ? 0 : (Integer) minutes.getValue() * 60;
             cfg.aiPlaysFlaggedCards = flaggedCards.isSelected();
             cfg.aiSearch = aiSearch.isSelected();
             runDir = null;
