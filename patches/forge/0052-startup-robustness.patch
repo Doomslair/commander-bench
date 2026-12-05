@@ -1,0 +1,322 @@
+diff --git a/forge-gui/src/main/java/forge/model/StartupLog.java b/forge-gui/src/main/java/forge/model/StartupLog.java
+new file mode 100644
+--- /dev/null
++++ b/forge-gui/src/main/java/forge/model/StartupLog.java
+@@ -0,0 +1,32 @@
++package forge.model;
++
++/**
++ * The stages of Forge's start, written to the log as they begin (patch 0052). A start that stops on the splash screen
++ * then shows in the log where it stopped; the desktop's startup watchdog reports the last stage when it stalls.
++ */
++public final class StartupLog {
++    private static final long STARTED = System.nanoTime();
++    private static volatile String lastStage = "starting";
++
++    private StartupLog() {
++    }
++
++    /** Notes that a stage of the start has begun. */
++    public static void stage(final String name) {
++        if (name == null || name.equals(lastStage)) {
++            return;
++        }
++        lastStage = name;
++        System.out.printf("[startup] %.1f s: %s%n", seconds(), name);
++    }
++
++    /** The stage that began last. */
++    public static String lastStage() {
++        return lastStage;
++    }
++
++    /** Seconds since the class was first used, which is at the start of {@code main}. */
++    public static double seconds() {
++        return (System.nanoTime() - STARTED) / 1e9;
++    }
++}
+diff --git a/forge-gui-desktop/src/main/java/forge/view/StartupMonitor.java b/forge-gui-desktop/src/main/java/forge/view/StartupMonitor.java
+new file mode 100644
+--- /dev/null
++++ b/forge-gui-desktop/src/main/java/forge/view/StartupMonitor.java
+@@ -0,0 +1,158 @@
++package forge.view;
++
++import forge.model.StartupLog;
++
++import java.awt.Dialog;
++import java.awt.EventQueue;
++import java.awt.GraphicsEnvironment;
++import java.awt.Window;
++import java.lang.management.ManagementFactory;
++import java.lang.management.ThreadInfo;
++import java.util.Collections;
++import java.util.IdentityHashMap;
++import java.util.Set;
++import java.util.concurrent.CountDownLatch;
++import java.util.concurrent.TimeUnit;
++
++import javax.swing.JDialog;
++import javax.swing.JOptionPane;
++
++/**
++ * Makes a start of the desktop game that does not reach the home screen visible instead of leaving the splash screen up
++ * (patch 0052).
++ * <ul>
++ * <li>A start that fails with an exception closes the splash screen, writes the error to the log, shows it in a dialog
++ * that stays on top, and exits with code 1.</li>
++ * <li>A dialog that the start waits for (a question, an error report) is brought in front of the splash screen, which
++ * it could be hidden behind.</li>
++ * <li>A start that has not reached the home screen after {@code forge.startupStallSeconds} (180) writes a line
++ * beginning {@code [startup] STALLED} with the last stage and a dump of every thread to the log, once.</li>
++ * <li>With {@code -Dforge.exitAfterStartup=true} (a smoke test of a package) Forge exits with code 0 once the home
++ * screen is shown, with 1 when the start fails, and with 3 after {@code forge.startupTimeoutSeconds} (600).</li>
++ * </ul>
++ */
++public final class StartupMonitor {
++    private static volatile boolean ready;
++    private static final Set<Window> RAISED = Collections.synchronizedSet(Collections.newSetFromMap(new IdentityHashMap<>()));
++
++    private StartupMonitor() {
++    }
++
++    private static boolean smokeTest() {
++        return Boolean.getBoolean("forge.exitAfterStartup");
++    }
++
++    /** Starts the watchdog thread. */
++    public static void start() {
++        StartupLog.stage("starting Forge");
++        final Thread t = new Thread(StartupMonitor::watch, "Startup watchdog");
++        t.setDaemon(true);
++        t.start();
++    }
++
++    private static void watch() {
++        final long stall = Long.getLong("forge.startupStallSeconds", 180);
++        final long limit = smokeTest() ? Long.getLong("forge.startupTimeoutSeconds", 600) : 0;
++        boolean dumped = false;
++        while (!ready) {
++            try {
++                Thread.sleep(5000);
++            } catch (final InterruptedException e) {
++                return;
++            }
++            if (ready) {
++                return;
++            }
++            raiseDialogs();
++            final double s = StartupLog.seconds();
++            if (!dumped && s >= stall) {
++                dumped = true;
++                System.out.printf("[startup] STALLED: not at the home screen after %.0f s; last stage: %s%n", s, StartupLog.lastStage());
++                dumpThreads();
++            }
++            if (limit > 0 && s >= limit) {
++                System.out.printf("[startup] FAILED: smoke test timed out after %.0f s at stage: %s%n", s, StartupLog.lastStage());
++                dumpThreads();
++                System.out.flush();
++                Runtime.getRuntime().halt(3);
++            }
++        }
++    }
++
++    /** A modal dialog shown during the start is put in front of the splash screen, once. */
++    private static void raiseDialogs() {
++        for (final Window w : Window.getWindows()) {
++            if (w instanceof Dialog && w.isVisible() && ((Dialog) w).isModal() && RAISED.add(w)) {
++                System.out.println("[startup] waiting for the dialog \"" + ((Dialog) w).getTitle() + "\"; bringing it to the front");
++                EventQueue.invokeLater(() -> {
++                    w.setAlwaysOnTop(true);
++                    w.toFront();
++                    w.requestFocus();
++                });
++            }
++        }
++    }
++
++    private static void dumpThreads() {
++        final StringBuilder sb = new StringBuilder("[startup] threads:\n");
++        for (final ThreadInfo info : ManagementFactory.getThreadMXBean().dumpAllThreads(true, true)) {
++            sb.append('"').append(info.getThreadName()).append("\" ").append(info.getThreadState());
++            if (info.getLockName() != null) {
++                sb.append(" on ").append(info.getLockName());
++            }
++            if (info.getLockOwnerName() != null) {
++                sb.append(" owned by \"").append(info.getLockOwnerName()).append('"');
++            }
++            sb.append('\n');
++            for (final StackTraceElement e : info.getStackTrace()) {
++                sb.append("\tat ").append(e).append('\n');
++            }
++        }
++        System.out.print(sb);
++        System.out.flush();
++    }
++
++    /** The home screen is up. */
++    public static void ready() {
++        ready = true;
++        System.out.printf("[startup] home screen shown after %.1f s%n", StartupLog.seconds());
++        if (smokeTest()) {
++            System.out.println("[startup] smoke test passed");
++            System.out.flush();
++            Runtime.getRuntime().halt(0);
++        }
++    }
++
++    /** The start failed: the error is logged and shown, and Forge exits with code 1. */
++    public static void failed(final Throwable t) {
++        ready = true; // the watchdog has nothing more to report
++        System.out.println("[startup] FAILED at stage: " + StartupLog.lastStage());
++        t.printStackTrace(System.out);
++        System.out.flush();
++        for (final Window w : Window.getWindows()) {
++            if (w instanceof SplashFrame) {
++                w.dispose();
++            }
++        }
++        if (!smokeTest() && !GraphicsEnvironment.isHeadless()) {
++            final String message = "Forge could not start (" + StartupLog.lastStage() + "):\n" + t
++                    + "\n\nThe details are in launcher.log next to CommanderBench.exe, or in forge.log in Forge's user folder.";
++            final CountDownLatch shown = new CountDownLatch(1);
++            EventQueue.invokeLater(() -> {
++                try {
++                    final JDialog d = new JOptionPane(message, JOptionPane.ERROR_MESSAGE).createDialog("Forge could not start");
++                    d.setAlwaysOnTop(true);
++                    d.setVisible(true);
++                } finally {
++                    shown.countDown();
++                }
++            });
++            try {
++                shown.await(30, TimeUnit.MINUTES);
++            } catch (final InterruptedException ignored) {
++                // exit below
++            }
++        }
++        Runtime.getRuntime().halt(1);
++    }
++}
+diff --git a/forge-core/src/main/java/forge/CardStorageReader.java b/forge-core/src/main/java/forge/CardStorageReader.java
+--- a/forge-core/src/main/java/forge/CardStorageReader.java
++++ b/forge-core/src/main/java/forge/CardStorageReader.java
+@@ -126,7 +126,12 @@
+         final List<CardRules> result = new ArrayList<>();
+         for(int i = from; i < to; i++) {
+             final File cardTxtFile = files.get(i);
+-            result.add(this.loadCard(rulesReader, cardTxtFile));
++            try {
++                result.add(this.loadCard(rulesReader, cardTxtFile));
++            } catch (final RuntimeException ex) {
++                // one script that cannot be read is left out, not every card of its part (patch 0052)
++                System.err.println("Skipping card script " + cardTxtFile.getPath() + ": " + ex + (ex.getCause() == null ? "" : " (" + ex.getCause() + ")"));
++            }
+         }
+         return result;
+     }
+@@ -138,7 +143,13 @@
+         for (int i = from; i < to; i++) {
+             final ZipEntry ze = files.get(i);
+             // if (ze.getName().endsWith(CardStorageReader.CARD_FILE_DOT_EXTENSION))  // already filtered!
+-            result.add(this.loadCard(rulesReader, ze));
++            try {
++                result.add(this.loadCard(rulesReader, ze));
++            } catch (final RuntimeException ex) {
++                // a script of the archive that cannot be read is left out (patch 0052); it used to end the part's
++                // task before it counted down, and the start waited for it for ever
++                System.err.println("Skipping card script " + ze.getName() + " in " + zip.getName() + ": " + ex + (ex.getCause() == null ? "" : " (" + ex.getCause() + ")"));
++            }
+         }
+         return result;
+     }
+@@ -279,7 +290,7 @@
+             sw.start();
+             executeLoadTask(result, taskFiles, cdlFiles);
+             sw.stop();
+-            final long timeOnParse = sw.getTime(TimeUnit.SECONDS);
++            final long timeOnParse = sw.getTime(TimeUnit.MILLISECONDS);
+             System.out.printf("Read cards: %s files in %d ms (%d parts) %s%n", allFiles.size(), timeOnParse, taskFiles.size(), useThreadPool ? "using thread pool" : "in same thread");
+         }
+ 
+@@ -293,7 +304,7 @@
+             sw.start();
+             executeLoadTask(result, taskZip, cdlZip);
+             sw.stop();
+-            final long timeOnParse = sw.getTime(TimeUnit.SECONDS);
++            final long timeOnParse = sw.getTime(TimeUnit.MILLISECONDS);
+             System.out.printf("Read cards: %s archived files in %d ms (%d parts) %s%n", this.zip.size(), timeOnParse, taskZip.size(), useThreadPool ? "using thread pool" : "in same thread");
+         }
+ 
+@@ -350,10 +361,13 @@
+             final int from = iPart * filesPerPart;
+             final int till = iPart == maxParts - 1 ? totalFiles : from + filesPerPart;
+             tasks.add(() -> {
+-                final List<CardRules> res = loadCardsInRangeFromZip(entries, from, till);
+-                cdl.countDown();
+-                progressObserver.report(maxParts - (int)cdl.getCount(), maxParts);
+-                return res;
++                try {
++                    return loadCardsInRangeFromZip(entries, from, till);
++                } finally {
++                    // counted down whatever happens, as for the folders: executeLoadTask waits for every part
++                    cdl.countDown();
++                    progressObserver.report(maxParts - (int)cdl.getCount(), maxParts);
++                }
+             });
+         }
+         return tasks;
+diff --git a/forge-gui/src/main/java/forge/model/FModel.java b/forge-gui/src/main/java/forge/model/FModel.java
+--- a/forge-gui/src/main/java/forge/model/FModel.java
++++ b/forge-gui/src/main/java/forge/model/FModel.java
+@@ -341,6 +341,7 @@
+ 
+             @Override
+             public void setOperationName(final String name, final boolean usePercents) {
++                StartupLog.stage(name);
+                 FThreads.invokeInEdtLater(() -> {
+                     progressBar.setDescription(name);
+                     progressBar.setPercentMode(true);
+@@ -432,6 +433,7 @@
+ 
+         Spell.setPerformanceMode(getPreferences().getPrefBoolean(FPref.PERFORMANCE_MODE));
+ 
++        StartupLog.stage(Localizer.getInstance().getMessage("splash.loading.decks"));
+         if (progressBar != null) {
+             FThreads.invokeInEdtLater(() -> progressBar.setDescription(Localizer.getInstance().getMessage("splash.loading.decks")));
+         }
+diff --git a/forge-gui-desktop/src/main/java/forge/view/Main.java b/forge-gui-desktop/src/main/java/forge/view/Main.java
+--- a/forge-gui-desktop/src/main/java/forge/view/Main.java
++++ b/forge-gui-desktop/src/main/java/forge/view/Main.java
+@@ -91,10 +91,17 @@
+ 
+         // Start splash screen first, then data models, then controller.
+         if (args.length == 0) {
+-            Singletons.initializeOnce(true);
++            // a start that fails or stalls is reported instead of leaving the splash screen up (patch 0052)
++            StartupMonitor.start();
++            try {
++                Singletons.initializeOnce(true);
+ 
+-            // Controller can now step in and take over.
+-            Singletons.getControl().initialize();
++                // Controller can now step in and take over.
++                forge.model.StartupLog.stage("opening the home screen");
++                Singletons.getControl().initialize();
++            } catch (final Throwable t) {
++                StartupMonitor.failed(t);
++            }
+             return;
+         }
+ 
+diff --git a/forge-gui-desktop/src/main/java/forge/view/FView.java b/forge-gui-desktop/src/main/java/forge/view/FView.java
+--- a/forge-gui-desktop/src/main/java/forge/view/FView.java
++++ b/forge-gui-desktop/src/main/java/forge/view/FView.java
+@@ -157,6 +157,7 @@
+ 
+ 		SLayoutIO.loadWindowLayout();
+ 		frmDocument.setVisible(true);
++		StartupMonitor.ready();
+ 
+ 		// remove this once our userbase has been migrated to the profile layout
+ 		{

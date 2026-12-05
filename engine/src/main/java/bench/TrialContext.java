@@ -31,6 +31,20 @@ public final class TrialContext {
         decisionNanos.computeIfAbsent(kind, k -> java.util.Collections.synchronizedList(new ArrayList<>())).add(nanos);
     }
 
+    /** Per player: decisions timed and their summed nanoseconds (all kinds), for match summaries. */
+    final java.util.Map<String, long[]> playerDecisionNanos = new java.util.concurrent.ConcurrentHashMap<>();
+
+    void noteDecision(final String kind, final long nanos, final Player player) {
+        noteDecision(kind, nanos);
+        if (player != null) {
+            final long[] a = playerDecisionNanos.computeIfAbsent(player.getName(), k -> new long[2]);
+            synchronized (a) {
+                a[0]++;
+                a[1] += nanos;
+            }
+        }
+    }
+
     Game game;
     Player pilot;
     /** Precon pod game: real opponents, no steering, no goldfish tracker. */
@@ -53,6 +67,9 @@ public final class TrialContext {
     /** Game stopped because the battlefield exploded ({@link BoardLimit}). */
     boolean boardLimitReached;
     int boardChecks;
+    /** The board and action limits of this game (BoardLimit); zero switches one off. */
+    int maxPermanents = BoardLimit.MAX_PERMANENTS;
+    int maxActionsPerTurn = BoardLimit.MAX_ACTIONS_PER_TURN;
     /** Game stopped by too many actions in one turn ({@link BoardLimit#checkActions}). */
     boolean actionLimitReached;
     int actionTurn = -1;

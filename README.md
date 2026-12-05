@@ -13,6 +13,18 @@ Everything runs on your own machine. Results are reproducible: the same seed alw
 
 ![Replay of a tournament game](docs/img/watch-replay.png)
 
+## Download (Windows)
+
+**[Download CommanderBench-Setup.exe](https://github.com/Doomslair/commander-bench/releases/latest/download/CommanderBench-Setup.exe)** and run it. That's all: it installs Commander Bench, adds Start menu and desktop shortcuts and starts it. No administrator rights; Java and everything else is included. Windows 10 or 11, 64-bit.
+
+- Windows may show "Windows protected your PC", because the installer is not code-signed. Click **More info**, then **Run anyway**.
+- The first start unpacks the card data, which takes about a minute.
+- To remove it: Settings, Apps, Commander Bench, Uninstall.
+
+The link always gives the newest build of `main`. Every change is built, installed and started on a Windows machine as a check before it is published on the [releases page](https://github.com/Doomslair/commander-bench/releases/latest). More in [docs/WINDOWS-PORTABLE.md](docs/WINDOWS-PORTABLE.md).
+
+To build it yourself, or on Linux or macOS, use the setup below.
+
 ## Setup
 
 You need git, JDK 17 or newer (21 recommended), Maven 3.8+, about 3 GB of disk and 8 GB of RAM. On Windows, run the scripts from Git Bash.

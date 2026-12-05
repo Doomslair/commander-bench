@@ -210,6 +210,13 @@ public class GoldfishConfig {
      * wall-clock time, so results depend on machine load and are NOT reproducible. Off by default.
      */
     public boolean aiSearch = false;
+    /**
+     * Monte Carlo with a counted budget: at most this many rollouts a decision (four decisions' worth a turn) instead
+     * of the wall-clock budget, so a game with Monte Carlo replays exactly from its seed. 0 = wall-clock budget.
+     */
+    public int aiSearchRollouts = 0;
+    /** Selective Monte Carlo (prototype): rollouts only for decisions with a reason to look deeper. Off by default. */
+    public boolean aiSearchSelective = false;
     /** Stop request from the caller (not saved with results). */
     public transient Cancel cancel;
 

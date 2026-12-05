@@ -1,6 +1,12 @@
 # Run in Windows PowerShell 5.1 after scripts/setup.sh using a Windows x64 JDK 21.
+#   .\scripts\package-windows.ps1 [-OutputDirectory dist] [-Installer] [-SmokeTest]
+# -Installer also builds CommanderBench-Setup.exe (Inno Setup 6, scripts/windows/CommanderBench.iss): the one file to
+# download, which installs for the current user, adds shortcuts and starts the app.
+# -SmokeTest starts the result the way a user would, without windows, and passes when Forge reaches its home screen:
+# with -Installer it runs the installer silently and starts the installed copy; otherwise it extracts the ZIP.
+# See docs/WINDOWS-PORTABLE.md.
 [CmdletBinding()]
-param([string]$OutputDirectory = 'dist')
+param([string]$OutputDirectory = 'dist', [switch]$Installer, [switch]$SmokeTest)
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
@@ -23,11 +29,48 @@ New-Item -ItemType Directory -Force -Path $OutputDirectory | Out-Null
 $app = Join-Path $OutputDirectory 'CommanderBench'
 if (Test-Path $app) { throw "Output already exists: $app. Choose a fresh output directory." }
 New-Item -ItemType Directory -Path $app | Out-Null
-New-Item -ItemType Directory -Path "$app/lib","$app/licenses","$app/profile","$app/runs" | Out-Null
+New-Item -ItemType Directory -Path "$app/lib","$app/licenses","$app/profile","$app/runs","$app/data" | Out-Null
 Copy-Item $forgeJars[0].FullName "$app/lib/forge.jar"
 Copy-Item $benchJars[0].FullName "$app/lib/bench.jar"
-# Forge expects res/ under its working directory.
-Copy-Item "$forge/forge-gui/res" "$app/res" -Recurse
+
+# Forge's data (res/) is about 22,000 small files besides the card scripts. Windows Explorer extracts that many files
+# very slowly, so the download carries res/ as one archive, data/res.zip, which the launcher unpacks on the first start.
+# Inside it the card scripts are Forge's own cardsfolder/cardsfolder.zip, which CardStorageReader reads directly.
+Add-Type -AssemblyName System.IO.Compression
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+$resSource = (Resolve-Path (Join-Path $forge 'forge-gui/res')).Path
+$cardSource = Join-Path $resSource 'cardsfolder'
+$staging = Join-Path $OutputDirectory 'cardsfolder-staging'
+New-Item -ItemType Directory -Force -Path $staging | Out-Null
+$cardZip = Join-Path $staging 'cardsfolder.zip'
+$cardFiles = @(Get-ChildItem -LiteralPath $cardSource -Recurse -File -Filter '*.txt')
+if ($cardFiles.Count -eq 0) { throw 'No card scripts found.' }
+$archive = [IO.Compression.ZipFile]::Open($cardZip, [IO.Compression.ZipArchiveMode]::Create)
+try {
+    foreach ($card in $cardFiles) {
+        $relative = $card.FullName.Substring($cardSource.Length + 1).Replace('\','/')
+        [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, $card.FullName, $relative, [IO.Compression.CompressionLevel]::Fastest) | Out-Null
+    }
+} finally { $archive.Dispose() }
+Write-Host "Packaged $($cardFiles.Count) card scripts in cardsfolder.zip."
+$resZip = Join-Path $app 'data/res.zip'
+$resFiles = 0
+$archive = [IO.Compression.ZipFile]::Open($resZip, [IO.Compression.ZipArchiveMode]::Create)
+try {
+    foreach ($file in @(Get-ChildItem -LiteralPath $resSource -Recurse -File -Force)) {
+        if ($file.FullName.StartsWith($cardSource + '\', [StringComparison]::OrdinalIgnoreCase)) { continue }
+        $relative = $file.FullName.Substring($resSource.Length + 1).Replace('\','/')
+        [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, $file.FullName, $relative, [IO.Compression.CompressionLevel]::Optimal) | Out-Null
+        $resFiles++
+    }
+    # already compressed: stored as it is
+    [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, $cardZip, 'cardsfolder/cardsfolder.zip', [IO.Compression.CompressionLevel]::NoCompression) | Out-Null
+} finally { $archive.Dispose() }
+Remove-Item -Recurse -Force $staging
+Write-Host "Packaged $resFiles data files and the card archive in data/res.zip."
+$packageId = "$($benchCommit.Substring(0, 12))-$((Get-Date).ToUniversalTime().ToString('yyyyMMddHHmmss'))"
+Set-Content -LiteralPath "$app/data/package-id.txt" -Value $packageId -Encoding Ascii
+
 Copy-Item "$root/decks" "$app/decks" -Recurse
 Copy-Item "$root/LICENSE" "$app/licenses/CommanderBench-GPL.txt"
 $forgeLicense = Get-ChildItem $forge -File | Where-Object { $_.Name -match '^(LICENSE|COPYING)(\..*)?$' } | Select-Object -First 1
@@ -44,79 +87,95 @@ if ($opens.Count -eq 0) { throw 'No JVM module flags found in forge.sh.' }
 $argsFile = @('-Xmx6g','-XX:+UseParallelGC','-XX:-DontCompileHugeMethods','-Dsentry.enabled=false','-Dfile.encoding=UTF-8','-Dbench.cwd=.','-Dbench.runs=runs',"-Dbench.forgeCommit=$forgeCommit") + $opens + @('-cp','lib/bench.jar;lib/forge.jar','forge.view.Main')
 Set-Content -LiteralPath "$app/launcher.args" -Value $argsFile -Encoding Ascii
 @('userDir=profile/user','cacheDir=profile/cache','decksDir=profile/user/decks','decksConstructedDir=profile/user/decks/constructed') | Set-Content "$app/forge.profile.properties" -Encoding Ascii
-$manifest = @("Commander Bench: $benchCommit","Forge base: $forgeCommit",'Patch SHA-256 values:') + @(Get-ChildItem "$root/patches/forge/*.patch" | Sort-Object Name | ForEach-Object { "$($_.Name) $((Get-FileHash $_.FullName -Algorithm SHA256).Hash)" })
+$manifest = @("Commander Bench: $benchCommit","Forge base: $forgeCommit","Package: $packageId",'Patch SHA-256 values:') + @(Get-ChildItem "$root/patches/forge/*.patch" | Sort-Object Name | ForEach-Object { "$($_.Name) $((Get-FileHash $_.FullName -Algorithm SHA256).Hash)" })
 $manifest | Set-Content "$app/BUILD.txt" -Encoding Ascii
-# Native WinExe wrapper: no command prompt, correct working directory, isolated
-# process environment, and a diagnostic log if Forge fails to launch.
-$launcher = @'
-using System;
-using System.Diagnostics;
-using System.IO;
-using System.Windows.Forms;
-internal static class Launcher {
-    [STAThread]
-    public static void Main() {
-        string root = AppDomain.CurrentDomain.BaseDirectory;
-        try {
-            string profile = Path.Combine(root, "profile");
-            Directory.CreateDirectory(profile);
-            Directory.CreateDirectory(Path.Combine(root, "runs"));
-            var start = new ProcessStartInfo {
-                FileName = Path.Combine(root, "runtime", "bin", "java.exe"),
-                WorkingDirectory = root,
-                Arguments = "@launcher.args",
-                UseShellExecute = false,
-                CreateNoWindow = true,
-                RedirectStandardOutput = true,
-                RedirectStandardError = true
-            };
-            start.EnvironmentVariables["APPDATA"] = profile;
-            start.EnvironmentVariables["LOCALAPPDATA"] = profile;
-            string log = Path.Combine(root, "launcher.log");
-            using (var writer = new StreamWriter(log, false))
-            using (var process = new Process { StartInfo = start }) {
-                object sync = new object();
-                DataReceivedEventHandler capture = (sender, e) => {
-                    if (e.Data != null) lock (sync) { writer.WriteLine(e.Data); writer.Flush(); }
-                };
-                process.OutputDataReceived += capture;
-                process.ErrorDataReceived += capture;
-                process.Start();
-                process.BeginOutputReadLine();
-                process.BeginErrorReadLine();
-                process.WaitForExit();
-                if (process.ExitCode != 0)
-                    MessageBox.Show("Forge exited with code " + process.ExitCode + ". See " + log,
-                        "Commander Bench", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
-        } catch (Exception e) {
-            MessageBox.Show(e.Message, "Commander Bench", MessageBoxButtons.OK, MessageBoxIcon.Error);
-        }
-    }
-}
-'@
-Add-Type -TypeDefinition $launcher -Language CSharp -ReferencedAssemblies 'System.dll','System.Windows.Forms.dll' -OutputAssembly "$app/CommanderBench.exe" -OutputType WindowsApplication
+# Native WinExe launcher (scripts/windows/CommanderBenchLauncher.cs): no command prompt, checks the extraction,
+# unpacks data/res.zip on the first start, writes launcher.log and reports a failed or stalled start.
+Add-Type -Path "$root/scripts/windows/CommanderBenchLauncher.cs" -OutputAssembly "$app/CommanderBench.exe" -OutputType WindowsApplication `
+    -ReferencedAssemblies 'System.dll','System.Drawing.dll','System.Windows.Forms.dll','System.IO.Compression.dll','System.IO.Compression.FileSystem.dll'
 @"
 Commander Bench portable preview (Windows x64)
-Extract the entire folder to a writable location and double-click CommanderBench.exe.
-No system Java, Git, Maven, or terminal is required. Windows .NET Framework is used by the launcher.
+Extract the entire ZIP to a writable folder (right-click, Extract All) and double-click CommanderBench.exe.
+The first start unpacks Forge's data into res\ (a minute at most); later starts skip that.
+No system Java, Git, Maven, or terminal is required. Windows .NET Framework 4.x is used by the launcher.
 Play through Forge's Constructed > Commander screen; use Commander Bench on the home screen to benchmark decks.
 The profile, cache and results stay in this folder. Do not launch from inside the ZIP.
+If Forge does not start, launcher.log in this folder records each step of the start and any error.
 Card images are optional. External Commander Spellbook data is not included.
-See GUIDE.md and BUILD.txt. Normal game and tournament AI feature parity is not yet verified.
+See GUIDE.md and BUILD.txt.
 Project source: https://github.com/Doomslair/commander-bench/tree/$benchCommit
 Pinned Forge source: https://github.com/Card-Forge/forge/tree/$forgeCommit
 The accompanying source archive contains the pinned upstream tree and exact Bench sources/patches.
 "@ | Set-Content "$app/README.txt" -Encoding Ascii
-# Structural checks only; no long tournament tests.
-foreach ($required in @('CommanderBench.exe','runtime/bin/java.exe','lib/forge.jar','lib/bench.jar','res/cardsfolder','launcher.args','forge.profile.properties')) {
+# Structural checks; no long tournament tests.
+foreach ($required in @('CommanderBench.exe','runtime/bin/java.exe','lib/forge.jar','lib/bench.jar','data/res.zip','data/package-id.txt','launcher.args','forge.profile.properties')) {
     if (-not (Test-Path (Join-Path $app $required))) { throw "Missing package component: $required" }
 }
 & "$app/runtime/bin/java.exe" -version
 if ($LASTEXITCODE -ne 0) { throw 'Bundled Java failed to start.' }
+$appFiles = @(Get-ChildItem -LiteralPath $app -Recurse -File).Count
+Write-Host "The application folder holds $appFiles files."
 $zip = Join-Path $OutputDirectory 'CommanderBench-windows-x64.zip'
 & tar.exe -a -c -f $zip -C $OutputDirectory CommanderBench
 if ($LASTEXITCODE -ne 0) { throw 'ZIP creation failed.' }
+
+$setup = $null
+if ($Installer) {
+    $iscc = @("${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:ProgramFiles\Inno Setup 6\ISCC.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
+    if (-not $iscc) {
+        $onPath = Get-Command ISCC.exe -ErrorAction SilentlyContinue
+        if ($onPath) { $iscc = $onPath.Source }
+    }
+    if (-not $iscc) { throw 'Inno Setup 6 (ISCC.exe) is needed for -Installer: https://jrsoftware.org/isdl.php, or choco install innosetup.' }
+    $version = (Get-Date).ToUniversalTime().ToString('yyyy.MM.dd.HHmm')
+    & $iscc /Q "/DAppDir=$app" "/DAppVersion=$version" "/DOutputDir=$OutputDirectory" "$root/scripts/windows/CommanderBench.iss"
+    $setup = Join-Path $OutputDirectory 'CommanderBench-Setup.exe'
+    if ($LASTEXITCODE -ne 0 -or -not (Test-Path $setup)) { throw 'Installer creation failed.' }
+    Write-Host ("Installer: {0} ({1:0} MB)" -f $setup, ((Get-Item $setup).Length / 1MB))
+}
+
+function Test-Start([string]$installed, [Diagnostics.Stopwatch]$watch) {
+    # 32 processors are emulated (the card loader sizes its thread pool from the count). Passes at the home screen.
+    $exe = Join-Path $installed 'CommanderBench.exe'
+    $process = Start-Process -FilePath $exe -ArgumentList '--smoke-test','-J-XX:ActiveProcessorCount=32' -PassThru
+    $finished = $process.WaitForExit(900000)
+    $logFile = Join-Path $installed 'launcher.log'
+    if (Test-Path $logFile) {
+        Copy-Item $logFile (Join-Path $OutputDirectory 'smoke-test-launcher.log')
+        Get-Content $logFile | Where-Object { $_ -match '^\[(launcher|startup)\]|^Commander Bench launcher|^Windows:|Skipping card script' } | ForEach-Object { Write-Host $_ }
+    }
+    if (-not $finished) { $process.Kill(); throw 'Smoke test: Forge did not reach the home screen within 15 minutes.' }
+    if ($process.ExitCode -ne 0) { throw "Smoke test failed: the launcher exited with code $($process.ExitCode). See smoke-test-launcher.log." }
+    Write-Host ("Smoke test passed in {0:0.0} s (installation, first start, home screen)." -f $watch.Elapsed.TotalSeconds)
+}
+
+if ($SmokeTest) {
+    # A fresh folder whose path has a space, as a user's might.
+    $trial = Join-Path ([IO.Path]::GetTempPath()) ("Commander Bench smoke " + [Guid]::NewGuid().ToString('N').Substring(0, 8))
+    $watch = [Diagnostics.Stopwatch]::StartNew()
+    if ($setup) {
+        $install = Start-Process -FilePath $setup -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',"/DIR=`"$trial`"" -PassThru -Wait
+        if ($install.ExitCode -ne 0) { throw "Smoke test: the installer exited with code $($install.ExitCode)." }
+        Write-Host ("Smoke test: installed in {0:0.0} s to {1}" -f $watch.Elapsed.TotalSeconds, $trial)
+        $shortcut = Join-Path ([Environment]::GetFolderPath('Programs')) 'Commander Bench.lnk'
+        if (-not (Test-Path $shortcut)) { throw "Smoke test: no Start menu shortcut at $shortcut." }
+        Test-Start $trial $watch
+        $uninstall = Start-Process -FilePath (Join-Path $trial 'unins000.exe') -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -PassThru -Wait
+        if ($uninstall.ExitCode -ne 0) { throw "Smoke test: the uninstaller exited with code $($uninstall.ExitCode)." }
+        # The uninstaller may hand over to a copy of itself in the temp folder and return at once: wait for it.
+        for ($i = 0; $i -lt 60 -and (Test-Path $shortcut); $i++) { Start-Sleep -Seconds 1 }
+        if (Test-Path $shortcut) { throw 'Smoke test: the uninstaller left the Start menu shortcut.' }
+        Write-Host 'Smoke test: uninstalled.'
+    } else {
+        New-Item -ItemType Directory -Path $trial | Out-Null
+        & tar.exe -x -f $zip -C $trial
+        if ($LASTEXITCODE -ne 0) { throw 'Smoke test: the ZIP did not extract.' }
+        Write-Host ("Smoke test: extracted in {0:0.0} s to {1}" -f $watch.Elapsed.TotalSeconds, $trial)
+        Test-Start (Join-Path $trial 'CommanderBench') $watch
+    }
+    Remove-Item -Recurse -Force $trial -ErrorAction SilentlyContinue
+}
+
 $source = Join-Path $OutputDirectory 'CommanderBench-source'
 New-Item -ItemType Directory -Path $source | Out-Null
 & git -C $root archive --format=zip "--output=$source/commander-bench.zip" HEAD
@@ -125,6 +184,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Bench source archive failed.' }
 if ($LASTEXITCODE -ne 0) { throw 'Forge source archive failed.' }
 & tar.exe -a -c -f (Join-Path $OutputDirectory 'CommanderBench-source.zip') -C $OutputDirectory CommanderBench-source
 if ($LASTEXITCODE -ne 0) { throw 'Source ZIP creation failed.' }
-$hashes = @(Get-ChildItem $OutputDirectory -File -Filter 'CommanderBench-*.zip' | Sort-Object Name | ForEach-Object { "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant())  $($_.Name)" })
+$hashes = @(Get-ChildItem $OutputDirectory -File | Where-Object { $_.Name -like 'CommanderBench-*.zip' -or $_.Name -eq 'CommanderBench-Setup.exe' } | Sort-Object Name | ForEach-Object { "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant())  $($_.Name)" })
 $hashes | Set-Content "$OutputDirectory/SHA256SUMS.txt" -Encoding Ascii
 Write-Host "Portable package: $zip"
+if ($setup) { Write-Host "Installer: $setup" }

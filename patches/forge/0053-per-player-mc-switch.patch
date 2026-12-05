@@ -1,0 +1,115 @@
+diff --git a/forge-ai/src/main/java/forge/ai/AiController.java b/forge-ai/src/main/java/forge/ai/AiController.java
+--- a/forge-ai/src/main/java/forge/ai/AiController.java
++++ b/forge-ai/src/main/java/forge/ai/AiController.java
+@@ -204,7 +204,7 @@
+ 
+     /** Whether Flat Monte Carlo is switched on for this player. */
+     public boolean flatMonteCarloActive() {
+-        return (flatMcOverride != null ? flatMcOverride : game.getAIFlatMonteCarlo()) && !flatMcOff()
++        return flatMcSwitchedOn() && !flatMcOff()
+                 && simMode == null && getBoolProperty(AiProps.FLAT_MC_ENABLED);
+     }
+ 
+@@ -1855,7 +1855,7 @@
+      * already in {@code combat}. Replaces it by another attack set when rollouts clearly prefer one.
+      */
+     private void refineAttackWithFlatMonteCarlo(final Player attacker, final Combat combat) {
+-        if (!(flatMcOverride != null ? flatMcOverride : game.getAIFlatMonteCarlo()) || flatMcOff() || simMode != null
++        if (!flatMcSwitchedOn() || flatMcOff() || simMode != null
+                 || !getBoolProperty(AiProps.FLAT_MC_ENABLED)
+                 || !(flatMcAttackOverride != null ? flatMcAttackOverride : getBoolProperty(AiProps.FLAT_MC_ATTACK) || isFlatMonteCarloMax() || isFlatMonteCarloLite())
+                 || attacker != player || !game.getPhaseHandler().is(PhaseType.COMBAT_DECLARE_ATTACKERS)
+@@ -2746,7 +2746,7 @@
+             }
+         }
+ 
+-        if (game.AI_MADNESS_PLAYS && !game.getAIFlatMonteCarlo() && game.getStack().isEmpty()) {
++        if (game.AI_MADNESS_PLAYS && !flatMcSwitchedOn() && game.getStack().isEmpty()) {
+             final SpellAbility madness = deckPlan(player).combos.sureMadnessPlay(player, saList);
+             if (madness != null) {
+                 return madness; // the outlet that turns a madness card into a cheap spell: before it is hard-cast
+@@ -2833,7 +2833,7 @@
+      * off. Only plain spells on the stack can be simulated, so a stack with abilities on it is left to the heuristics.
+      */
+     private FlatMonteCarloPicker.Mode reactiveMonteCarloMode(final boolean mustRespond) {
+-        if (!(flatMcOverride != null ? flatMcOverride : game.getAIFlatMonteCarlo()) || flatMcOff() || mustRespond
++        if (!flatMcSwitchedOn() || flatMcOff() || mustRespond
+                 || simMode != null || !getBoolProperty(AiProps.FLAT_MC_ENABLED) || !getBoolProperty(AiProps.FLAT_MC_REACTIVE)) {
+             return null;
+         }
+@@ -3010,7 +3010,7 @@
+     }
+ 
+     private boolean usesFlatMonteCarlo(final boolean mustRespond) {
+-        if (!(flatMcOverride != null ? flatMcOverride : game.getAIFlatMonteCarlo()) || flatMcOff() || mustRespond || simMode != null
++        if (!flatMcSwitchedOn() || flatMcOff() || mustRespond || simMode != null
+                 || !getBoolProperty(AiProps.FLAT_MC_ENABLED)) {
+             return false; // off, forced responses, or one of the simulation modes which do their own lookahead
+         }
+@@ -3235,12 +3235,29 @@
+         flatMcOverride = enabled;
+     }
+ 
++    /**
++     * Whether Monte Carlo is switched on for this player: its own setting, or else the game's (patch 0053). Unlike
++     * {@link #flatMonteCarloActive()} this ignores the profile and simulation, so the plays that stand in for Monte
++     * Carlo when it is off (madness, sideboarding, the Affinity cast order) follow each player's switch.
++     */
++    public boolean flatMcSwitchedOn() {
++        return flatMcOverride != null ? flatMcOverride : game.getAIFlatMonteCarlo();
++    }
++
++    /** {@link #flatMcSwitchedOn()} for any player; a player not controlled by the AI follows the game. */
++    public static boolean flatMcSwitchedOn(final Player p) {
++        if (p.getController() instanceof PlayerControllerAi) {
++            return ((PlayerControllerAi) p.getController()).getAi().flatMcSwitchedOn();
++        }
++        return p.getGame().getAIFlatMonteCarlo();
++    }
++
+     private Boolean flatMcAttackOverride;
+ 
+     /** Mulligans and bottoms cards by the deck plan: asked for in the profile, or part of maximum strength. */
+     public boolean useSmartMulligan() {
+         return getBoolProperty(AiProps.FLAT_MC_MULLIGAN)
+-                || isFlatMonteCarloMax() && (flatMcOverride != null ? flatMcOverride : game.getAIFlatMonteCarlo());
++                || isFlatMonteCarloMax() && flatMcSwitchedOn();
+     }
+ 
+     /** Maximum strength (desktop matches): the attack search and broad discovery are part of it. */
+diff --git a/forge-ai/src/main/java/forge/ai/simulation/ComboPlan.java b/forge-ai/src/main/java/forge/ai/simulation/ComboPlan.java
+--- a/forge-ai/src/main/java/forge/ai/simulation/ComboPlan.java
++++ b/forge-ai/src/main/java/forge/ai/simulation/ComboPlan.java
+@@ -1933,7 +1933,7 @@
+             return false;
+         }
+         final PhaseHandler ph = ai.getGame().getPhaseHandler();
+-        if (ph.isPlayerTurn(ai) && ai.getGame().AI_MADNESS_PLAYS && !ai.getGame().getAIFlatMonteCarlo()) {
++        if (ph.isPlayerTurn(ai) && ai.getGame().AI_MADNESS_PLAYS && !forge.ai.AiController.flatMcSwitchedOn(ai)) {
+             // without Monte Carlo nothing waits for the opponent's end step on purpose, and a tapped outlet (Anje
+             // attacked) would leave the card to be hard-cast: any main phase of the AI's own turn will do
+             return ph.getPhase().isMain();
+diff --git a/forge-ai/src/main/java/forge/ai/simulation/LoopRunner.java b/forge-ai/src/main/java/forge/ai/simulation/LoopRunner.java
+--- a/forge-ai/src/main/java/forge/ai/simulation/LoopRunner.java
++++ b/forge-ai/src/main/java/forge/ai/simulation/LoopRunner.java
+@@ -165,7 +165,7 @@
+         }
+         // the Affinity order is a cast order for the rollouts, not a loop: it comes with Monte Carlo only, not with the
+         // deterministic plays alone (Game.AI_SURE_PLAYS)
+-        final SpellAbility affinity = ai.getGame().getAIFlatMonteCarlo() ? AffinityPlan.next(ai, candidates, approve) : null;
++        final SpellAbility affinity = forge.ai.AiController.flatMcSwitchedOn(ai) ? AffinityPlan.next(ai, candidates, approve) : null;
+         if (affinity != null) {
+             return affinity;
+         }
+diff --git a/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java b/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java
+--- a/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java
++++ b/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java
+@@ -120,7 +120,7 @@
+      * The AI sideboarding rule of the match still decides whether there is any sideboarding for AIs at all.
+      */
+     private boolean sideboardsAgainstOpponentDeck() {
+-        return brains.getGame().getRules().getAISideboardingEnabled() && brains.getGame().getAIFlatMonteCarlo()
++        return brains.getGame().getRules().getAISideboardingEnabled() && brains.flatMcSwitchedOn()
+                 && brains.getBoolProperty(AiProps.FLAT_MC_ENABLED) && !brains.getGame().getRules().getSideboardForAI();
+     }
+ 

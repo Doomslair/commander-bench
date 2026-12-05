@@ -143,31 +143,9 @@ public final class GameRun {
                 // Forge's rollout search is time-budgeted, so it depends on load too: off unless asked for
                 g.AI_FLAT_MONTE_CARLO = ctx.config.aiSearch;
                 g.AI_FLAT_MONTE_CARLO_MAX = ctx.config.aiSearch; // the desktop game's setting
-                g.AI_PLAY_FLAGGED_CARDS = ctx.config.aiPlaysFlaggedCards;
-                g.AI_COMBO_TARGETING = ctx.config.aiComboTargeting;
-                g.AI_SURE_PLAYS = ctx.config.aiSurePlays;
-                g.AI_COMBO_ASSEMBLY = ctx.config.aiComboAssembly;
-                g.AI_MULTIPLAYER_WIPES = ctx.config.aiMultiplayerWipes;
-                g.AI_TOKEN_FODDER = ctx.config.aiTokenFodder;
-                g.AI_OPTIONAL_SUBS = ctx.config.aiOptionalSubs;
-                g.AI_LIFE_X = ctx.config.aiLifeX;
-                g.AI_HARMLESS_ETB = ctx.config.aiHarmlessEtb;
-                g.AI_REPEAT_MODES = ctx.config.aiRepeatModes;
-                g.AI_MADNESS_PLAYS = ctx.config.aiMadnessPlays;
-                g.AI_FREE_TRIGGERS = ctx.config.aiFreeTriggers;
-                g.AI_SHARED_DRAW = ctx.config.aiSharedDraw;
-                g.AI_UP_TO_TARGETS = ctx.config.aiUpToTargets;
-                g.AI_ATTACH_CREATED = ctx.config.aiAttachCreated;
-                g.AI_LANDFALL_LANDS = ctx.config.aiLandfallLands;
-                g.AI_OPEN_DEFENDER = ctx.config.aiOpenDefender;
-                g.AI_THRESHOLDS = ctx.config.aiThresholds;
-                g.AI_TAP_ABILITY_VALUE = ctx.config.aiTapAbilityValue;
-                g.AI_TRIGGER_TARGETS = ctx.config.aiTriggerTargets;
-                g.AI_COST_BENEFITS = ctx.config.aiCostBenefits;
-                g.AI_SEQUENCING = ctx.config.aiSequencing;
-                g.AI_ENGINE_COVERAGE = ctx.config.aiEngineCoverage;
-                g.AI_COMBO_PIECES = ctx.config.aiComboPieces;
-                g.AI_DAMAGE_ANY_OPPONENT = ctx.config.aiDamageAnyOpponent;
+                g.AI_FLAT_MC_ROLLOUTS = ctx.config.aiSearchRollouts;
+                g.AI_FLAT_MC_SELECTIVE = ctx.config.aiSearchSelective;
+                applyAiSwitches(g, ctx.config);
                 if (ctx.config.aiDeckKnowledge) {
                     g.AI_DECK_COMBOS = DeckKnowledge.forGame(g);
                 }
@@ -184,7 +162,8 @@ public final class GameRun {
         }, "bench-game-" + ctx.seed);
         t.setDaemon(true);
         t.start();
-        long deadline = t0 + timeoutSeconds * 1000L;
+        // Zero disables the wall-clock safety net, but cancellation is still polled.
+        long deadline = timeoutSeconds == 0 ? Long.MAX_VALUE : t0 + timeoutSeconds * 1000L;
         boolean cancelled = false;
         try {
             // creating the game counts against the same deadline and can be cancelled like the rest of it
@@ -209,9 +188,10 @@ public final class GameRun {
                 t.join(Math.min(left, 250));
             }
         } catch (InterruptedException e) {
+            cancelled = true;
             Thread.currentThread().interrupt();
         }
-        boolean timedOut = t.isAlive() && !cancelled;
+        boolean timedOut = timeoutSeconds > 0 && t.isAlive() && !cancelled;
         Game game = gameRef.get();
         String stuck = null;
         if (t.isAlive()) {
@@ -319,5 +299,38 @@ public final class GameRun {
             }
         }
         return r;
+    }
+
+    /**
+     * The AI improvements of the configuration, each a switch on Forge's {@link Game} (off in stock Forge). Forge's own
+     * {@code forge.ai.AiEnhancements} switches on the same set for the games it hosts (patch 0054); a test checks that
+     * the two agree with the default configuration.
+     */
+    static void applyAiSwitches(Game g, GoldfishConfig c) {
+        g.AI_PLAY_FLAGGED_CARDS = c.aiPlaysFlaggedCards;
+        g.AI_COMBO_TARGETING = c.aiComboTargeting;
+        g.AI_SURE_PLAYS = c.aiSurePlays;
+        g.AI_COMBO_ASSEMBLY = c.aiComboAssembly;
+        g.AI_MULTIPLAYER_WIPES = c.aiMultiplayerWipes;
+        g.AI_TOKEN_FODDER = c.aiTokenFodder;
+        g.AI_OPTIONAL_SUBS = c.aiOptionalSubs;
+        g.AI_LIFE_X = c.aiLifeX;
+        g.AI_HARMLESS_ETB = c.aiHarmlessEtb;
+        g.AI_REPEAT_MODES = c.aiRepeatModes;
+        g.AI_MADNESS_PLAYS = c.aiMadnessPlays;
+        g.AI_FREE_TRIGGERS = c.aiFreeTriggers;
+        g.AI_SHARED_DRAW = c.aiSharedDraw;
+        g.AI_UP_TO_TARGETS = c.aiUpToTargets;
+        g.AI_ATTACH_CREATED = c.aiAttachCreated;
+        g.AI_LANDFALL_LANDS = c.aiLandfallLands;
+        g.AI_OPEN_DEFENDER = c.aiOpenDefender;
+        g.AI_THRESHOLDS = c.aiThresholds;
+        g.AI_TAP_ABILITY_VALUE = c.aiTapAbilityValue;
+        g.AI_TRIGGER_TARGETS = c.aiTriggerTargets;
+        g.AI_COST_BENEFITS = c.aiCostBenefits;
+        g.AI_SEQUENCING = c.aiSequencing;
+        g.AI_ENGINE_COVERAGE = c.aiEngineCoverage;
+        g.AI_COMBO_PIECES = c.aiComboPieces;
+        g.AI_DAMAGE_ANY_OPPONENT = c.aiDamageAnyOpponent;
     }
 }

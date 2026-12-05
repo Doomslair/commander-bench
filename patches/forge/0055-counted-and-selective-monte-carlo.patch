@@ -1,0 +1,427 @@
+diff --git a/forge-ai/src/main/java/forge/ai/simulation/FlatMonteCarloPicker.java b/forge-ai/src/main/java/forge/ai/simulation/FlatMonteCarloPicker.java
+--- a/forge-ai/src/main/java/forge/ai/simulation/FlatMonteCarloPicker.java
++++ b/forge-ai/src/main/java/forge/ai/simulation/FlatMonteCarloPicker.java
+@@ -122,11 +122,27 @@
+     }
+ 
+     private static void checkRolloutDeadline() {
++        if (rolloutStepLimit > 0) {
++            // Counted budget: the same playout gives up at the same point on any machine.
++            if (++rolloutSteps > rolloutStepLimit) {
++                throw new RolloutTooSlow();
++            }
++            return;
++        }
+         if (System.nanoTime() > rolloutDeadlineNanos) {
+             throw new RolloutTooSlow();
+         }
+     }
+ 
++    /**
++     * Counted budget ({@link Config#rolloutBudget}): how many heuristic decisions one playout may ask for before it
++     * gives up, in place of the clock; 0 when the decision runs on the time budget.
++     */
++    private static volatile int rolloutStepLimit = 0;
++    private static int rolloutSteps;
++    /** Heuristic decisions a playout may take under the counted budget (a normal playout takes 5 to 60). */
++    static final int ROLLOUT_STEP_LIMIT = 400;
++
+     private static final AtomicInteger TOTAL_ROLLOUTS = new AtomicInteger();
+     private static final AtomicInteger TOTAL_FAILURES = new AtomicInteger();
+ 
+@@ -250,6 +266,18 @@
+         public boolean landChoice = true;
+         /** Also decide on the opponent's turn: responses on the stack and instant-speed plays at their end step. */
+         public boolean reactive = true;
++        /**
++         * Counted budget: when above 0, the decision may play at most this many rollouts, and the time budget, the
++         * timing of the first rollout and the playout deadline are not used (a playout gives up after
++         * {@link FlatMonteCarloPicker#ROLLOUT_STEP_LIMIT} heuristic decisions instead). The same seed then gives the
++         * same decision on any machine and under any load. 0 = the time budget ({@link #budgetNanos}).
++         */
++        public int rolloutBudget = 0;
++        /**
++         * Selective Monte Carlo: only decisions with a reason to look deeper (see
++         * {@link FlatMonteCarloPicker#escalationReason}) are played out; the others keep the heuristic choice.
++         */
++        public boolean selective = false;
+ 
+         public static Config fromProfile(final AiController ai, final Player player) {
+             final Config cfg = new Config();
+@@ -366,6 +394,10 @@
+         public final GameObject target;
+         /** For {@link Mode#ATTACK}: the attack set rollouts chose (empty = no attack), else null. */
+         public Map<Card, GameEntity> attackers;
++        /** Why this decision was worth rollouts ({@link FlatMonteCarloPicker#escalationReason}, "quiet" if none); null when it never got that far. */
++        public String escalation;
++        /** The rollouts chose another line than the heuristics' first choice. */
++        public boolean changed;
+ 
+         Result(final SpellAbility choice, final boolean hold, final boolean decidedByRollouts,
+                final int candidatesEvaluated, final int rollouts, final long elapsedNanos, final String reason) {
+@@ -531,6 +563,7 @@
+             return new Result(heuristicChoice, heuristicChoice == null, false, 0, 0, System.nanoTime() - start, "error");
+         } finally {
+             rolloutDeadlineNanos = Long.MAX_VALUE;
++            rolloutStepLimit = 0;
+         }
+     }
+ 
+@@ -555,14 +588,89 @@
+         if (lowMemory()) {
+             return Result.keepHeuristic(heuristicChoice, "low-memory");
+         }
++        final String escalation = escalationReason(player, mode, cands);
++        if (cfg.selective && escalation == null) {
++            final Result quiet = Result.keepHeuristic(heuristicChoice, "quiet");
++            quiet.escalation = "quiet";
++            return quiet;
++        }
++        final Result result = race(player, approved, cfg, revalidate, start, mode, cands, heuristicChoice, bonus0, buildNanos);
++        result.escalation = escalation == null ? "quiet" : escalation;
++        return result;
++    }
++
++    /** Mana value from which a play counts as a big commitment for {@link #escalationReason}. */
++    static final int ESCALATE_MANA_VALUE = 5;
++
++    /**
++     * Selective Monte Carlo (a prototype, off unless {@link Config#selective}): why a decision is worth rollouts, or
++     * null for a quiet one, where the heuristics' choice is kept. Read from the board only (no clock, no randomness,
++     * no copies), so it costs a few loops over the battlefield. The first reason that applies:
++     * <ul>
++     * <li>{@code stack}: a response to a spell or ability on the stack;</li>
++     * <li>{@code danger}: one opponent's creatures have power enough together to kill the AI;</li>
++     * <li>{@code reach}: the AI's creatures have power enough together to kill an opponent;</li>
++     * <li>{@code targets}: the rollouts compare targets for a play (which permanent to remove, steal, pump);</li>
++     * <li>{@code big-play}: a candidate spell of mana value {@value #ESCALATE_MANA_VALUE} or more, or one with X.</li>
++     * </ul>
++     * Whatever the switch, every decision that reaches the rollouts is tagged with its reason in the statistics
++     * ({@link FlatMonteCarloStats}), so a run with Monte Carlo everywhere shows how many of the decisions it changed
++     * these reasons would have kept.
++     */
++    static String escalationReason(final Player ai, final Mode mode, final List<Candidate> cands) {
++        if (mode == Mode.RESPOND) {
++            return "stack";
++        }
++        int mine = 0;
++        for (final Card c : ai.getCreaturesInPlay()) {
++            mine += Math.max(0, c.getNetPower());
++        }
++        boolean reach = false;
++        for (final Player opp : ai.getOpponents()) {
++            int theirs = 0;
++            for (final Card c : opp.getCreaturesInPlay()) {
++                theirs += Math.max(0, c.getNetPower());
++            }
++            if (theirs > 0 && theirs >= ai.getLife()) {
++                return "danger";
++            }
++            reach |= mine > 0 && mine >= opp.getLife();
++        }
++        if (reach) {
++            return "reach";
++        }
++        for (final Candidate cand : cands) {
++            if (cand.target != null) {
++                return "targets";
++            }
++        }
++        for (final Candidate cand : cands) {
++            if (cand.sa != null && cand.sa.isSpell() && cand.sa.getHostCard() != null
++                    && (cand.sa.getHostCard().getCMC() >= ESCALATE_MANA_VALUE || cand.sa.costHasManaX())) {
++                return "big-play";
++            }
++        }
++        return null;
++    }
+ 
+-        final long budget = Math.min(cfg.budgetNanos, AITimeoutTracker.remainingNanos() / 2);
++    /** The rollouts of one decision: every candidate in rounds, on the same seeds, within the budget. */
++    private static Result race(final Player player, final List<SpellAbility> approved, final Config cfg,
++                               final Predicate<SpellAbility> revalidate, final long start, final Mode mode,
++                               final List<Candidate> cands, final SpellAbility heuristicChoice, final int bonus0,
++                               final long buildNanos) {
++        // Counted budget: no clock in the decision (the AI timeout stays as the last-resort safety).
++        final boolean counted = cfg.rolloutBudget > 0;
++        final long budget = counted ? Long.MAX_VALUE / 4 : Math.min(cfg.budgetNanos, AITimeoutTracker.remainingNanos() / 2);
+         if (budget <= 0) {
+             return Result.keepHeuristic(heuristicChoice, "no-time");
+         }
+-        final long softDeadline = start + budget;
+-        final long hardDeadline = start + HARD_DEADLINE_FACTOR * budget;
+-        rolloutDeadlineNanos = start + ROLLOUT_DEADLINE_FACTOR * budget;
++        if (counted && cfg.rolloutBudget < 2) {
++            return Result.keepHeuristic(heuristicChoice, "no-budget");
++        }
++        final long softDeadline = counted ? Long.MAX_VALUE / 2 : start + budget;
++        final long hardDeadline = counted ? Long.MAX_VALUE / 2 : start + HARD_DEADLINE_FACTOR * budget;
++        rolloutDeadlineNanos = counted ? Long.MAX_VALUE : start + ROLLOUT_DEADLINE_FACTOR * budget;
++        rolloutStepLimit = counted ? ROLLOUT_STEP_LIMIT : 0;
+         final long baseSeed = MyRandom.getRandom().nextLong();
+ 
+         final int playoutPlays = playoutLength(player, cfg);
+@@ -600,7 +708,8 @@
+                     break; // nothing left to compare
+                 }
+                 // Only start another round if all of it fits, so that every candidate gets the same samples.
+-                if (System.nanoTime() + maxRolloutNanos * racing > (r == 1 ? hardDeadline : softDeadline)) {
++                if (counted ? rollouts + racing > cfg.rolloutBudget
++                        : System.nanoTime() + maxRolloutNanos * racing > (r == 1 ? hardDeadline : softDeadline)) {
+                     break;
+                 }
+             }
+@@ -609,7 +718,10 @@
+                     continue;
+                 }
+                 AITimeoutTracker.check();
+-                if (rollouts > 0) {
++                if (counted && rollouts >= cfg.rolloutBudget) {
++                    break rounds;
++                }
++                if (rollouts > 0 && !counted) {
+                     // The second candidate is what makes a comparison possible at all, so it may use the hard limit.
+                     final long limit = r == 0 && c == 1 || r == 1 ? hardDeadline : softDeadline;
+                     if (System.nanoTime() + maxRolloutNanos > limit) {
+@@ -625,10 +737,14 @@
+                 final Candidate cand = cands.get(c);
+                 final boolean stillWanted = cand.isHold() || cand.extra || revalidate == null || revalidate.test(cand.sa);
+                 final boolean aimed = stillWanted && (cand.target == null || applyTarget(cand.sa, cand.target));
++                rolloutSteps = 0;
+                 final Long value = !aimed ? null : rollout(player, cand, seed, rcfg, playoutPlays, mode);
+                 maxRolloutNanos = Math.max(maxRolloutNanos, System.nanoTime() - t0);
+                 rollouts++;
+-                if (rollouts == 1 && value != null && cfg.scaleToDevice) {
++                if (rollouts == 1 && counted) {
++                    // as many lines as the count pays for, at least two samples each
++                    limitN = Math.min(limitN, (int) Math.max(2, cfg.rolloutBudget / Math.max(2, cfg.rolloutsPerCandidate)));
++                } else if (rollouts == 1 && value != null && cfg.scaleToDevice) {
+                     limitN = Math.min(limitN, affordableLines(softDeadline - System.nanoTime(), maxRolloutNanos,
+                             cfg.rolloutsPerCandidate, n));
+                 }
+@@ -644,13 +760,15 @@
+                         // this sample. Only a line that also wins with other hidden cards ends the search at once;
+                         // otherwise it is compared like any other.
+                         int confirmed = 1;
+-                        while (confirmed < WIN_CONFIRM_SAMPLES && System.nanoTime() + maxRolloutNanos <= hardDeadline) {
++                        while (confirmed < WIN_CONFIRM_SAMPLES && (counted ? rollouts < cfg.rolloutBudget + WIN_CONFIRM_SAMPLES
++                                : System.nanoTime() + maxRolloutNanos <= hardDeadline)) {
+                             AITimeoutTracker.check();
+                             final boolean wanted = cand.extra || revalidate == null || revalidate.test(cand.sa);
+                             if (!wanted || cand.target != null && !applyTarget(cand.sa, cand.target)) {
+                                 break;
+                             }
+                             final long t1 = System.nanoTime();
++                            rolloutSteps = 0;
+                             // seeds beyond the ones of the rounds, so that these are samples of their own
+                             final Long again = rollout(player, cand, baseSeed + (maxRounds + confirmed) * SEED_STEP,
+                                     rcfg, playoutPlays, mode);
+@@ -663,8 +781,10 @@
+                             confirmed++;
+                         }
+                         if (confirmed >= WIN_CONFIRM_SAMPLES) {
+-                            return new Result(cand.sa, false, true, Math.max(evaluated, c + 1), rollouts,
++                            final Result won = new Result(cand.sa, false, true, Math.max(evaluated, c + 1), rollouts,
+                                     System.nanoTime() - start, "wins", prunedCount, cand.target);
++                            won.changed = c != 0;
++                            return won;
+                         }
+                     }
+                 }
+@@ -684,7 +804,8 @@
+                     + (maxRolloutNanos / 1_000_000) + "ms budget=" + (budget / 1_000_000) + "ms");
+         }
+         if (evaluated < 2) {
+-            return new Result(heuristicChoice, heuristicChoice == null, false, evaluated, rollouts, elapsed, tooSlow ? "too-slow" : "no-time", prunedCount);
++            return new Result(heuristicChoice, heuristicChoice == null, false, evaluated, rollouts, elapsed,
++                    counted ? "no-budget" : tooSlow ? "too-slow" : "no-time", prunedCount);
+         }
+         if (invalid[0] || count[0] == 0) {
+             // We cannot even simulate what the heuristics want to do, so there is nothing to compare against.
+@@ -782,6 +903,7 @@
+         }
+         final Result decided = new Result(chosen.sa, chosen.isHold(), true, evaluated, rollouts, elapsed, reason, prunedCount, chosen.target);
+         decided.attackers = chosen.attackers;
++        decided.changed = best != 0;
+         return decided;
+     }
+ 
+@@ -1931,6 +2053,7 @@
+             return new Result(null, false, false, 0, 0, System.nanoTime() - start, "error");
+         } finally {
+             rolloutDeadlineNanos = Long.MAX_VALUE;
++            rolloutStepLimit = 0;
+         }
+     }
+ 
+diff --git a/forge-ai/src/main/java/forge/ai/AiController.java b/forge-ai/src/main/java/forge/ai/AiController.java
+--- a/forge-ai/src/main/java/forge/ai/AiController.java
++++ b/forge-ai/src/main/java/forge/ai/AiController.java
+@@ -101,6 +101,8 @@
+     private int flatMcTurn = -1;
+     private int simultaneousValakutDamageTriggers;
+     private long flatMcTurnSpentNanos;
++    /** Rollouts played this turn, for the counted budget ({@link Game#AI_FLAT_MC_ROLLOUTS}). */
++    private int flatMcTurnRollouts;
+     private FlatMonteCarloPicker.Result lastFlatMcResult;
+     /** Circuit breaker: Monte Carlo switches itself off for this player after repeated errors or hopeless slowness. */
+     private int flatMcErrors;
+@@ -1874,7 +1876,7 @@
+         final FlatMonteCarloPicker.Result result = FlatMonteCarloPicker.chooseAttack(player, combat, cfg);
+         lastFlatMcResult = result;
+         FlatMonteCarloStats.record(result);
+-        flatMcTurnSpentNanos += result.elapsedNanos;
++        noteFlatMcSpent(result);
+         noteFlatMcOutcome(result.reason);
+         final boolean changed = result.decidedByRollouts && result.attackers != null && !result.attackers.equals(before);
+         FlatMonteCarloStats.noteAttackResult(result, changed);
+@@ -2119,7 +2121,7 @@
+             lastFlatMcResult = result;
+             FlatMonteCarloStats.record(result);
+             FlatMonteCarloStats.noteLandChoice(result.decidedByRollouts, result.choice != candidates.get(0));
+-            flatMcTurnSpentNanos += result.elapsedNanos;
++            noteFlatMcSpent(result);
+             noteFlatMcOutcome(result.reason);
+             if (result.choice != null && result.choice != candidates.get(0)) {
+                 final List<SpellAbility> chosen = new ArrayList<>();
+@@ -3026,6 +3028,7 @@
+         if (turn != flatMcTurn) {
+             flatMcTurn = turn;
+             flatMcTurnSpentNanos = 0;
++            flatMcTurnRollouts = 0;
+         }
+         final FlatMonteCarloPicker.Config cfg = FlatMonteCarloPicker.Config.fromProfile(this, player);
+         if (flatMcMaxOverride != null ? flatMcMaxOverride : game.getAIFlatMonteCarloMax()) {
+@@ -3041,6 +3044,17 @@
+             cfg.opponentLookaheadPercent = 0;
+             cfg.opponentResponses = false;
+         }
++        cfg.selective = game.AI_FLAT_MC_SELECTIVE;
++        if (game.AI_FLAT_MC_ROLLOUTS > 0) {
++            // Counted budget: rollouts instead of time, per decision and per turn (four decisions' worth, as the
++            // desktop's 1.5 s and 6 s). Slowness never pauses it, so the games replay exactly.
++            final int left = FLAT_MC_TURN_DECISIONS * game.AI_FLAT_MC_ROLLOUTS - flatMcTurnRollouts;
++            if (left < 2) {
++                return null;
++            }
++            cfg.rolloutBudget = Math.min(game.AI_FLAT_MC_ROLLOUTS, left);
++            return cfg;
++        }
+         final long left = cfg.turnBudgetNanos - flatMcTurnSpentNanos;
+         if (left <= 0 || cfg.budgetNanos <= 0) {
+             return null;
+@@ -3129,7 +3143,7 @@
+                 sa -> playDecisionStable(sa) == AiPlayDecision.WillPlay && guardProblem(sa, null, saveCantrips) == null, mode);
+         lastFlatMcResult = result;
+         FlatMonteCarloStats.record(result);
+-        flatMcTurnSpentNanos += result.elapsedNanos;
++        noteFlatMcSpent(result);
+         noteFlatMcOutcome(result.reason);
+         if (result.hold) {
+             return null; // pass priority with the mana still available
+@@ -3241,7 +3255,9 @@
+      * Carlo when it is off (madness, sideboarding, the Affinity cast order) follow each player's switch.
+      */
+     public boolean flatMcSwitchedOn() {
+-        return flatMcOverride != null ? flatMcOverride : game.getAIFlatMonteCarlo();
++        // Never in a copy of the game: a rollout's players are created before the copy is marked as one, so they can
++        // carry the override of the player they copy, and Monte Carlo would then search inside its own rollouts.
++        return flatMcOverride != null && !game.isSimulationCopy() ? flatMcOverride : game.getAIFlatMonteCarlo();
+     }
+ 
+     /** {@link #flatMcSwitchedOn()} for any player; a player not controlled by the AI follows the game. */
+@@ -3280,6 +3296,14 @@
+         flatMcMaxOverride = enabled;
+     }
+ 
++    /** Decisions' worth of rollouts a turn may use under the counted budget. */
++    private static final int FLAT_MC_TURN_DECISIONS = 4;
++
++    private void noteFlatMcSpent(final FlatMonteCarloPicker.Result result) {
++        flatMcTurnSpentNanos += result.elapsedNanos;
++        flatMcTurnRollouts += result.rollouts;
++    }
++
+     void noteFlatMcOutcome(final String reason) {
+         if ("error".equals(reason)) {
+             if (++flatMcErrors >= 3) {
+diff --git a/forge-game/src/main/java/forge/game/Game.java b/forge-game/src/main/java/forge/game/Game.java
+--- a/forge-game/src/main/java/forge/game/Game.java
++++ b/forge-game/src/main/java/forge/game/Game.java
+@@ -111,6 +111,12 @@
+     // Whether Monte Carlo uses the phone/tablet settings: attack search and a cheap look at the opponent's next turn on
+     // top of the conservative profile values. Set by the Match on mobile ports; ignored when MAX is on. Never inherited.
+     public boolean AI_FLAT_MONTE_CARLO_LITE = false;
++    // Counted Monte Carlo budget: at most this many rollouts per decision (and four times as many per turn) instead of
++    // the time budget, so that the same seed gives the same game on any machine. 0 = the time budget. Never inherited.
++    public int AI_FLAT_MC_ROLLOUTS = 0;
++    // Selective Monte Carlo (prototype): only decisions with a reason to look deeper are played out
++    // (forge.ai.simulation.FlatMonteCarloPicker.escalationReason); the others keep the heuristic choice. Never inherited.
++    public boolean AI_FLAT_MC_SELECTIVE = false;
+     // Whether the heuristic AI may play cards whose script says AI:RemoveDeck:All. Normally only Monte Carlo rollouts
+     // may: with Monte Carlo off, such a card is never cast or activated, not even a commander in the command zone.
+     // Their abilities still go through the usual per-ability AI logic. Off by default; copies inherit it.
+diff --git a/forge-ai/src/main/java/forge/ai/simulation/FlatMonteCarloStats.java b/forge-ai/src/main/java/forge/ai/simulation/FlatMonteCarloStats.java
+--- a/forge-ai/src/main/java/forge/ai/simulation/FlatMonteCarloStats.java
++++ b/forge-ai/src/main/java/forge/ai/simulation/FlatMonteCarloStats.java
+@@ -29,6 +29,8 @@
+     private static final Map<String, int[]> REJECTED = new TreeMap<>();
+     /** Sorcery-timing decision points seen, by how many plays the heuristics approved (0, 1, 2, 3+) and budget cut-offs. */
+     private static final long[] POINTS_BY_APPROVED = new long[4];
++    /** By escalation reason (see FlatMonteCarloPicker.escalationReason): decisions, decided by rollouts, changed, rollouts. */
++    private static final Map<String, long[]> ESCALATION = new TreeMap<>();
+     private static long pointsOutOfBudget;
+     private static long targetVariantCandidates;
+     private static long[] latenciesNanos = new long[1024];
+@@ -53,6 +55,7 @@
+             PLANS.clear();
+             REJECTED.clear();
+             java.util.Arrays.fill(POINTS_BY_APPROVED, 0);
++            ESCALATION.clear();
+             pointsOutOfBudget = 0;
+             targetVariantCandidates = 0;
+             extraCandidatesTotal = 0;
+@@ -84,6 +87,13 @@
+             totalNanos += result.elapsedNanos;
+             maxNanos = Math.max(maxNanos, result.elapsedNanos);
+             bump(BY_REASON, result.reason);
++            if (result.escalation != null) {
++                final long[] e = ESCALATION.computeIfAbsent(result.escalation, k -> new long[4]);
++                e[0]++;
++                e[1] += result.decidedByRollouts ? 1 : 0;
++                e[2] += result.changed ? 1 : 0;
++                e[3] += result.rollouts;
++            }
+             if (latencyCount < MAX_LATENCY_SAMPLES) {
+                 if (latencyCount == latenciesNanos.length) {
+                     latenciesNanos = Arrays.copyOf(latenciesNanos, Math.min(MAX_LATENCY_SAMPLES, latencyCount * 2));
+@@ -281,6 +291,14 @@
+         }
+     }
+ 
++    /** For one escalation reason: decisions, decided by rollouts, changed, rollouts (zeros if none). */
++    public static long[] getEscalation(final String reason) {
++        synchronized (LOCK) {
++            final long[] v = ESCALATION.get(reason);
++            return v == null ? new long[4] : v.clone();
++        }
++    }
++
+     public static long getRollouts() {
+         synchronized (LOCK) {
+             return rollouts;
+@@ -362,6 +380,14 @@
+                         "FLATMC-REACTIVE mode=%s points=%d empty=%d decisions=%d changed=%d passes=%d rollouts=%d avgMs=%.2f",
+                         e.getKey(), r[0], r[6], r[1], r[2], r[3], r[4], r[1] == 0 ? 0 : r[5] / 1e6 / r[1]));
+             }
++            if (!ESCALATION.isEmpty()) {
++                sb.append('\n').append("FLATMC-ESCALATION");
++                for (final Map.Entry<String, long[]> e : ESCALATION.entrySet()) {
++                    final long[] v = e.getValue();
++                    sb.append(' ').append(e.getKey()).append("=decisions:").append(v[0]).append(",byRollouts:").append(v[1])
++                            .append(",changed:").append(v[2]).append(",rollouts:").append(v[3]);
++                }
++            }
+             sb.append('\n').append("FLATMC-REJECTED ").append(render(REJECTED, Integer.MAX_VALUE));
+             sb.append('\n').append("FLATMC-REASONS ").append(render(BY_REASON, Integer.MAX_VALUE));
+             if (!UNSIMULATABLE.isEmpty()) {

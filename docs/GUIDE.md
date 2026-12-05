@@ -106,7 +106,7 @@ The **Tournament** tab (and `scripts/run.sh tournament`) plays four-player pods 
    - Next come players still in the game (the game was stopped at a limit, or ended with an alternate win), ranked by life total.
    - Then eliminated players, last out first.
    - Players who go out at the same moment, or finish on the same life, share the places they span. For example, two players tied for 2nd/3rd get 1.5 points each.
-   - **Limits.** A game with no winner stops at the **Turn limit** (default 25 rounds, 100 game turns), when the battlefield passes 1,000 permanents (a runaway token loop), or after more than 500 spells, abilities and land plays in one turn (a loop). These limits count, so they stop a game at the same point on any machine. In 220 recorded tournament games the busiest turn had 162 actions. A game still running after the **Safety limit** (default 30 minutes of computer time) is stopped as a timeout. That is only a safety net: where it stops a game depends on the machine, and the report lists any game it stopped. For each game stopped by a limit or the safety net, the report and the `note` column of `games.csv` say what its last turn was doing: one card making most of the actions (a loop, for example "loop: Ashnod's Altar made 412 of 501 actions in game turn 31") or a long turn spread over many cards.
+   - **Limits.** A game with no winner stops at the **Turn limit** (default 25 rounds, 100 game turns), when the battlefield passes 1,000 permanents (a runaway token loop), or after more than 500 spells, abilities and land plays in one turn (a loop). These limits count, so they stop a game at the same point on any machine. In 220 recorded tournament games the busiest turn had 162 actions. A game still running after the **Safety limit** (default 30 minutes of computer time; **Never timeout** switches it off) is stopped as a timeout. That is only a safety net: where it stops a game depends on the machine, and the report lists any game it stopped. For each game stopped by a limit or the safety net, the report and the `note` column of `games.csv` say what its last turn was doing: one card making most of the actions (a loop, for example "loop: Ashnod's Altar made 412 of 501 actions in game turn 31") or a long turn spread over many cards.
 4. **Ranking.** Points, then average placement, then win rate, then a seeded lottery.
 5. **Semifinals.** The top 16 play in pods A (1, 8, 9, 16), B (2, 7, 10, 15), C (3, 6, 11, 14) and D (4, 5, 12, 13).
    - Each pod plays **Games per playoff pod** games (default 4), with the seats rotating so every deck goes first once.
@@ -119,6 +119,24 @@ Results:
 - **Watch live:** the games being played right now (see below).
 - **Games:** every game, with its seed and seats. Double-click a game (or **Watch replay**) to watch it; **Read log** opens its play log.
 - **Report:** the full text report, how it was run, and its limitations.
+
+### Quick match and Monte Carlo per deck
+
+**Quick match (2–4 selected)** plays one game between the decks selected in the list (Ctrl-click to select several), with the tab's seed, AI profile, turn limit and safety limit, and shows it live in its own window.
+- **Mirror match:** select a deck and click **Duplicate selected**: the copy is named "… (2)" and plays as a separate deck.
+- **Who goes first:** chosen in the confirmation dialog; that deck takes seat 1 and the first turn, the others follow in list order.
+- **Limits** (in the dialog):
+  - **No turn limit** removes the turn limit for this game.
+  - **Stop runaway games** (on by default) keeps the board limit (1,000 permanents) and the loop limit (500 actions in one turn). Switched off, a runaway game ends only with **Stop match** or the safety limit.
+  - **Never timeout** (next to the safety limit, also for tournaments) switches off the wall-clock safety net. **Stop match**, closing the window and the counted limits still end a game.
+- **Results:** the window shows the winner (or how the game ended), the game turns and the time. `runs/match-<date>-<time>/` keeps `config.json` (all settings, including each deck's Monte Carlo setting), `game.json` and the play log. **Open results folder** opens it.
+
+**Set Monte Carlo…** sets Forge's Monte Carlo search for the selected decks: **On**, **Off** or **Follow default** (the **Default Monte Carlo** box). The list shows each deck's setting (`[MC ON]`, `[MC OFF]`, "(default)"). It works for tournaments too.
+- The setting belongs to the deck, not the seat: it moves with the deck as seats rotate, and is saved in the run's settings, so **Resume…**, **Open…** and replays keep it. Settings saved before it existed read as "Follow default".
+- It switches Monte Carlo in that player's own AI controller. Every other AI improvement (the deterministic plays, combo plans and valuation fixes listed under [AI settings](#ai-settings)) applies to every player either way. With Monte Carlo off, the plays that stand in for it (madness outlets, the Affinity cast order, sideboarding) follow that player's setting, not the game's (patch 0053).
+- The rollouts of a Monte Carlo decision play in a copy of the game, where every player is plain Forge AI with Monte Carlo off, as in stock Forge.
+- When any deck has Monte Carlo on, each game in `game.json` / `result.json` records `monteCarlo`: per seat, the setting as that player's controller read it in the game.
+- Monte Carlo's budget is wall-clock time: a game with it on can't be replayed exactly from its seed, and the report says so.
 
 ### Watching games
 
@@ -200,7 +218,9 @@ All file paths are relative to where you run the command. Results go to `runs/<i
 | Revision of a previous run | `scripts/run.sh goldfish --deck decks/arcane-maelstrom-v2.txt --align-to runs/stock --threads 4 --out runs/v2` |
 | Compare (prints a table, writes CSV) | `scripts/run.sh compare --a runs/stock --b runs/v2 --out runs/stock-vs-v2.csv` |
 | Precon pods | `scripts/run.sh pods --deck decks/arcane-maelstrom-precon.txt --trials 100 --opponents 2` (`--config pod.json` for every `PodConfig` field: `threads`, `maxRounds`, `poolFilter`, `opponentProfile`…) |
-
+| One game between 2–4 decks (Quick Match); a title given twice is a mirror | `scripts/run.sh match --precons "First Flight [SCD] [2022],Grand Larceny [OTC] [2024]" --mc on,off --seed 1` (`--lists FILE,...`, `--first SEAT`, `--default-mc`, `--profile`, `--ai stock` for stock Forge heuristics, and the limits below). Writes `config.json`, `game.json`, `summary.txt` (seats, Monte Carlo per seat as the controllers read it, each player's decision time, result, rollouts and Monte Carlo statistics) |
+| Monte Carlo that replays (`match`, and `aiSearchRollouts` / `aiSearchSelective` in a tournament's config file) | `--mc-rollouts 24`: a budget of 24 rollouts a decision instead of 1.5 s, so the same seed gives the same game on any machine (but a decision then has no time limit). `--mc-selective` (prototype): rollouts only for decisions with a reason to look deeper; see [research/SELECTIVE_MONTE_CARLO.md](../research/SELECTIVE_MONTE_CARLO.md) |
+| Game limits for `tournament` and `match` | `--rounds 25`, `--timeout-min 30`, `--max-permanents 1000`, `--max-actions 500`; `0` switches one off (see [research/GAME_LIMITS.md](../research/GAME_LIMITS.md)) |
 | Speed benchmark (replays fixed tournament games; times and exactness) | `scripts/run.sh speed --baseline runs/speed-before` (see [research/FORGE_PATCHES.md](../research/FORGE_PATCHES.md#speed)) |
 | Board-size scaling (times rules and AI operations on 10 to 1,000 permanents) | `scripts/run.sh scale --sizes 10,100,1000 --out runs/scale` (`--board tokens|mixed|pumps|triggers|lure` changes the filler creatures) (results: [research/FORGE_EVALUATION.md](../research/FORGE_EVALUATION.md#scaling-with-board-size)) |
 
@@ -241,6 +261,8 @@ Each objective is a **separate game** from the same opening hand and library ord
 
 
 ## AI settings
+
+**In Forge's own games** (playing against the AI from Forge's menus, quest, Adventure), the same improvements, except resource engines and deck knowledge, are on with **Preferences → AI: Improved Heuristics** (on by default; patch 0054). Off gives stock Forge's AI. Details: [research/INTERACTIVE_AI.md](../research/INTERACTIVE_AI.md).
 
 Every seat is played by Forge's AI, with these additions (all on by default; each can be turned off on the command line, for example `JAVA_OPTS="-Dbench.engines=false" scripts/run.sh ...`):
 
