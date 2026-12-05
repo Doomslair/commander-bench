@@ -825,6 +825,8 @@ public final class TournamentRunner {
         gc.aiComboPieces = cfg.aiComboPieces;
         gc.aiDamageAnyOpponent = cfg.aiDamageAnyOpponent;
         gc.aiSearch = cfg.aiSearch;
+        gc.aiSearchRollouts = cfg.aiSearchRollouts;
+        gc.aiSearchSelective = cfg.aiSearchSelective;
         TrialContext ctx = new TrialContext(gc, null, Integer.MAX_VALUE, rec.seed, null, false, PodConfig.defaultPilot());
         ctx.podMode = true;
         ctx.startingSeat = 0;
@@ -1204,7 +1206,10 @@ public final class TournamentRunner {
                 ? "Cards Forge marks as hard for its AI are played by its heuristic AI for every deck (patches/forge/0004)."
                 : "Cards Forge marks as hard for its AI are never played (stock Forge with its Monte Carlo search off).");
         if (cfg.entrants.stream().anyMatch(e -> e.usesSearch(cfg.aiSearch))) {
-            r.method.add("Monte Carlo is enabled for: " + cfg.entrants.stream().filter(e -> e.usesSearch(cfg.aiSearch)).map(e -> e.name).collect(java.util.stream.Collectors.joining(", ")) + ". Wall-clock search budgets mean these games are NOT reproducible from their seeds.");
+            r.method.add("Monte Carlo is enabled for: " + cfg.entrants.stream().filter(e -> e.usesSearch(cfg.aiSearch)).map(e -> e.name).collect(java.util.stream.Collectors.joining(", ")) + (cfg.aiSearchRollouts > 0
+                    ? ". Counted search budget (" + cfg.aiSearchRollouts + " rollouts a decision): the games replay from their seeds."
+                    : ". Wall-clock search budgets mean these games are NOT reproducible from their seeds.")
+                    + (cfg.aiSearchSelective ? " Selective Monte Carlo (prototype) is on." : ""));
         }
         r.limitations.clear();
         if (r.design != null && !r.design.exhaustive) {

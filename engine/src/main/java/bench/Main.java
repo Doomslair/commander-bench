@@ -234,6 +234,8 @@ public final class Main {
                 if (opt.containsKey("seed")) cfg.baseSeed = Long.parseLong(opt.get("seed"));
                 if (opt.containsKey("profile")) cfg.aiProfile = opt.get("profile");
                 cfg.aiSearch = opt.containsKey("default-mc");
+                if (opt.containsKey("mc-rollouts")) cfg.aiSearchRollouts = Integer.parseInt(opt.get("mc-rollouts"));
+                cfg.aiSearchSelective = opt.containsKey("mc-selective");
                 String heuristics = opt.getOrDefault("ai", "enhanced");
                 if (heuristics.equals("stock")) {
                     cfg.stockHeuristics();
@@ -288,6 +290,8 @@ public final class Main {
                         rec.note == null ? "" : " (" + rec.note + ")", rec.winner == null ? "-" : cfg.entrants.get(rec.winner).name,
                         rec.gameTurns, rec.millis / 1000.0, rec.seed));
                 sb.append("heuristics: ").append(heuristics).append('\n');
+                sb.append("Monte Carlo budget: ").append(cfg.aiSearchRollouts > 0 ? cfg.aiSearchRollouts + " rollouts a decision (counted)" : "wall clock")
+                        .append(cfg.aiSearchSelective ? ", selective" : "").append('\n');
                 sb.append("rollouts: ").append(forge.ai.simulation.FlatMonteCarloPicker.getTotalRollouts() - rolloutsBefore).append('\n');
                 String stats = forge.ai.simulation.FlatMonteCarloStats.summary();
                 sb.append(stats).append(stats.endsWith("\n") ? "" : "\n");
@@ -381,6 +385,7 @@ public final class Main {
                 + "           [--threads N] [--rounds 25] [--config tournament.json] [--out DIR] [--resume RUN_DIR]\n"
                 + "           [--timeout-min 30] [--max-permanents 1000] [--max-actions 500]   (0 switches a limit off)\n"
                 + "  match    --precons TITLE,TITLE[,...] [--lists FILE,...] [--mc on|off|default,...] [--default-mc] [--first SEAT] [--ai enhanced|stock]\n"
+                + "           [--mc-rollouts N] [--mc-selective]   (Monte Carlo: N rollouts a decision instead of time, so the game replays; selective prototype)\n"
                 + "           [--seed 1] [--profile Default] [--rounds 25] [--timeout-min 30] [--max-permanents 1000] [--max-actions 500] [--out DIR]\n"
                 + "                                                           one 2-4 player game; a title given twice is a mirror\n"
                 + "  speed    [--suite bench/speed-suite.json] [--threads 4] [--only LABEL,...] [--baseline RUN_DIR] [--out DIR]\n"

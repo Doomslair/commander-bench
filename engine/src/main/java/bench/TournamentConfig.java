@@ -89,6 +89,13 @@ public class TournamentConfig {
     public String aiInformationAccess;
     /** See {@link GoldfishConfig#aiSearch}. Not reproducible. */
     public boolean aiSearch = false;
+    /**
+     * See {@link GoldfishConfig#aiSearchRollouts}. Monte Carlo with a counted budget: at most this many rollouts a decision (four decisions' worth a turn) instead
+     * of the wall-clock budget, so a game with Monte Carlo replays exactly from its seed. 0 = wall-clock budget.
+     */
+    public int aiSearchRollouts = 0;
+    /** Selective Monte Carlo (prototype): rollouts only for decisions with a reason to look deeper. Off by default. */
+    public boolean aiSearchSelective = false;
     /** Forge AI profile for every deck. */
     public String aiProfile = "Default";
     /** The decks, in entry order. */
@@ -133,7 +140,7 @@ public class TournamentConfig {
      */
     public void stockHeuristics() {
         for (java.lang.reflect.Field f : TournamentConfig.class.getFields()) {
-            if (f.getType() == boolean.class && f.getName().startsWith("ai") && !f.getName().equals("aiSearch")) {
+            if (f.getType() == boolean.class && f.getName().startsWith("ai") && !f.getName().startsWith("aiSearch")) {
                 try {
                     f.setBoolean(this, false);
                 } catch (IllegalAccessException e) {
@@ -150,6 +157,9 @@ public class TournamentConfig {
         }
         if (maxRounds < 0 || maxPermanents < 0 || maxActionsPerTurn < 0) {
             throw new IllegalArgumentException("maxRounds, maxPermanents and maxActionsPerTurn must be nonnegative (0 = no limit)");
+        }
+        if (aiSearchRollouts < 0 || aiSearchRollouts == 1) {
+            throw new IllegalArgumentException("aiSearchRollouts: 0 (wall-clock budget) or at least 2 (two lines to compare)");
         }
     }
 

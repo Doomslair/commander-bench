@@ -31,7 +31,7 @@ None of these ends a game, and none is a benchmark setting. They are counted (no
 | each deterministic loop plan (mana, artifact, flicker, goblin, stack loops...) | `*Plan.LIMIT` | 60 to 150 steps |
 | solvers (storm, tide, elf loop) | `StormSolver`, `TideSolver`, `ElfLoop` | 200 to 400 nodes or steps; storm at most 4 solves a turn |
 
-**Monte Carlo budgets** are a different thing: they limit how long the AI thinks, not how long a game lasts (1.5 s a decision and 6 s a turn on the desktop). They are wall-clock time, which is why a game with Monte Carlo on can't be replayed exactly from its seed.
+**Monte Carlo budgets** are a different thing: they limit how long the AI thinks, not how long a game lasts (1.5 s a decision and 6 s a turn on the desktop). They are wall-clock time, which is why a game with Monte Carlo on can't be replayed exactly from its seed, unless the benchmark's counted budget is used instead (`--mc-rollouts N`, patch 0055: N rollouts a decision, 4 × N a turn, playouts cut after 400 heuristic decisions; [SELECTIVE_MONTE_CARLO.md](SELECTIVE_MONTE_CARLO.md)).
 
 ## Forge itself (stock rules engine)
 

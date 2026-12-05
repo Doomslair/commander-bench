@@ -1,5 +1,7 @@
 # Monte Carlo per player: a first, exploratory comparison
 
+> **Correction (patch 0055).** These twelve games were played while a bug let the per-player Monte Carlo switch reach the rollouts' own copies of the game: the Monte Carlo player also searched inside every rollout ([SELECTIVE_MONTE_CARLO.md](SELECTIVE_MONTE_CARLO.md)). Its decision times, decision counts and override counts below include that nested search, which is also why Forge's timer did not add up. The heuristic comparisons and the audit of gated decisions are unaffected. The same six C-vs-D deals, replayed on the fixed build with a counted budget, are in [SELECTIVE_MONTE_CARLO.md](SELECTIVE_MONTE_CARLO.md#twelve-games): the Monte Carlo player decided 20 to 52 times a game (not 89 to 203), changed the heuristics' choice 5 to 21 times (not 12 to 69), and spent 14 to 106 s.
+
 December 2026. Twelve two-player Commander games, each a single sample. **This is not evidence that Monte Carlo helps or hurts:** twelve games, three pairings, one seed. It shows what the per-player setting does, what it costs and where it acts, and it sets up the next measurement.
 
 ## Set-up
@@ -43,7 +45,7 @@ Columns: "seats" lists seat 1 first (it takes the first turn). "Decision time" i
 - **Cost.** The Monte Carlo player spent 26 to 66 s deciding per game, against 0.3 to 1.3 s for the other player: 40 to 100 times more. A two-player game took 28 to 69 s, against about 14 s for a 50-turn mirror without Monte Carlo (the `match` command's test game). About 500 to 900 rollouts per game, 3 to 6 per decision.
 - **Stock or enhanced heuristics:** no difference in what Monte Carlo did (decisions, overrides, cost) that twelve games could show.
 
-**Forge's own decision timer does not add up.** Forge's statistics (`avgMs` times `decisions`) give 60 to 184 s of Monte Carlo decision time per game, more than the whole game's wall time (28 to 69 s) and 2.3 to 2.9 times the bench's timer around the same decisions. The picker is single-threaded and its timer is a plain elapsed time, so the cause was not found; its time figures are not used here, and its counts (decisions, rollouts) are reported as Forge gives them.
+**Forge's own decision timer does not add up.** Forge's statistics (`avgMs` times `decisions`) give 60 to 184 s of Monte Carlo decision time per game, more than the whole game's wall time (28 to 69 s) and 2.3 to 2.9 times the bench's timer around the same decisions. *Found later:* the decisions inside the rollouts were recorded and timed too, on top of the decisions containing them (see the correction above). On the fixed build Forge's sum is 96–98% of the bench's timer.
 
 ## Which decisions Monte Carlo gates
 
@@ -71,6 +73,6 @@ The rows marked **no** are deterministic planners that only Monte Carlo players 
 ## What would make this a measurement
 
 - Many more games, with the seeds varied as well as the seats: the 12 games here had 3 distinct deals.
-- A deterministic Monte Carlo budget (a count of rollouts instead of milliseconds) so that games replay exactly and the machine's load stops being a variable. See the selective Monte Carlo prototype.
+- A deterministic Monte Carlo budget (a count of rollouts instead of milliseconds) so that games replay exactly and the machine's load stops being a variable: done in patch 0055 (`--mc-rollouts N`), see [SELECTIVE_MONTE_CARLO.md](SELECTIVE_MONTE_CARLO.md).
 - Per-player heuristic switches, so C plays B directly.
 - The bench's pods and tournaments already rank decks over hundreds of games; with per-deck Monte Carlo (this branch) a tournament can give Monte Carlo to some decks only. That is a run of hours and is for the user to start.

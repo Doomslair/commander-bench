@@ -143,6 +143,8 @@ public final class GameRun {
                 // Forge's rollout search is time-budgeted, so it depends on load too: off unless asked for
                 g.AI_FLAT_MONTE_CARLO = ctx.config.aiSearch;
                 g.AI_FLAT_MONTE_CARLO_MAX = ctx.config.aiSearch; // the desktop game's setting
+                g.AI_FLAT_MC_ROLLOUTS = ctx.config.aiSearchRollouts;
+                g.AI_FLAT_MC_SELECTIVE = ctx.config.aiSearchSelective;
                 applyAiSwitches(g, ctx.config);
                 if (ctx.config.aiDeckKnowledge) {
                     g.AI_DECK_COMBOS = DeckKnowledge.forGame(g);
