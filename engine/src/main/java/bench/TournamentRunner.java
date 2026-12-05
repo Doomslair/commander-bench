@@ -679,6 +679,30 @@ public final class TournamentRunner {
         return new GameWatch(title(g), seatNames(g, r.entrants), true);
     }
 
+    /** A single two-to-four-player match using the tournament engine, without the 16-deck qualification. */
+    public static GameRecord quickMatch(TournamentConfig cfg, Path dir, GameWatch watch) throws IOException {
+        if (cfg.entrants.size() < 2 || cfg.entrants.size() > 4) {
+            throw new IllegalArgumentException("Select two to four entrants.");
+        }
+        if (cfg.entrants.stream().map(e -> e.name).distinct().count() != cfg.entrants.size()) {
+            throw new IllegalArgumentException("Entrant names must be unique.");
+        }
+        List<Entrant> ents = loadEntrants(cfg);
+        List<Integer> seats = new ArrayList<>();
+        for (int i = 0; i < ents.size(); i++) {
+            seats.add(i);
+        }
+        GameRecord rec = new GameRecord();
+        rec.stage = "match";
+        rec.seed = cfg.baseSeed;
+        rec.seats = seats;
+        java.nio.file.Files.createDirectories(dir);
+        Json.write(dir.resolve("config.json"), cfg);
+        play(rec, cfg, ents, dir, watch);
+        Json.write(dir.resolve("game.json"), rec);
+        return rec;
+    }
+
     /** Plays one tournament game into a copy, then publishes the finished record under the lock (the UI reads records while games run). */
     private static void playJob(GameRecord j, TournamentConfig cfg, List<Entrant> ents, Path logs, TournamentResult r, long t0,
                                 Consumer<TournamentResult> onProgress) throws IOException {
@@ -762,6 +786,7 @@ public final class TournamentRunner {
             RegisteredPlayer rp = RegisteredPlayer.forCommander(e.deck);
             BenchLobbyPlayer lp = new BenchLobbyPlayer(e.name, BenchLobbyPlayer.Role.FORGE_AI, ctx);
             lp.setAiProfile(cfg.aiProfile);
+            lp.setSearchOverride(cfg.entrants.get(id).aiSearch);
             rp.setPlayer(lp);
             players.add(rp);
         }
@@ -1118,8 +1143,8 @@ public final class TournamentRunner {
         r.method.add(cfg.aiPlaysFlaggedCards
                 ? "Cards Forge marks as hard for its AI are played by its heuristic AI for every deck (patches/forge/0004)."
                 : "Cards Forge marks as hard for its AI are never played (stock Forge with its Monte Carlo search off).");
-        if (cfg.aiSearch) {
-            r.method.add("Forge's Monte Carlo search was ON: its budget is wall-clock time, so games are NOT reproducible from their seeds.");
+        if (cfg.entrants.stream().anyMatch(e -> e.usesSearch(cfg.aiSearch))) {
+            r.method.add("Monte Carlo is enabled for: " + cfg.entrants.stream().filter(e -> e.usesSearch(cfg.aiSearch)).map(e -> e.name).collect(java.util.stream.Collectors.joining(", ")) + ". Wall-clock search budgets mean these games are NOT reproducible from their seeds.");
         }
         r.limitations.clear();
         if (r.design != null && !r.design.exhaustive) {
