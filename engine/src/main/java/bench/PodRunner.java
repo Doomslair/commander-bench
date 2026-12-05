@@ -275,6 +275,8 @@ public final class PodRunner {
         gc.aiCostBenefits = cfg.aiCostBenefits;
         gc.aiSequencing = cfg.aiSequencing;
         gc.aiEngineCoverage = cfg.aiEngineCoverage;
+        gc.aiComboPieces = cfg.aiComboPieces;
+        gc.aiDamageAnyOpponent = cfg.aiDamageAnyOpponent;
         gc.aiSearch = cfg.aiSearch;
         TrialContext ctx = new TrialContext(gc, null, Integer.MAX_VALUE, t.seed, null, false, cfg.pilot);
         ctx.podMode = true;

@@ -80,6 +80,10 @@ public class PodConfig {
     public boolean aiSequencing = GoldfishConfig.onByDefault("bench.sequencing");
     /** See {@link GoldfishConfig#aiEngineCoverage}. */
     public boolean aiEngineCoverage = GoldfishConfig.onByDefault("bench.engineCoverage");
+    /** See {@link GoldfishConfig#aiComboPieces}. */
+    public boolean aiComboPieces = GoldfishConfig.onByDefault("bench.comboPieces");
+    /** See {@link GoldfishConfig#aiDamageAnyOpponent}. */
+    public boolean aiDamageAnyOpponent = GoldfishConfig.onByDefault("bench.damageAnyOpponent");
     /**
      * Recorded by the run, not set: what every AI seat knew of the decks ("open decklists; Forge catalogue ... +
      * Commander Spellbook 7.4.4 (export ...)"), or "none" with deck knowledge off.

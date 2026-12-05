@@ -1095,6 +1095,45 @@ Other API types mapped to `CannotPlayAi` were counted. Only ManaReflected (23 ca
 
 **Default: on.** `-Dbench.engineCoverage=false` turns it off.
 
+## Change 24: combo pieces from the deck's own combo list, and damage at any opponent's creatures (patch 0051, settings `aiComboPieces`, `aiDamageAnyOpponent`)
+
+**Deck combos for tutors and casting** (`forge.ai.simulation.ComboPieces`, setting `aiComboPieces`). Each deck's own combo list (Commander Spellbook combos whose cards are all in the decklist, `Game.AI_DECK_COMBOS`) was only used to weigh threats. Forge's tutors looked at its own combo plans and at `ai-combos.txt` only.
+- **Tutors.** When a combo of the deck is one card short, that card is what a search picks. This comes after Forge's own plans and the catalogued combos. A win comes before a lock, a lock before infinite mana, and infinite mana before other value; ties go to the cheaper card. Lands are never picked this way. Available means on the battlefield, in hand or in the command zone.
+- **Casting.** A permanent in hand that makes a win or a lock whole with the permanents already in play is cast in the AI's main phase, if it can be paid for now and the usual loop check approves it (VetoLog `combo-piece`).
+- **Common pieces.** A card that is in many of the deck's combos (a mana rock, Basilisk Collar) counts only for a combo it actually completes, never as half of one.
+
+Tazri's deck (`tazri-sniper-division`) with Goblin Sharpshooter in play: Fabricate used to fetch Marvin, Murderous Mimic. It now fetches Basilisk Collar, and the Collar is cast once it can be paid for. Without the Sharpshooter the Collar completes nothing, so it is not fetched.
+
+**Damage at any opponent's creatures** (`DamageDealAi`, setting `aiDamageAnyOpponent`). Forge picks creature targets for damage only among the creatures of one opponent, the one with the least life. When that opponent had nothing worth killing, the damage went to that player, or nowhere if a creature target was required, with the other opponents' creatures in play. With the setting on, those other opponents' creatures are also considered:
+- after that opponent's creatures, never instead of them;
+- after Forge's own check for whether the damage is better spent on the player (`shouldTgtP`, e.g. lethal damage);
+- for a mandatory trigger, also when Forge would otherwise have chosen one of the AI's own creatures.
+
+With Basilisk Collar, Goblin Sharpshooter stopped once the first opponent's creatures were dead. It now clears the whole table.
+
+**Fixtures** (`ComboPiecesTest`, `bench/scenarios/combo/`, with P0's library and combo knowledge built from the real decklist):
+
+| situation | off | on |
+|---|---|---|
+| Tazri's deck, Goblin Sharpshooter in play, Fabricate | another artifact fetched | Basilisk Collar fetched and cast |
+| the same with no Sharpshooter (`x-`) | | the Collar is not fetched |
+| Goblin Sharpshooter with Basilisk Collar, three opponents with 1-toughness creatures | 3 opposing creatures left | 0 |
+
+**Speed suite**, against change 23's run:
+- **Both settings off:** 22 of 22 games identical.
+- **Combo pieces on, damage targeting off:** the same 5 games differ as with both on, so combo pieces changed none of them; no deck in the suite reaches a one-card-short combo with a tutor or the last piece in hand.
+- **Both on:** 17 of 22 games identical; the same winner in 19. Games that ended the same way took 0.4% longer (noise). The off run of the same build was +2.2% on identical games.
+
+Each of the five changed games, from its first different line:
+- **Game 102: intended.** Alibou's trigger (6 damage) kills Y'shtola, another opponent's commander, instead of going to the face of the weakest opponent, who was at 30 life.
+- **Games 2, 162, 134 and 190: knock-on effects.** Their first difference is a land fetched with Wood Elves, a land played, a block or a spell cast, none of them a damage choice. The damage AI rolls `MyRandom` (DamageDealAi's hold and play chances) once it has a creature target. Considering more opponents' creatures finds a target more often, so the random sequence shifts and later choices follow it. These are not decisions the change makes.
+
+**Default: on** for both. `-Dbench.comboPieces=false` and `-Dbench.damageAnyOpponent=false` turn them off.
+
+**Not done:**
+- Combos two cards short. Fetching one piece of those would overvalue common pieces; that is the risk point 4 of the phase names.
+- Instants and sorceries that complete a combo. Only permanents are cast early.
+
 ## Audit: which planning components need Monte Carlo
 
 | component | rollouts, clock or game copies? | how it is gated | finding |
@@ -1143,6 +1182,7 @@ Other API types mapped to `CannotPlayAi` were counted. Only ManaReflected (23 ca
 | + contextual action values (change 21), against change 20 | 399 s instead of 409 s (−2.5%, within run-to-run noise); with the settings off, 22 of 22 identical | not rerun (over 5 minutes) | 10 of 22 |
 | + cost benefits and sequencing (change 22), against change 21 | 370.5 s on, 359.1 s off the same day (+3%, noise); with the settings off, 22 of 22 identical | not rerun (over 5 minutes) | 1 of 22 |
 | + engine coverage (change 23), against change 22 | 22 of 22 identical; 368.2 s (−0.6%) | not rerun (over 5 minutes) | 0 of 22 |
+| + combo pieces and damage at any opponent (change 24), against change 23 | 359.1 s (−2.5%, noise; identical games +0.4%); with the settings off, 22 of 22 identical | not rerun (over 5 minutes) | 5 of 22 |
 
 ## Patch 0029: game copies that outlive a commander
 

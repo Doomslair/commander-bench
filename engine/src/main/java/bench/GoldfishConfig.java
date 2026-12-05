@@ -42,7 +42,8 @@ public class GoldfishConfig {
      * {@code -Dbench.openDefender=false}, {@code -Dbench.thresholds=false},
      * {@code -Dbench.tapAbilityValue=false}, {@code -Dbench.triggerTargets=false},
      * {@code -Dbench.costBenefits=false}, {@code -Dbench.sequencing=false},
-     * {@code -Dbench.engineCoverage=false}.
+     * {@code -Dbench.engineCoverage=false}, {@code -Dbench.comboPieces=false},
+     * {@code -Dbench.damageAnyOpponent=false}.
      */
     static boolean onByDefault(String property) {
         return Boolean.parseBoolean(System.getProperty(property, "true"));
@@ -190,6 +191,20 @@ public class GoldfishConfig {
      * {@code -Dbench.engineCoverage=false} turns it off.
      */
     public boolean aiEngineCoverage = GoldfishConfig.onByDefault("bench.engineCoverage");
+
+    /**
+     * Combo pieces from the deck's own combo list (Forge's Game.AI_COMBO_PIECES, patch 0051; needs {@code aiDeckKnowledge}):
+     * a tutor fetches the missing card of a combo one card short, and the last piece of a winning combo is cast once the
+     * others are in play. On by default; {@code -Dbench.comboPieces=false} turns it off.
+     */
+    public boolean aiComboPieces = GoldfishConfig.onByDefault("bench.comboPieces");
+
+    /**
+     * Damage aimed at any opponent's creatures (Forge's Game.AI_DAMAGE_ANY_OPPONENT, patch 0051): Forge looks for creature
+     * targets only among the creatures of the opponent with the least life; when that one has none worth hitting, the
+     * others' creatures are considered. On by default; {@code -Dbench.damageAnyOpponent=false} turns it off.
+     */
+    public boolean aiDamageAnyOpponent = GoldfishConfig.onByDefault("bench.damageAnyOpponent");
     /**
      * Forge's full AI search (flat Monte Carlo rollouts), as in Forge's own games. Stronger, but its budget is
      * wall-clock time, so results depend on machine load and are NOT reproducible. Off by default.

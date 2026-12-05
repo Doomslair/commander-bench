@@ -167,6 +167,12 @@
    "reproduced": "SequencingTest", "corrected": "0050 aiEngineCoverage"},
   {"group": "C", "capability": "discard a madness card to an outlet and keep mana for it", "cards": ["Anje Falkenrath", "Fiery Temper"], "decks": ["anje-full-madness"],
    "rules": "yes", "recognizes": "yes", "evaluates": "yes", "executes": "yes",
-   "reproduced": "SequencingTest (real deck)", "corrected": "no (already right with the deck; change 14)"}
+   "reproduced": "SequencingTest (real deck)", "corrected": "no (already right with the deck; change 14)"},
+  {"group": "E", "capability": "tutor for the missing piece of a combo of the deck and cast it", "cards": ["Goblin Sharpshooter", "Basilisk Collar", "Fabricate"], "decks": ["tazri-sniper-division"],
+   "rules": "yes", "recognizes": "yes", "evaluates": "yes", "executes": "yes",
+   "reproduced": "ComboPiecesTest", "corrected": "0051 aiComboPieces"},
+  {"group": "A", "capability": "aim damage at any opponent's creatures, not only the weakest opponent's", "cards": ["Goblin Sharpshooter", "Basilisk Collar"], "decks": ["tazri-sniper-division"],
+   "rules": "yes", "recognizes": "yes", "evaluates": "yes", "executes": "yes",
+   "reproduced": "ComboPiecesTest", "corrected": "0051 aiDamageAnyOpponent"}
  ]
 }
