@@ -33,15 +33,15 @@ public class PodConfig {
     /** See {@link GoldfishConfig#aiPlaysFlaggedCards}; applies to every seat. */
     public boolean aiPlaysFlaggedCards = true;
     /** See {@link GoldfishConfig#aiEngines}. */
-    public boolean aiEngines = Boolean.getBoolean("bench.engines");
+    public boolean aiEngines = GoldfishConfig.onByDefault("bench.engines");
     /** See {@link GoldfishConfig#aiComboTargeting}. */
-    public boolean aiComboTargeting = Boolean.getBoolean("bench.comboTargeting");
+    public boolean aiComboTargeting = GoldfishConfig.onByDefault("bench.comboTargeting");
     /** See {@link GoldfishConfig#aiSurePlays}. */
     public boolean aiSurePlays = Boolean.getBoolean("bench.surePlays");
     /** See {@link GoldfishConfig#aiComboAssembly}. */
     public boolean aiComboAssembly = Boolean.getBoolean("bench.comboAssembly");
     /** See {@link GoldfishConfig#aiDeckKnowledge}. */
-    public boolean aiDeckKnowledge = Boolean.getBoolean("bench.deckKnowledge");
+    public boolean aiDeckKnowledge = GoldfishConfig.onByDefault("bench.deckKnowledge");
     /**
      * Recorded by the run, not set: what every AI seat knew of the decks ("open decklists; Forge catalogue ... +
      * Commander Spellbook 7.4.4 (export ...)"), or "none" with deck knowledge off.

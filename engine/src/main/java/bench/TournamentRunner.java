@@ -194,6 +194,11 @@ public final class TournamentRunner {
             }
             out.add(x);
         }
+        if (cfg.aiDeckKnowledge) {
+            final List<Deck> decks = new ArrayList<>();
+            out.forEach(x -> decks.add(x.deck));
+            DeckKnowledge.prepare(decks);
+        }
         return out;
     }
 

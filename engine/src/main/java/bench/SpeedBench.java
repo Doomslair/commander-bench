@@ -146,7 +146,7 @@ public final class SpeedBench {
         r.wallSeconds = (System.nanoTime() - t0) / 1e9;
         r.games.addAll(Arrays.asList(res));
         r.engineCost = ResourceEngine.costSummary();
-        r.informationAccess = Boolean.getBoolean("bench.deckKnowledge") ? DeckKnowledge.source() : "none";
+        r.informationAccess = GoldfishConfig.onByDefault("bench.deckKnowledge") ? DeckKnowledge.source() : "none";
         Json.write(out.resolve("speed.json"), r);
         return r;
     }

@@ -52,15 +52,17 @@ final class DeckKnowledge {
     private DeckKnowledge() {
     }
 
-    /** A Spellbook combo, as read from the snapshot. */
+    /** A Spellbook combo, as read from the snapshot. Card names are shared between combos (one string per card). */
     private record Variant(String id, ComboCatalog.Type type, String[] cards, String[] keys, boolean[] commander) {
     }
 
     /** The version of how a deck's list is computed and kept: a change to either makes the kept lists stale. */
     private static final int FORMAT = 2;
 
+    /** The snapshot's combos: read only when a deck's list is not kept yet, and let go once read decks are done. */
     private static List<Variant> variants;
     private static String source;
+    private static Path snapshotFile;
     private static final Map<String, List<DeckCombos.Combo>> BY_DECK = new ConcurrentHashMap<>();
 
     /** Same knowledge for every seat: each player's deck's combos, from the decklists of the game. */
@@ -74,8 +76,16 @@ final class DeckKnowledge {
 
     /** What the seats know, for the run's record: the sources and their versions. */
     static synchronized String source() {
-        load();
+        describe();
         return source;
+    }
+
+    /** Computes (or reads) the lists of a run's decks up front, then lets the snapshot's combos go. */
+    static void prepare(Iterable<Deck> decks) {
+        for (Deck d : decks) {
+            forDeck(d);
+        }
+        release();
     }
 
     static List<DeckCombos.Combo> forDeck(Deck deck) {
@@ -148,9 +158,8 @@ final class DeckKnowledge {
                 keep(byCards, new DeckCombos.Combo("catalogue: " + e.name, e.type, slots));
             }
         }
-        load();
         outer:
-        for (Variant v : variants) {
+        for (Variant v : variants()) {
             for (int i = 0; i < v.keys.length; i++) {
                 if (!cards.contains(v.keys[i]) || (v.commander[i] && !commanders.contains(v.keys[i]))) {
                     continue outer;
@@ -186,51 +195,73 @@ final class DeckKnowledge {
         return runs.resolve("deck-combos").resolve("v" + FORMAT + "_" + source().replaceAll("[^A-Za-z0-9.+-]+", "_"));
     }
 
-    private static synchronized void load() {
-        if (variants != null) {
+    /**
+     * The knowledge source, from the snapshot's manifest alone: the combos themselves are read by {@link #variants()}
+     * only when a deck's list has to be computed, so a run whose decks' lists are all kept holds none of them in memory.
+     */
+    private static synchronized void describe() {
+        if (source != null) {
             return;
         }
-        final List<Variant> out = new ArrayList<>();
         String spellbook = "no Commander Spellbook snapshot";
         final Path dir = root().resolve("data").resolve("spellbook");
         try {
             final String meta = Files.readString(dir.resolve("SNAPSHOT.json"));
-            final String file = field(meta, "file");
-            final Path gz = dir.resolve(file);
+            final Path gz = dir.resolve(field(meta, "file"));
             if (Files.isRegularFile(gz)) {
-                try (BufferedReader r = new BufferedReader(new InputStreamReader(new GZIPInputStream(Files.newInputStream(gz)), StandardCharsets.UTF_8))) {
-                    String line;
-                    while ((line = r.readLine()) != null) {
-                        final String[] f = line.split("\t", -1);
-                        if (f.length < 7 || !f[5].isEmpty()) {
-                            continue; // a generic requirement: not checkable by name
-                        }
-                        final String[] uses = f[4].split("\\|");
-                        final String[] names = new String[uses.length];
-                        final String[] keys = new String[uses.length];
-                        final boolean[] cmd = new boolean[uses.length];
-                        for (int i = 0; i < uses.length; i++) {
-                            final int at = uses[i].lastIndexOf('@');
-                            names[i] = at < 0 ? uses[i] : uses[i].substring(0, at);
-                            final int dfc = names[i].indexOf(" // ");
-                            if (dfc >= 0) {
-                                names[i] = names[i].substring(0, dfc);
-                            }
-                            keys[i] = key(names[i]);
-                            cmd[i] = uses[i].endsWith("*");
-                        }
-                        out.add(new Variant(f[0], type(f[1]), names, keys, cmd));
-                    }
-                }
-                spellbook = "Commander Spellbook " + field(meta, "version") + " (export " + field(meta, "exportSha256").substring(0, 12)
-                        + ", " + out.size() + " combos)";
+                snapshotFile = gz;
+                spellbook = "Commander Spellbook " + field(meta, "version") + " (export " + field(meta, "exportSha256").substring(0, 12) + ")";
             }
         } catch (IOException | RuntimeException e) {
-            out.clear();
             spellbook = "no Commander Spellbook snapshot (" + e.getClass().getSimpleName() + ")";
         }
-        variants = out;
         source = "Forge catalogue " + catalogueHash() + " + " + spellbook;
+    }
+
+    private static synchronized List<Variant> variants() {
+        describe();
+        if (variants != null) {
+            return variants;
+        }
+        final List<Variant> out = new ArrayList<>();
+        if (snapshotFile != null) {
+            final Map<String, String> shared = new HashMap<>();
+            try (BufferedReader r = new BufferedReader(new InputStreamReader(new GZIPInputStream(Files.newInputStream(snapshotFile)), StandardCharsets.UTF_8))) {
+                String line;
+                while ((line = r.readLine()) != null) {
+                    final String[] f = line.split("\t", -1);
+                    if (f.length < 7 || !f[5].isEmpty()) {
+                        continue; // a generic requirement: not checkable by name
+                    }
+                    final String[] uses = f[4].split("\\|");
+                    final String[] names = new String[uses.length];
+                    final String[] keys = new String[uses.length];
+                    final boolean[] cmd = new boolean[uses.length];
+                    for (int i = 0; i < uses.length; i++) {
+                        final int at = uses[i].lastIndexOf('@');
+                        String name = at < 0 ? uses[i] : uses[i].substring(0, at);
+                        final int dfc = name.indexOf(" // ");
+                        if (dfc >= 0) {
+                            name = name.substring(0, dfc);
+                        }
+                        names[i] = shared.computeIfAbsent(name, n -> n);
+                        final String shown = names[i];
+                        keys[i] = shared.computeIfAbsent("\u0000" + shown, k -> key(shown));
+                        cmd[i] = uses[i].endsWith("*");
+                    }
+                    out.add(new Variant(f[0], type(f[1]), names, keys, cmd));
+                }
+            } catch (IOException | RuntimeException e) {
+                throw new IllegalStateException("the Commander Spellbook snapshot " + snapshotFile + " can't be read", e);
+            }
+        }
+        variants = out;
+        return out;
+    }
+
+    /** Lets the snapshot's combos go: the decks' lists are computed and kept (they are read again if a deck is new). */
+    static synchronized void release() {
+        variants = null;
     }
 
     private static ComboCatalog.Type type(String kind) {

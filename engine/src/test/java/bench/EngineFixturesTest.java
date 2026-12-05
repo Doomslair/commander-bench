@@ -204,6 +204,63 @@ class EngineFixturesTest {
     }
 
     /**
+     * A replacement effect that changes what the loop does: Zulaport Cutthroat drains when a creature dies, and an
+     * opponent's Rest in Peace exiles the tokens instead, so nothing dies and the loop drains nothing. The engine
+     * measures with Forge's rules, so it sees no drain, and runs only the bounded rounds. With Disenchant in hand the
+     * normal AI removes Rest in Peace; the battlefield changed, the abilities are measured again, and the drain wins.
+     */
+    @Test
+    void replacementEffectThatChangesTheLoop() throws Exception {
+        final String pieces = GHAVE + ";Ashnod's Altar;Doubling Season;Zulaport Cutthroat;" + LANDS;
+        Fixture.Outcome open = play("drain by dying, no Rest in Peace", board(pieces), true);
+        assertEquals(3, open.lines("has lost because life total reached 0").size(), open.dump());
+        Fixture.Outcome rip = play("drain by dying, opponent's Rest in Peace", board(pieces, "p1battlefield=Rest in Peace"), true);
+        assertEquals(0, rip.lines("has lost").size(), rip.dump());
+        assertTrue(!engineNotes(rip).isEmpty() && engineNotes(rip).stream().filter(n -> n.startsWith("cycle")).allMatch(n -> n.contains("oppLoss=0")),
+                "measured with Rest in Peace, the loop drains nothing: " + engineNotes(rip));
+        assertEquals(1, rip.onBattlefield(0, "Ghave, Guru of Spores"));
+        assertTrue(rip.count("activated") <= 2 * ResourceEngine.BOUNDED_CYCLES * 3 + 8, "bounded: " + rip.count("activated"));
+        Fixture.Outcome answered = play("drain by dying, Rest in Peace and Disenchant in hand",
+                board(pieces, "p1battlefield=Rest in Peace", "p0hand=Disenchant"), true);
+        System.out.println("  disenchant: " + answered.lines("Disenchant"));
+        assertTrue(!answered.lines("cast Disenchant targeting \\[Rest in Peace").isEmpty(), answered.dump());
+        assertEquals(3, answered.lines("has lost because life total reached 0").size(), answered.dump());
+    }
+
+    /**
+     * A combo that can't be used for now: Linvala, Keeper of Silence stops Ghave's abilities. Nothing is activated
+     * and nothing is lost. When P0 can exile Linvala (Swords to Plowshares), the loop is usable again that same turn.
+     */
+    @Test
+    void temporarilyUnusableComboIsUsedOnceItIsFree() throws Exception {
+        final String pieces = GHAVE + ";Ashnod's Altar;Doubling Season;Mirkwood Bats;" + LANDS;
+        Fixture.Outcome locked = play("Linvala on P1's board", board(pieces, "p1battlefield=Linvala, Keeper of Silence"), true);
+        assertEquals(0, locked.lines("activated Ghave").size(), locked.dump());
+        assertEquals(0, locked.lines("has lost").size());
+        assertEquals(1, locked.onBattlefield(0, "Ghave, Guru of Spores"));
+        Fixture.Outcome freed = play("Linvala on P1's board, Swords to Plowshares in hand",
+                board(pieces, "p1battlefield=Linvala, Keeper of Silence", "p0hand=Swords to Plowshares"), true);
+        System.out.println("  swords: " + freed.lines("Swords to Plowshares"));
+        assertEquals(3, freed.lines("has lost because life total reached 0").size(), freed.dump());
+    }
+
+    /**
+     * An ability that becomes available during the turn: Doubling Season is in hand, not on the battlefield, with six lands
+     * (it costs five). The normal AI casts it; the new permanent changes what Ghave's abilities do, they are measured again, and the loop that is
+     * now there wins the same turn. The stock AI casts Season too, and stops.
+     */
+    @Test
+    void abilityThatBecomesAvailableDuringTheTurn() throws Exception {
+        String state = board(GHAVE + ";Ashnod's Altar;Mirkwood Bats;Forest;" + LANDS, "p0hand=Doubling Season");
+        Fixture.Outcome off = play("Doubling Season in hand", state, false);
+        Fixture.Outcome on = play("Doubling Season in hand", state, true);
+        assertTrue(!on.lines("cast Doubling Season").isEmpty(), on.dump());
+        assertEquals(3, on.lines("has lost because life total reached 0").size(), on.dump());
+        assertEquals(0, off.lines("has lost because life total reached 0").size());
+        assertTrue(on.lines("Turn: Turn 4").isEmpty(), "won in the turn Season was cast");
+    }
+
+    /**
      * A copy of the game ({@code GameSimulator}, which the engine measures with) after a player has left: the commander
      * damage the leaver's commander dealt is still recorded, but the commander is no longer in the game. Before patch
      * 0029 the copy threw "Couldn't map" and the tournament game ended in an error (16 of 200 games with engines on).

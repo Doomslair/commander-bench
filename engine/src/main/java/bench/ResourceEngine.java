@@ -410,7 +410,7 @@ final class ResourceEngine {
                     continue;
                 }
                 ma.setActivatingPlayer(ai);
-                if (ma.canPlay()) {
+                if (ma.checkRestrictions(ai) && ma.canPlay()) {
                     best = Math.max(best, ma.amountOfManaGenerated(true));
                 }
             }
@@ -486,7 +486,8 @@ final class ResourceEngine {
         if (sacrifices(sa) && !hasToken()) {
             return false; // a sacrifice is only made with a token to give
         }
-        return aim(sa) && sa.canPlay()
+        // checkRestrictions: statics such as Linvala, Keeper of Silence ("can't be activated"), which canPlay() leaves out
+        return aim(sa) && sa.checkRestrictions(ai) && sa.canPlay()
                 && (sa.isManaAbility() ? sa.getPayCosts().canPay(sa, ai, false) : ComputerUtilCost.canPayCost(sa, ai, false));
     }
 

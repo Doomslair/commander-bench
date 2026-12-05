@@ -31,14 +31,23 @@ public class GoldfishConfig {
      * cards are never cast or activated (patches/forge/0004).
      */
     public boolean aiPlaysFlaggedCards = true;
-    /** Forge AI seats look for repeatable resource engines on their board and run them ({@link ResourceEngine}). Off by default until accepted; -Dbench.engines=true turns it on. */
-    public boolean aiEngines = Boolean.getBoolean("bench.engines");
+    /**
+     * The AI improvements that met the acceptance rule (fixtures, tests, reproducibility, budget; docs/AI_COMPETENCY.md)
+     * are on unless turned off: {@code -Dbench.engines=false}, {@code -Dbench.comboTargeting=false},
+     * {@code -Dbench.deckKnowledge=false}.
+     */
+    static boolean onByDefault(String property) {
+        return Boolean.parseBoolean(System.getProperty(property, "true"));
+    }
+
+    /** Forge AI seats look for repeatable resource engines on their board and run them ({@link ResourceEngine}). On by default; -Dbench.engines=false turns it off. */
+    public boolean aiEngines = GoldfishConfig.onByDefault("bench.engines");
     /**
      * Combo-aware removal targets (Forge's Game.AI_COMBO_TARGETING, patch 0030): the AI's removal aims first at an
-     * opponent's permanent that is part of a combo that opponent has assembled, or nearly, on the battlefield. Off by
-     * default; {@code -Dbench.comboTargeting=true} turns it on.
+     * opponent's permanent that is part of a combo that opponent has assembled, or nearly, on the battlefield. On by
+     * default; {@code -Dbench.comboTargeting=false} turns it off.
      */
-    public boolean aiComboTargeting = Boolean.getBoolean("bench.comboTargeting");
+    public boolean aiComboTargeting = GoldfishConfig.onByDefault("bench.comboTargeting");
     /**
      * Forge's deterministic combo plays without Monte Carlo (Game.AI_SURE_PLAYS, patch 0031): the loops of ai-combos.txt,
      * assembling a catalogued combo, the sure wins. Off by default; {@code -Dbench.surePlays=true} turns it on.
@@ -49,9 +58,10 @@ public class GoldfishConfig {
     /**
      * Deck knowledge for the AI seats ({@code DeckCombos}, patch 0032): every seat knows every deck's combos, from the
      * decklists, Forge's combo catalogue and, when it has been generated, the local Commander Spellbook snapshot
-     * ({@code data/spellbook}, see {@link DeckKnowledge}). Same knowledge for every seat; off by default.
+     * ({@code data/spellbook}, see {@link DeckKnowledge}). Same knowledge for every seat; on by default
+     * ({@code -Dbench.deckKnowledge=false} turns it off).
      */
-    public boolean aiDeckKnowledge = Boolean.getBoolean("bench.deckKnowledge");
+    public boolean aiDeckKnowledge = GoldfishConfig.onByDefault("bench.deckKnowledge");
     /**
      * Forge's full AI search (flat Monte Carlo rollouts), as in Forge's own games. Stronger, but its budget is
      * wall-clock time, so results depend on machine load and are NOT reproducible. Off by default.

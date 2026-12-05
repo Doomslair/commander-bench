@@ -88,7 +88,7 @@ The conclusion of the audit: on these decks, single cards the AI ignores are a s
   - Any other cycle runs at most 8 rounds per turn (it grows the board, and there is no outlet to aim it at).
   - At most 300 engine steps per turn, under the bench's 500 actions per turn.
   - A plan that can't take its next step (a piece removed, mana gone) is dropped for the rest of the turn.
-- **Off by default.** `aiEngines` is set per tournament, pod or goldfish config, or with `-Dbench.engines=true`, and is recorded in the run's config.
+- **Off by default** at the time (on since change 7). `aiEngines` is set per tournament, pod or goldfish config, or with `-Dbench.engines=...`, and is recorded in the run's config.
 
 **Fixtures** (`EngineFixturesTest`, P0's turn and P1's turn):
 
@@ -308,6 +308,84 @@ Measurement is the whole cost; the rest is noise.
 
 **22-game suite, combo targeting + deck knowledge** (`runs/full-combo-deck3`, against change 5's `runs/full-combo-deck2`): 21 of 22 identical. In game 7 the Ghave deck had Ghave + Ashnod's Altar + Primal Vigor out (Spellbook: unbounded tokens and counters, a resource loop, now +50) next to Phyrexian Altar (one card short of the catalogue's Ghave + Phyrexian Altar + Doubling Season win, +300). Krosan Grip went to Phyrexian Altar instead of Primal Vigor, and a different seat won, on turn 25 instead of 34. That is one game: the weights are judged by the fixtures, not by this outcome. The 21 unchanged games took 4% less time (noise), so there is no measurable cost.
 
+## Change 7: an engine-heavy benchmark, the remaining fixtures, the combined budget and the defaults
+
+**An engine-heavy population** (`bench/speed-suite-engines.json`, decks in `bench/engine-population/config.json`). In the tournament field only the Ghave deck has engines, so a cost or a gain elsewhere would go unseen. `scripts/engine-population.py` ranks Forge's 184 Commander precons by engine content. It counts cards by category from their Oracle text, and the Commander Spellbook combos each deck can assemble, offline. Fifteen precons were picked to cover every category, plus the Ghave list:
+
+| category | decks |
+|---|---|
+| tokens, doublers | Mardu Surge, Squirreled Away, Goblin Storm, Tinker Time (artifact tokens), Creative Energy |
+| aristocrats, sacrifice outlets, noncombat drain | Blight Curse, Power Hungry, Witherbloom Pestilence, Squirreled Away, Goblin Storm |
+| sacrifice for mana | ghave-saprolings, Goblin Storm |
+| untap engines | Eternal Bargain, Jump Scare! |
+| +1/+1 counters, proliferate | Breed Lethality, Counter Blitz |
+| recursion | Desert Bloom, World Shaper, Eternal Bargain |
+| infinite mana or tokens (Spellbook) | Creative Energy (2 mana, 7 resource combos), Living Energy (3 mana), Jump Scare! (2 mana), Eternal Bargain (2 win), ghave-saprolings (4 win, 6 mana, 11 resource) |
+| disruption | World Shaper, Squirreled Away, Blight Curse, Counter Blitz |
+
+32 games: eight rounds of four pods, each deck in 8 games against varied opponents (seats drawn with a fixed seed). One seed (pod 20, seed 5019) ran for over four minutes on its own with everything off, so it was replaced (seed 5032; the same seats took 25–32 s with four other seeds). The suite takes about 130 s.
+
+| engine suite (32 games) | everything off | engines + combo targeting + deck knowledge |
+|---|---|---|
+| games identical | 32 of 32 on a rerun (same build) | 28 of 32 against off |
+| unchanged games, summed | 497.7 s; rerun 496.4 s (−0.3%), 514.5 s (+3.4%) | −3.9% and +3.1% in two pairings: noise |
+| resource engines | | 9,902 gate calls (0.2 s), 71 measurements, 101 game copies; 5.2 s measuring in 484 s of games (1.1%) |
+| median / P95 / worst game | 12.7 / 29.9–30.9 / 35.7–37.9 s | 12.4–14.3 / 29.2–30.9 / 33.3–39.7 s |
+| choose-spell decision P95 / P99 / max | 13.4 / 29.4 / 840 ms | 13.9 / 32.3 / 834 ms |
+| live heap (largest after a full GC) | 543 MB | 537 MB |
+| heap after any GC, largest | 2,497 MB; rerun 2,718 MB | 2,913 MB; 2,721 MB; 2,887 MB |
+| outcomes | | 31 of 32 same winner; deck points p = 1.00 |
+
+- **Heap after any collection** moves by 9% between runs of the same build: it depends on when collections happen. The live data after full collections is the steadier measure, and it did not grow.
+- **The changed games:** World Shaper's Omnath trigger aimed at a different creature (combo targeting), and the Ghave deck ran its engine twice. Jump Scare! activated Giggling Skitterspike instead of casting Zimone; that change was not traced to a logged play.
+- **Memory fix found here:** the first all-on run held every Spellbook combo in memory for the whole run (118,936 records; heap after any GC +17% in that run). Now the snapshot is read only when a deck's list isn't kept on disk yet. A run computes its decks' lists up front and then lets the combos go, and card names are shared between combos. The record's knowledge source no longer gives a combo count: it depended on the load.
+
+**Remaining fixtures** (`EngineFixturesTest`; all 15 pass):
+
+| item | board | result |
+|---|---|---|
+| a replacement effect that changes the loop | Ghave + Ashnod's Altar + Doubling Season + Zulaport Cutthroat (drains when a creature dies) | wins in the turn |
+| | the same with an opponent's Rest in Peace (the tokens are exiled, nothing dies) | measured as no drain (`oppLoss=0`), bounded rounds only, nobody loses |
+| | the same with Disenchant in hand | Rest in Peace destroyed, the battlefield changed, abilities measured again, the drain wins in the turn |
+| a combo that can't be used for now | the Bats loop with an opponent's Linvala, Keeper of Silence ("activated abilities of creatures your opponents control can't be activated") | nothing activated, nothing lost |
+| | the same with Swords to Plowshares in hand | Linvala exiled, the loop wins the same turn |
+| an ability that becomes available during the turn | Ghave + Altar + Bats, Doubling Season in hand, six lands | the normal AI casts Season, the loop now exists, it wins in that turn. The stock AI casts Season and stops |
+| infinite mana with and without an outlet | Ghave + Altar + Season with Exsanguinate in hand / with nothing to spend it on | runs until the spell is lethal / bounded rounds (existing fixtures) |
+| tokens with and without an outlet | the same loop with Mirkwood Bats / without | wins the turn it is assembled / bounded rounds (existing fixtures) |
+
+- **Bug found by the Linvala board:** the engine checked `canPlay()`, which in Forge doesn't apply "can't be activated" statics; the AI checks them separately (`checkRestrictions`). The engine activated Ghave through Linvala's lock. Fixed: every step, and the mana counted as available, now passes `checkRestrictions` too. The engine suite played identically after the fix (32 of 32), so no suite game had hit it.
+
+**Combined budget, 22-game suite** (engines + combo targeting + deck knowledge; 4 threads, `-Xmx6g`, ParallelGC). The machine was 11–13% faster than on the day of the reference: the current build with the three off played all 22 games exactly as the reference in 483.8 s and 477.1 s, against 546.3 s. So the cost is measured against a same-day run with the settings off:
+
+| metric | same day, settings off | all three on | change | target / ceiling |
+|---|---|---|---|---|
+| ordinary games, summed (10, all unchanged) | 96.0 s | 96.6 s | +0.7% | +3% / +5% |
+| expensive games, summed: the 6 unchanged | 151.2 s | 149.7 s | −1.0% | +5% / +15% |
+| expensive games, all 8 | 201.3 s | 178.1 s | −11.5% (two games ended sooner) | |
+| pathological games (4, all unchanged) | 186.5 s | 184.4 s | −1.1% | |
+| P95 game | 50.1 s | 48.2 s | −4% | +10% / +20% |
+| worst game (unchanged game) | 51.4 s | 54.3 s | +5.6% | |
+| heap after collection: median / P95 / max | 1,321 / 2,097 / 2,229 MB | 1,183 / 2,207 / 2,387 MB | −10% / +5.2% / +7.1% | +5% / +15% |
+| live heap (largest after a full GC) | 1,273 MB | 1,227 MB | −3.6% | |
+| network requests during simulation | 0 | 0 | | 0 |
+| games changed | | 2 of 22, both the Ghave deck's: in game 56/0 it ran its engine (same winner, two turns sooner); in game 6/0 it activated Slimefoot, the Stowaway, rather than lose it, and won on turn 43 (Enhanced Evolution won on turn 59 before) | | |
+
+- **Tournament wall time** was not rerun: the 200-game suite takes over five minutes. The 22 games and the 32 engine games bound it, since every cost above is within noise.
+- **Worst case:** the worst game is a pathological game that played the same with the settings on; its +5.6% is inside the pathological group's −1.1%.
+
+**Default decisions** (the acceptance rule: competency shown by fixtures, tests passing, reproducible, within budget; a significant win-rate change is not required):
+
+| setting | decision | why |
+|---|---|---|
+| `aiEngines` | **on** | engine fixtures (15), budget met, reproducible (identical reruns) |
+| `aiComboTargeting` (patches 0030, 0033) | **on** | targeting and counter fixtures (7), budget met, reproducible |
+| `aiDeckKnowledge` (patch 0032) | **on** | the same knowledge for every seat, from the open decklists; the run records the source (`informationAccess`). Without the local Spellbook snapshot (not committed; see change 5) it uses Forge's catalogue only, and the record says so |
+| `aiSurePlays`, `aiComboAssembly` (patch 0031) | off | unchanged decision: in this field they mostly change timing heuristics nobody has measured as better |
+
+- Each switch turns off with `-Dbench.engines=false`, `-Dbench.comboTargeting=false` or `-Dbench.deckKnowledge=false`. With all three off, the 22-game suite plays exactly as the reference (22 of 22).
+- With the new defaults, the 22-game suite plays exactly as the all-on run (22 of 22).
+- **Comparisons with older runs:** results made before this change, and their configs (which don't name these settings), were made with the three off. To replay them, pass the three `=false` switches.
+
 ## Audit: which planning components need Monte Carlo
 
 | component | rollouts, clock or game copies? | how it is gated | finding |
@@ -335,6 +413,9 @@ Measurement is the whole cost; the rest is noise.
 | + engines on | | 637.1 s (+4.5%, within run-to-run noise) | 3 of 200 |
 | + combo targeting on | 502.6 s for the 21 unchanged games (−1.0%) | | 1 of 22 |
 | + engines v2 on (change 3) | 22-game suite: wall time −11% (noise), 21 of 22 same winner | Ghave subset: −0.8% for the 41 unchanged games against engines off | 7 of 48 Ghave-deck games |
+| + deck knowledge with combo targeting (change 5) | 21 of 22 identical against combo targeting alone | | 1 of 22 |
+| + threat weights by kind (change 6) | 21 of 22 identical against change 5 | | 1 of 22 |
+| all three on, the new default (change 7), against the same day with them off | ordinary +0.7%, unchanged expensive −1.0%, pathological −1.1%; P95 −4%; live heap −3.6% | not rerun (over 5 minutes); engine suite: unchanged games within ±4% noise, 1.1% measured engine cost | 2 of 22; 4 of 32 engine games |
 
 ## Patch 0029: game copies that outlive a commander
 

@@ -1,0 +1,94 @@
+{
+  "baseSeed": 1,
+  "maxQualificationPods": 200,
+  "playoffGames": 4,
+  "maxRounds": 25,
+  "gameTimeoutSeconds": 1800,
+  "threads": 4,
+  "keepLogs": true,
+  "aiPlaysFlaggedCards": true,
+  "aiSearch": false,
+  "aiProfile": "Default",
+  "entrants": [
+    {
+      "name": "Creative Energy [M3C] [2024]",
+      "kind": "precon",
+      "precon": "Creative Energy [M3C] [2024]"
+    },
+    {
+      "name": "Living Energy [DRC] [2025]",
+      "kind": "precon",
+      "precon": "Living Energy [DRC] [2025]"
+    },
+    {
+      "name": "Jump Scare! [DSC] [2024]",
+      "kind": "precon",
+      "precon": "Jump Scare! [DSC] [2024]"
+    },
+    {
+      "name": "Blight Curse [ECC] [2026]",
+      "kind": "precon",
+      "precon": "Blight Curse [ECC] [2026]"
+    },
+    {
+      "name": "Eternal Bargain [C13] [2013]",
+      "kind": "precon",
+      "precon": "Eternal Bargain [C13] [2013]"
+    },
+    {
+      "name": "Squirreled Away [BLC] [2024]",
+      "kind": "precon",
+      "precon": "Squirreled Away [BLC] [2024]"
+    },
+    {
+      "name": "Power Hungry [C13] [2013]",
+      "kind": "precon",
+      "precon": "Power Hungry [C13] [2013]"
+    },
+    {
+      "name": "Goblin Storm [SLD] [2026]",
+      "kind": "precon",
+      "precon": "Goblin Storm [SLD] [2026]"
+    },
+    {
+      "name": "World Shaper [EOC] [2025]",
+      "kind": "precon",
+      "precon": "World Shaper [EOC] [2025]"
+    },
+    {
+      "name": "Breed Lethality [C16] [2016]",
+      "kind": "precon",
+      "precon": "Breed Lethality [C16] [2016]"
+    },
+    {
+      "name": "Witherbloom Pestilence [SOC] [2026]",
+      "kind": "precon",
+      "precon": "Witherbloom Pestilence [SOC] [2026]"
+    },
+    {
+      "name": "Tinker Time [MOC] [2023]",
+      "kind": "precon",
+      "precon": "Tinker Time [MOC] [2023]"
+    },
+    {
+      "name": "Desert Bloom [OTC] [2024]",
+      "kind": "precon",
+      "precon": "Desert Bloom [OTC] [2024]"
+    },
+    {
+      "name": "Mardu Surge [TDC] [2025]",
+      "kind": "precon",
+      "precon": "Mardu Surge [TDC] [2025]"
+    },
+    {
+      "name": "Counter Blitz [FIC] [2025]",
+      "kind": "precon",
+      "precon": "Counter Blitz [FIC] [2025]"
+    },
+    {
+      "name": "ghave-saprolings",
+      "kind": "list",
+      "list": "// Commander\n1 Ghave, Guru of Spores\n\n// Saproling production and Fungi\n1 Slimefoot, the Stowaway\n1 Nemata, Grove Guardian\n1 Nemata, Primeval Warden\n1 Verdeloth the Ancient\n1 Thelonite Hermit\n1 Sporesower Thallid\n1 Sporoloth Ancient\n1 Deathspore Thallid\n1 Psychotrope Thallid\n1 Utopia Mycon\n1 Pallid Mycoderm\n1 Thallid\n1 Vitaspore Thallid\n1 Tendershoot Dryad\n1 Mycoloth\n1 Sporemound\n1 Verdant Force\n1 Verdant Embrace\n1 Sprout Swarm\n1 Saproling Migration\n1 Saproling Symbiosis\n1 Scatter the Seeds\n1 Spore Swarm\n1 Saproling Burst\n1 Fungal Plots\n1 Aura Mutation\n1 Sundering Growth\n\n// Token and counter multiplication\n1 Doubling Season\n1 Parallel Lives\n1 Anointed Procession\n1 Primal Vigor\n1 Mondrak, Glory Dominus\n1 Hardened Scales\n\n// Tribal and sacrifice payoffs\n1 Sporecrown Thallid\n1 Ashnod's Altar\n1 Phyrexian Altar\n1 Cryptolith Rite\n1 Skullclamp\n1 Mirkwood Bats\n1 Poison-Tip Archer\n1 Fungal Bloom\n1 Cathars' Crusade\n1 Beastmaster Ascension\n\n// Mana acceleration\n1 Sol Ring\n1 Arcane Signet\n1 Nature's Lore\n1 Three Visits\n1 Farseek\n1 Rampant Growth\n1 Cultivate\n1 Kodama's Reach\n\n// Card advantage\n1 Bennie Bracks, Zoologist\n1 Skullmulcher\n1 Shamanic Revelation\n1 Species Specialist\n1 Idol of Oblivion\n\n// Interaction and protection\n1 Swords to Plowshares\n1 Path to Exile\n1 Beast Within\n1 Assassin's Trophy\n1 Anguished Unmaking\n1 Heroic Intervention\n1 Clever Concealment\n\n// Lands\n1 Command Tower\n1 Exotic Orchard\n1 Indatha Triome\n1 Temple Garden\n1 Overgrown Tomb\n1 Godless Shrine\n1 Woodland Cemetery\n1 Sunpetal Grove\n1 Isolated Chapel\n1 Llanowar Wastes\n1 Brushland\n1 Caves of Koilos\n1 Undergrowth Stadium\n1 Bountiful Promenade\n1 Vault of Champions\n1 Windswept Heath\n1 Verdant Catacombs\n1 Marsh Flats\n1 Fabled Passage\n1 Boseiju, Who Endures\n1 Gavony Township\n1 Karn's Bastion\n1 High Market\n1 Phyrexian Tower\n5 Forest\n4 Plains\n3 Swamp\n"
+    }
+  ]
+}
