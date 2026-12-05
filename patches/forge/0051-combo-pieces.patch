@@ -1,0 +1,280 @@
+diff --git a/forge-ai/src/main/java/forge/ai/simulation/ComboPieces.java b/forge-ai/src/main/java/forge/ai/simulation/ComboPieces.java
+new file mode 100644
+--- /dev/null
++++ b/forge-ai/src/main/java/forge/ai/simulation/ComboPieces.java
+@@ -0,0 +1,155 @@
++package forge.ai.simulation;
++
++import forge.ai.ComputerUtilMana;
++import forge.game.Game;
++import forge.game.card.Card;
++import forge.game.phase.PhaseHandler;
++import forge.game.phase.PhaseType;
++import forge.game.player.Player;
++import forge.game.spellability.SpellAbility;
++import forge.game.zone.ZoneType;
++
++import java.util.ArrayList;
++import java.util.HashSet;
++import java.util.LinkedHashMap;
++import java.util.List;
++import java.util.Map;
++import java.util.Set;
++import java.util.function.Predicate;
++
++/**
++ * Combo pieces from the deck's own combo list ({@link DeckCombos}, Game.AI_DECK_COMBOS: the Commander Spellbook combos
++ * whose cards are all in the deck, read once per game from the decklist), behind Game.AI_COMBO_PIECES (patch 0051).
++ * Forge's tutors already look at its own combo plans and at {@code ai-combos.txt}; the deck's list was only used to
++ * weigh threats. Two uses, both for combos one card short:
++ * <ul>
++ * <li><b>Tutors</b>: the missing piece of the best combo the deck is one card from is the card searched for. A win
++ * comes before a lock, a lock before infinite mana, infinite mana before other value; then the cheaper card.</li>
++ * <li><b>Casting</b>: a permanent in hand that makes a win or a lock whole with the permanents already in play is cast
++ * in the AI's main phase when it can be paid for now. Mana rocks and other cards that are in many of the deck's combos
++ * count only for a combo they actually complete, never as half of one.</li>
++ * </ul>
++ * Available means on the battlefield, in the hand or in the command zone (the commander).
++ */
++public final class ComboPieces {
++
++    private ComboPieces() {
++    }
++
++    private static int weight(final ComboCatalog.Type t) {
++        switch (t) {
++            case WIN:
++                return 400;
++            case LOCK:
++                return 300;
++            case MANA:
++                return 200;
++            default:
++                return 100;
++        }
++    }
++
++    private static Set<String> names(final Player ai, final ZoneType... zones) {
++        final Set<String> out = new HashSet<>();
++        for (final Card c : ai.getCardsIn(java.util.Arrays.asList(zones))) {
++            out.add(AiCardLists.normalize(c.getName()));
++        }
++        return out;
++    }
++
++    private static boolean filled(final Set<String> slot, final Set<String> have) {
++        for (final String n : slot) {
++            if (have.contains(n)) {
++                return true;
++            }
++        }
++        return false;
++    }
++
++    /** The cards of the pool that complete a combo of the deck one card short, best first; empty when there are none. */
++    public static List<Card> missingPieces(final Player ai, final Iterable<Card> pool) {
++        final List<Card> out = new ArrayList<>();
++        final Game game = ai == null ? null : ai.getGame();
++        final DeckCombos decks = game == null || !game.AI_COMBO_PIECES ? null : DeckCombos.of(game);
++        if (decks == null || pool == null) {
++            return out;
++        }
++        final Set<String> have = names(ai, ZoneType.Battlefield, ZoneType.Hand, ZoneType.Command);
++        final Map<Card, Integer> rank = new LinkedHashMap<>();
++        for (final ComboCatalog.Entry e : decks.combos(ai)) {
++            Set<String> empty = null;
++            int open = 0;
++            for (final Set<String> slot : e.slots) {
++                if (!filled(slot, have)) {
++                    open++;
++                    empty = slot;
++                }
++            }
++            if (open != 1 || e.slots.size() < 2) {
++                continue;
++            }
++            for (final Card c : pool) {
++                if (!c.isLand() && empty.contains(AiCardLists.normalize(c.getName()))) {
++                    final int r = weight(e.type) - c.getCMC();
++                    rank.merge(c, r, Math::max);
++                }
++            }
++        }
++        out.addAll(rank.keySet());
++        out.sort((a, b) -> Integer.compare(rank.get(b), rank.get(a)));
++        return out;
++    }
++
++    /**
++     * A permanent spell in hand that makes a winning or locking combo of the deck whole with what is already on the
++     * battlefield, payable now: cast it, in the AI's own main phase at an empty stack. Null when there is none.
++     */
++    public static SpellAbility completing(final Player ai, final List<SpellAbility> candidates,
++                                          final Predicate<SpellAbility> approve) {
++        final Game game = ai.getGame();
++        final DeckCombos decks = !game.AI_COMBO_PIECES ? null : DeckCombos.of(game);
++        if (decks == null || candidates == null || !game.getStack().isEmpty()) {
++            return null;
++        }
++        final PhaseHandler ph = game.getPhaseHandler();
++        if (!ph.isPlayerTurn(ai) || !(ph.is(PhaseType.MAIN1) || ph.is(PhaseType.MAIN2))) {
++            return null;
++        }
++        final Set<String> board = names(ai, ZoneType.Battlefield);
++        SpellAbility best = null;
++        int bestRank = Integer.MIN_VALUE;
++        for (final ComboCatalog.Entry e : decks.combos(ai)) {
++            if (e.type != ComboCatalog.Type.WIN && e.type != ComboCatalog.Type.LOCK || e.slots.size() < 2) {
++                continue;
++            }
++            Set<String> empty = null;
++            int open = 0;
++            for (final Set<String> slot : e.slots) {
++                if (!filled(slot, board)) {
++                    open++;
++                    empty = slot;
++                }
++            }
++            if (open != 1) {
++                continue;
++            }
++            for (final SpellAbility sa : candidates) {
++                final Card host = sa == null ? null : sa.getHostCard();
++                if (host == null || !sa.isSpell() || sa.isLandAbility() || !host.isPermanent() || !host.isInZone(ZoneType.Hand)
++                        || !ai.equals(host.getController()) || !empty.contains(AiCardLists.normalize(host.getName()))) {
++                    continue;
++                }
++                final int r = weight(e.type) - host.getCMC();
++                if (r <= bestRank) {
++                    continue;
++                }
++                sa.setActivatingPlayer(ai);
++                if (ComputerUtilMana.canPayManaCost(sa, ai, 0, false) && approve.test(sa)) {
++                    best = sa;
++                    bestRank = r;
++                }
++            }
++        }
++        return best;
++    }
++}
+diff --git a/forge-game/src/main/java/forge/game/Game.java b/forge-game/src/main/java/forge/game/Game.java
+--- a/forge-game/src/main/java/forge/game/Game.java
++++ b/forge-game/src/main/java/forge/game/Game.java
+@@ -216,6 +216,17 @@
+      * from the AI's own exiled cards (Alaundo the Seer) is no longer a veto on the whole ability.
+      */
+     public boolean AI_ENGINE_COVERAGE = false;
++    /**
++     * Combo pieces from the deck's own combo list (AI_DECK_COMBOS; forge.ai.simulation.ComboPieces, patch 0051): tutors
++     * fetch the missing card of a combo one card short, and a permanent that makes a winning or locking combo whole with
++     * what is in play is cast when it can be paid for.
++     */
++    public boolean AI_COMBO_PIECES = false;
++    /**
++     * Damage aimed at any opponent's creatures (patch 0051): Forge picks creature targets from the opponent with the
++     * least life only; when that one has nothing worth hitting, the other opponents' creatures are looked at.
++     */
++    public boolean AI_DAMAGE_ANY_OPPONENT = false;
+ 
+     public boolean EXPERIMENTAL_RESTORE_SNAPSHOT = false;
+ 
+diff --git a/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java b/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java
+--- a/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java
++++ b/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java
+@@ -312,6 +312,8 @@
+         newGame.AI_COST_BENEFITS = origGame.AI_COST_BENEFITS;
+         newGame.AI_SEQUENCING = origGame.AI_SEQUENCING;
+         newGame.AI_ENGINE_COVERAGE = origGame.AI_ENGINE_COVERAGE;
++        newGame.AI_COMBO_PIECES = origGame.AI_COMBO_PIECES;
++        newGame.AI_DAMAGE_ANY_OPPONENT = origGame.AI_DAMAGE_ANY_OPPONENT;
+         newGame.AI_DECK_COMBOS = origGame.AI_DECK_COMBOS;
+         newGame.setAge(origGame.getAge());
+ 
+diff --git a/forge-ai/src/main/java/forge/ai/simulation/DeckPlan.java b/forge-ai/src/main/java/forge/ai/simulation/DeckPlan.java
+--- a/forge-ai/src/main/java/forge/ai/simulation/DeckPlan.java
++++ b/forge-ai/src/main/java/forge/ai/simulation/DeckPlan.java
+@@ -344,6 +344,11 @@
+         if (pieces.size() >= n) {
+             return new CardCollection(pieces.subList(0, n));
+         }
++        // a combo of the deck's own list (Commander Spellbook, Game.AI_DECK_COMBOS) that is one card short
++        final List<Card> deckPieces = ComboPieces.missingPieces(ai, pool);
++        if (deckPieces.size() >= n) {
++            return new CardCollection(deckPieces.subList(0, n));
++        }
+         final CardCollection fromPod = PodPlan.picks(ai, pool, n); // Birthing Pod: the enters trigger, a rung to climb to
+         if (fromPod != null) {
+             return fromPod;
+diff --git a/forge-ai/src/main/java/forge/ai/AiController.java b/forge-ai/src/main/java/forge/ai/AiController.java
+--- a/forge-ai/src/main/java/forge/ai/AiController.java
++++ b/forge-ai/src/main/java/forge/ai/AiController.java
+@@ -2640,6 +2640,11 @@
+         if (!skipped.isEmpty())
+             saList.removeAll(skipped);
+ 
++        final SpellAbility completing = forge.ai.simulation.ComboPieces.completing(player, saList, this::loopApproved);
++        if (completing != null) {
++            forge.ai.simulation.VetoLog.note(player, "combo-piece " + completing.getHostCard().getName());
++            return completing; // the last piece of a winning combo of the deck, with the others in play
++        }
+         final SpellAbility tapLoop = ContextValue.tapTriggerLoop(player, saList, this::loopApproved);
+         if (tapLoop != null) {
+             forge.ai.simulation.VetoLog.note(player, "tap-trigger-loop " + tapLoop.getHostCard().getName());
+diff --git a/forge-ai/src/main/java/forge/ai/ability/DamageDealAi.java b/forge-ai/src/main/java/forge/ai/ability/DamageDealAi.java
+--- a/forge-ai/src/main/java/forge/ai/ability/DamageDealAi.java
++++ b/forge-ai/src/main/java/forge/ai/ability/DamageDealAi.java
+@@ -462,6 +462,28 @@
+         return null;
+     }
+ 
++    /**
++     * With several opponents (Game.AI_DAMAGE_ANY_OPPONENT, patch 0051): the creature targets of the opponents other than
++     * the one with the least life, who is the only one Forge looks at. A Goblin Sharpshooter with Basilisk Collar stopped
++     * once that opponent's creatures were dead, with the others' still in play. Null when none is worth it.
++     */
++    private Card otherOpponentsTarget(final Player ai, final SpellAbility sa, final int dmg, final boolean noPrevention,
++                                      final PlayerCollection opps, final Player enemy, final boolean mandatory) {
++        if (!ai.getGame().AI_DAMAGE_ANY_OPPONENT) {
++            return null;
++        }
++        for (final Player other : opps) {
++            if (other == enemy) {
++                continue;
++            }
++            final Card c = dealDamageChooseTgtC(ai, sa, dmg, noPrevention, other, mandatory);
++            if (c != null && c.getController().isOpponentOf(ai)) {
++                return c;
++            }
++        }
++        return null;
++    }
++
+     private List<Card> getTargetableCards(Player ai, SpellAbility sa, Player pl, TargetRestrictions tgt, Player activator, Card source, Game game) {
+         List<Card> hPlay = CardLists.getValidCards(game.getCardsIn(ZoneType.Battlefield), tgt.getValidTgts(), activator, source, sa);
+ 
+@@ -704,6 +726,9 @@
+ 
+                 // look for creature targets; currently also catches planeswalkers that can be killed immediately
+                 Card c = dealDamageChooseTgtC(ai, sa, dmg, noPrevention, enemy, false);
++                if (c == null) {
++                    c = otherOpponentsTarget(ai, sa, dmg, noPrevention, targetableOpps, enemy, false);
++                }
+                 if (c != null) {
+                     //option to hold removal instead only applies for single targeted removal
+                     if (sa.isSpell() && !divided && !immediately && sa.getMaxTargets() == 1) {
+@@ -731,7 +756,13 @@
+                 // TODO: add check here if card is about to die from something
+                 // on the stack or from taking combat damage
+             } else if (tgt.canTgtCreature() || tgt.canTgtPlaneswalker()) {
+-                final Card c = dealDamageChooseTgtC(ai, sa, dmg, noPrevention, enemy, mandatory);
++                Card c = dealDamageChooseTgtC(ai, sa, dmg, noPrevention, enemy, mandatory);
++                if (c == null || mandatory && !c.getController().isOpponentOf(ai)) {
++                    final Card other = otherOpponentsTarget(ai, sa, dmg, noPrevention, targetableOpps, enemy, false);
++                    if (other != null) {
++                        c = other;
++                    }
++                }
+                 if (c != null) {
+                     //option to hold removal instead only applies for single targeted removal
+                     if (!immediately && sa.getMaxTargets() == 1 && !divided) {

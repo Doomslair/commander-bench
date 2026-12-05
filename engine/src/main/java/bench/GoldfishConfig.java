@@ -40,7 +40,10 @@ public class GoldfishConfig {
      * {@code -Dbench.sharedDraw=false}, {@code -Dbench.upToTargets=false},
      * {@code -Dbench.attachCreated=false}, {@code -Dbench.landfallLands=false},
      * {@code -Dbench.openDefender=false}, {@code -Dbench.thresholds=false},
-     * {@code -Dbench.tapAbilityValue=false}, {@code -Dbench.triggerTargets=false}.
+     * {@code -Dbench.tapAbilityValue=false}, {@code -Dbench.triggerTargets=false},
+     * {@code -Dbench.costBenefits=false}, {@code -Dbench.sequencing=false},
+     * {@code -Dbench.engineCoverage=false}, {@code -Dbench.comboPieces=false},
+     * {@code -Dbench.damageAnyOpponent=false}.
      */
     static boolean onByDefault(String property) {
         return Boolean.parseBoolean(System.getProperty(property, "true"));
@@ -165,6 +168,43 @@ public class GoldfishConfig {
      * opposing permanent it can take. On by default; {@code -Dbench.triggerTargets=false} turns it off.
      */
     public boolean aiTriggerTargets = GoldfishConfig.onByDefault("bench.triggerTargets");
+
+    /**
+     * Costs with a benefit of their own (Forge's Game.AI_COST_BENEFITS, patch 0049): a creature whose tap trigger is worth
+     * having is the one a cost taps, and is tapped for mana at the end step before the AI's turn (Relic of Legends taps
+     * Kilo to proliferate); an untap that the tap pays for is gone round while the trigger is worth it (Freed from the
+     * Real on Kilo); a permanent sacrificed for its own ability taps for mana toward it first (a Clue with Jaheira). On by
+     * default; {@code -Dbench.costBenefits=false} turns it off.
+     */
+    public boolean aiCostBenefits = GoldfishConfig.onByDefault("bench.costBenefits");
+
+    /**
+     * Sequencing (Forge's Game.AI_SEQUENCING, patch 0049): on its own turn before combat the AI taps an opponent's only
+     * blocker when that opens the opponent to its attackers (Hylda of the Icy Crown with Icy Manipulator). On by default;
+     * {@code -Dbench.sequencing=false} turns it off.
+     */
+    public boolean aiSequencing = GoldfishConfig.onByDefault("bench.sequencing");
+
+    /**
+     * Engine coverage (Forge's Game.AI_ENGINE_COVERAGE, patch 0050): engine effects the AI refused for want of any logic
+     * (Alaundo the Seer's "remove a time counter from each other card you own in exile"). On by default;
+     * {@code -Dbench.engineCoverage=false} turns it off.
+     */
+    public boolean aiEngineCoverage = GoldfishConfig.onByDefault("bench.engineCoverage");
+
+    /**
+     * Combo pieces from the deck's own combo list (Forge's Game.AI_COMBO_PIECES, patch 0051; needs {@code aiDeckKnowledge}):
+     * a tutor fetches the missing card of a combo one card short, and the last piece of a winning combo is cast once the
+     * others are in play. On by default; {@code -Dbench.comboPieces=false} turns it off.
+     */
+    public boolean aiComboPieces = GoldfishConfig.onByDefault("bench.comboPieces");
+
+    /**
+     * Damage aimed at any opponent's creatures (Forge's Game.AI_DAMAGE_ANY_OPPONENT, patch 0051): Forge looks for creature
+     * targets only among the creatures of the opponent with the least life; when that one has none worth hitting, the
+     * others' creatures are considered. On by default; {@code -Dbench.damageAnyOpponent=false} turns it off.
+     */
+    public boolean aiDamageAnyOpponent = GoldfishConfig.onByDefault("bench.damageAnyOpponent");
     /**
      * Forge's full AI search (flat Monte Carlo rollouts), as in Forge's own games. Stronger, but its budget is
      * wall-clock time, so results depend on machine load and are NOT reproducible. Off by default.

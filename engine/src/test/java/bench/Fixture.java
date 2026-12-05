@@ -230,6 +230,11 @@ final class Fixture {
                 g.AI_THRESHOLDS = cfg.aiThresholds;
                 g.AI_TAP_ABILITY_VALUE = cfg.aiTapAbilityValue;
                 g.AI_TRIGGER_TARGETS = cfg.aiTriggerTargets;
+                g.AI_COST_BENEFITS = cfg.aiCostBenefits;
+                g.AI_SEQUENCING = cfg.aiSequencing;
+                g.AI_ENGINE_COVERAGE = cfg.aiEngineCoverage;
+                g.AI_COMBO_PIECES = cfg.aiComboPieces;
+                g.AI_DAMAGE_ANY_OPPONENT = cfg.aiDamageAnyOpponent;
                 shared.accept(g);
                 thisGame.accept(g);
                 g.subscribeToEvents(new StopAfterTurns(g, turns));
