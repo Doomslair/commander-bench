@@ -86,6 +86,12 @@ public class TournamentConfig {
         public String kind;
         public String precon;
         public String list;
+        /** null follows the tournament default; true/false override Monte Carlo for this entrant. */
+        public Boolean aiSearch;
+
+        public boolean usesSearch(boolean defaultSearch) {
+            return aiSearch == null ? defaultSearch : aiSearch;
+        }
 
         public static Entry precon(String title) {
             Entry e = new Entry();
