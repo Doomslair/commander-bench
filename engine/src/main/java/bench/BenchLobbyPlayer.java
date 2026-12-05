@@ -17,6 +17,11 @@ public class BenchLobbyPlayer extends LobbyPlayerAi {
 
     private final Role role;
     private final TrialContext ctx;
+    private Boolean searchOverride;
+
+    public void setSearchOverride(Boolean enabled) {
+        searchOverride = enabled;
+    }
 
     public BenchLobbyPlayer(String name, Role role, TrialContext ctx) {
         super(name, new HashSet<>());
@@ -41,6 +46,10 @@ public class BenchLobbyPlayer extends LobbyPlayerAi {
             default:
                 pc = new SeatedAiController(game, p, this, ctx);
                 break;
+        }
+        if (!game.isSimulationCopy() && searchOverride != null && pc instanceof forge.ai.PlayerControllerAi ai) {
+            ai.getAi().setFlatMonteCarloOverride(searchOverride);
+            ai.getAi().setFlatMonteCarloMaxOverride(searchOverride);
         }
         p.setFirstController(pc);
         return p;
