@@ -1,0 +1,293 @@
+state	card	type	cost	cast_from_hand	activated_on_battlefield	ai_verdict_hand	ai_verdict_battlefield
+graveyard	Ancient Greenwarden	Creature - Elemental	{4}{G}{G}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+graveyard	Angel of Flight Alabaster	Creature - Angel	{4}{W}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+graveyard	Angel of Indemnity	Creature - Angel Warrior	{5}{W}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+graveyard	Animate Dead	Enchantment - Aura	{1}{B}	1	-	M1 Attach:WillPlay	-
+graveyard	Ashcloud Phoenix	Creature - Phoenix	{2}{R}{R}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions,?:WillPlay	-
+graveyard	B'Elanna Torres, Scrapper	Legendary Creature - Klingon Human Artificer	{1}{U}{R}	1	0	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	M1 Surveil:CantPlayAi/MissingPhaseRestrictions | M2 Surveil:CantPlayAi/MissingPhaseRestrictions
+graveyard	Beacon of Unrest	Sorcery	{3}{B}{B}	1	-	M1 ChangeZone:WillPlay | M2 ChangeZone:WillPlay	-
+graveyard	Call to the Netherworld	Sorcery	{B}	0	-	M1 ChangeZone:CantPlayAi/MissingPhaseRestrictions | M2 ChangeZone:CantPlayAi/TargetingFailed	-
+graveyard	Case of the Shifting Visage	Enchantment - Case	{1}{U}{U}	1	-	M1 PermanentNoncreature:WillPlay	-
+graveyard	Centaur Vinecrasher	Creature - Plant Centaur	{3}{G}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+graveyard	Chainer, Nightmare Adept	Legendary Creature - Human Minion	{2}{B}{R}	1	0	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	M1 Effect:CantPlayAi/CantPlayAi | M2 Effect:illegal
+graveyard	Champion of Stray Souls	Creature - Skeleton Warrior	{4}{B}{B}	1	1	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	M1 ChangeZone:illegal,ChangeZone:illegal | M2 ChangeZone:illegal,ChangeZone:illegal
+graveyard	Champion of Wits	Creature - Snake Wizard	{2}{U}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+graveyard	Charnel Serenade	Sorcery	{4}{B}{B}	0	-	M1 Surveil:CantPlayAi/WillPlay | M2 Surveil:CantPlayAi/MissingPhaseRestrictions	-
+graveyard	Chemister's Insight	Instant	{3}{U}	1	-	M1 Draw:CantPlayAi/MissingPhaseRestrictions | M2 Draw:WillPlay	-
+graveyard	Connive	Sorcery	{5}{U/B}{U/B}{U}{B}	0	-	-	-
+graveyard	Consider	Instant	{U}	0	-	M1 Surveil:CantPlayAi/MissingPhaseRestrictions | M2 Surveil:CantPlayAi/MissingPhaseRestrictions	-
+graveyard	Copy Catchers	Creature - Faerie	{1}{U}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+graveyard	Crawling Sensation	Enchantment	{2}{G}	1	-	M1 PermanentNoncreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentNoncreature:WillPlay	-
+graveyard	Curate	Instant	{1}{U}	0	-	M1 Surveil:CantPlayAi/MissingPhaseRestrictions | M2 Surveil:CantPlayAi/MissingPhaseRestrictions	-
+graveyard	Custodi Squire	Creature - Spirit Cleric	{4}{W}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+graveyard	Deathmist Raptor	Creature - Dinosaur Beast	{1}{G}{G}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions,?:WillPlay	-
+graveyard	Deep Analysis	Sorcery	{3}{U}	1	-	M1 Draw:CantPlayAi/MissingPhaseRestrictions | M2 Draw:WillPlay	-
+graveyard	Den Protector	Creature - Human Warrior	{1}{G}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions,?:WillPlay	-
+graveyard	Desperate Ravings	Instant	{1}{R}	1	-	M1 Draw:CantPlayAi/MissingPhaseRestrictions | M2 Draw:WillPlay	-
+graveyard	Devil's Play	Sorcery	{X}{R}	1	-	M1 DealDamage:WillPlay	-
+graveyard	Diabolic Servitude	Enchantment	{3}{B}	1	-	M1 PermanentNoncreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentNoncreature:WillPlay	-
+graveyard	Dimir Spybug	Creature - Insect	{U}{B}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+graveyard	Discovery	Instant Sorcery	{4}{U/B}{U}{B}	0	-	-	-
+graveyard	Disinformation Campaign	Enchantment	{1}{U}{B}	1	-	M1 PermanentNoncreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentNoncreature:WillPlay	-
+graveyard	Divine Reckoning	Sorcery	{2}{W}{W}	1	-	M1 ChooseCard:WillPlay	-
+graveyard	Dogged Detective	Creature - Human Rogue	{1}{B}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+graveyard	Doom Whisperer	Creature - Nightmare Demon	{3}{B}{B}	1	0	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	M1 Surveil:CantPlayAi/MissingPhaseRestrictions | M2 Surveil:CantPlayAi/MissingPhaseRestrictions
+graveyard	Doomed Necromancer	Creature - Human Cleric Mercenary	{2}{B}	1	0	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	M1 ChangeZone:CantPlayAi/CostNotAcceptable | M2 ChangeZone:CantPlayAi/CostNotAcceptable
+graveyard	Dream Eater	Creature - Nightmare Sphinx	{4}{U}{U}	1	-	M1 PermanentCreature:WillPlay	-
+graveyard	Dusk	Sorcery	{5}{W}{W}{W}{W}	1	-	-	-
+graveyard	Eccentric Farmer	Creature - Human Peasant	{2}{G}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+graveyard	Electric Revelation	Instant	{2}{R}	0	-	M1 Draw:CantPlayAi/MissingPhaseRestrictions | M2 Draw:illegal	-
+graveyard	Embrace the Unknown	Sorcery	{2}{R}	1	-	M1 Dig:WillPlay	-
+graveyard	Emry, Lurker of the Loch	Legendary Creature - Merfolk Wizard	{2}{U}	1	0	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	M1 Effect:CantPlayAi/CantPlayAi | M2 Effect:WillPlay
+graveyard	Enhanced Surveillance	Enchantment	{1}{U}	1	0	M1 PermanentNoncreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentNoncreature:WillPlay	M1 ChangeZoneAll:CantPlayAi/CantPlayAi | M2 ChangeZoneAll:CantPlayAi/CantPlayAi
+graveyard	Ephara's Dispersal	Instant	{2}{U}	1	-	M1 ChangeZone:WillPlay	-
+graveyard	Eternal Dragon	Creature - Dragon Spirit	{5}{W}{W}	1	0	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	M1 ChangeZone:illegal,ChangeZone:illegal | M2 ChangeZone:illegal,ChangeZone:illegal
+graveyard	Eternal Witness	Creature - Human Shaman	{1}{G}{G}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+graveyard	Extractor Demon	Creature - Demon	{4}{B}{B}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+graveyard	Eye of Duskmantle	Creature - Eye	{5}{B}{B}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+graveyard	Faithful Mending	Instant	{W}{U}	0	-	M1 GainLife:CantPlayAi/MissingPhaseRestrictions | M2 GainLife:CantPlayAi/MissingPhaseRestrictions	-
+graveyard	Faithless Looting	Sorcery	{R}	0	-	M1 Draw:CantPlayAi/MissingPhaseRestrictions | M2 Draw:CantPlayAi/CantPlayAi	-
+graveyard	Farm	Instant Sorcery	{4}{W}{U}	0	-	-	-
+graveyard	Fervent Denial	Instant	{3}{U}{U}	0	-	M1 Counter:CantPlayAi/TargetingFailed | M2 Counter:CantPlayAi/TargetingFailed	-
+graveyard	Flayer of the Hatebound	Creature - Devil	{5}{R}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+graveyard	Forbidden Alchemy	Instant	{2}{U}	1	-	M1 Dig:CantPlayAi/CantPlayAi | M2 Dig:WillPlay	-
+graveyard	Gerrard, Weatherlight Hero	Legendary Creature - Human Soldier	{2}{R}{W}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+graveyard	Geth's Summons	Sorcery	{2}{B}{B}	0	-	M1 ChangeZone:WillPlay | M2 ChangeZone:WillPlay	-
+graveyard	Geth, Lord of the Vault	Legendary Creature - Phyrexian Zombie	{4}{B}{B}	1	0	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	M1 ChangeZone:CantPlayAi/TargetingFailed | M2 ChangeZone:CantPlayAi/TargetingFailed
+graveyard	Glissa's Retriever	Creature - Phyrexian Beast	{5}{G}	1	-	M1 PermanentCreature:WillPlay	-
+graveyard	Grave Endeavor	Instant	{5}{B}{B}	0	-	M1 RollDice:CantPlayAi/CantPlayAi | M2 RollDice:CantPlayAi/CantPlayAi	-
+graveyard	Grave Scrabbler	Creature - Zombie	{3}{B}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+graveyard	Grimoire of the Dead	Legendary Artifact - Book	{4}	1	0	M1 PermanentNoncreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentNoncreature:WillPlay	M1 PutCounter:CantPlayAi/WaitForMain2,ChangeZoneAll:illegal | M2 PutCounter:illegal,ChangeZoneAll:illegal
+graveyard	Hazezon, Shaper of Sand	Legendary Creature - Human Warrior	{R}{G}{W}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+graveyard	Heaven	Instant Sorcery	{X}{X}{G}{R}{R}	1	-	-	-
+graveyard	Ignite the Future	Sorcery	{3}{R}	1	-	M1 Dig:WillPlay	-
+graveyard	Increasing Devotion	Sorcery	{3}{W}{W}	1	-	M1 Token:CantPlayAi/MissingPhaseRestrictions | M2 Token:WillPlay	-
+graveyard	Increasing Vengeance	Instant	{R}{R}	0	-	M1 CopySpellAbility:CantPlayAi/CantPlayAi | M2 CopySpellAbility:CantPlayAi/CantPlayAi	-
+graveyard	Izzet Chronarch	Creature - Human Wizard	{3}{U}{R}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+graveyard	Jarad, Golgari Lich Lord	Legendary Creature - Zombie Elf	{B}{B}{G}{G}	1	0	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	M1 LoseLife:CantPlayAi/CantPlayAi,ChangeZone:illegal | M2 LoseLife:CantPlayAi/CantPlayAi,ChangeZone:illegal
+graveyard	Julian Bashir, Frontier Doctor	Legendary Creature - Human Doctor	{2}{W}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+graveyard	Karmic Guide	Creature - Angel Spirit	{3}{W}{W}	1	-	M1 PermanentCreature:WillPlay	-
+graveyard	Kirri, Talented Sprout	Legendary Creature - Plant Druid	{1}{R}{G}{W}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+graveyard	Lazav, the Multifarious	Legendary Creature - Shapeshifter	{U}{B}	1	0	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	M1 Clone:CantPlayAi/MissingPhaseRestrictions | M2 Clone:CantPlayAi/MissingPhaseRestrictions
+graveyard	Marshal's Anthem	Enchantment	{2}{W}{W}	1	-	M1 PermanentNoncreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentNoncreature:WillPlay	-
+graveyard	Mass Diminish	Sorcery	{1}{U}	0	-	M1 AnimateAll:CantPlayAi/CantPlayAi | M2 AnimateAll:CantPlayAi/CantPlayAi	-
+graveyard	Master of Death	Creature - Zombie Wizard	{1}{U}{B}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+graveyard	Meren of Clan Nel Toth	Legendary Creature - Human Shaman	{2}{B}{G}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+graveyard	Mirko, Obsessive Theorist	Legendary Creature - Vampire Detective	{1}{U}{B}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+graveyard	Mission Briefing	Instant	{U}{U}	0	-	M1 Surveil:CantPlayAi/MissingPhaseRestrictions | M2 Surveil:CantPlayAi/MissingPhaseRestrictions	-
+graveyard	Mystic Retrieval	Sorcery	{3}{U}	1	-	M1 ChangeZone:CantPlayAi/MissingPhaseRestrictions | M2 ChangeZone:WillPlay	-
+graveyard	Necromancy	Enchantment	{2}{B}	1	-	M1 PermanentNoncreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentNoncreature:WillPlay	-
+graveyard	Necromantic Selection	Sorcery	{4}{B}{B}{B}	1	-	M1 DestroyAll:WillPlay	-
+graveyard	Nightveil Sprite	Creature - Faerie Rogue	{1}{U}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+graveyard	Notion Rain	Sorcery	{1}{U}{B}	1	-	M1 Surveil:WillPlay	-
+graveyard	Obsessive Stitcher	Creature - Human Wizard	{1}{U}{B}	1	1	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	M1 Draw:CantPlayAi/MissingPhaseRestrictions,ChangeZone:CantPlayAi/CostNotAcceptable | M2 Draw:illegal,ChangeZone:illegal
+graveyard	Oona's Grace	Instant	{2}{U}	1	-	M1 Draw:CantPlayAi/MissingPhaseRestrictions | M2 Draw:WillPlay	-
+graveyard	Otherworldly Gaze	Instant	{U}	0	-	M1 Surveil:CantPlayAi/MissingPhaseRestrictions | M2 Surveil:CantPlayAi/MissingPhaseRestrictions	-
+graveyard	Peerless Recycling	Instant	{1}{G}	1	-	M1 ChangeZone:CantPlayAi/MissingPhaseRestrictions | M2 ChangeZone:WillPlay	-
+graveyard	Perennial Behemoth	Artifact Creature - Beast	{5}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+graveyard	Pile On	Instant	{3}{B}	1	-	M1 Destroy:CantPlayAi/WillPlay	-
+graveyard	Price of Fame	Instant	{3}{B}	0	-	M1 Destroy:WillPlay | M2 Destroy:CantPlayAi/TargetingFailed	-
+graveyard	Prismatic Strands	Instant	{2}{W}	1	-	M1 ChooseColor:WillPlay	-
+graveyard	Punishing Fire	Instant	{1}{R}	0	-	M1 DealDamage:CantPlayAi/TargetingFailed | M2 DealDamage:CantPlayAi/TargetingFailed	-
+graveyard	Purify the Grave	Instant	{W}	0	-	M1 ChangeZone:CantPlayAi/TargetingFailed | M2 ChangeZone:CantPlayAi/TargetingFailed	-
+graveyard	Ramunap Excavator	Creature - Snake Cleric	{2}{G}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+graveyard	Ransom Note	Artifact - Clue	{1}	1	1	M1 PermanentNoncreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentNoncreature:WillPlay	M1 Charm:WillPlay
+graveyard	Ray of Distortion	Instant	{3}{W}	1	-	M1 Destroy:WillPlay	-
+graveyard	Reanimate	Sorcery	{B}	1	-	M1 ChangeZone:WillPlay	-
+graveyard	Reassembling Skeleton	Creature - Skeleton Warrior	{1}{B}	1	0	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	M1 ChangeZone:illegal | M2 ChangeZone:illegal
+graveyard	Refuse	Instant	{5}{R}{U}	0	-	-	-
+graveyard	Revive the Shire	Sorcery	{1}{G}	1	-	M1 ChangeZone:CantPlayAi/MissingPhaseRestrictions | M2 ChangeZone:WillPlay	-
+graveyard	Revivify	Instant	{2}{W}	0	-	M1 RollDice:CantPlayAi/CantPlayAi | M2 RollDice:CantPlayAi/CantPlayAi	-
+graveyard	Rise from the Grave	Sorcery	{4}{B}	1	-	M1 ChangeZone:WillPlay | M2 ChangeZone:WillPlay	-
+graveyard	Rise of the Dark Realms	Sorcery	{7}{B}{B}	1	-	M1 ChangeZoneAll:WillPlay	-
+graveyard	River Kelpie	Creature - Beast	{3}{U}{U}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+graveyard	Road of Return	Sorcery	{G}{G}	1	-	M1 Charm:CantPlayAi/CantPlayAi | M2 Charm:WillPlay	-
+graveyard	Rolling Temblor	Sorcery	{2}{R}	0	-	M1 DamageAll:CantPlayAi/CantPlayAi | M2 DamageAll:CantPlayAi/CantPlayAi	-
+graveyard	Sanitarium Skeleton	Creature - Skeleton	{B}	1	0	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	M1 ChangeZone:illegal | M2 ChangeZone:illegal
+graveyard	Scaretiller	Artifact Creature - Scarecrow	{4}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+graveyard	Sefris of the Hidden Ways	Legendary Creature - Human Wizard	{W}{U}{B}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+graveyard	Sever the Bloodline	Sorcery	{3}{B}	1	-	M1 TargetOnly:WillPlay	-
+graveyard	Sevinne's Reclamation	Sorcery	{2}{W}	0	-	M1 ChangeZone:CantPlayAi/TargetingFailed | M2 ChangeZone:CantPlayAi/TargetingFailed	-
+graveyard	Sharuum the Hegemon	Legendary Artifact Creature - Sphinx	{3}{W}{U}{B}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+graveyard	Sinister Starfish	Creature - Starfish	{1}{B}	1	0	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	M1 Surveil:CantPlayAi/MissingPhaseRestrictions | M2 Surveil:CantPlayAi/MissingPhaseRestrictions
+graveyard	Siphon Insight	Instant	{U}{B}	1	-	M1 Dig:CantPlayAi/CantPlayAi | M2 Dig:WillPlay	-
+graveyard	Skullwinder	Creature - Snake	{2}{G}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+graveyard	Skyfire Phoenix	Creature - Phoenix	{2}{R}{R}	1	-	M1 PermanentCreature:WillPlay	-
+graveyard	Soul of Innistrad	Creature - Avatar	{4}{B}{B}	1	1	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	M1 ChangeZone:unaffordable,ChangeZone:illegal | M2 ChangeZone:unaffordable,ChangeZone:illegal
+graveyard	Spider Spawning	Sorcery	{4}{G}	1	-	M1 Token:CantPlayAi/MissingPhaseRestrictions | M2 Token:WillPlay	-
+graveyard	Spurnmage Advocate	Creature - Human Nomad	{W}	1	0	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	M1 ChangeZone:CantPlayAi/TargetingFailed | M2 ChangeZone:CantPlayAi/TargetingFailed
+graveyard	Squee, Goblin Nabob	Legendary Creature - Goblin	{2}{R}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+graveyard	Storm of Souls	Sorcery	{4}{W}{W}	0	-	M1 ChangeZoneAll:NeedsToPlayCriteriaNotMet | M2 ChangeZoneAll:NeedsToPlayCriteriaNotMet	-
+graveyard	Sudden Salvation	Instant	{2}{W}{W}	0	-	M1 ChangeZone:CantPlayAi/TargetingFailed | M2 ChangeZone:CantPlayAi/TargetingFailed	-
+graveyard	Sun Titan	Creature - Giant	{4}{W}{W}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+graveyard	Temporal Tribulation	Instant	{2}{U}	0	-	M1 ChangeZone:CantPlayAi/TargetingFailed | M2 ChangeZone:CantPlayAi/TargetingFailed	-
+graveyard	Teshar, Ancestor's Apostle	Legendary Creature - Bird Cleric	{3}{W}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+graveyard	The Eldest Reborn	Enchantment - Saga	{4}{B}	1	-	M1 PermanentNoncreature:WillPlay	-
+graveyard	The Mending of Dominaria	Enchantment - Saga	{3}{G}{G}	1	-	M1 PermanentNoncreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentNoncreature:WillPlay	-
+graveyard	Think Twice	Instant	{1}{U}	1	-	M1 Draw:CantPlayAi/MissingPhaseRestrictions | M2 Draw:WillPlay	-
+graveyard	Thoughtbound Phantasm	Creature - Spirit	{U}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+graveyard	Titania, Protector of Argoth	Legendary Creature - Elemental	{3}{G}{G}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+graveyard	Trading Post	Artifact	{4}	1	1	M1 PermanentNoncreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentNoncreature:WillPlay	M1 GainLife:illegal,Token:illegal,ChangeZone:illegal,Draw:illegal | M2 GainLife:illegal,Token:illegal,ChangeZone:illegal,Draw:illegal
+graveyard	Turntimber Sower	Creature - Elf Druid	{2}{G}	1	0	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	M1 ChangeZone:CantPlayAi/CostNotAcceptable | M2 ChangeZone:CantPlayAi/CostNotAcceptable
+graveyard	Unburial Rites	Sorcery	{4}{B}	1	-	M1 ChangeZone:WillPlay | M2 ChangeZone:WillPlay	-
+graveyard	Unnatural Restoration	Sorcery	{1}{G}	1	-	M1 ChangeZone:CantPlayAi/MissingPhaseRestrictions | M2 ChangeZone:WillPlay	-
+graveyard	Unshakable Tail	Creature - Zombie Detective	{2}{B}	1	0	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	M1 ChangeZone:illegal | M2 ChangeZone:illegal
+graveyard	Vat Emergence	Sorcery	{4}{B}	1	-	M1 ChangeZone:WillPlay | M2 ChangeZone:WillPlay	-
+graveyard	Vengeful Regrowth	Sorcery	{4}{G}{G}	1	-	M1 ChangeZone:WillPlay	-
+graveyard	Victimize	Sorcery	{2}{B}	1	-	M1 Sacrifice:WillPlay	-
+graveyard	Vizier of Many Faces	Creature - Shapeshifter Cleric	{2}{U}{U}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+graveyard	Wake the Past	Sorcery	{5}{R}{W}	0	-	M1 ChangeZoneAll:CantPlayAi/CantPlayAi | M2 ChangeZoneAll:CantPlayAi/CantPlayAi	-
+graveyard	Watcher of Hours	Creature - Sphinx	{5}{U}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+graveyard	Whispering Snitch	Creature - Vampire Rogue	{1}{B}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+graveyard	Wire Surgeons	Creature - Human Artificer	{4}{B}{B}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+graveyard	World Shaper	Creature - Merfolk Shaman	{3}{G}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+graveyard	Wreck and Rebuild	Sorcery	{1}{R}{G}	1	-	M1 Charm:WillPlay	-
+graveyard	Wretched Confluence	Instant	{3}{B}{B}	0	-	M1 Charm:CantPlayAi/CantPlayAi | M2 Charm:CantPlayAi/CantPlayAi	-
+graveyard	Wurmquake	Sorcery	{4}{G}{G}	1	-	M1 Token:CantPlayAi/MissingPhaseRestrictions | M2 Token:CantPlayAi/WillPlay	-
+graveyard	Yedora, Grave Gardener	Legendary Creature - Treefolk Druid	{4}{G}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+rich	Ancient Greenwarden	Creature - Elemental	{4}{G}{G}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+rich	Angel of Flight Alabaster	Creature - Angel	{4}{W}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+rich	Angel of Indemnity	Creature - Angel Warrior	{5}{W}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+rich	Animate Dead	Enchantment - Aura	{1}{B}	1	-	M1 Attach:WillPlay	-
+rich	Ashcloud Phoenix	Creature - Phoenix	{2}{R}{R}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions,?:WillPlay	-
+rich	B'Elanna Torres, Scrapper	Legendary Creature - Klingon Human Artificer	{1}{U}{R}	1	0	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	M1 Surveil:CantPlayAi/MissingPhaseRestrictions | M2 Surveil:CantPlayAi/MissingPhaseRestrictions
+rich	Beacon of Unrest	Sorcery	{3}{B}{B}	0	-	M1 ChangeZone:CantPlayAi/TargetingFailed | M2 ChangeZone:CantPlayAi/TargetingFailed	-
+rich	Call to the Netherworld	Sorcery	{B}	0	-	M1 ChangeZone:CantPlayAi/MissingPhaseRestrictions | M2 ChangeZone:CantPlayAi/TargetingFailed	-
+rich	Case of the Shifting Visage	Enchantment - Case	{1}{U}{U}	1	-	M1 PermanentNoncreature:WillPlay	-
+rich	Centaur Vinecrasher	Creature - Plant Centaur	{3}{G}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+rich	Chainer, Nightmare Adept	Legendary Creature - Human Minion	{2}{B}{R}	1	0	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	M1 Effect:CantPlayAi/CantPlayAi | M2 Effect:illegal
+rich	Champion of Stray Souls	Creature - Skeleton Warrior	{4}{B}{B}	1	1	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	M1 ChangeZone:illegal,ChangeZone:illegal | M2 ChangeZone:illegal,ChangeZone:illegal
+rich	Champion of Wits	Creature - Snake Wizard	{2}{U}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+rich	Charnel Serenade	Sorcery	{4}{B}{B}	0	-	M1 Surveil:CantPlayAi/WillPlay | M2 Surveil:CantPlayAi/MissingPhaseRestrictions	-
+rich	Chemister's Insight	Instant	{3}{U}	1	-	M1 Draw:CantPlayAi/MissingPhaseRestrictions | M2 Draw:WillPlay	-
+rich	Connive	Sorcery	{5}{U/B}{U/B}{U}{B}	0	-	-	-
+rich	Consider	Instant	{U}	0	-	M1 Surveil:CantPlayAi/MissingPhaseRestrictions | M2 Surveil:CantPlayAi/MissingPhaseRestrictions	-
+rich	Copy Catchers	Creature - Faerie	{1}{U}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+rich	Crawling Sensation	Enchantment	{2}{G}	1	-	M1 PermanentNoncreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentNoncreature:WillPlay	-
+rich	Curate	Instant	{1}{U}	0	-	M1 Surveil:CantPlayAi/MissingPhaseRestrictions | M2 Surveil:CantPlayAi/MissingPhaseRestrictions	-
+rich	Custodi Squire	Creature - Spirit Cleric	{4}{W}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+rich	Deathmist Raptor	Creature - Dinosaur Beast	{1}{G}{G}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions,?:WillPlay	-
+rich	Deep Analysis	Sorcery	{3}{U}	1	-	M1 Draw:CantPlayAi/MissingPhaseRestrictions | M2 Draw:WillPlay	-
+rich	Den Protector	Creature - Human Warrior	{1}{G}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions,?:WillPlay	-
+rich	Desperate Ravings	Instant	{1}{R}	1	-	M1 Draw:CantPlayAi/MissingPhaseRestrictions | M2 Draw:WillPlay	-
+rich	Devil's Play	Sorcery	{X}{R}	1	-	M1 DealDamage:WillPlay	-
+rich	Diabolic Servitude	Enchantment	{3}{B}	1	-	M1 PermanentNoncreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentNoncreature:WillPlay	-
+rich	Dimir Spybug	Creature - Insect	{U}{B}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+rich	Discovery	Instant Sorcery	{4}{U/B}{U}{B}	0	-	-	-
+rich	Disinformation Campaign	Enchantment	{1}{U}{B}	1	-	M1 PermanentNoncreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentNoncreature:WillPlay	-
+rich	Divine Reckoning	Sorcery	{2}{W}{W}	1	-	M1 ChooseCard:WillPlay	-
+rich	Dogged Detective	Creature - Human Rogue	{1}{B}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+rich	Doom Whisperer	Creature - Nightmare Demon	{3}{B}{B}	1	0	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	M1 Surveil:CantPlayAi/MissingPhaseRestrictions | M2 Surveil:CantPlayAi/MissingPhaseRestrictions
+rich	Doomed Necromancer	Creature - Human Cleric Mercenary	{2}{B}	1	0	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	M1 ChangeZone:CantPlayAi/CostNotAcceptable | M2 ChangeZone:CantPlayAi/CostNotAcceptable
+rich	Dream Eater	Creature - Nightmare Sphinx	{4}{U}{U}	1	-	M1 PermanentCreature:WillPlay	-
+rich	Dusk	Sorcery	{5}{W}{W}{W}{W}	1	-	-	-
+rich	Eccentric Farmer	Creature - Human Peasant	{2}{G}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+rich	Electric Revelation	Instant	{2}{R}	0	-	M1 Draw:CantPlayAi/MissingPhaseRestrictions | M2 Draw:illegal	-
+rich	Embrace the Unknown	Sorcery	{2}{R}	1	-	M1 Dig:WillPlay	-
+rich	Emry, Lurker of the Loch	Legendary Creature - Merfolk Wizard	{2}{U}	1	0	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	M1 Effect:CantPlayAi/CantPlayAi | M2 Effect:CantPlayAi/CantPlayAi
+rich	Enhanced Surveillance	Enchantment	{1}{U}	1	0	M1 PermanentNoncreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentNoncreature:WillPlay	M1 ChangeZoneAll:CantPlayAi/CantPlayAi | M2 ChangeZoneAll:CantPlayAi/CantPlayAi
+rich	Ephara's Dispersal	Instant	{2}{U}	1	-	M1 ChangeZone:WillPlay	-
+rich	Eternal Dragon	Creature - Dragon Spirit	{5}{W}{W}	1	0	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	M1 ChangeZone:illegal,ChangeZone:illegal | M2 ChangeZone:illegal,ChangeZone:illegal
+rich	Eternal Witness	Creature - Human Shaman	{1}{G}{G}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+rich	Extractor Demon	Creature - Demon	{4}{B}{B}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+rich	Eye of Duskmantle	Creature - Eye	{5}{B}{B}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+rich	Faithful Mending	Instant	{W}{U}	0	-	M1 GainLife:CantPlayAi/MissingPhaseRestrictions | M2 GainLife:CantPlayAi/MissingPhaseRestrictions	-
+rich	Faithless Looting	Sorcery	{R}	0	-	M1 Draw:CantPlayAi/MissingPhaseRestrictions | M2 Draw:CantPlayAi/CantPlayAi	-
+rich	Farm	Instant Sorcery	{4}{W}{U}	0	-	-	-
+rich	Fervent Denial	Instant	{3}{U}{U}	0	-	M1 Counter:CantPlayAi/TargetingFailed | M2 Counter:CantPlayAi/TargetingFailed	-
+rich	Flayer of the Hatebound	Creature - Devil	{5}{R}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+rich	Forbidden Alchemy	Instant	{2}{U}	1	-	M1 Dig:CantPlayAi/CantPlayAi | M2 Dig:WillPlay	-
+rich	Gerrard, Weatherlight Hero	Legendary Creature - Human Soldier	{2}{R}{W}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+rich	Geth's Summons	Sorcery	{2}{B}{B}	1	-	M1 ChangeZone:CantPlayAi/WillPlay	-
+rich	Geth, Lord of the Vault	Legendary Creature - Phyrexian Zombie	{4}{B}{B}	1	0	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	M1 ChangeZone:CantPlayAi/TargetingFailed | M2 ChangeZone:CantPlayAi/TargetingFailed
+rich	Glissa's Retriever	Creature - Phyrexian Beast	{5}{G}	1	-	M1 PermanentCreature:WillPlay	-
+rich	Grave Endeavor	Instant	{5}{B}{B}	0	-	M1 RollDice:CantPlayAi/CantPlayAi | M2 RollDice:CantPlayAi/CantPlayAi	-
+rich	Grave Scrabbler	Creature - Zombie	{3}{B}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+rich	Grimoire of the Dead	Legendary Artifact - Book	{4}	1	0	M1 PermanentNoncreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentNoncreature:WillPlay	M1 PutCounter:CantPlayAi/WaitForMain2,ChangeZoneAll:illegal | M2 PutCounter:illegal,ChangeZoneAll:illegal
+rich	Hazezon, Shaper of Sand	Legendary Creature - Human Warrior	{R}{G}{W}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+rich	Heaven	Instant Sorcery	{X}{X}{G}{R}{R}	1	-	-	-
+rich	Ignite the Future	Sorcery	{3}{R}	1	-	M1 Dig:WillPlay	-
+rich	Increasing Devotion	Sorcery	{3}{W}{W}	1	-	M1 Token:CantPlayAi/MissingPhaseRestrictions | M2 Token:WillPlay	-
+rich	Increasing Vengeance	Instant	{R}{R}	0	-	M1 CopySpellAbility:CantPlayAi/CantPlayAi | M2 CopySpellAbility:CantPlayAi/CantPlayAi	-
+rich	Izzet Chronarch	Creature - Human Wizard	{3}{U}{R}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+rich	Jarad, Golgari Lich Lord	Legendary Creature - Zombie Elf	{B}{B}{G}{G}	1	0	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	M1 LoseLife:CantPlayAi/CantPlayAi,ChangeZone:illegal | M2 LoseLife:CantPlayAi/CantPlayAi,ChangeZone:illegal
+rich	Julian Bashir, Frontier Doctor	Legendary Creature - Human Doctor	{2}{W}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+rich	Karmic Guide	Creature - Angel Spirit	{3}{W}{W}	1	-	M1 PermanentCreature:WillPlay	-
+rich	Kirri, Talented Sprout	Legendary Creature - Plant Druid	{1}{R}{G}{W}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+rich	Lazav, the Multifarious	Legendary Creature - Shapeshifter	{U}{B}	1	0	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	M1 Clone:CantPlayAi/MissingPhaseRestrictions | M2 Clone:CantPlayAi/MissingPhaseRestrictions
+rich	Marshal's Anthem	Enchantment	{2}{W}{W}	1	-	M1 PermanentNoncreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentNoncreature:WillPlay	-
+rich	Mass Diminish	Sorcery	{1}{U}	0	-	M1 AnimateAll:CantPlayAi/CantPlayAi | M2 AnimateAll:CantPlayAi/CantPlayAi	-
+rich	Master of Death	Creature - Zombie Wizard	{1}{U}{B}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+rich	Meren of Clan Nel Toth	Legendary Creature - Human Shaman	{2}{B}{G}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+rich	Mirko, Obsessive Theorist	Legendary Creature - Vampire Detective	{1}{U}{B}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+rich	Mission Briefing	Instant	{U}{U}	0	-	M1 Surveil:CantPlayAi/MissingPhaseRestrictions | M2 Surveil:CantPlayAi/MissingPhaseRestrictions	-
+rich	Mystic Retrieval	Sorcery	{3}{U}	1	-	M1 ChangeZone:CantPlayAi/MissingPhaseRestrictions | M2 ChangeZone:WillPlay	-
+rich	Necromancy	Enchantment	{2}{B}	1	-	M1 PermanentNoncreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentNoncreature:WillPlay	-
+rich	Necromantic Selection	Sorcery	{4}{B}{B}{B}	1	-	M1 DestroyAll:WillPlay	-
+rich	Nightveil Sprite	Creature - Faerie Rogue	{1}{U}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+rich	Notion Rain	Sorcery	{1}{U}{B}	1	-	M1 Surveil:WillPlay	-
+rich	Obsessive Stitcher	Creature - Human Wizard	{1}{U}{B}	1	1	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	M1 Draw:CantPlayAi/MissingPhaseRestrictions,ChangeZone:CantPlayAi/CostNotAcceptable | M2 Draw:illegal,ChangeZone:illegal
+rich	Oona's Grace	Instant	{2}{U}	1	-	M1 Draw:CantPlayAi/MissingPhaseRestrictions | M2 Draw:WillPlay	-
+rich	Otherworldly Gaze	Instant	{U}	0	-	M1 Surveil:CantPlayAi/MissingPhaseRestrictions | M2 Surveil:CantPlayAi/MissingPhaseRestrictions	-
+rich	Peerless Recycling	Instant	{1}{G}	1	-	M1 ChangeZone:CantPlayAi/MissingPhaseRestrictions | M2 ChangeZone:WillPlay	-
+rich	Perennial Behemoth	Artifact Creature - Beast	{5}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+rich	Pile On	Instant	{3}{B}	1	-	M1 Destroy:CantPlayAi/WillPlay	-
+rich	Price of Fame	Instant	{3}{B}	0	-	M1 Destroy:WillPlay | M2 Destroy:CantPlayAi/TargetingFailed	-
+rich	Prismatic Strands	Instant	{2}{W}	1	-	M1 ChooseColor:WillPlay	-
+rich	Punishing Fire	Instant	{1}{R}	0	-	M1 DealDamage:CantPlayAi/TargetingFailed | M2 DealDamage:CantPlayAi/TargetingFailed	-
+rich	Purify the Grave	Instant	{W}	0	-	M1 ChangeZone:CantPlayAi/TargetingFailed | M2 ChangeZone:CantPlayAi/TargetingFailed	-
+rich	Ramunap Excavator	Creature - Snake Cleric	{2}{G}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+rich	Ransom Note	Artifact - Clue	{1}	1	1	M1 PermanentNoncreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentNoncreature:WillPlay	M1 Charm:WillPlay
+rich	Ray of Distortion	Instant	{3}{W}	1	-	M1 Destroy:WillPlay	-
+rich	Reanimate	Sorcery	{B}	1	-	M1 ChangeZone:WillPlay	-
+rich	Reassembling Skeleton	Creature - Skeleton Warrior	{1}{B}	1	0	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	M1 ChangeZone:illegal | M2 ChangeZone:illegal
+rich	Refuse	Instant	{5}{R}{U}	0	-	-	-
+rich	Revive the Shire	Sorcery	{1}{G}	1	-	M1 ChangeZone:CantPlayAi/MissingPhaseRestrictions | M2 ChangeZone:WillPlay	-
+rich	Revivify	Instant	{2}{W}	0	-	M1 RollDice:CantPlayAi/CantPlayAi | M2 RollDice:CantPlayAi/CantPlayAi	-
+rich	Rise from the Grave	Sorcery	{4}{B}	0	-	M1 ChangeZone:CantPlayAi/TargetingFailed | M2 ChangeZone:CantPlayAi/TargetingFailed	-
+rich	Rise of the Dark Realms	Sorcery	{7}{B}{B}	1	-	M1 ChangeZoneAll:WillPlay	-
+rich	River Kelpie	Creature - Beast	{3}{U}{U}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+rich	Road of Return	Sorcery	{G}{G}	1	-	M1 Charm:CantPlayAi/CantPlayAi | M2 Charm:WillPlay	-
+rich	Rolling Temblor	Sorcery	{2}{R}	0	-	M1 DamageAll:CantPlayAi/CantPlayAi | M2 DamageAll:CantPlayAi/CantPlayAi	-
+rich	Sanitarium Skeleton	Creature - Skeleton	{B}	1	0	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	M1 ChangeZone:illegal | M2 ChangeZone:illegal
+rich	Scaretiller	Artifact Creature - Scarecrow	{4}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+rich	Sefris of the Hidden Ways	Legendary Creature - Human Wizard	{W}{U}{B}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+rich	Sever the Bloodline	Sorcery	{3}{B}	1	-	M1 TargetOnly:WillPlay	-
+rich	Sevinne's Reclamation	Sorcery	{2}{W}	0	-	M1 ChangeZone:CantPlayAi/TargetingFailed | M2 ChangeZone:CantPlayAi/TargetingFailed	-
+rich	Sharuum the Hegemon	Legendary Artifact Creature - Sphinx	{3}{W}{U}{B}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+rich	Sinister Starfish	Creature - Starfish	{1}{B}	1	0	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	M1 Surveil:CantPlayAi/MissingPhaseRestrictions | M2 Surveil:CantPlayAi/MissingPhaseRestrictions
+rich	Siphon Insight	Instant	{U}{B}	1	-	M1 Dig:CantPlayAi/CantPlayAi | M2 Dig:WillPlay	-
+rich	Skullwinder	Creature - Snake	{2}{G}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+rich	Skyfire Phoenix	Creature - Phoenix	{2}{R}{R}	1	-	M1 PermanentCreature:WillPlay	-
+rich	Soul of Innistrad	Creature - Avatar	{4}{B}{B}	1	1	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	M1 ChangeZone:unaffordable,ChangeZone:illegal | M2 ChangeZone:unaffordable,ChangeZone:illegal
+rich	Spider Spawning	Sorcery	{4}{G}	1	-	M1 Token:CantPlayAi/MissingPhaseRestrictions | M2 Token:WillPlay	-
+rich	Spurnmage Advocate	Creature - Human Nomad	{W}	1	0	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	M1 ChangeZone:CantPlayAi/TargetingFailed | M2 ChangeZone:CantPlayAi/TargetingFailed
+rich	Squee, Goblin Nabob	Legendary Creature - Goblin	{2}{R}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+rich	Storm of Souls	Sorcery	{4}{W}{W}	0	-	M1 ChangeZoneAll:NeedsToPlayCriteriaNotMet | M2 ChangeZoneAll:NeedsToPlayCriteriaNotMet	-
+rich	Sudden Salvation	Instant	{2}{W}{W}	0	-	M1 ChangeZone:CantPlayAi/TargetingFailed | M2 ChangeZone:CantPlayAi/TargetingFailed	-
+rich	Sun Titan	Creature - Giant	{4}{W}{W}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+rich	Temporal Tribulation	Instant	{2}{U}	0	-	M1 ChangeZone:CantPlayAi/TargetingFailed | M2 ChangeZone:CantPlayAi/TargetingFailed	-
+rich	Teshar, Ancestor's Apostle	Legendary Creature - Bird Cleric	{3}{W}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+rich	The Eldest Reborn	Enchantment - Saga	{4}{B}	1	-	M1 PermanentNoncreature:WillPlay	-
+rich	The Mending of Dominaria	Enchantment - Saga	{3}{G}{G}	1	-	M1 PermanentNoncreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentNoncreature:WillPlay	-
+rich	Think Twice	Instant	{1}{U}	1	-	M1 Draw:CantPlayAi/MissingPhaseRestrictions | M2 Draw:WillPlay	-
+rich	Thoughtbound Phantasm	Creature - Spirit	{U}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+rich	Titania, Protector of Argoth	Legendary Creature - Elemental	{3}{G}{G}	0	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:BadEtbEffects	-
+rich	Trading Post	Artifact	{4}	1	0	M1 PermanentNoncreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentNoncreature:WillPlay	M1 GainLife:CantPlayAi/MissingPhaseRestrictions,Token:CantPlayAi/MissingPhaseRestrictions,ChangeZone:CantPlayAi/TargetingFailed,Draw:CantPlayAi/CostNotAcceptable | M2 GainLife:illegal,Token:CantPlayAi/MissingPhaseRestrictions,ChangeZone:CantPlayAi/TargetingFailed,Draw:CantPlayAi/CostNotAcceptable
+rich	Turntimber Sower	Creature - Elf Druid	{2}{G}	1	0	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	M1 ChangeZone:CantPlayAi/TargetingFailed | M2 ChangeZone:CantPlayAi/TargetingFailed
+rich	Unburial Rites	Sorcery	{4}{B}	0	-	M1 ChangeZone:CantPlayAi/TargetingFailed | M2 ChangeZone:CantPlayAi/TargetingFailed	-
+rich	Unnatural Restoration	Sorcery	{1}{G}	1	-	M1 ChangeZone:CantPlayAi/MissingPhaseRestrictions | M2 ChangeZone:WillPlay	-
+rich	Unshakable Tail	Creature - Zombie Detective	{2}{B}	1	0	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	M1 ChangeZone:illegal | M2 ChangeZone:illegal
+rich	Vat Emergence	Sorcery	{4}{B}	0	-	M1 ChangeZone:CantPlayAi/TargetingFailed | M2 ChangeZone:CantPlayAi/TargetingFailed	-
+rich	Vengeful Regrowth	Sorcery	{4}{G}{G}	0	-	M1 ChangeZone:CantPlayAi/TargetingFailed | M2 ChangeZone:CantPlayAi/TargetingFailed	-
+rich	Victimize	Sorcery	{2}{B}	1	-	M1 Sacrifice:WillPlay	-
+rich	Vizier of Many Faces	Creature - Shapeshifter Cleric	{2}{U}{U}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+rich	Wake the Past	Sorcery	{5}{R}{W}	0	-	M1 ChangeZoneAll:CantPlayAi/CantPlayAi | M2 ChangeZoneAll:CantPlayAi/CantPlayAi	-
+rich	Watcher of Hours	Creature - Sphinx	{5}{U}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+rich	Whispering Snitch	Creature - Vampire Rogue	{1}{B}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+rich	Wire Surgeons	Creature - Human Artificer	{4}{B}{B}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+rich	World Shaper	Creature - Merfolk Shaman	{3}{G}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+rich	Wreck and Rebuild	Sorcery	{1}{R}{G}	1	-	M1 Charm:WillPlay	-
+rich	Wretched Confluence	Instant	{3}{B}{B}	0	-	M1 Charm:CantPlayAi/CantPlayAi | M2 Charm:CantPlayAi/CantPlayAi	-
+rich	Wurmquake	Sorcery	{4}{G}{G}	1	-	M1 Token:CantPlayAi/MissingPhaseRestrictions | M2 Token:CantPlayAi/WillPlay	-
+rich	Yedora, Grave Gardener	Legendary Creature - Treefolk Druid	{4}{G}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-

@@ -1,0 +1,9301 @@
+[
+ {
+  "deck": "Abzan Armor [TDC] [2025]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Abzan Armor [TDC] [2025].dck",
+  "commanders": [
+   "Felothar the Steadfast"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "recursion": [
+    "Betor, Ancestor's Voice",
+    "Reunion of the House",
+    "Will of the Abzan"
+   ],
+   "untap": [
+    "Staff of Compleation"
+   ],
+   "sacrifice_outlet": [
+    "Felothar the Steadfast",
+    "Towering Titan"
+   ],
+   "counters_proliferate": [
+    "Staff of Compleation"
+   ],
+   "lands_matter": [
+    "Jaddi Offshoot"
+   ]
+  }
+ },
+ {
+  "deck": "Adaptive Enchantment [C18] [2018]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Adaptive Enchantment [C18] [2018].dck",
+  "commanders": [
+   "Estrid, the Masked"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "graveyard_cast": [
+    "Creeping Renaissance",
+    "Ground Seal"
+   ],
+   "recursion": [
+    "Estrid, the Masked",
+    "Creeping Renaissance",
+    "Silent Sentinel"
+   ],
+   "exile_cast": [
+    "Daxos of Meletis"
+   ],
+   "untap": [
+    "Estrid, the Masked",
+    "Bear Umbra",
+    "Finest Hour"
+   ],
+   "tap_opponent": [
+    "Octopus Umbra"
+   ],
+   "theft_control": [
+    "Estrid's Invocation"
+   ],
+   "cost_reduction": [
+    "Elderwood Scion",
+    "Herald of the Pantheon",
+    "Myth Unbound"
+   ],
+   "repeat_cast_copy": [
+    "Empyrial Storm",
+    "Genesis Storm"
+   ],
+   "prison_detain": [
+    "Vow of Flight",
+    "Vow of Wildness"
+   ]
+  }
+ },
+ {
+  "deck": "Ahoy Mateys [LCC] [2023]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Ahoy Mateys [LCC] [2023].dck",
+  "commanders": [
+   "Admiral Brass, Unsinkable"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Arm-Mounted Anchor",
+    "Desolate Lighthouse",
+    "Faithless Looting"
+   ],
+   "dredge_selfmill": [
+    "Admiral Brass, Unsinkable",
+    "The Grim Captain's Locker"
+   ],
+   "graveyard_cast": [
+    "Faithless Looting",
+    "The Indomitable"
+   ],
+   "recursion": [
+    "Admiral Brass, Unsinkable",
+    "Ghost of Ramirez DePietro",
+    "Port of Karfell",
+    "Skeleton Crew"
+   ],
+   "exile_cast": [
+    "Breeches, Brazen Plunderer",
+    "Dire Fleet Daredevil",
+    "Hostage Taker",
+    "King Narfi's Betrayal",
+    "Ramirez DePietro, Pillager",
+    "The Indomitable"
+   ],
+   "untap": [
+    "Port Razer"
+   ],
+   "tap_opponent": [
+    "Merchant Raiders"
+   ],
+   "artifact_tokens": [
+    "Black Market Connections",
+    "Blood Money",
+    "Captain Lannery Storm",
+    "Corsair Captain",
+    "Don Andres, the Renegade",
+    "Enterprising Scallywag",
+    "Gemcutter Buccaneer",
+    "Malcolm, Keen-Eyed Navigator",
+    "Pitiless Plunderer",
+    "Prismari Command",
+    "Ramirez DePietro, Pillager",
+    "Storm Fleet Negotiator"
+   ],
+   "treasure": [
+    "Black Market Connections",
+    "Blood Money",
+    "Captain Lannery Storm",
+    "Corsair Captain",
+    "Don Andres, the Renegade",
+    "Enterprising Scallywag",
+    "Gemcutter Buccaneer",
+    "Malcolm, Keen-Eyed Navigator",
+    "Pitiless Plunderer",
+    "Prismari Command",
+    "Ramirez DePietro, Pillager"
+   ],
+   "sacrifice_outlet": [
+    "Broadside Bombardiers"
+   ],
+   "theft_control": [
+    "Admiral Beckett Brass",
+    "Captivating Crew",
+    "Coercive Recruiter",
+    "Zara, Renegade Recruiter"
+   ],
+   "cost_reduction": [
+    "Blasphemous Act",
+    "Herald's Horn"
+   ],
+   "prison_detain": [
+    "Port Razer"
+   ]
+  }
+ },
+ {
+  "deck": "Angels: They're Just Like Us, but Cooler and with Wings [SLD] [2023]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Angels They're Just Like Us, but Cooler and with Wings [SLD] [2023].dck",
+  "commanders": [
+   "Bruna, the Fading Light"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "recursion": [
+    "Bruna, the Fading Light",
+    "Arden Angel",
+    "Breathkeeper Seraph",
+    "Dawnbreak Reclaimer",
+    "Emeria Shepherd",
+    "Emeria, the Sky Ruin"
+   ],
+   "land_recursion": [
+    "Emeria Shepherd"
+   ],
+   "cost_reduction": [
+    "Oketra's Monument",
+    "Pearl Medallion",
+    "Starnheim Aspirant",
+    "Urza's Incubator"
+   ],
+   "prison_detain": [
+    "Archangel of Tithes"
+   ],
+   "lands_matter": [
+    "Emeria Shepherd",
+    "Shattered Angel"
+   ]
+  }
+ },
+ {
+  "deck": "Animated Army [BLC] [2024]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Animated Army [BLC] [2024].dck",
+  "commanders": [
+   "Bello, Bard of the Brambles"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Big Score"
+   ],
+   "recursion": [
+    "Trailtracker Scout",
+    "Spine of Ish Sah"
+   ],
+   "exile_cast": [
+    "Outpost Siege"
+   ],
+   "artifact_tokens": [
+    "Prosperous Bandit",
+    "Big Score",
+    "Bootleggers' Stash",
+    "Alchemist's Talent",
+    "Rain of Riches"
+   ],
+   "treasure": [
+    "Prosperous Bandit",
+    "Big Score",
+    "Bootleggers' Stash",
+    "Alchemist's Talent",
+    "Rain of Riches"
+   ],
+   "sacrifice_outlet": [
+    "Greater Good"
+   ],
+   "theft_control": [
+    "Pyreswipe Hawk"
+   ],
+   "cost_reduction": [
+    "Ghalta, Primal Hunger",
+    "Goreclaw, Terror of Qal Sisma",
+    "Blasphemous Act"
+   ],
+   "lands_matter": [
+    "Lotus Cobra",
+    "Rampaging Baloths",
+    "Primeval Bounty"
+   ]
+  }
+ },
+ {
+  "deck": "Arcane Maelstrom [C20] [2020]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Arcane Maelstrom [C20] [2020].dck",
+  "commanders": [
+   "Kalamax, the Stormsire"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Channeled Force",
+    "Desolate Lighthouse"
+   ],
+   "graveyard_cast": [
+    "Chemister's Insight"
+   ],
+   "recursion": [
+    "Charmbreaker Devils",
+    "Evolution Charm",
+    "Surreal Memoir"
+   ],
+   "exile_cast": [
+    "Commune with Lava",
+    "Haldan, Avid Arcanist",
+    "Melek, Izzet Paragon"
+   ],
+   "untap": [
+    "Frantic Search",
+    "Wilderness Reclamation"
+   ],
+   "tap_opponent": [
+    "Niblis of Frost"
+   ],
+   "artifact_tokens": [
+    "Shiny Impetus"
+   ],
+   "treasure": [
+    "Shiny Impetus"
+   ],
+   "repeat_cast_copy": [
+    "Kalamax, the Stormsire",
+    "Dualcaster Mage",
+    "Hunting Pack",
+    "Melek, Izzet Paragon",
+    "Swarm Intelligence"
+   ]
+  }
+ },
+ {
+  "deck": "Arcane Wizardry [C17] [2017]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Arcane Wizardry [C17] [2017].dck",
+  "commanders": [
+   "Inalla, Archmage Ritualist"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Mercurial Chemister",
+    "Nivix Guildmage"
+   ],
+   "graveyard_cast": [
+    "Havengul Lich",
+    "Kess, Dissident Mage"
+   ],
+   "recursion": [
+    "Apprentice Necromancer",
+    "Archaeomancer",
+    "Bloodline Necromancer",
+    "Cauldron Dance",
+    "Izzet Chronarch",
+    "Marchesa, the Black Rose",
+    "Necromantic Selection",
+    "Puppeteer Clique"
+   ],
+   "exile_cast": [
+    "Havengul Lich",
+    "Kess, Dissident Mage",
+    "Magus of the Mind"
+   ],
+   "artifact_tokens": [
+    "Curse of Opulence"
+   ],
+   "morph_facedown": [
+    "Reality Shift"
+   ],
+   "theft_control": [
+    "Marchesa, the Black Rose",
+    "Necromantic Selection",
+    "Puppeteer Clique"
+   ]
+  }
+ },
+ {
+  "deck": "Arm for Battle [CMR] [2020]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Arm for Battle [CMR] [2020].dck",
+  "commanders": [
+   "Wyleth, Soul of Steel"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "recursion": [
+    "Ironclad Slayer",
+    "Tiana, Ship's Caretaker"
+   ],
+   "morph_facedown": [
+    "Haunted Cloak"
+   ],
+   "theft_control": [
+    "Word of Seizing"
+   ],
+   "cost_reduction": [
+    "Danitha Capashen, Paragon"
+   ],
+   "repeat_cast_copy": [
+    "Dualcaster Mage",
+    "Wild Ricochet"
+   ]
+  }
+ },
+ {
+  "deck": "Aura of Courage [AFC] [2021]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Aura of Courage [AFC] [2021].dck",
+  "commanders": [
+   "Galea, Kindler of Hope"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Prognostic Sphinx"
+   ],
+   "recursion": [
+    "Gryff's Boon",
+    "Mantle of the Ancients",
+    "Rancor",
+    "Song of Inspiration"
+   ],
+   "exile_cast": [
+    "Galea, Kindler of Hope"
+   ],
+   "sacrifice_outlet": [
+    "Greater Good"
+   ],
+   "counters_proliferate": [
+    "Sword of Hours"
+   ]
+  }
+ },
+ {
+  "deck": "Avengers Assemble [MSC] [2026]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Avengers Assemble [MSC] [2026].dck",
+  "commanders": [
+   "Captain America, Team Leader"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "recursion": [
+    "Avengers Quinjet",
+    "Gift of Immortality",
+    "Heroic Return",
+    "Jocasta, Automaton Avenger",
+    "Winter Soldier, Reborn Avenger"
+   ],
+   "untap": [
+    "Captain America, Living Legend"
+   ],
+   "tap_opponent": [
+    "The Wasp, Winsome Avenger"
+   ],
+   "tapped_trigger": [
+    "Captain America, Living Legend"
+   ],
+   "artifact_tokens": [
+    "Ant-Man, Elusive Avenger"
+   ],
+   "treasure": [
+    "Ant-Man, Elusive Avenger"
+   ],
+   "cost_reduction": [
+    "Avenge",
+    "Herald's Horn",
+    "Heroic Return",
+    "Director Nick Fury"
+   ]
+  }
+ },
+ {
+  "deck": "Bedecked Brokers [NCC] [2022]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Bedecked Brokers [NCC] [2022].dck",
+  "commanders": [
+   "Perrie, the Pulverizer"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "recursion": [
+    "Together Forever"
+   ],
+   "exile_cast": [
+    "Oracle's Vault"
+   ],
+   "untap": [
+    "Devoted Druid"
+   ],
+   "clue_case": [
+    "Angelic Sleuth",
+    "Declaration in Stone"
+   ],
+   "counters_proliferate": [
+    "Brokers Confluence",
+    "Evolution Sage",
+    "Grateful Apparition",
+    "Karn's Bastion",
+    "Park Heights Maverick",
+    "Roalesk, Apex Hybrid",
+    "Tezzeret's Gambit",
+    "Thrummingbird",
+    "Vorel of the Hull Clade"
+   ],
+   "theft_control": [
+    "Shield Broker"
+   ],
+   "repeat_cast_copy": [
+    "Storm of Forms"
+   ],
+   "lands_matter": [
+    "Evolution Sage"
+   ]
+  }
+ },
+ {
+  "deck": "Blame Game [MKC] [2024]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Blame Game [MKC] [2024].dck",
+  "commanders": [
+   "Nelly Borca, Impulsive Accuser"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "dredge_selfmill": [
+    "Ransom Note"
+   ],
+   "graveyard_cast": [
+    "Prisoner's Dilemma",
+    "Sevinne's Reclamation"
+   ],
+   "recursion": [
+    "Otherworldly Escort",
+    "Sun Titan",
+    "Sevinne's Reclamation",
+    "Immortal Obligation"
+   ],
+   "untap": [
+    "Take the Bait"
+   ],
+   "artifact_tokens": [
+    "Curse of Opulence",
+    "Shiny Impetus",
+    "Smuggler's Share"
+   ],
+   "treasure": [
+    "Shiny Impetus",
+    "Smuggler's Share"
+   ],
+   "morph_facedown": [
+    "Ransom Note"
+   ],
+   "theft_control": [
+    "Hot Pursuit"
+   ],
+   "cost_reduction": [
+    "Ancient Stone Idol"
+   ],
+   "repeat_cast_copy": [
+    "Feather, Radiant Arbiter",
+    "Sevinne's Reclamation"
+   ],
+   "prison_detain": [
+    "Orzhov Advokist",
+    "Windborn Muse",
+    "Promise of Loyalty",
+    "Immortal Obligation",
+    "Ghostly Prison",
+    "Rite of the Raging Storm",
+    "Vow of Duty",
+    "Vow of Lightning"
+   ]
+  }
+ },
+ {
+  "deck": "Blast from the Past [WHO] [2023]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Blast from the Past [WHO] [2023].dck",
+  "commanders": [
+   "The Fourth Doctor",
+   "Sarah Jane Smith"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "dredge_selfmill": [
+    "The Eighth Doctor",
+    "Gallifrey Council Chamber"
+   ],
+   "graveyard_cast": [
+    "The Eighth Doctor"
+   ],
+   "recursion": [
+    "Gallifrey Stands",
+    "The Night of the Doctor"
+   ],
+   "exile_cast": [
+    "The Fourth Doctor",
+    "The Eighth Doctor"
+   ],
+   "untap": [
+    "The Fifth Doctor",
+    "Sonic Screwdriver"
+   ],
+   "tap_opponent": [
+    "Nyssa of Traken"
+   ],
+   "artifact_tokens": [
+    "The Fourth Doctor",
+    "The Third Doctor",
+    "City of Death"
+   ],
+   "treasure": [
+    "The Third Doctor",
+    "City of Death"
+   ],
+   "clue_case": [
+    "Sarah Jane Smith",
+    "The Third Doctor",
+    "The Seventh Doctor",
+    "Duggan, Private Detective"
+   ],
+   "sacrifice_outlet": [
+    "Ace, Fearless Rebel"
+   ],
+   "alt_win": [
+    "Gallifrey Stands"
+   ],
+   "repeat_cast_copy": [
+    "The Sixth Doctor"
+   ],
+   "prison_detain": [
+    "The Second Doctor"
+   ]
+  }
+ },
+ {
+  "deck": "Blight Curse [ECC] [2026]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Blight Curse [ECC] [2026].dck",
+  "commanders": [
+   "Auntie Ool, Cursewretch"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Archfiend of Ifnir",
+    "Cathartic Reunion"
+   ],
+   "recursion": [
+    "Liliana, Death Wielder",
+    "The Reaper, King No More",
+    "Necroskitter",
+    "Puppeteer Clique",
+    "The Scorpion God",
+    "Aberrant Return",
+    "Persist",
+    "Grave Venerations",
+    "Puca's Covenant"
+   ],
+   "exile_cast": [
+    "Burning Curiosity"
+   ],
+   "untap": [
+    "Devoted Druid"
+   ],
+   "artifact_tokens": [
+    "Village Pillagers"
+   ],
+   "treasure": [
+    "Village Pillagers"
+   ],
+   "counters_proliferate": [
+    "Vraska, Betrayal's Sting",
+    "Ferrafor, Young Yew",
+    "Evolution Sage",
+    "Contagion Clasp"
+   ],
+   "theft_control": [
+    "The Reaper, King No More",
+    "Oft-Nabbed Goat",
+    "Necroskitter",
+    "Puppeteer Clique",
+    "Aberrant Return"
+   ],
+   "prison_detain": [
+    "Kulrath Knight"
+   ],
+   "lands_matter": [
+    "Evolution Sage"
+   ]
+  }
+ },
+ {
+  "deck": "Blood Rites [LCC] [2023]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Blood Rites [LCC] [2023].dck",
+  "commanders": [
+   "Clavile\u00f1o, First of the Blessed"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Timothar, Baron of Bats"
+   ],
+   "graveyard_cast": [
+    "Oathsworn Vampire"
+   ],
+   "recursion": [
+    "Bloodghast",
+    "Bloodline Necromancer",
+    "Carmen, Cruel Skymarcher",
+    "Redemption Choir",
+    "Sorin, Lord of Innistrad"
+   ],
+   "exile_cast": [
+    "Oathsworn Vampire"
+   ],
+   "artifact_tokens": [
+    "Glass-Cast Heart",
+    "Voldaren Estate"
+   ],
+   "sacrifice_outlet": [
+    "Bartolom\u00e9 del Presidio",
+    "Etchings of the Chosen",
+    "Indulgent Aristocrat",
+    "Master of Dark Rites",
+    "Promise of Aclazotz",
+    "Village Rites",
+    "Viscera Seer",
+    "Yahenni, Undying Partisan"
+   ],
+   "theft_control": [
+    "New Blood",
+    "Sorin, Lord of Innistrad",
+    "Timothar, Baron of Bats"
+   ],
+   "lands_matter": [
+    "Bloodghast"
+   ]
+  }
+ },
+ {
+  "deck": "Breed Lethality [C16] [2016]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Breed Lethality [C16] [2016].dck",
+  "commanders": [
+   "Atraxa, Praetors' Voice"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Ancient Excavation"
+   ],
+   "dredge_selfmill": [
+    "Necroplasm"
+   ],
+   "graveyard_cast": [
+    "Spitting Image"
+   ],
+   "recursion": [
+    "Reveillark"
+   ],
+   "tap_opponent": [
+    "Elite Scaleguard",
+    "Citadel Siege"
+   ],
+   "sacrifice_outlet": [
+    "Ghave, Guru of Spores"
+   ],
+   "counters_proliferate": [
+    "Atraxa, Praetors' Voice",
+    "Thrummingbird",
+    "Vorel of the Hull Clade",
+    "Kalonian Hydra",
+    "Tezzeret's Gambit",
+    "Solidarity of Heroes",
+    "Deepglow Skate"
+   ],
+   "morph_facedown": [
+    "Bane of the Living"
+   ],
+   "theft_control": [
+    "Grip of Phyresis"
+   ],
+   "prison_detain": [
+    "Orzhov Advokist"
+   ]
+  }
+ },
+ {
+  "deck": "Breed Lethality [CM2] [2018]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Breed Lethality [CM2] [2018].dck",
+  "commanders": [
+   "Atraxa, Praetors' Voice"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Ancient Excavation"
+   ],
+   "dredge_selfmill": [
+    "Necroplasm"
+   ],
+   "graveyard_cast": [
+    "Spitting Image"
+   ],
+   "recursion": [
+    "Reveillark"
+   ],
+   "tap_opponent": [
+    "Elite Scaleguard",
+    "Citadel Siege"
+   ],
+   "sacrifice_outlet": [
+    "Ghave, Guru of Spores"
+   ],
+   "counters_proliferate": [
+    "Atraxa, Praetors' Voice",
+    "Thrummingbird",
+    "Vorel of the Hull Clade",
+    "Kalonian Hydra",
+    "Tezzeret's Gambit",
+    "Solidarity of Heroes",
+    "Deepglow Skate"
+   ],
+   "morph_facedown": [
+    "Bane of the Living"
+   ],
+   "theft_control": [
+    "Grip of Phyresis"
+   ],
+   "prison_detain": [
+    "Orzhov Advokist"
+   ]
+  }
+ },
+ {
+  "deck": "Buckle Up [NEC] [2022]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Buckle Up [NEC] [2022].dck",
+  "commanders": [
+   "Kotori, Pilot Prodigy"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Shorikai, Genesis Engine"
+   ],
+   "dredge_selfmill": [
+    "Emry, Lurker of the Loch"
+   ],
+   "graveyard_cast": [
+    "Emry, Lurker of the Loch"
+   ],
+   "recursion": [
+    "Dance of the Manse",
+    "Hanna, Ship's Navigator",
+    "Imperial Recovery Unit",
+    "Ironsoul Enforcer",
+    "Teshar, Ancestor's Apostle"
+   ],
+   "exile_cast": [
+    "Emry, Lurker of the Loch"
+   ],
+   "tap_opponent": [
+    "Dispatch"
+   ],
+   "morph_facedown": [
+    "Reality Shift"
+   ],
+   "cost_reduction": [
+    "Etherium Sculptor",
+    "Foundry Inspector"
+   ]
+  }
+ },
+ {
+  "deck": "Built from Scratch [C14] [2014]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Built from Scratch [C14] [2014].dck",
+  "commanders": [
+   "Daretti, Scrap Savant"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Faithless Looting",
+    "Jalum Tome",
+    "Trading Post"
+   ],
+   "graveyard_cast": [
+    "Faithless Looting"
+   ],
+   "recursion": [
+    "Daretti, Scrap Savant",
+    "Buried Ruin",
+    "Goblin Welder",
+    "Junk Diver",
+    "Myr Retriever",
+    "Spine of Ish Sah",
+    "Trading Post"
+   ],
+   "sacrifice_outlet": [
+    "Bosh, Iron Golem",
+    "Phyrexia's Core",
+    "Trading Post"
+   ],
+   "theft_control": [
+    "Word of Seizing"
+   ],
+   "cost_reduction": [
+    "Blasphemous Act",
+    "Ruby Medallion"
+   ],
+   "repeat_cast_copy": [
+    "Dualcaster Mage"
+   ]
+  }
+ },
+ {
+  "deck": "Built from Scratch [CM2] [2018]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Built from Scratch [CM2] [2018].dck",
+  "commanders": [
+   "Daretti, Scrap Savant"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Faithless Looting",
+    "Jalum Tome",
+    "Trading Post"
+   ],
+   "graveyard_cast": [
+    "Faithless Looting"
+   ],
+   "recursion": [
+    "Daretti, Scrap Savant",
+    "Buried Ruin",
+    "Goblin Welder",
+    "Junk Diver",
+    "Myr Retriever",
+    "Spine of Ish Sah",
+    "Trading Post"
+   ],
+   "sacrifice_outlet": [
+    "Bosh, Iron Golem",
+    "Phyrexia's Core",
+    "Trading Post"
+   ],
+   "theft_control": [
+    "Word of Seizing"
+   ],
+   "cost_reduction": [
+    "Blasphemous Act",
+    "Ruby Medallion"
+   ],
+   "repeat_cast_copy": [
+    "Dualcaster Mage"
+   ]
+  }
+ },
+ {
+  "deck": "Cabaretti Cacophony [NCC] [2022]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Cabaretti Cacophony [NCC] [2022].dck",
+  "commanders": [
+   "Kitt Kanto, Mayhem Diva"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "graveyard_cast": [
+    "Indulge"
+   ],
+   "exile_cast": [
+    "Outpost Siege"
+   ],
+   "artifact_tokens": [
+    "Indulge",
+    "Killer Service",
+    "Master of Ceremonies",
+    "Prosperous Partnership",
+    "Rose Room Treasurer",
+    "Seize the Spotlight"
+   ],
+   "treasure": [
+    "Indulge",
+    "Master of Ceremonies",
+    "Prosperous Partnership",
+    "Rose Room Treasurer",
+    "Seize the Spotlight"
+   ],
+   "sacrifice_outlet": [
+    "Killer Service"
+   ],
+   "theft_control": [
+    "Seize the Spotlight"
+   ],
+   "prison_detain": [
+    "Orzhov Advokist",
+    "Sandwurm Convergence"
+   ],
+   "lands_matter": [
+    "Felidar Retreat",
+    "Scute Swarm"
+   ]
+  }
+ },
+ {
+  "deck": "Call for Backup [MOC] [2023]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Call for Backup [MOC] [2023].dck",
+  "commanders": [
+   "Bright-Palm, Soul Awakener"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Mindless Automaton"
+   ],
+   "graveyard_cast": [
+    "Heaven"
+   ],
+   "recursion": [
+    "Guardian Scalelord",
+    "Together Forever"
+   ],
+   "tap_opponent": [
+    "Elite Scaleguard"
+   ],
+   "counters_proliferate": [
+    "Bright-Palm, Soul Awakener",
+    "Constable of the Realm",
+    "Kalonian Hydra",
+    "Triskelion"
+   ],
+   "theft_control": [
+    "Restoration Angel"
+   ],
+   "cost_reduction": [
+    "Hamza, Guardian of Arashin"
+   ]
+  }
+ },
+ {
+  "deck": "Call the Spirits [C15] [2015]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Call the Spirits [C15] [2015].dck",
+  "commanders": [
+   "Daxos the Returned"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "recursion": [
+    "Monk Idealist",
+    "Silent Sentinel",
+    "Treasury Thrull",
+    "Dawn to Dusk",
+    "Open the Vaults",
+    "Crystal Chimes",
+    "Fallen Ideal",
+    "Marshal's Anthem",
+    "Phyrexian Reclamation"
+   ],
+   "tap_opponent": [
+    "Dawnglare Invoker"
+   ],
+   "artifact_tokens": [
+    "Gild"
+   ],
+   "sacrifice_outlet": [
+    "Fallen Ideal"
+   ],
+   "prison_detain": [
+    "Cage of Hands",
+    "Vow of Duty",
+    "Vow of Malice"
+   ]
+  }
+ },
+ {
+  "deck": "Calling All Angels [FDC] [2026]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Calling All Angels [FDC] [2026].dck",
+  "commanders": [
+   "Giada, Font of Hope"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "dredge_selfmill": [
+    "Vanguard Seraph"
+   ],
+   "recursion": [
+    "Emeria Shepherd",
+    "Reya Dawnbringer",
+    "Angelic Destiny",
+    "Defy Death"
+   ],
+   "land_recursion": [
+    "Emeria Shepherd"
+   ],
+   "clue_case": [
+    "Angelic Sleuth",
+    "Merchant of Truth",
+    "Wojek Investigator",
+    "Search the Premises",
+    "Fateful Absence"
+   ],
+   "counters_proliferate": [
+    "Norn's Choirmaster"
+   ],
+   "cost_reduction": [
+    "Herald of War",
+    "Starnheim Aspirant"
+   ],
+   "prison_detain": [
+    "Archangel of Tithes"
+   ],
+   "lands_matter": [
+    "Emeria Shepherd"
+   ]
+  }
+ },
+ {
+  "deck": "Cavalry Charge [MOC] [2023]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Cavalry Charge [MOC] [2023].dck",
+  "commanders": [
+   "Sidar Jabari of Zhalfir"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Sidar Jabari of Zhalfir",
+    "Chivalric Alliance",
+    "Pull from Tomorrow"
+   ],
+   "graveyard_cast": [
+    "Haakon, Stromgald Scourge"
+   ],
+   "recursion": [
+    "Sidar Jabari of Zhalfir",
+    "Knights' Charge",
+    "Order of Midnight"
+   ],
+   "exile_cast": [
+    "Haakon, Stromgald Scourge"
+   ],
+   "untap": [
+    "Ethersworn Adjudicator"
+   ],
+   "artifact_tokens": [
+    "Exsanguinator Cavalry"
+   ],
+   "sacrifice_outlet": [
+    "Knight of the Last Breath"
+   ],
+   "cost_reduction": [
+    "Herald's Horn"
+   ],
+   "prison_detain": [
+    "Promise of Loyalty"
+   ]
+  }
+ },
+ {
+  "deck": "Chaos Incarnate [SCD] [2022]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Chaos Incarnate [SCD] [2022].dck",
+  "commanders": [
+   "Kardur, Doomscourge"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Sangromancer"
+   ],
+   "dredge_selfmill": [
+    "Combustible Gearhulk"
+   ],
+   "recursion": [
+    "Dredge the Mire",
+    "Profane Command",
+    "Rakshasa Debaser",
+    "Sepulchral Primordial"
+   ],
+   "exile_cast": [
+    "Tectonic Giant",
+    "Theater of Horrors"
+   ],
+   "untap": [
+    "Thermo-Alchemist"
+   ],
+   "sacrifice_outlet": [
+    "Indulgent Tormentor",
+    "Titan Hunter"
+   ],
+   "theft_control": [
+    "Coveted Jewel",
+    "Dredge the Mire",
+    "Rakshasa Debaser",
+    "Sepulchral Primordial"
+   ],
+   "cost_reduction": [
+    "Blasphemous Act"
+   ],
+   "repeat_cast_copy": [
+    "Wild Ricochet"
+   ],
+   "lands_matter": [
+    "Geode Rager"
+   ]
+  }
+ },
+ {
+  "deck": "Corrupting Influence [ONC] [2023]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Corrupting Influence [ONC] [2023].dck",
+  "commanders": [
+   "Ixhel, Scion of Atraxa"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "graveyard_cast": [
+    "Wurmquake"
+   ],
+   "recursion": [
+    "Glissa's Retriever",
+    "Geth's Summons",
+    "Unnatural Restoration",
+    "Vat Emergence"
+   ],
+   "exile_cast": [
+    "Ixhel, Scion of Atraxa"
+   ],
+   "tapped_trigger": [
+    "Phyrexian Atlas"
+   ],
+   "counters_proliferate": [
+    "Blightbelly Rat",
+    "Cankerbloom",
+    "Contaminant Grafter",
+    "Evolution Sage",
+    "Grateful Apparition",
+    "Norn's Choirmaster",
+    "Venomous Brutalizer",
+    "Expand the Sphere",
+    "Feed the Infection",
+    "Infectious Inquiry",
+    "Phyresis Outbreak",
+    "Unnatural Restoration",
+    "Vat Emergence",
+    "Norn's Decree",
+    "Contagion Clasp",
+    "Glistening Sphere",
+    "Karn's Bastion"
+   ],
+   "theft_control": [
+    "Geth's Summons",
+    "Vat Emergence"
+   ],
+   "prison_detain": [
+    "Windborn Muse",
+    "Ghostly Prison",
+    "Norn's Annex"
+   ],
+   "lands_matter": [
+    "Evolution Sage"
+   ]
+  }
+ },
+ {
+  "deck": "Counter Blitz [FIC] [2025]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Counter Blitz [FIC] [2025].dck",
+  "commanders": [
+   "Tidus, Yuna's Guardian"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Pull from Tomorrow"
+   ],
+   "recursion": [
+    "Luminous Broodmoth",
+    "Together Forever",
+    "Yuna's Decision"
+   ],
+   "tap_opponent": [
+    "Summon: Valefor",
+    "Kimahri, Valiant Guardian"
+   ],
+   "artifact_tokens": [
+    "Summon: Yojimbo",
+    "An Offer You Can't Refuse"
+   ],
+   "treasure": [
+    "Summon: Yojimbo",
+    "An Offer You Can't Refuse"
+   ],
+   "clue_case": [
+    "Lord Jyscal Guado",
+    "Tireless Tracker"
+   ],
+   "counters_proliferate": [
+    "Tidus, Yuna's Guardian",
+    "Lulu, Stern Guardian",
+    "Tromell, Seymour's Butler",
+    "Walking Ballista",
+    "Grateful Apparition",
+    "Inexorable Tide"
+   ],
+   "combat_damage_trigger": [
+    "Tidus, Yuna's Guardian"
+   ],
+   "prison_detain": [
+    "Summon: Yojimbo",
+    "Promise of Loyalty"
+   ],
+   "lands_matter": [
+    "Tireless Tracker"
+   ]
+  }
+ },
+ {
+  "deck": "Counter Intelligence [EOC] [2025]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Counter Intelligence [EOC] [2025].dck",
+  "commanders": [
+   "Inspirit, Flagship Vessel"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Mindless Automaton",
+    "Pull from Tomorrow",
+    "Thirst for Knowledge"
+   ],
+   "dredge_selfmill": [
+    "Emry, Lurker of the Loch"
+   ],
+   "graveyard_cast": [
+    "Emry, Lurker of the Loch"
+   ],
+   "recursion": [
+    "Wake the Past",
+    "Buried Ruin"
+   ],
+   "exile_cast": [
+    "Emry, Lurker of the Loch"
+   ],
+   "tap_opponent": [
+    "Dispatch"
+   ],
+   "tapped_trigger": [
+    "Kilo, Apogee Mind"
+   ],
+   "sacrifice_outlet": [
+    "Threefold Thunderhulk"
+   ],
+   "counters_proliferate": [
+    "Pentad Prism",
+    "Kilo, Apogee Mind",
+    "Patrolling Peacemaker",
+    "Surge Conductor",
+    "Deepglow Skate",
+    "Tekuthal, Inquiry Dominus",
+    "Thrummingbird",
+    "Etched Oracle",
+    "Ripples of Potential",
+    "Experimental Augury",
+    "Tezzeret's Gambit",
+    "Karn's Bastion"
+   ],
+   "station": [
+    "Inspirit, Flagship Vessel",
+    "Uthros Research Craft"
+   ],
+   "alt_win": [
+    "Darksteel Reactor"
+   ],
+   "cost_reduction": [
+    "Cloud Key",
+    "Etherium Sculptor",
+    "Enthusiastic Mechanaut"
+   ]
+  }
+ },
+ {
+  "deck": "Counterpunch [COM] [2011]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Counterpunch [COM] [2011].dck",
+  "commanders": [
+   "Ghave, Guru of Spores"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "graveyard_cast": [
+    "Karador, Ghost Chieftain"
+   ],
+   "recursion": [
+    "Golgari Guildmage",
+    "Teneb, the Harvester"
+   ],
+   "exile_cast": [
+    "Karador, Ghost Chieftain"
+   ],
+   "sacrifice_outlet": [
+    "Ghave, Guru of Spores",
+    "Attrition",
+    "Golgari Guildmage",
+    "Nantuko Husk",
+    "Vish Kal, Blood Arbiter"
+   ],
+   "theft_control": [
+    "Teneb, the Harvester"
+   ],
+   "cost_reduction": [
+    "Karador, Ghost Chieftain"
+   ],
+   "prison_detain": [
+    "Vow of Duty",
+    "Vow of Malice",
+    "Vow of Wildness"
+   ]
+  }
+ },
+ {
+  "deck": "Coven Counters [MIC] [2021]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Coven Counters [MIC] [2021].dck",
+  "commanders": [
+   "Leinore, Autumn Sovereign"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "recursion": [
+    "Angel of Glory's Rise",
+    "Eternal Witness",
+    "Moorland Rescuer"
+   ],
+   "tap_opponent": [
+    "Citadel Siege",
+    "Elite Scaleguard"
+   ],
+   "counters_proliferate": [
+    "Biogenic Upgrade"
+   ],
+   "cost_reduction": [
+    "Herald of War"
+   ],
+   "prison_detain": [
+    "Orzhov Advokist"
+   ]
+  }
+ },
+ {
+  "deck": "Creative Energy [M3C] [2024]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Creative Energy [M3C] [2024].dck",
+  "commanders": [
+   "Satya, Aetherflux Genius"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "dredge_selfmill": [
+    "Combustible Gearhulk"
+   ],
+   "graveyard_cast": [
+    "Salvation Colossus"
+   ],
+   "recursion": [
+    "Hourglass of the Lost",
+    "Jolted Awake"
+   ],
+   "exile_cast": [
+    "Grenzo, Havoc Raiser",
+    "Professional Face-Breaker",
+    "Unstable Amulet"
+   ],
+   "untap": [
+    "Lightning Runner"
+   ],
+   "tap_opponent": [
+    "Aetherstorm Roc",
+    "Bespoke Battlewagon"
+   ],
+   "artifact_tokens": [
+    "Goldspan Dragon",
+    "Professional Face-Breaker"
+   ],
+   "treasure": [
+    "Goldspan Dragon",
+    "Professional Face-Breaker"
+   ],
+   "counters_proliferate": [
+    "Cayth, Famed Mechanist",
+    "Tezzeret's Gambit"
+   ],
+   "theft_control": [
+    "Coveted Jewel",
+    "Confiscation Coup"
+   ],
+   "combat_damage_trigger": [
+    "Professional Face-Breaker"
+   ],
+   "cost_reduction": [
+    "Blaster Hulk"
+   ],
+   "lands_matter": [
+    "Roil Cartographer"
+   ]
+  }
+ },
+ {
+  "deck": "Dance of the Elements [ECC] [2026]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Dance of the Elements [ECC] [2026].dck",
+  "commanders": [
+   "Ashling, the Limitless"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "graveyard_cast": [
+    "Muldrotha, the Gravetide"
+   ],
+   "recursion": [
+    "Greenwarden of Murasa",
+    "Haunting Voyage"
+   ],
+   "exile_cast": [
+    "Muldrotha, the Gravetide",
+    "Realmwalker",
+    "Haunting Voyage"
+   ],
+   "morph_facedown": [
+    "Reality Shift"
+   ],
+   "cost_reduction": [
+    "Blasphemous Act"
+   ],
+   "lands_matter": [
+    "Avenger of Zendikar",
+    "Omnath, Locus of Rage",
+    "Omnath, Locus of the Roil"
+   ]
+  }
+ },
+ {
+  "deck": "Deadly Disguise [MKC] [2024]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Deadly Disguise [MKC] [2024].dck",
+  "commanders": [
+   "Kaust, Eyes of the Glade"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "dredge_selfmill": [
+    "Ransom Note"
+   ],
+   "graveyard_cast": [
+    "Dusk"
+   ],
+   "recursion": [
+    "Ashcloud Phoenix",
+    "Deathmist Raptor",
+    "Den Protector",
+    "Yedora, Grave Gardener",
+    "Dusk"
+   ],
+   "land_recursion": [
+    "Yedora, Grave Gardener"
+   ],
+   "exile_cast": [
+    "Jeska's Will"
+   ],
+   "untap": [
+    "Saryth, the Viper's Fang",
+    "Scourge of the Throne"
+   ],
+   "morph_facedown": [
+    "Ainok Survivalist",
+    "Akroma, Angel of Fury",
+    "Ashcloud Phoenix",
+    "Boltbender",
+    "Broodhatch Nantuko",
+    "Deathmist Raptor",
+    "Den Protector",
+    "Exalted Angel",
+    "Experiment Twelve",
+    "Hidden Dragonslayer",
+    "Hooded Hydra",
+    "Imperial Hellkite",
+    "Krosan Cloudscraper",
+    "Krosan Colossus",
+    "Master of Pearls",
+    "Nantuko Vigilante",
+    "Nervous Gardener",
+    "Printlifter Ooze",
+    "Root Elemental",
+    "Salt Road Ambushers",
+    "Temur War Shaman",
+    "Thelonite Hermit",
+    "Whisperwood Elemental",
+    "Unexplained Absence",
+    "Mastery of the Unseen",
+    "True Identity",
+    "Ugin's Mastery",
+    "Veiled Ascension",
+    "Ransom Note",
+    "Scroll of Fate",
+    "Branch of Vitu-Ghazi",
+    "Zoetic Cavern"
+   ],
+   "theft_control": [
+    "Ashcloud Phoenix"
+   ],
+   "cost_reduction": [
+    "Obscuring Aether",
+    "Panoptic Projektor"
+   ]
+  }
+ },
+ {
+  "deck": "Death Toll [DSC] [2024]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Death Toll [DSC] [2024].dck",
+  "commanders": [
+   "Winter, Cynical Opportunist"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "dredge_selfmill": [
+    "Grist, the Hunger Tide",
+    "Carrion Grub",
+    "Grim Flayer",
+    "Moldgraf Millipede",
+    "Nyx Weaver",
+    "Stitcher's Supplier",
+    "Titania, Nature's Force",
+    "Ursine Monstrosity",
+    "Crawling Sensation",
+    "Deadbridge Chant",
+    "Polluted Cistern"
+   ],
+   "graveyard_cast": [
+    "Titania, Nature's Force",
+    "Formless Genesis"
+   ],
+   "recursion": [
+    "Wrenn and Seven",
+    "Moldgraf Monstrosity",
+    "Nyx Weaver",
+    "Grapple with the Past",
+    "Reanimate",
+    "Deadbridge Chant",
+    "Polluted Cistern",
+    "Whip of Erebos"
+   ],
+   "land_recursion": [
+    "Grapple with the Past"
+   ],
+   "exile_cast": [
+    "Titania, Nature's Force",
+    "Into the Pit"
+   ],
+   "sacrifice_outlet": [
+    "Grist, the Hunger Tide",
+    "Vile Mutilator",
+    "Into the Pit",
+    "Grim Backwoods"
+   ],
+   "morph_facedown": [
+    "Whispersilk Cloak"
+   ],
+   "theft_control": [
+    "Reanimate"
+   ],
+   "lands_matter": [
+    "Skola Grovedancer"
+   ]
+  }
+ },
+ {
+  "deck": "Deep Clue Sea [MKC] [2024]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Deep Clue Sea [MKC] [2024].dck",
+  "commanders": [
+   "Morska, Undersea Sleuth"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Tezzeret, Betrayer of Flesh"
+   ],
+   "dredge_selfmill": [
+    "Ransom Note"
+   ],
+   "exile_cast": [
+    "Aerial Extortionist"
+   ],
+   "untap": [
+    "Innocuous Researcher",
+    "Finale of Revelation",
+    "Wilderness Reclamation"
+   ],
+   "tap_opponent": [
+    "Junk Winder"
+   ],
+   "tapped_trigger": [
+    "Tezzeret, Betrayer of Flesh"
+   ],
+   "artifact_tokens": [
+    "Academy Manufactor",
+    "Sophia, Dogged Detective",
+    "Killer Service"
+   ],
+   "treasure": [
+    "Academy Manufactor"
+   ],
+   "clue_case": [
+    "Morska, Undersea Sleuth",
+    "Academy Manufactor",
+    "Erdwal Illuminator",
+    "Ethereal Investigator",
+    "Graf Mole",
+    "Innocuous Researcher",
+    "Lonis, Cryptozoologist",
+    "Merchant of Truth",
+    "Serene Sleuth",
+    "Sophia, Dogged Detective",
+    "Tireless Tracker",
+    "Wavesifter",
+    "Follow the Bodies",
+    "Confirm Suspicions",
+    "Disorder in the Court",
+    "Armed with Proof",
+    "Ongoing Investigation",
+    "Search the Premises",
+    "Ulvenwald Mysteries",
+    "Magnifying Glass"
+   ],
+   "sacrifice_outlet": [
+    "Sophia, Dogged Detective",
+    "Killer Service"
+   ],
+   "morph_facedown": [
+    "Ransom Note"
+   ],
+   "alt_win": [
+    "Mechanized Production"
+   ],
+   "theft_control": [
+    "Lonis, Cryptozoologist"
+   ],
+   "combat_damage_trigger": [
+    "Ongoing Investigation"
+   ],
+   "cost_reduction": [
+    "Tezzeret, Betrayer of Flesh"
+   ],
+   "prison_detain": [
+    "Koma, Cosmos Serpent"
+   ],
+   "lands_matter": [
+    "Tireless Tracker"
+   ]
+  }
+ },
+ {
+  "deck": "Desert Bloom [OTC] [2024]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Desert Bloom [OTC] [2024].dck",
+  "commanders": [
+   "Yuma, Proud Protector"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Magmatic Insight",
+    "Thrilling Discovery",
+    "Electric Revelation",
+    "Bitter Reunion"
+   ],
+   "dredge_selfmill": [
+    "Eccentric Farmer",
+    "World Shaper",
+    "Wreck and Rebuild",
+    "Crawling Sensation",
+    "The Mending of Dominaria",
+    "Conduit Pylons"
+   ],
+   "graveyard_cast": [
+    "Ancient Greenwarden",
+    "Hazezon, Shaper of Sand",
+    "Perennial Behemoth",
+    "Ramunap Excavator",
+    "Embrace the Unknown",
+    "Sevinne's Reclamation",
+    "Vengeful Regrowth",
+    "Wreck and Rebuild",
+    "Electric Revelation",
+    "Heaven"
+   ],
+   "recursion": [
+    "Angel of Indemnity",
+    "Eccentric Farmer",
+    "Kirri, Talented Sprout",
+    "Scaretiller",
+    "Skullwinder",
+    "Sun Titan",
+    "Titania, Protector of Argoth",
+    "Turntimber Sower",
+    "World Shaper",
+    "Sevinne's Reclamation",
+    "Vengeful Regrowth",
+    "Wreck and Rebuild",
+    "Marshal's Anthem",
+    "The Mending of Dominaria"
+   ],
+   "land_recursion": [
+    "Eccentric Farmer",
+    "Kirri, Talented Sprout",
+    "Scaretiller",
+    "Titania, Protector of Argoth",
+    "Turntimber Sower",
+    "Vengeful Regrowth",
+    "Wreck and Rebuild"
+   ],
+   "exile_cast": [
+    "Ancient Greenwarden",
+    "Hazezon, Shaper of Sand",
+    "Oracle of Mul Daya",
+    "Perennial Behemoth",
+    "Ramunap Excavator",
+    "Embrace the Unknown",
+    "Escape to the Wilds"
+   ],
+   "tapped_trigger": [
+    "Scaretiller"
+   ],
+   "artifact_tokens": [
+    "Cataclysmic Prospecting"
+   ],
+   "treasure": [
+    "Cataclysmic Prospecting"
+   ],
+   "cost_reduction": [
+    "Yuma, Proud Protector",
+    "Rumbleweed"
+   ],
+   "repeat_cast_copy": [
+    "Sevinne's Reclamation"
+   ],
+   "lands_matter": [
+    "Avenger of Zendikar",
+    "Nesting Dragon",
+    "Omnath, Locus of Rage",
+    "Scute Swarm",
+    "Titania, Protector of Argoth"
+   ]
+  }
+ },
+ {
+  "deck": "Devour for Power [CM2] [2018]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Devour for Power [CM2] [2018].dck",
+  "commanders": [
+   "The Mimeoplasm"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "graveyard_cast": [
+    "Extractor Demon"
+   ],
+   "recursion": [
+    "Artisan of Kozilek",
+    "Desecrator Hag",
+    "Eternal Witness",
+    "Gravedigger",
+    "Nezumi Graverobber",
+    "Rise from the Grave",
+    "Stitch Together"
+   ],
+   "theft_control": [
+    "Nezumi Graverobber",
+    "Rise from the Grave"
+   ],
+   "cost_reduction": [
+    "Avatar of Woe"
+   ],
+   "prison_detain": [
+    "Slipstream Eel",
+    "Vow of Flight",
+    "Vow of Malice",
+    "Vow of Wildness"
+   ]
+  }
+ },
+ {
+  "deck": "Devour for Power [COM] [2011]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Devour for Power [COM] [2011].dck",
+  "commanders": [
+   "The Mimeoplasm"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "graveyard_cast": [
+    "Extractor Demon"
+   ],
+   "recursion": [
+    "Artisan of Kozilek",
+    "Desecrator Hag",
+    "Eternal Witness",
+    "Gravedigger",
+    "Nezumi Graverobber",
+    "Rise from the Grave",
+    "Stitch Together"
+   ],
+   "theft_control": [
+    "Nezumi Graverobber",
+    "Rise from the Grave"
+   ],
+   "cost_reduction": [
+    "Avatar of Woe"
+   ],
+   "prison_detain": [
+    "Slipstream Eel",
+    "Vow of Flight",
+    "Vow of Malice",
+    "Vow of Wildness"
+   ]
+  }
+ },
+ {
+  "deck": "Divine Convocation [MOC] [2023]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Divine Convocation [MOC] [2023].dck",
+  "commanders": [
+   "Kasla, the Broken Halo"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Improbable Alliance",
+    "The Locust God"
+   ],
+   "graveyard_cast": [
+    "Battle Screech"
+   ],
+   "recursion": [
+    "The Locust God"
+   ],
+   "exile_cast": [
+    "Wrenn's Resolve"
+   ],
+   "untap": [
+    "Cloud of Faeries",
+    "Village Bell-Ringer",
+    "Saint Traft and Rem Karolus"
+   ],
+   "tapped_trigger": [
+    "Fallowsage",
+    "Goblin Medics",
+    "Mistmeadow Vanisher",
+    "Saint Traft and Rem Karolus"
+   ],
+   "lands_matter": [
+    "Emeria Angel"
+   ]
+  }
+ },
+ {
+  "deck": "Doom Prevails [MSC] [2026]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Doom Prevails [MSC] [2026].dck",
+  "commanders": [
+   "Doctor Doom, King of Latveria"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Doctor Doom, King of Latveria",
+    "Currency Converter",
+    "Containment Construct",
+    "Moonstone, Harsh Mistress"
+   ],
+   "graveyard_cast": [
+    "Tri-Sentinel, Act of Vengeance"
+   ],
+   "recursion": [
+    "Tombstone, Career Criminal",
+    "Endless Ranks of HYDRA"
+   ],
+   "land_recursion": [
+    "Doom's Time Platform"
+   ],
+   "exile_cast": [
+    "Containment Construct",
+    "Klaw, Master of Sound",
+    "Moonstone, Harsh Mistress",
+    "Superior Foes of Spider-Man",
+    "Extract Power"
+   ],
+   "tap_opponent": [
+    "Kang Dynasty"
+   ],
+   "artifact_tokens": [
+    "Currency Converter",
+    "Killmonger, Ruthless Usurper",
+    "Puppet Master, String Puller",
+    "Typhoid Mary, Fractured",
+    "Black Market Connections"
+   ],
+   "treasure": [
+    "Currency Converter",
+    "Killmonger, Ruthless Usurper",
+    "Puppet Master, String Puller",
+    "Typhoid Mary, Fractured",
+    "Black Market Connections"
+   ],
+   "theft_control": [
+    "Loki's Scepter",
+    "Stilt-Man, Towering Terror"
+   ],
+   "cost_reduction": [
+    "Baron Strucker, HYDRA Overlord",
+    "Tombstone, Career Criminal",
+    "Blasphemous Act"
+   ],
+   "prison_detain": [
+    "Propaganda"
+   ]
+  }
+ },
+ {
+  "deck": "Draconic Destruction [SCD] [2022]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Draconic Destruction [SCD] [2022].dck",
+  "commanders": [
+   "Atarka, World Render"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "recursion": [
+    "Haven of the Spirit Dragon",
+    "Spit Flame"
+   ],
+   "exile_cast": [
+    "Dream Pillager"
+   ],
+   "artifact_tokens": [
+    "Rapacious Dragon"
+   ],
+   "treasure": [
+    "Rapacious Dragon"
+   ],
+   "sacrifice_outlet": [
+    "Demanding Dragon"
+   ],
+   "cost_reduction": [
+    "Dragonkin Berserker",
+    "Dragonlord's Servant",
+    "Dragonspeaker Shaman"
+   ],
+   "lands_matter": [
+    "Akoum Hellkite"
+   ]
+  }
+ },
+ {
+  "deck": "Draconic Dissent [CLB] [2022]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Draconic Dissent [CLB] [2022].dck",
+  "commanders": [
+   "Firkraag, Cunning Instigator"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Desolate Lighthouse"
+   ],
+   "artifact_tokens": [
+    "Baeloth Barrityl, Entertainer",
+    "Curse of Opulence",
+    "Loot Dispute",
+    "Shiny Impetus"
+   ],
+   "treasure": [
+    "Baeloth Barrityl, Entertainer",
+    "Loot Dispute",
+    "Shiny Impetus"
+   ],
+   "sacrifice_outlet": [
+    "Clan Crafter"
+   ],
+   "dungeon_initiative": [
+    "Loot Dispute"
+   ],
+   "theft_control": [
+    "Domineering Will",
+    "Keiga, the Tide Star",
+    "Reins of Power",
+    "The Akroan War"
+   ],
+   "gift_donate": [
+    "Reins of Power"
+   ],
+   "cost_reduction": [
+    "Artificer Class",
+    "Blasphemous Act",
+    "Will Kenrith"
+   ],
+   "repeat_cast_copy": [
+    "Rowan Kenrith",
+    "Will Kenrith"
+   ],
+   "prison_detain": [
+    "Chaos Dragon",
+    "Propaganda"
+   ],
+   "lands_matter": [
+    "Geode Rager"
+   ]
+  }
+ },
+ {
+  "deck": "Draconic Domination [C17] [2017]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Draconic Domination [C17] [2017].dck",
+  "commanders": [
+   "The Ur-Dragon"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Monastery Siege"
+   ],
+   "recursion": [
+    "Bladewing the Risen",
+    "Boneyard Scourge",
+    "Haven of the Spirit Dragon",
+    "Palace Siege",
+    "Teneb, the Harvester"
+   ],
+   "exile_cast": [
+    "Intet, the Dreamer"
+   ],
+   "untap": [
+    "Curse of Bounty",
+    "Hellkite Charger"
+   ],
+   "tap_opponent": [
+    "Ojutai, Soul of Winter"
+   ],
+   "artifact_tokens": [
+    "Curse of Opulence"
+   ],
+   "theft_control": [
+    "Teneb, the Harvester"
+   ],
+   "cost_reduction": [
+    "The Ur-Dragon",
+    "Dragonlord's Servant",
+    "Dragonspeaker Shaman",
+    "Herald's Horn"
+   ]
+  }
+ },
+ {
+  "deck": "Draconic Rage [AFC] [2021]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Draconic Rage [AFC] [2021].dck",
+  "commanders": [
+   "Vrondiss, Rage of Ancients"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "recursion": [
+    "Haven of the Spirit Dragon",
+    "Spit Flame"
+   ],
+   "exile_cast": [
+    "Outpost Siege"
+   ],
+   "sacrifice_outlet": [
+    "Demanding Dragon"
+   ],
+   "counters_proliferate": [
+    "Sword of Hours"
+   ],
+   "theft_control": [
+    "Opportunistic Dragon"
+   ],
+   "cost_reduction": [
+    "Dragonlord's Servant",
+    "Dragonspeaker Shaman"
+   ],
+   "prison_detain": [
+    "Chaos Dragon"
+   ]
+  }
+ },
+ {
+  "deck": "Dungeons of Death [AFC] [2021]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Dungeons of Death [AFC] [2021].dck",
+  "commanders": [
+   "Sefris of the Hidden Ways"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Curator of Mysteries",
+    "Merfolk Looter",
+    "Obsessive Stitcher",
+    "Radiant Solar"
+   ],
+   "graveyard_cast": [
+    "Champion of Wits",
+    "Forbidden Alchemy",
+    "Unburial Rites"
+   ],
+   "recursion": [
+    "Sefris of the Hidden Ways",
+    "Doomed Necromancer",
+    "Eternal Dragon",
+    "Grave Endeavor",
+    "Karmic Guide",
+    "Necromantic Selection",
+    "Obsessive Stitcher",
+    "Reassembling Skeleton",
+    "Revivify",
+    "Sun Titan",
+    "Unburial Rites",
+    "Victimize"
+   ],
+   "exile_cast": [
+    "Hostage Taker"
+   ],
+   "artifact_tokens": [
+    "Bucknard's Everfull Purse"
+   ],
+   "treasure": [
+    "Bucknard's Everfull Purse"
+   ],
+   "clue_case": [
+    "Thorough Investigation"
+   ],
+   "sacrifice_outlet": [
+    "High Market"
+   ],
+   "dungeon_initiative": [
+    "Sefris of the Hidden Ways",
+    "Dungeon Map",
+    "Immovable Rod",
+    "Midnight Pathlighter",
+    "Radiant Solar",
+    "Thorough Investigation"
+   ],
+   "theft_control": [
+    "Bucknard's Everfull Purse",
+    "Necromantic Selection",
+    "Nihiloor"
+   ],
+   "combat_damage_trigger": [
+    "Midnight Pathlighter"
+   ],
+   "prison_detain": [
+    "Propaganda"
+   ]
+  }
+ },
+ {
+  "deck": "Eldrazi Incursion [M3C] [2024]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Eldrazi Incursion [M3C] [2024].dck",
+  "commanders": [
+   "Ulalek, Fused Atrocity"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "recursion": [
+    "Artisan of Kozilek",
+    "Spawnbed Protector",
+    "World Breaker"
+   ],
+   "exile_cast": [
+    "Mystic Forge"
+   ],
+   "tap_opponent": [
+    "Drowner of Hope"
+   ],
+   "theft_control": [
+    "Hideous Taskmaster",
+    "Oblivion Sower"
+   ],
+   "cost_reduction": [
+    "Ugin, the Ineffable",
+    "Morophon, the Boundless",
+    "Mutated Cultist",
+    "Herald's Horn"
+   ],
+   "repeat_cast_copy": [
+    "Ulalek, Fused Atrocity"
+   ],
+   "lands_matter": [
+    "Sire of Stagnation"
+   ]
+  }
+ },
+ {
+  "deck": "Eldrazi Unbound [CMM] [2023]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Eldrazi Unbound [CMM] [2023].dck",
+  "commanders": [
+   "Zhulodok, Void Gorger"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Kozilek, the Great Distortion"
+   ],
+   "recursion": [
+    "Artisan of Kozilek",
+    "Desecrate Reality",
+    "It That Betrays",
+    "Metalwork Colossus",
+    "Scaretiller"
+   ],
+   "land_recursion": [
+    "Scaretiller"
+   ],
+   "exile_cast": [
+    "Darksteel Monolith",
+    "Mystic Forge"
+   ],
+   "tapped_trigger": [
+    "Scaretiller"
+   ],
+   "morph_facedown": [
+    "Omarthis, Ghostfire Initiate",
+    "Ugin's Mastery"
+   ],
+   "theft_control": [
+    "Flayer of Loyalties",
+    "It That Betrays",
+    "Oblivion Sower"
+   ],
+   "combat_damage_trigger": [
+    "Kaldra Compleat"
+   ],
+   "cost_reduction": [
+    "Ancient Stone Idol",
+    "Metalwork Colossus",
+    "Not of This World",
+    "Ugin, the Ineffable"
+   ]
+  }
+ },
+ {
+  "deck": "Elven Council [LTC] [2023]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Elven Council [LTC] [2023].dck",
+  "commanders": [
+   "Galadriel, Elven-Queen"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "recursion": [
+    "Mirkwood Elk",
+    "Sail into the West",
+    "Seeds of Renewal",
+    "Travel Through Caradhras"
+   ],
+   "untap": [
+    "Arbor Elf"
+   ],
+   "artifact_tokens": [
+    "Erestor of the Council",
+    "Song of E\u00e4rendil"
+   ],
+   "treasure": [
+    "Erestor of the Council",
+    "Song of E\u00e4rendil"
+   ],
+   "morph_facedown": [
+    "Whispersilk Cloak"
+   ],
+   "scry_surveil_payoff": [
+    "Celeborn the Wise"
+   ],
+   "theft_control": [
+    "Elrond of the White Council"
+   ],
+   "repeat_cast_copy": [
+    "Gandalf, Westward Voyager"
+   ],
+   "prison_detain": [
+    "Elrond of the White Council"
+   ]
+  }
+ },
+ {
+  "deck": "Elven Empire [KHC] [2021]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Elven Empire [KHC] [2021].dck",
+  "commanders": [
+   "Lathril, Blade of the Elves"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Lys Alana Scarblade"
+   ],
+   "dredge_selfmill": [
+    "Eyeblight Cullers"
+   ],
+   "recursion": [
+    "Crown of Skemfar",
+    "Elderfang Ritualist",
+    "Golgari Findbroker",
+    "Masked Admirers",
+    "Return Upon the Tide",
+    "Roots of Wisdom"
+   ],
+   "exile_cast": [
+    "Poison the Cup",
+    "Return Upon the Tide",
+    "Serpent's Soul-Jar",
+    "Tergrid's Shadow"
+   ]
+  }
+ },
+ {
+  "deck": "Endless Punishment [DSC] [2024]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Endless Punishment [DSC] [2024].dck",
+  "commanders": [
+   "Valgavoth, Harrower of Souls"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Grab the Prize"
+   ],
+   "dredge_selfmill": [
+    "Combustible Gearhulk"
+   ],
+   "exile_cast": [
+    "Florian, Voldaren Scion",
+    "Tectonic Giant",
+    "Light Up the Stage",
+    "Theater of Horrors"
+   ],
+   "sacrifice_outlet": [
+    "Mogis, God of Slaughter",
+    "Star Athlete"
+   ],
+   "cost_reduction": [
+    "Rakdos, Lord of Riots",
+    "Blasphemous Act"
+   ],
+   "lands_matter": [
+    "Nightshade Harvester"
+   ]
+  }
+ },
+ {
+  "deck": "Enduring Enchantments [CMM] [2023]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Enduring Enchantments [CMM] [2023].dck",
+  "commanders": [
+   "Anikthea, Hand of Erebos"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Greater Tanuki"
+   ],
+   "dredge_selfmill": [
+    "Nyx Weaver",
+    "The Mending of Dominaria"
+   ],
+   "graveyard_cast": [
+    "Demon of Fate's Design"
+   ],
+   "recursion": [
+    "Calix, Destiny's Hand",
+    "Ghoulish Impetus",
+    "Nyx Weaver",
+    "Starfield of Nyx",
+    "The Binding of the Titans",
+    "The Eldest Reborn",
+    "The Mending of Dominaria"
+   ],
+   "land_recursion": [
+    "The Binding of the Titans"
+   ],
+   "exile_cast": [
+    "Courser of Kruphix",
+    "Cunning Rhetoric",
+    "Demon of Fate's Design"
+   ],
+   "sacrifice_outlet": [
+    "Erebos, Bleak-Hearted"
+   ],
+   "theft_control": [
+    "Ghoulish Impetus",
+    "The Eldest Reborn"
+   ],
+   "cost_reduction": [
+    "Herald of the Pantheon",
+    "Jukai Naturalist",
+    "Nyxborn Behemoth",
+    "Starfield Mystic"
+   ],
+   "prison_detain": [
+    "Sandwurm Convergence"
+   ],
+   "lands_matter": [
+    "Courser of Kruphix",
+    "Felidar Retreat",
+    "Khalni Heart Expedition"
+   ]
+  }
+ },
+ {
+  "deck": "Enhanced Evolution [C20] [2020]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Enhanced Evolution [C20] [2020].dck",
+  "commanders": [
+   "Otrimi, the Ever-Playful"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "scavenge": [
+    "Boneyard Mycodrax"
+   ],
+   "recursion": [
+    "Otrimi, the Ever-Playful",
+    "Boneyard Lurker",
+    "Dredge the Mire",
+    "Find",
+    "Masked Admirers",
+    "Profane Command"
+   ],
+   "exile_cast": [
+    "Mindleecher"
+   ],
+   "untap": [
+    "Animist's Awakening",
+    "Nissa, Steward of Elements"
+   ],
+   "tap_opponent": [
+    "Archipelagore"
+   ],
+   "theft_control": [
+    "Dredge the Mire",
+    "Souvenir Snatcher",
+    "Yavimaya Dryad"
+   ],
+   "prison_detain": [
+    "Propaganda"
+   ]
+  }
+ },
+ {
+  "deck": "Entropic Uprising [C16] [2016]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Entropic Uprising [C16] [2016].dck",
+  "commanders": [
+   "Yidris, Maelstrom Wielder"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Academy Elite",
+    "Sangromancer",
+    "Glint-Eye Nephilim",
+    "Nath of the Gilt-Leaf",
+    "Waste Not",
+    "Ancient Excavation"
+   ],
+   "graveyard_cast": [
+    "Past in Flames",
+    "Worm Harvest",
+    "Army of the Damned"
+   ],
+   "recursion": [
+    "Volcanic Vision",
+    "Grave Upheaval"
+   ],
+   "morph_facedown": [
+    "Ghastly Conscription",
+    "Whispersilk Cloak"
+   ],
+   "theft_control": [
+    "Frenzied Fugue",
+    "Grave Upheaval"
+   ],
+   "repeat_cast_copy": [
+    "Chain of Vapor"
+   ]
+  }
+ },
+ {
+  "deck": "Eternal Bargain [C13] [2013]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Eternal Bargain [C13] [2013].dck",
+  "commanders": [
+   "Oloro, Ageless Ascetic"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "graveyard_cast": [
+    "Deep Analysis"
+   ],
+   "recursion": [
+    "Phyrexian Delver",
+    "Phyrexian Reclamation",
+    "Razor Hippogriff",
+    "Sharuum the Hegemon",
+    "Tempt with Immortality"
+   ],
+   "sacrifice_outlet": [
+    "Disciple of Griselbrand",
+    "Thopter Foundry"
+   ],
+   "theft_control": [
+    "Act of Authority",
+    "Order of Succession",
+    "Phyrexian Delver",
+    "Spinal Embrace"
+   ]
+  }
+ },
+ {
+  "deck": "Eternal Might [DRC] [2025]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Eternal Might [DRC] [2025].dck",
+  "commanders": [
+   "Temmet, Naktamun's Will"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Temmet, Naktamun's Will",
+    "Archfiend of Ifnir",
+    "Cryptbreaker",
+    "Forgotten Creation",
+    "Hashaton, Scarab's Fist",
+    "Lazotep Chancellor",
+    "Pull from Tomorrow"
+   ],
+   "dredge_selfmill": [
+    "Liliana, Death's Majesty",
+    "Lost Monarch of Ifnir"
+   ],
+   "graveyard_cast": [
+    "Angel of Sanctions",
+    "Champion of Wits",
+    "Gravecrawler",
+    "Timeless Dragon",
+    "Vizier of Many Faces",
+    "Dusk",
+    "Never"
+   ],
+   "recursion": [
+    "Liliana, Death's Majesty",
+    "Lost Monarch of Ifnir",
+    "Rot Hulk",
+    "The Scarab God",
+    "Dusk"
+   ],
+   "exile_cast": [
+    "Gravecrawler"
+   ],
+   "tap_opponent": [
+    "Binding Mummy"
+   ],
+   "cost_reduction": [
+    "Bontu's Monument"
+   ]
+  }
+ },
+ {
+  "deck": "Evasive Maneuvers [C13] [2013]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Evasive Maneuvers [C13] [2013].dck",
+  "commanders": [
+   "Derevi, Empyrial Tactician"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "recursion": [
+    "Karmic Guide",
+    "Restore"
+   ],
+   "land_recursion": [
+    "Restore"
+   ],
+   "untap": [
+    "Basalt Monolith",
+    "Deceiver Exarch",
+    "Thousand-Year Elixir"
+   ],
+   "tap_opponent": [
+    "Deceiver Exarch",
+    "Dungeon Geists"
+   ],
+   "theft_control": [
+    "Conjurer's Closet",
+    "Control Magic",
+    "Djinn of Infinite Deceits",
+    "Restore",
+    "Rubinia Soulsinger"
+   ]
+  }
+ },
+ {
+  "deck": "Evasive Maneuvers [CMA] [2017]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Evasive Maneuvers [CMA] [2017].dck",
+  "commanders": [
+   "Derevi, Empyrial Tactician"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "recursion": [
+    "Karmic Guide",
+    "Restore"
+   ],
+   "land_recursion": [
+    "Restore"
+   ],
+   "untap": [
+    "Basalt Monolith",
+    "Deceiver Exarch",
+    "Thousand-Year Elixir"
+   ],
+   "tap_opponent": [
+    "Deceiver Exarch",
+    "Dungeon Geists"
+   ],
+   "theft_control": [
+    "Conjurer's Closet",
+    "Control Magic",
+    "Djinn of Infinite Deceits",
+    "Restore",
+    "Rubinia Soulsinger"
+   ]
+  }
+ },
+ {
+  "deck": "Exit from Exile [CLB] [2022]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Exit from Exile [CLB] [2022].dck",
+  "commanders": [
+   "Faldorn, Dread Wolf Herald"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Faldorn, Dread Wolf Herald"
+   ],
+   "graveyard_cast": [
+    "Ignite the Future"
+   ],
+   "recursion": [
+    "Aurora Phoenix"
+   ],
+   "exile_cast": [
+    "Faldorn, Dread Wolf Herald",
+    "Battle Mammoth",
+    "Delayed Blast Fireball",
+    "Demon Bolt",
+    "Dire Fleet Daredevil",
+    "Dream Pillager",
+    "Durnan of the Yawning Portal",
+    "Escape to the Wilds",
+    "Green Slime",
+    "Ignite the Future",
+    "Jeska's Will",
+    "Laelia, the Blade Reforged",
+    "Light Up the Stage",
+    "Outpost Siege",
+    "Stolen Strategy",
+    "Tectonic Giant",
+    "Tlincalli Hunter",
+    "Vivien, Champion of the Wilds"
+   ],
+   "sacrifice_outlet": [
+    "Greater Gargadon"
+   ],
+   "dungeon_initiative": [
+    "Sarevok's Tome",
+    "Venture Forth"
+   ],
+   "repeat_cast_copy": [
+    "Nalfeshnee"
+   ],
+   "prison_detain": [
+    "Lovestruck Beast",
+    "Sandwurm Convergence"
+   ],
+   "lands_matter": [
+    "Faldorn, Dread Wolf Herald",
+    "Primeval Bounty"
+   ]
+  }
+ },
+ {
+  "deck": "Explorers of the Deep [LCC] [2023]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Explorers of the Deep [LCC] [2023].dck",
+  "commanders": [
+   "Hakbal of the Surging Soul"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Benthic Biomancer"
+   ],
+   "graveyard_cast": [
+    "Commit",
+    "Deeproot Historian"
+   ],
+   "recursion": [
+    "Bygone Marvels"
+   ],
+   "exile_cast": [
+    "Emperor Mihail II",
+    "Ravenform",
+    "Realmwalker"
+   ],
+   "untap": [
+    "Kiora's Follower",
+    "Xolatoyac, the Smiling Flood"
+   ],
+   "tapped_trigger": [
+    "Surgespanner"
+   ],
+   "artifact_tokens": [
+    "Topography Tracker"
+   ],
+   "counters_proliferate": [
+    "Evolution Sage",
+    "Karn's Bastion",
+    "Merfolk Skydiver",
+    "Ripples of Potential",
+    "Vorel of the Hull Clade"
+   ],
+   "alt_win": [
+    "Simic Ascendancy"
+   ],
+   "theft_control": [
+    "Thieving Skydiver"
+   ],
+   "cost_reduction": [
+    "Stonybrook Banneret"
+   ],
+   "repeat_cast_copy": [
+    "Bygone Marvels",
+    "Reflections of Littjara"
+   ],
+   "lands_matter": [
+    "Evolution Sage",
+    "Tatyova, Benthic Druid"
+   ]
+  }
+ },
+ {
+  "deck": "Exquisite Invention [C18] [2018]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Exquisite Invention [C18] [2018].dck",
+  "commanders": [
+   "Saheeli, the Gifted"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Thirst for Knowledge"
+   ],
+   "recursion": [
+    "Buried Ruin"
+   ],
+   "untap": [
+    "Retrofitter Foundry"
+   ],
+   "clue_case": [
+    "Magnifying Glass"
+   ],
+   "sacrifice_outlet": [
+    "Bosh, Iron Golem"
+   ],
+   "theft_control": [
+    "Coveted Jewel",
+    "Treasure Nabber",
+    "Varchild, Betrayer of Kjeldor"
+   ],
+   "cost_reduction": [
+    "Ancient Stone Idol",
+    "Blasphemous Act",
+    "Etherium Sculptor"
+   ],
+   "repeat_cast_copy": [
+    "Echo Storm"
+   ],
+   "prison_detain": [
+    "Varchild, Betrayer of Kjeldor"
+   ]
+  }
+ },
+ {
+  "deck": "Faceless Menace [C19] [2019]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Faceless Menace [C19] [2019].dck",
+  "commanders": [
+   "Kadena, Slinking Sorcerer"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Sultai Charm"
+   ],
+   "recursion": [
+    "Deathmist Raptor",
+    "Den Protector",
+    "Road of Return",
+    "Scaretiller"
+   ],
+   "land_recursion": [
+    "Scaretiller"
+   ],
+   "exile_cast": [
+    "Kheru Spellsnatcher"
+   ],
+   "untap": [
+    "Great Oak Guardian"
+   ],
+   "tapped_trigger": [
+    "Scaretiller"
+   ],
+   "counters_proliferate": [
+    "Tezzeret's Gambit"
+   ],
+   "morph_facedown": [
+    "Ainok Survivalist",
+    "Bane of the Living",
+    "Chromeshell Crab",
+    "Deathmist Raptor",
+    "Den Protector",
+    "Ghastly Conscription",
+    "Gift of Doom",
+    "Grim Haruspex",
+    "Hooded Hydra",
+    "Icefeather Aven",
+    "Kadena's Silencer",
+    "Kheru Spellsnatcher",
+    "Nantuko Vigilante",
+    "Reality Shift",
+    "Sagu Mauler",
+    "Scroll of Fate",
+    "Silumgar Assassin",
+    "Skinthinner",
+    "Stratus Dancer",
+    "Thelonite Hermit",
+    "Thieving Amalgam",
+    "Thousand Winds",
+    "Vesuvan Shapeshifter",
+    "Willbender"
+   ],
+   "theft_control": [
+    "Chromeshell Crab",
+    "Pendant of Prosperity",
+    "Sudden Substitution"
+   ],
+   "cost_reduction": [
+    "Kadena, Slinking Sorcerer"
+   ]
+  }
+ },
+ {
+  "deck": "Fae Dominion [WOC] [2023]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Fae Dominion [WOC] [2023].dck",
+  "commanders": [
+   "Tegwyll, Duke of Splendor"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "dredge_selfmill": [
+    "Consider",
+    "Nightveil Sprite"
+   ],
+   "recursion": [
+    "Picklock Prankster",
+    "Puppeteer Clique",
+    "Thrilling Encore"
+   ],
+   "exile_cast": [
+    "Blightwing Bandit"
+   ],
+   "untap": [
+    "Cloud of Faeries",
+    "Frantic Search",
+    "Illusionist's Gambit",
+    "Snap"
+   ],
+   "morph_facedown": [
+    "Reality Shift"
+   ],
+   "theft_control": [
+    "Puppeteer Clique",
+    "Sower of Temptation",
+    "Thrilling Encore"
+   ],
+   "cost_reduction": [
+    "Mocking Sprite"
+   ],
+   "repeat_cast_copy": [
+    "Archmage of Echoes",
+    "Reflections of Littjara"
+   ],
+   "prison_detain": [
+    "Illusionist's Gambit"
+   ]
+  }
+ },
+ {
+  "deck": "Family Matters [BLC] [2024]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Family Matters [BLC] [2024].dck",
+  "commanders": [
+   "Zinnia, Valley's Voice"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Pull from Tomorrow"
+   ],
+   "graveyard_cast": [
+    "Dusk"
+   ],
+   "recursion": [
+    "Luminous Broodmoth",
+    "Sun Titan",
+    "Dusk",
+    "Storm of Souls"
+   ],
+   "exile_cast": [
+    "Fortune Teller's Talent"
+   ],
+   "untap": [
+    "Combat Celebrant"
+   ],
+   "tap_opponent": [
+    "Junk Winder"
+   ],
+   "artifact_tokens": [
+    "Rose Room Treasurer"
+   ],
+   "treasure": [
+    "Rose Room Treasurer"
+   ],
+   "theft_control": [
+    "Restoration Angel",
+    "Shield Broker"
+   ],
+   "cost_reduction": [
+    "Rowdy Research",
+    "Fortune Teller's Talent"
+   ]
+  }
+ },
+ {
+  "deck": "Federation Fleet [TRC] [2026]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Federation Fleet [TRC] [2026].dck",
+  "commanders": [
+   "Jean-Luc Picard, Luminary"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Seven of Nine, Tertiary Adjunct",
+    "Ro Laren, Double Agent",
+    "U.S.S. Enterprise-C, Time-Tossed",
+    "Thrill of Possibility",
+    "Faithful Mending",
+    "Desolate Lighthouse"
+   ],
+   "dredge_selfmill": [
+    "B'Elanna Torres, Scrapper"
+   ],
+   "graveyard_cast": [
+    "Temporal Tribulation",
+    "Faithful Mending"
+   ],
+   "recursion": [
+    "Julian Bashir, Frontier Doctor"
+   ],
+   "untap": [
+    "Frantic Search",
+    "Fabled Passage"
+   ],
+   "artifact_tokens": [
+    "Spot, Felis catus",
+    "Rom and Leeta, Unlikely Pair"
+   ],
+   "treasure": [
+    "Rom and Leeta, Unlikely Pair"
+   ],
+   "counters_proliferate": [
+    "Chief Miles O'Brien"
+   ],
+   "station": [
+    "U.S.S. Enterprise-E, Sovereign",
+    "U.S.S. Defiant, Tough Little Ship",
+    "U.S.S. Enterprise-C, Time-Tossed",
+    "U.S.S. Prometheus, Prototype",
+    "U.S.S. Stargazer, Here and There"
+   ],
+   "repeat_cast_copy": [
+    "Cmdr. Troi, Outgoing Empath"
+   ],
+   "prison_detain": [
+    "Promise of Loyalty",
+    "Chronomantic Escape"
+   ]
+  }
+ },
+ {
+  "deck": "Feline Ferocity [C17] [2017]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Feline Ferocity [C17] [2017].dck",
+  "commanders": [
+   "Arahbo, Roar of the World"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "graveyard_cast": [
+    "Divine Reckoning"
+   ],
+   "untap": [
+    "Curse of Bounty"
+   ],
+   "tap_opponent": [
+    "Nazahn, Revered Bladesmith"
+   ],
+   "cost_reduction": [
+    "Herald's Horn"
+   ],
+   "repeat_cast_copy": [
+    "Wing Shards"
+   ]
+  }
+ },
+ {
+  "deck": "First Flight [SCD] [2022]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/First Flight [SCD] [2022].dck",
+  "commanders": [
+   "Isperia, Supreme Judge"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "cost_reduction": [
+    "Warden of Evos Isle",
+    "Winged Words"
+   ],
+   "prison_detain": [
+    "Vow of Duty"
+   ],
+   "lands_matter": [
+    "Emeria Angel"
+   ]
+  }
+ },
+ {
+  "deck": "Food and Fellowship [LTC] [2023]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Food and Fellowship [LTC] [2023].dck",
+  "commanders": [
+   "Frodo, Adventurous Hobbit",
+   "Sam, Loyal Attendant"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Trading Post"
+   ],
+   "graveyard_cast": [
+    "Dusk"
+   ],
+   "recursion": [
+    "Dusk",
+    "Revive the Shire",
+    "Trading Post"
+   ],
+   "exile_cast": [
+    "Lobelia, Defender of Bag End"
+   ],
+   "untap": [
+    "Great Oak Guardian",
+    "Motivated Pony",
+    "Prize Pig"
+   ],
+   "artifact_tokens": [
+    "Sam, Loyal Attendant",
+    "Butterbur, Bree Innkeeper",
+    "Field-Tested Frying Pan",
+    "Generous Ent",
+    "Gilded Goose",
+    "Of Herbs and Stewed Rabbit",
+    "Orchard Strider",
+    "Pippin, Warden of Isengard",
+    "Prosperous Innkeeper",
+    "Rapacious Guest",
+    "Revive the Shire",
+    "Rosie Cotton of South Lane",
+    "Savvy Hunter",
+    "Tireless Provisioner",
+    "Treebeard, Gracious Host"
+   ],
+   "treasure": [
+    "Prosperous Innkeeper",
+    "Tireless Provisioner"
+   ],
+   "sacrifice_outlet": [
+    "Lobelia, Defender of Bag End",
+    "Trading Post"
+   ],
+   "theft_control": [
+    "Hithlain Rope"
+   ],
+   "combat_damage_trigger": [
+    "Rapacious Guest"
+   ],
+   "cost_reduction": [
+    "Sam, Loyal Attendant"
+   ],
+   "lands_matter": [
+    "Tireless Provisioner"
+   ]
+  }
+ },
+ {
+  "deck": "Forces of the Imperium [40K] [2022]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Forces of the Imperium [40K] [2022].dck",
+  "commanders": [
+   "Inquisitor Greyfax"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "recursion": [
+    "Celestine, the Living Saint",
+    "Neyam Shai Murad",
+    "Sister Hospitaller"
+   ],
+   "tap_opponent": [
+    "Inquisitor Greyfax"
+   ],
+   "clue_case": [
+    "Inquisitor Greyfax",
+    "Inquisitor Eisenhorn"
+   ],
+   "sacrifice_outlet": [
+    "Commissar Severina Raine",
+    "The Golden Throne"
+   ]
+  }
+ },
+ {
+  "deck": "Forged in Stone [C14] [2014]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Forged in Stone [C14] [2014].dck",
+  "commanders": [
+   "Nahiri, the Lithomancer"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "recursion": [
+    "Adarkar Valkyrie",
+    "Emeria, the Sky Ruin",
+    "Marshal's Anthem",
+    "Sun Titan",
+    "Twilight Shepherd"
+   ],
+   "untap": [
+    "Assault Suit"
+   ],
+   "theft_control": [
+    "Adarkar Valkyrie",
+    "Assault Suit"
+   ],
+   "cost_reduction": [
+    "Pearl Medallion"
+   ],
+   "repeat_cast_copy": [
+    "Wing Shards"
+   ],
+   "prison_detain": [
+    "Assault Suit",
+    "Grand Abolisher"
+   ]
+  }
+ },
+ {
+  "deck": "From Cute to Brute [SLD] [2023]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/From Cute to Brute [SLD] [2023].dck",
+  "commanders": [
+   "Esika, God of the Tree"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "madness": [
+    "Voldaren Pariah"
+   ],
+   "discard_payoff": [
+    "Jace, Vryn's Prodigy",
+    "Plargg, Dean of Chaos"
+   ],
+   "dredge_selfmill": [
+    "Ludevic, Necrogenius",
+    "Search for Azcanta"
+   ],
+   "graveyard_cast": [
+    "Dennick, Pious Apprentice",
+    "Jace, Vryn's Prodigy"
+   ],
+   "recursion": [
+    "Bala Ged Recovery",
+    "Journey to Eternity",
+    "Liliana, Heretical Healer",
+    "Mila, Crafty Companion",
+    "Nicol Bolas, the Ravager"
+   ],
+   "exile_cast": [
+    "Cosima, God of the Voyage",
+    "Jace, Vryn's Prodigy",
+    "Valki, God of Lies"
+   ],
+   "untap": [
+    "Azor's Gateway",
+    "Chandra, Fire of Kaladesh",
+    "Kytheon, Hero of Akros",
+    "Nissa, Vastwood Seer",
+    "Plargg, Dean of Chaos",
+    "Thaumatic Compass",
+    "Westvale Abbey"
+   ],
+   "tapped_trigger": [
+    "Emmara, Soul of the Accord"
+   ],
+   "artifact_tokens": [
+    "Tireless Provisioner",
+    "Treasure Map"
+   ],
+   "treasure": [
+    "Tireless Provisioner",
+    "Treasure Map"
+   ],
+   "clue_case": [
+    "Dennick, Pious Apprentice"
+   ],
+   "sacrifice_outlet": [
+    "Garruk Relentless"
+   ],
+   "theft_control": [
+    "Journey to Eternity",
+    "Liliana, Heretical Healer",
+    "Mila, Crafty Companion",
+    "Nicol Bolas, the Ravager"
+   ],
+   "cost_reduction": [
+    "Hagra Mauling"
+   ],
+   "lands_matter": [
+    "Cosima, God of the Voyage",
+    "Nissa, Vastwood Seer",
+    "Tireless Provisioner"
+   ]
+  }
+ },
+ {
+  "deck": "Goblin Storm [SLD] [2026]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Goblin Storm [SLD] [2026].dck",
+  "commanders": [
+   "Zada, Hedron Grinder"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Sazacap's Brew",
+    "Faithless Looting",
+    "Witch's Mark"
+   ],
+   "graveyard_cast": [
+    "Faithless Looting",
+    "Past in Flames"
+   ],
+   "exile_cast": [
+    "Glimpse the Impossible",
+    "Conspicuous Snoop",
+    "Grenzo, Havoc Raiser",
+    "Redcap Gutter-Dweller",
+    "Rundvelt Hordemaster"
+   ],
+   "untap": [
+    "Great Train Heist"
+   ],
+   "artifact_tokens": [
+    "Ancestors' Aid",
+    "Great Train Heist",
+    "Fountainport",
+    "Impulsive Pilferer",
+    "Storm-Kiln Artist"
+   ],
+   "treasure": [
+    "Ancestors' Aid",
+    "Great Train Heist",
+    "Fountainport",
+    "Impulsive Pilferer",
+    "Storm-Kiln Artist"
+   ],
+   "sacrifice_outlet": [
+    "Fountainport",
+    "Broadside Bombardiers",
+    "Redcap Gutter-Dweller",
+    "Goblin Bombardment"
+   ],
+   "theft_control": [
+    "Spreading Insurrection"
+   ],
+   "gift_donate": [
+    "Sazacap's Brew"
+   ],
+   "cost_reduction": [
+    "Ruby Medallion",
+    "Blasphemous Act",
+    "Goblin Warchief"
+   ],
+   "repeat_cast_copy": [
+    "Zada, Hedron Grinder",
+    "Empty the Warrens",
+    "Grapeshot",
+    "Haze of Rage",
+    "Spreading Insurrection",
+    "Frontline Heroism"
+   ]
+  }
+ },
+ {
+  "deck": "Grand Larceny [OTC] [2024]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Grand Larceny [OTC] [2024].dck",
+  "commanders": [
+   "Gonti, Canny Acquisitor"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Ghostly Pilferer"
+   ],
+   "graveyard_cast": [
+    "Siphon Insight"
+   ],
+   "exile_cast": [
+    "Gonti, Canny Acquisitor",
+    "Brainstealer Dragon",
+    "Fallen Shinobi",
+    "Gonti, Lord of Luxury",
+    "Hostage Taker",
+    "Nashi, Moon Sage's Scion",
+    "Sage of the Beyond",
+    "Savvy Trader",
+    "Thief of Sanity",
+    "Heartless Conscription",
+    "Predators' Hour",
+    "Stolen Goods",
+    "Cunning Rhetoric",
+    "Siphon Insight",
+    "Dream-Thief's Bandana"
+   ],
+   "artifact_tokens": [
+    "Orochi Soul-Reaver"
+   ],
+   "treasure": [
+    "Orochi Soul-Reaver"
+   ],
+   "morph_facedown": [
+    "Orochi Soul-Reaver",
+    "Thieving Amalgam"
+   ],
+   "theft_control": [
+    "Oblivion Sower",
+    "Thieving Skydiver"
+   ],
+   "cost_reduction": [
+    "Gonti, Canny Acquisitor",
+    "Doc Aurlock, Grizzled Genius",
+    "Sage of the Beyond",
+    "Savvy Trader"
+   ]
+  }
+ },
+ {
+  "deck": "Grave Danger [SCD] [2022]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Grave Danger [SCD] [2022].dck",
+  "commanders": [
+   "Gisa and Geralf"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Grimoire of the Dead"
+   ],
+   "dredge_selfmill": [
+    "Gisa and Geralf",
+    "Mire Triton",
+    "Sinister Sabotage"
+   ],
+   "graveyard_cast": [
+    "Gisa and Geralf",
+    "Army of the Damned",
+    "Deep Analysis",
+    "Havengul Lich",
+    "Liliana, Untouched by Death"
+   ],
+   "recursion": [
+    "Cruel Revival",
+    "Gravespawn Sovereign",
+    "Grimoire of the Dead",
+    "Necromantic Selection",
+    "Victimize",
+    "Zombie Apocalypse"
+   ],
+   "exile_cast": [
+    "Gisa and Geralf",
+    "Havengul Lich",
+    "Liliana, Untouched by Death"
+   ],
+   "sacrifice_outlet": [
+    "Spark Reaper",
+    "Vampiric Rites"
+   ],
+   "theft_control": [
+    "Gravespawn Sovereign",
+    "Grimoire of the Dead",
+    "Necromantic Selection"
+   ]
+  }
+ },
+ {
+  "deck": "Graveyard Overdrive [M3C] [2024]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Graveyard Overdrive [M3C] [2024].dck",
+  "commanders": [
+   "Disa the Restless"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "madness": [
+    "Necrogoyf"
+   ],
+   "discard_payoff": [
+    "Faithless Looting"
+   ],
+   "dredge_selfmill": [
+    "Barrowgoyf",
+    "Stitcher's Supplier",
+    "Grist, the Hunger Tide",
+    "Liliana, Death's Majesty",
+    "Deadbridge Chant",
+    "Dakmor Salvage"
+   ],
+   "graveyard_cast": [
+    "Bloodbraid Challenger",
+    "Coram, the Undertaker",
+    "Faithless Looting"
+   ],
+   "recursion": [
+    "Disa the Restless",
+    "Barrowgoyf",
+    "Eternal Witness",
+    "Graveshifter",
+    "Junji, the Midnight Sky",
+    "Liliana, Death's Majesty",
+    "Deadbridge Chant",
+    "Grapple with the Past",
+    "Kolaghan's Command",
+    "Find"
+   ],
+   "land_recursion": [
+    "Grapple with the Past"
+   ],
+   "exile_cast": [
+    "Coram, the Undertaker",
+    "Riveteers Charm"
+   ],
+   "artifact_tokens": [
+    "Ziatora, the Incinerator",
+    "The Reaver Cleaver"
+   ],
+   "treasure": [
+    "Ziatora, the Incinerator",
+    "The Reaver Cleaver"
+   ],
+   "sacrifice_outlet": [
+    "Izoni, Thousand-Eyed",
+    "Ziatora, the Incinerator",
+    "Grist, the Hunger Tide"
+   ],
+   "theft_control": [
+    "Junji, the Midnight Sky"
+   ],
+   "repeat_cast_copy": [
+    "Exterminator Magmarch",
+    "Tempt with Mayhem"
+   ]
+  }
+ },
+ {
+  "deck": "Growing Threat [MOC] [2023]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Growing Threat [MOC] [2023].dck",
+  "commanders": [
+   "Brimaz, Blight of Oreskos"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "dredge_selfmill": [
+    "Blight Titan"
+   ],
+   "graveyard_cast": [
+    "First-Sphere Gargantua"
+   ],
+   "recursion": [
+    "Graveshifter",
+    "Moira and Teshar",
+    "Phyrexian Delver",
+    "Scrap Trawler",
+    "Victimize",
+    "Vulpine Harvester",
+    "Yawgmoth's Vile Offering",
+    "Path of the Schemer"
+   ],
+   "land_recursion": [
+    "Moira and Teshar"
+   ],
+   "sacrifice_outlet": [
+    "Compleated Huntmaster",
+    "Phyrexian Ghoul",
+    "Filigree Vector"
+   ],
+   "counters_proliferate": [
+    "Brimaz, Blight of Oreskos",
+    "Karn's Bastion",
+    "Filigree Vector"
+   ],
+   "theft_control": [
+    "Coveted Jewel",
+    "Phyrexian Delver",
+    "Yawgmoth's Vile Offering",
+    "Path of the Schemer"
+   ],
+   "cost_reduction": [
+    "Ancient Stone Idol"
+   ],
+   "lands_matter": [
+    "Shattered Angel"
+   ]
+  }
+ },
+ {
+  "deck": "Guided by Nature [C14] [2014]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Guided by Nature [C14] [2014].dck",
+  "commanders": [
+   "Freyalise, Llanowar's Fury"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "recursion": [
+    "Grave Sifter",
+    "Haunted Fengraf",
+    "Masked Admirers",
+    "Praetor's Counsel",
+    "Titania, Protector of Argoth"
+   ],
+   "land_recursion": [
+    "Titania, Protector of Argoth"
+   ],
+   "untap": [
+    "Assault Suit"
+   ],
+   "sacrifice_outlet": [
+    "Elvish Skysweeper"
+   ],
+   "theft_control": [
+    "Assault Suit"
+   ],
+   "cost_reduction": [
+    "Emerald Medallion"
+   ],
+   "prison_detain": [
+    "Assault Suit"
+   ],
+   "lands_matter": [
+    "Rampaging Baloths",
+    "Seer's Sundial",
+    "Titania, Protector of Argoth"
+   ]
+  }
+ },
+ {
+  "deck": "Guided by Nature [CMA] [2017]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Guided by Nature [CMA] [2017].dck",
+  "commanders": [
+   "Freyalise, Llanowar's Fury"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "recursion": [
+    "Grave Sifter",
+    "Haunted Fengraf",
+    "Masked Admirers",
+    "Praetor's Counsel",
+    "Titania, Protector of Argoth"
+   ],
+   "land_recursion": [
+    "Titania, Protector of Argoth"
+   ],
+   "untap": [
+    "Assault Suit"
+   ],
+   "sacrifice_outlet": [
+    "Elvish Skysweeper"
+   ],
+   "theft_control": [
+    "Assault Suit"
+   ],
+   "cost_reduction": [
+    "Emerald Medallion"
+   ],
+   "prison_detain": [
+    "Assault Suit"
+   ],
+   "lands_matter": [
+    "Rampaging Baloths",
+    "Seer's Sundial",
+    "Titania, Protector of Argoth"
+   ]
+  }
+ },
+ {
+  "deck": "Hail, Caesar [PIP] [2024]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Hail, Caesar [PIP] [2024].dck",
+  "commanders": [
+   "Caesar, Legion's Emperor"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Thrill-Kill Disciple"
+   ],
+   "recursion": [
+    "Battle of Hoover Dam",
+    "Marshal's Anthem"
+   ],
+   "exile_cast": [
+    "Stolen Strategy",
+    "Wild Wasteland"
+   ],
+   "artifact_tokens": [
+    "Rose, Cutthroat Raider",
+    "Boomer Scrapper",
+    "Kellogg, Dangerous Mind",
+    "Pitiless Plunderer",
+    "Sierra, Nuka's Biggest Fan",
+    "Thrill-Kill Disciple",
+    "White Glove Gourmand",
+    "Deadly Dispute",
+    "Luck Bobblehead",
+    "Survivor's Med Kit"
+   ],
+   "treasure": [
+    "Kellogg, Dangerous Mind",
+    "Mr. House, President and CEO",
+    "Pitiless Plunderer",
+    "Deadly Dispute",
+    "Luck Bobblehead"
+   ],
+   "sacrifice_outlet": [
+    "Caesar, Legion's Emperor",
+    "Elder Arthur Maxson",
+    "Deadly Dispute"
+   ],
+   "alt_win": [
+    "Luck Bobblehead"
+   ],
+   "theft_control": [
+    "Kellogg, Dangerous Mind",
+    "Yes Man, Personal Securitron",
+    "The Nipton Lottery"
+   ]
+  }
+ },
+ {
+  "deck": "Hatsune Miku [SLD] [2026]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Hatsune Miku [SLD] [2026].dck",
+  "commanders": [
+   "Trostani, Selesnya's Voice"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "graveyard_cast": [
+    "Fanatic of Rhonas"
+   ],
+   "recursion": [
+    "Healing Technique",
+    "Angel of Indemnity",
+    "Cleric Class"
+   ],
+   "artifact_tokens": [
+    "Excavation Technique",
+    "Break Down",
+    "Prosperous Innkeeper"
+   ],
+   "treasure": [
+    "Excavation Technique",
+    "Prosperous Innkeeper"
+   ],
+   "sacrifice_outlet": [
+    "Lazotep Quarry"
+   ],
+   "alt_win": [
+    "Halo Fountain"
+   ]
+  }
+ },
+ {
+  "deck": "Heads I Win, Tails You Lose [SLD] [2021]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Heads I Win, Tails You Lose [SLD] [2021].dck",
+  "commanders": [
+   "Okaun, Eye of Chaos",
+   "Zndrsplt, Eye of Wisdom"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Desolate Lighthouse",
+    "Gamble",
+    "The Locust God"
+   ],
+   "graveyard_cast": [
+    "Seize the Day"
+   ],
+   "recursion": [
+    "Buried Ruin",
+    "Daretti, Scrap Savant",
+    "Goblin Engineer",
+    "The Locust God"
+   ],
+   "exile_cast": [
+    "Yusri, Fortune's Flame"
+   ],
+   "untap": [
+    "Fiery Gambit",
+    "Goblin Archaeologist",
+    "Ral Zarek"
+   ],
+   "artifact_tokens": [
+    "Tavern Scoundrel"
+   ],
+   "treasure": [
+    "Tavern Scoundrel"
+   ],
+   "sacrifice_outlet": [
+    "Goblin Engineer",
+    "Reshape",
+    "Tavern Scoundrel"
+   ],
+   "morph_facedown": [
+    "Whispersilk Cloak"
+   ],
+   "alt_win": [
+    "Chance Encounter"
+   ],
+   "theft_control": [
+    "Risky Move"
+   ],
+   "cost_reduction": [
+    "Blasphemous Act",
+    "Embercleave"
+   ],
+   "repeat_cast_copy": [
+    "Krark, the Thumbless"
+   ],
+   "prison_detain": [
+    "Propaganda"
+   ]
+  }
+ },
+ {
+  "deck": "Heavenly Inferno [CMA] [2017]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Heavenly Inferno [CMA] [2017].dck",
+  "commanders": [
+   "Kaalia of the Vast"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "recursion": [
+    "Bladewing the Risen",
+    "Tariel, Reckoner of Souls"
+   ],
+   "sacrifice_outlet": [
+    "Fallen Angel"
+   ],
+   "morph_facedown": [
+    "Akroma, Angel of Fury",
+    "Zoetic Cavern"
+   ],
+   "theft_control": [
+    "Tariel, Reckoner of Souls"
+   ],
+   "prison_detain": [
+    "Angelic Arbiter",
+    "Vow of Duty",
+    "Vow of Lightning",
+    "Vow of Malice"
+   ],
+   "lands_matter": [
+    "Shattered Angel"
+   ]
+  }
+ },
+ {
+  "deck": "Heavenly Inferno [COM] [2011]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Heavenly Inferno [COM] [2011].dck",
+  "commanders": [
+   "Kaalia of the Vast"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "recursion": [
+    "Bladewing the Risen",
+    "Tariel, Reckoner of Souls"
+   ],
+   "sacrifice_outlet": [
+    "Fallen Angel"
+   ],
+   "morph_facedown": [
+    "Akroma, Angel of Fury",
+    "Zoetic Cavern"
+   ],
+   "theft_control": [
+    "Tariel, Reckoner of Souls"
+   ],
+   "prison_detain": [
+    "Angelic Arbiter",
+    "Vow of Duty",
+    "Vow of Lightning",
+    "Vow of Malice"
+   ],
+   "lands_matter": [
+    "Shattered Angel"
+   ]
+  }
+ },
+ {
+  "deck": "Invent Superiority [C16] [2016]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Invent Superiority [C16] [2016].dck",
+  "commanders": [
+   "Breya, Etherium Shaper"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Read the Runes",
+    "Trading Post",
+    "Ancient Excavation"
+   ],
+   "graveyard_cast": [
+    "Magus of the Will",
+    "Silas Renn, Seeker Adept"
+   ],
+   "recursion": [
+    "Daretti, Scrap Savant",
+    "Myr Retriever",
+    "Hanna, Ship's Navigator",
+    "Sanctum Gargoyle",
+    "Sharuum the Hegemon",
+    "Trash for Treasure",
+    "Beacon of Unrest",
+    "Open the Vaults",
+    "Trading Post",
+    "Buried Ruin",
+    "Grave Upheaval"
+   ],
+   "exile_cast": [
+    "Magus of the Will",
+    "Silas Renn, Seeker Adept"
+   ],
+   "untap": [
+    "Ethersworn Adjudicator",
+    "Godo, Bandit Warlord"
+   ],
+   "sacrifice_outlet": [
+    "Slobad, Goblin Tinkerer",
+    "Trash for Treasure",
+    "Read the Runes",
+    "Thopter Foundry",
+    "Trading Post"
+   ],
+   "counters_proliferate": [
+    "Etched Oracle"
+   ],
+   "alt_win": [
+    "Hellkite Tyrant"
+   ],
+   "theft_control": [
+    "Hellkite Tyrant",
+    "Beacon of Unrest",
+    "Grip of Phyresis",
+    "Grave Upheaval"
+   ],
+   "cost_reduction": [
+    "Etherium Sculptor"
+   ]
+  }
+ },
+ {
+  "deck": "Jeskai Striker [TDC] [2025]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Jeskai Striker [TDC] [2025].dck",
+  "commanders": [
+   "Shiko and Narset, Unified"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Magma Opus",
+    "Big Score",
+    "Faithless Looting"
+   ],
+   "dredge_selfmill": [
+    "Consider"
+   ],
+   "graveyard_cast": [
+    "Lier, Disciple of the Drowned",
+    "Think Twice",
+    "Deep Analysis",
+    "Faithless Looting"
+   ],
+   "exile_cast": [
+    "Expressive Iteration"
+   ],
+   "untap": [
+    "Frantic Search"
+   ],
+   "artifact_tokens": [
+    "Storm-Kiln Artist",
+    "Curse of Opulence",
+    "Shiny Impetus",
+    "Magma Opus",
+    "Prismari Command",
+    "Big Score"
+   ],
+   "treasure": [
+    "Storm-Kiln Artist",
+    "Shiny Impetus",
+    "Magma Opus",
+    "Prismari Command",
+    "Big Score"
+   ],
+   "cost_reduction": [
+    "Haughty Djinn",
+    "Goblin Electromancer",
+    "Vanquish the Horde"
+   ],
+   "repeat_cast_copy": [
+    "Shiko and Narset, Unified",
+    "Tempest Technique",
+    "Adaptive Training Post"
+   ],
+   "prison_detain": [
+    "Ghostly Prison"
+   ]
+  }
+ },
+ {
+  "deck": "Jump Scare! [DSC] [2024]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Jump Scare! [DSC] [2024].dck",
+  "commanders": [
+   "Zimone, Mystery Unraveler"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Greater Tanuki",
+    "Shigeki, Jukai Visionary"
+   ],
+   "graveyard_cast": [
+    "Skaab Ruinator",
+    "Cackling Counterpart"
+   ],
+   "recursion": [
+    "Deathmist Raptor",
+    "Multani, Yavimaya's Avatar",
+    "Shigeki, Jukai Visionary",
+    "Yedora, Grave Gardener",
+    "Drownyard Temple"
+   ],
+   "land_recursion": [
+    "Yedora, Grave Gardener"
+   ],
+   "exile_cast": [
+    "Augur of Autumn",
+    "Kheru Spellsnatcher",
+    "Skaab Ruinator",
+    "Primordial Mist"
+   ],
+   "untap": [
+    "Shriekwood Devourer",
+    "Wilderness Reclamation"
+   ],
+   "tap_opponent": [
+    "Retreat to Coralhelm"
+   ],
+   "morph_facedown": [
+    "Deathmist Raptor",
+    "Kheru Spellsnatcher",
+    "Temur War Shaman",
+    "Whisperwood Elemental",
+    "Reality Shift",
+    "Primordial Mist",
+    "Scroll of Fate"
+   ],
+   "prison_detain": [
+    "Kefnet the Mindful",
+    "Sandwurm Convergence"
+   ],
+   "lands_matter": [
+    "Zimone, Mystery Unraveler",
+    "Aesi, Tyrant of Gyre Strait",
+    "Scute Swarm",
+    "Tatyova, Benthic Druid",
+    "Retreat to Coralhelm"
+   ]
+  }
+ },
+ {
+  "deck": "Keen Engineering [FDC] [2026]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Keen Engineering [FDC] [2026].dck",
+  "commanders": [
+   "Sai, Master Thopterist"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Pull from Tomorrow",
+    "Thirst for Knowledge"
+   ],
+   "recursion": [
+    "Myr Retriever",
+    "Buried Ruin"
+   ],
+   "cost_reduction": [
+    "Etherium Sculptor",
+    "Foundry Inspector"
+   ],
+   "prison_detain": [
+    "Propaganda"
+   ]
+  }
+ },
+ {
+  "deck": "Klingon Fury [TRC] [2026]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Klingon Fury [TRC] [2026].dck",
+  "commanders": [
+   "Worf, Defiant Commander"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "graveyard_cast": [
+    "Rite of Oblivion"
+   ],
+   "recursion": [
+    "Sword of Light and Shadow",
+    "The Promise of Kahless"
+   ],
+   "exile_cast": [
+    "Worf, Defiant Commander",
+    "Professional Face-Breaker"
+   ],
+   "untap": [
+    "Combat Celebrant",
+    "World at War"
+   ],
+   "artifact_tokens": [
+    "Grilka, Widowed Warrior",
+    "Professional Face-Breaker"
+   ],
+   "treasure": [
+    "Grilka, Widowed Warrior",
+    "Professional Face-Breaker"
+   ],
+   "sacrifice_outlet": [
+    "Kor, Cause of Vengeance",
+    "Rite of Oblivion"
+   ],
+   "station": [
+    "I.K.S. Negh'Var, Imperial Flagship",
+    "K't'inga-Class Battle Cruiser",
+    "K'Vort-Class Raider"
+   ],
+   "theft_control": [
+    "Grilka, Widowed Warrior"
+   ],
+   "combat_damage_trigger": [
+    "Professional Face-Breaker"
+   ],
+   "cost_reduction": [
+    "Gagh Slinger",
+    "Herald's Horn",
+    "Own the Day",
+    "Vanquish the Horde"
+   ]
+  }
+ },
+ {
+  "deck": "Land's Wrath [ZNC] [2020]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Land's Wrath [ZNC] [2020].dck",
+  "commanders": [
+   "Obuun, Mul Daya Ancestor"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Living Twister"
+   ],
+   "dredge_selfmill": [
+    "The Mending of Dominaria"
+   ],
+   "graveyard_cast": [
+    "Struggle"
+   ],
+   "recursion": [
+    "Multani, Yavimaya's Avatar",
+    "Emeria Shepherd",
+    "Naya Charm",
+    "Scaretiller",
+    "Sun Titan",
+    "The Mending of Dominaria",
+    "Together Forever"
+   ],
+   "land_recursion": [
+    "Emeria Shepherd",
+    "Scaretiller"
+   ],
+   "tap_opponent": [
+    "Elite Scaleguard"
+   ],
+   "tapped_trigger": [
+    "Scaretiller"
+   ],
+   "counters_proliferate": [
+    "Evolution Sage"
+   ],
+   "cost_reduction": [
+    "Hour of Revelation"
+   ],
+   "lands_matter": [
+    "Obuun, Mul Daya Ancestor",
+    "Emeria Angel",
+    "Evolution Sage",
+    "Retreat to Kazandu",
+    "Zendikar's Roil",
+    "Admonition Angel",
+    "Embodiment of Insight",
+    "Emeria Shepherd",
+    "Geode Rager",
+    "Khalni Heart Expedition",
+    "Omnath, Locus of Rage",
+    "Rampaging Baloths",
+    "Retreat to Emeria",
+    "Seer's Sundial",
+    "Sporemound",
+    "Trove Warden"
+   ]
+  }
+ },
+ {
+  "deck": "Landing Party [TRC] [2026]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Landing Party [TRC] [2026].dck",
+  "commanders": [
+   "Commander Spock"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "graveyard_cast": [
+    "Ancient Greenwarden",
+    "Temporal Tribulation",
+    "Echo of Eons"
+   ],
+   "recursion": [
+    "The Guardian of Forever",
+    "Sun Titan"
+   ],
+   "exile_cast": [
+    "Ancient Greenwarden",
+    "Augur of Autumn"
+   ],
+   "untap": [
+    "Fleet Captain Christopher Pike",
+    "Fabled Passage"
+   ],
+   "tap_opponent": [
+    "Fleet Captain Christopher Pike"
+   ],
+   "tapped_trigger": [
+    "Lieutenant Hikaru Sulu"
+   ],
+   "clue_case": [
+    "Sam Kirk, Xenoanthropologist",
+    "Tireless Tracker"
+   ],
+   "sacrifice_outlet": [
+    "The Guardian of Forever"
+   ],
+   "station": [
+    "Shuttlecraft Galileo",
+    "S.S. Botany Bay",
+    "Starship Enterprise",
+    "U.S.S. Defiant, Mirror Migrant",
+    "U.S.S. Farragut, Bold Explorer"
+   ],
+   "morph_facedown": [
+    "Reality Shift"
+   ],
+   "repeat_cast_copy": [
+    "Starfleet Communicator"
+   ],
+   "lands_matter": [
+    "M'Ress, Crew Coordinator",
+    "Amanda Grayson, Logic's Link",
+    "Chief Kyle, Transporter Tech",
+    "Lotus Cobra",
+    "Scute Swarm",
+    "Tireless Tracker",
+    "Syndicate Liquidators",
+    "Shuttlecraft Galileo",
+    "Starship Enterprise",
+    "U.S.S. Farragut, Bold Explorer"
+   ]
+  }
+ },
+ {
+  "deck": "Legends' Legacy [DMC] [2022]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Legends' Legacy [DMC] [2022].dck",
+  "commanders": [
+   "Dihada, Binder of Wills"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Faithless Looting",
+    "Hazoret's Monument",
+    "Thrill of Possibility"
+   ],
+   "graveyard_cast": [
+    "Faithless Looting"
+   ],
+   "recursion": [
+    "Alesha, Who Smiles at Death",
+    "Garna, the Bloodflame",
+    "Gerrard's Hourglass Pendant",
+    "Moira, Urborg Haunt",
+    "Primevals' Glorious Rebirth",
+    "Teshar, Ancestor's Apostle"
+   ],
+   "land_recursion": [
+    "Gerrard's Hourglass Pendant"
+   ],
+   "exile_cast": [
+    "Bell Borca, Spectral Sergeant"
+   ],
+   "untap": [
+    "Honor-Worn Shaku",
+    "Traxos, Scourge of Kroog"
+   ],
+   "artifact_tokens": [
+    "Dihada, Binder of Wills",
+    "Captain Lannery Storm",
+    "The Reaver Cleaver"
+   ],
+   "treasure": [
+    "Dihada, Binder of Wills",
+    "Captain Lannery Storm",
+    "The Reaver Cleaver"
+   ],
+   "theft_control": [
+    "Dihada, Binder of Wills"
+   ],
+   "cost_reduction": [
+    "Bontu's Monument",
+    "Hazoret's Monument",
+    "Oketra's Monument"
+   ]
+  }
+ },
+ {
+  "deck": "Limit Break [FIC] [2025]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Limit Break [FIC] [2025].dck",
+  "commanders": [
+   "Cloud, Ex-SOLDIER"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "recursion": [
+    "Cid, Freeflier Pilot",
+    "Elena, Turk Recruit",
+    "Aerith, Last Ancient",
+    "Red XIII, Proud Warrior",
+    "Sephiroth, Fallen Hero",
+    "Unfinished Business"
+   ],
+   "exile_cast": [
+    "Cait Sith, Fortune Teller",
+    "Professional Face-Breaker",
+    "Ultimate Magic: Holy",
+    "Lifestream's Blessing",
+    "Furious Rise",
+    "Ultimate Magic: Meteor",
+    "Summoning Materia"
+   ],
+   "untap": [
+    "Tifa, Martial Artist"
+   ],
+   "tap_opponent": [
+    "Dispatch",
+    "Conformer Shuriken"
+   ],
+   "artifact_tokens": [
+    "Cloud, Ex-SOLDIER",
+    "Professional Face-Breaker"
+   ],
+   "treasure": [
+    "Cloud, Ex-SOLDIER",
+    "Professional Face-Breaker"
+   ],
+   "sacrifice_outlet": [
+    "Sephiroth, Fallen Hero"
+   ],
+   "alt_win": [
+    "Hellkite Tyrant"
+   ],
+   "theft_control": [
+    "Yuffie, Materia Hunter",
+    "Hellkite Tyrant"
+   ],
+   "combat_damage_trigger": [
+    "Vincent, Vengeful Atoner",
+    "Professional Face-Breaker"
+   ],
+   "cost_reduction": [
+    "Cid, Freeflier Pilot",
+    "Helitrooper",
+    "Professor Hojo",
+    "Vanquish the Horde"
+   ]
+  }
+ },
+ {
+  "deck": "Living Energy [DRC] [2025]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Living Energy [DRC] [2025].dck",
+  "commanders": [
+   "Saheeli, Radiant Creator"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "dredge_selfmill": [
+    "Combustible Gearhulk"
+   ],
+   "graveyard_cast": [
+    "Nissa, Worldsoul Speaker"
+   ],
+   "exile_cast": [
+    "Nissa, Worldsoul Speaker"
+   ],
+   "untap": [
+    "Lightning Runner",
+    "Retrofitter Foundry"
+   ],
+   "tap_opponent": [
+    "Bespoke Battlewagon"
+   ],
+   "artifact_tokens": [
+    "Bootleggers' Stash",
+    "Treasure Vault"
+   ],
+   "treasure": [
+    "Bootleggers' Stash",
+    "Treasure Vault"
+   ],
+   "sacrifice_outlet": [
+    "Pia and Kiran Nalaar"
+   ],
+   "counters_proliferate": [
+    "Aetheric Amplifier"
+   ],
+   "morph_facedown": [
+    "Reality Shift"
+   ],
+   "theft_control": [
+    "Confiscation Coup",
+    "Conjurer's Closet"
+   ],
+   "cost_reduction": [
+    "Blasphemous Act"
+   ],
+   "lands_matter": [
+    "Architect of the Untamed",
+    "Nissa, Worldsoul Speaker"
+   ]
+  }
+ },
+ {
+  "deck": "Lorehold Legacies [C21] [2021]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Lorehold Legacies [C21] [2021].dck",
+  "commanders": [
+   "Osgir, the Reconstructor"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Faithless Looting",
+    "Key to the City",
+    "Quicksmith Genius"
+   ],
+   "dredge_selfmill": [
+    "Combustible Gearhulk"
+   ],
+   "graveyard_cast": [
+    "Faithless Looting"
+   ],
+   "recursion": [
+    "Daretti, Scrap Savant",
+    "Reconstruct History",
+    "Sanctum Gargoyle",
+    "Scrap Trawler",
+    "Sun Titan",
+    "Wake the Past"
+   ],
+   "exile_cast": [
+    "Laelia, the Blade Reforged"
+   ],
+   "untap": [
+    "Thousand-Year Elixir"
+   ],
+   "tap_opponent": [
+    "Dispatch"
+   ],
+   "artifact_tokens": [
+    "Excavation Technique",
+    "Monologue Tax"
+   ],
+   "treasure": [
+    "Excavation Technique",
+    "Monologue Tax"
+   ],
+   "sacrifice_outlet": [
+    "Osgir, the Reconstructor",
+    "Audacious Reshapers",
+    "Bosh, Iron Golem",
+    "Phyrexia's Core",
+    "Pia Nalaar"
+   ],
+   "alt_win": [
+    "Hellkite Tyrant"
+   ],
+   "theft_control": [
+    "Hellkite Tyrant"
+   ],
+   "lands_matter": [
+    "Archaeomancer's Map"
+   ]
+  }
+ },
+ {
+  "deck": "Lorehold Spirit [SOC] [2026]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Lorehold Spirit [SOC] [2026].dck",
+  "commanders": [
+   "Quintorius, History Chaser"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Quintorius, History Chaser",
+    "Conspiracy Theorist",
+    "Containment Construct",
+    "Currency Converter",
+    "Seize the Spoils",
+    "Faithless Looting"
+   ],
+   "dredge_selfmill": [
+    "Quintorius, History Chaser",
+    "Fields of Strife",
+    "Fateful Tempest",
+    "Advanced Reconstruction"
+   ],
+   "graveyard_cast": [
+    "Serra Paragon",
+    "Faithless Looting",
+    "Sevinne's Reclamation"
+   ],
+   "recursion": [
+    "Sun Titan",
+    "Karmic Guide",
+    "Angel of Indemnity",
+    "Guardian Scalelord",
+    "Squee, Goblin Nabob",
+    "Venerable Warsinger",
+    "Excava, the Risen Past",
+    "Vanguard of the Restless",
+    "Teshar, Ancestor's Apostle",
+    "Emeria, the Sky Ruin",
+    "Sevinne's Reclamation",
+    "Primary Research",
+    "Lorehold Charm"
+   ],
+   "land_recursion": [
+    "Quintorius, Loremaster"
+   ],
+   "exile_cast": [
+    "Serra Paragon",
+    "Conspiracy Theorist",
+    "Containment Construct",
+    "Quintorius, Loremaster",
+    "Atsushi, the Blazing Sky",
+    "Laelia, the Blade Reforged",
+    "Fateful Tempest",
+    "Advanced Reconstruction"
+   ],
+   "untap": [
+    "Fabled Passage"
+   ],
+   "artifact_tokens": [
+    "Relic Retriever",
+    "Atsushi, the Blazing Sky",
+    "Currency Converter",
+    "Seize the Spoils",
+    "Monologue Tax"
+   ],
+   "treasure": [
+    "Relic Retriever",
+    "Atsushi, the Blazing Sky",
+    "Currency Converter",
+    "Seize the Spoils",
+    "Monologue Tax"
+   ],
+   "cost_reduction": [
+    "Advanced Reconstruction"
+   ],
+   "repeat_cast_copy": [
+    "Sevinne's Reclamation"
+   ],
+   "lands_matter": [
+    "Archaeomancer's Map"
+   ]
+  }
+ },
+ {
+  "deck": "Maestros Massacre [NCC] [2022]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Maestros Massacre [NCC] [2022].dck",
+  "commanders": [
+   "Anhelo, the Painter"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "dredge_selfmill": [
+    "Dogged Detective"
+   ],
+   "graveyard_cast": [
+    "Army of the Damned",
+    "Call the Skybreaker",
+    "Deep Analysis",
+    "Kess, Dissident Mage",
+    "Sever the Bloodline",
+    "Skyclave Shade",
+    "Squee, the Immortal",
+    "Woe Strider"
+   ],
+   "recursion": [
+    "Bloodsoaked Champion",
+    "Cormela, Glamour Thief",
+    "Dogged Detective",
+    "Maestros Confluence",
+    "Puppeteer Clique"
+   ],
+   "exile_cast": [
+    "Cryptic Pursuit",
+    "Kess, Dissident Mage",
+    "Skyclave Shade",
+    "Squee, the Immortal",
+    "Xander's Pact"
+   ],
+   "untap": [
+    "Frantic Search"
+   ],
+   "sacrifice_outlet": [
+    "Woe Strider"
+   ],
+   "morph_facedown": [
+    "Cryptic Pursuit"
+   ],
+   "theft_control": [
+    "Puppeteer Clique"
+   ],
+   "cost_reduction": [
+    "Goblin Electromancer",
+    "Spellbinding Soprano"
+   ],
+   "repeat_cast_copy": [
+    "Double Vision",
+    "Parnesse, the Subtle Brush"
+   ],
+   "prison_detain": [
+    "Rite of the Raging Storm"
+   ],
+   "lands_matter": [
+    "Skyclave Shade"
+   ]
+  }
+ },
+ {
+  "deck": "Mardu Surge [TDC] [2025]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Mardu Surge [TDC] [2025].dck",
+  "commanders": [
+   "Zurgo Stormrender"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Gix, Yawgmoth Praetor",
+    "Bitter Triumph"
+   ],
+   "graveyard_cast": [
+    "Lingering Souls"
+   ],
+   "recursion": [
+    "Sun Titan"
+   ],
+   "exile_cast": [
+    "Neriv, Crackling Vanguard",
+    "Grenzo, Havoc Raiser"
+   ],
+   "artifact_tokens": [
+    "Goldlust Triad",
+    "Deadly Dispute"
+   ],
+   "treasure": [
+    "Goldlust Triad",
+    "Deadly Dispute"
+   ],
+   "sacrifice_outlet": [
+    "Chittering Witch",
+    "Yahenni, Undying Partisan",
+    "Viscera Seer",
+    "Aron, Benalia's Ruin",
+    "Deadly Dispute"
+   ],
+   "lands_matter": [
+    "Emeria Angel"
+   ]
+  }
+ },
+ {
+  "deck": "Masters of Evil [WHO] [2023]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Masters of Evil [WHO] [2023].dck",
+  "commanders": [
+   "Davros, Dalek Creator"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "dredge_selfmill": [
+    "Laser Screwdriver",
+    "Gallifrey Council Chamber"
+   ],
+   "recursion": [
+    "Missy",
+    "The Cyber-Controller",
+    "The Sound of Drums"
+   ],
+   "exile_cast": [
+    "Rassilon, the War President"
+   ],
+   "untap": [
+    "The Beast, Deathless Prince"
+   ],
+   "tap_opponent": [
+    "Zygon Infiltrator"
+   ],
+   "clue_case": [
+    "The Rani",
+    "Blink"
+   ],
+   "theft_control": [
+    "Missy",
+    "The Beast, Deathless Prince",
+    "The Cyber-Controller",
+    "Vislor Turlough",
+    "Cybership",
+    "Midnight Crusader Shuttle",
+    "Death in Heaven"
+   ],
+   "gift_donate": [
+    "Vislor Turlough"
+   ],
+   "cost_reduction": [
+    "Blasphemous Act"
+   ],
+   "repeat_cast_copy": [
+    "Exterminate!"
+   ],
+   "prison_detain": [
+    "Propaganda"
+   ]
+  }
+ },
+ {
+  "deck": "Merciless Rage [C19] [2019]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Merciless Rage [C19] [2019].dck",
+  "commanders": [
+   "Anje Falkenrath"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "madness": [
+    "Alchemist's Greeting",
+    "Anje's Ravager",
+    "Archfiend of Spite",
+    "Asylum Visitor",
+    "Avacyn's Judgment",
+    "Big Game Hunter",
+    "Bloodhall Priest",
+    "Call to the Netherworld",
+    "Curse of Fool's Wisdom",
+    "Dark Withering",
+    "Fiery Temper",
+    "From Under the Floorboards",
+    "Gorgon Recluse",
+    "Grave Scrabbler",
+    "Malevolent Whispers",
+    "Murderous Compulsion",
+    "Nightshade Assassin",
+    "Stromkirk Occultist",
+    "Violent Eruption"
+   ],
+   "discard_payoff": [
+    "Anje Falkenrath",
+    "Anje's Ravager",
+    "Bone Miser",
+    "Chainer, Nightmare Adept",
+    "Faith of the Devoted",
+    "Grimoire of the Dead",
+    "Key to the City",
+    "Zombie Infestation"
+   ],
+   "graveyard_cast": [
+    "Chainer, Nightmare Adept"
+   ],
+   "recursion": [
+    "Beacon of Unrest",
+    "Call to the Netherworld",
+    "Champion of Stray Souls",
+    "Doomed Necromancer",
+    "Drownyard Temple",
+    "Flayer of the Hatebound",
+    "Geth, Lord of the Vault",
+    "Grave Scrabbler",
+    "Grimoire of the Dead",
+    "Memorial to Folly",
+    "Sanitarium Skeleton",
+    "Scaretiller",
+    "Skyfire Phoenix",
+    "Soul of Innistrad",
+    "Squee, Goblin Nabob",
+    "The Eldest Reborn"
+   ],
+   "land_recursion": [
+    "Scaretiller"
+   ],
+   "exile_cast": [
+    "Chainer, Nightmare Adept",
+    "Hedonist's Trove",
+    "Stromkirk Occultist"
+   ],
+   "untap": [
+    "Anje Falkenrath"
+   ],
+   "tapped_trigger": [
+    "Scaretiller"
+   ],
+   "sacrifice_outlet": [
+    "Greven, Predator Captain"
+   ],
+   "theft_control": [
+    "Beacon of Unrest",
+    "Boneyard Parley",
+    "Geth, Lord of the Vault",
+    "Grimoire of the Dead",
+    "Malevolent Whispers",
+    "The Eldest Reborn"
+   ]
+  }
+ },
+ {
+  "deck": "Mind Flayarrrs [CLB] [2022]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Mind Flayarrrs [CLB] [2022].dck",
+  "commanders": [
+   "Captain N'ghathrod"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Dusk Mangler",
+    "Forgotten Creation",
+    "Pull from Tomorrow",
+    "Wharf Infiltrator"
+   ],
+   "graveyard_cast": [
+    "From the Catacombs",
+    "Woe Strider"
+   ],
+   "recursion": [
+    "Captain N'ghathrod",
+    "Drownyard Temple",
+    "Endless Evil",
+    "Extract from Darkness",
+    "From the Catacombs",
+    "Port of Karfell"
+   ],
+   "exile_cast": [
+    "Brainstealer Dragon"
+   ],
+   "tapped_trigger": [
+    "Haunted One"
+   ],
+   "sacrifice_outlet": [
+    "Woe Strider"
+   ],
+   "dungeon_initiative": [
+    "From the Catacombs"
+   ],
+   "theft_control": [
+    "Captain N'ghathrod",
+    "Extract from Darkness",
+    "From the Catacombs",
+    "Mind Flayer"
+   ],
+   "cost_reduction": [
+    "Herald's Horn"
+   ],
+   "repeat_cast_copy": [
+    "Aboleth Spawn",
+    "Psionic Ritual",
+    "Reflections of Littjara"
+   ],
+   "prison_detain": [
+    "Phyrexian Revoker"
+   ]
+  }
+ },
+ {
+  "deck": "Mind Seize [C13] [2013]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Mind Seize [C13] [2013].dck",
+  "commanders": [
+   "Jeleva, Nephalia's Scourge"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Curse of Chaos",
+    "Nivix Guildmage"
+   ],
+   "graveyard_cast": [
+    "Army of the Damned"
+   ],
+   "recursion": [
+    "Charmbreaker Devils",
+    "Cruel Ultimatum",
+    "Mnemonic Wall",
+    "Soul Manipulation"
+   ],
+   "untap": [
+    "Illusionist's Gambit"
+   ],
+   "cost_reduction": [
+    "Arcane Melee",
+    "Nightscape Familiar"
+   ],
+   "repeat_cast_copy": [
+    "Wild Ricochet"
+   ],
+   "prison_detain": [
+    "Illusionist's Gambit",
+    "Propaganda"
+   ]
+  }
+ },
+ {
+  "deck": "Miracle Worker [DSC] [2024]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Miracle Worker [DSC] [2024].dck",
+  "commanders": [
+   "Aminatou, Veil Piercer"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Prognostic Sphinx",
+    "Thirst for Meaning"
+   ],
+   "dredge_selfmill": [
+    "Aminatou, Veil Piercer",
+    "Dream Eater",
+    "Otherworldly Gaze"
+   ],
+   "graveyard_cast": [
+    "Demon of Fate's Design",
+    "The Master of Keys",
+    "Otherworldly Gaze"
+   ],
+   "recursion": [
+    "Athreos, Shroud-Veiled",
+    "Auramancer",
+    "Metamorphosis Fanatic",
+    "Redress Fate",
+    "Spirit-Sister's Call",
+    "The Eldest Reborn"
+   ],
+   "exile_cast": [
+    "Arvinox, the Mind Flail",
+    "Demon of Fate's Design",
+    "Verge Rangers",
+    "Aminatou's Augury",
+    "Cramped Vents",
+    "One with the Multiverse"
+   ],
+   "tap_opponent": [
+    "Fear of Sleep Paralysis"
+   ],
+   "artifact_tokens": [
+    "Life Insurance",
+    "Monologue Tax"
+   ],
+   "treasure": [
+    "Life Insurance",
+    "Monologue Tax"
+   ],
+   "theft_control": [
+    "Athreos, Shroud-Veiled",
+    "The Eldest Reborn"
+   ],
+   "combat_damage_trigger": [
+    "Bottomless Pool"
+   ],
+   "cost_reduction": [
+    "Ancient Cellarspawn",
+    "Starfield Mystic"
+   ],
+   "prison_detain": [
+    "Sphere of Safety"
+   ]
+  }
+ },
+ {
+  "deck": "Mirror Mastery [COM] [2011]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Mirror Mastery [COM] [2011].dck",
+  "commanders": [
+   "Riku of Two Reflections"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "graveyard_cast": [
+    "Call the Skybreaker"
+   ],
+   "recursion": [
+    "Artisan of Kozilek",
+    "Deadwood Treefolk",
+    "Nucklavee",
+    "Vengeful Rebirth"
+   ],
+   "exile_cast": [
+    "Intet, the Dreamer"
+   ],
+   "untap": [
+    "Garruk Wildspeaker"
+   ],
+   "theft_control": [
+    "Ray of Command"
+   ],
+   "cost_reduction": [
+    "Animar, Soul of Elements",
+    "Avatar of Fury"
+   ],
+   "repeat_cast_copy": [
+    "Hunting Pack"
+   ],
+   "prison_detain": [
+    "Vow of Flight",
+    "Vow of Lightning",
+    "Vow of Wildness"
+   ],
+   "lands_matter": [
+    "Baloth Woodcrasher"
+   ]
+  }
+ },
+ {
+  "deck": "Mishra's Burnished Banner [BRC] [2022]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Mishra's Burnished Banner [BRC] [2022].dck",
+  "commanders": [
+   "Mishra, Eminent One"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Faithless Looting",
+    "Mnemonic Sphere",
+    "Thirst for Knowledge",
+    "Trading Post"
+   ],
+   "dredge_selfmill": [
+    "Emry, Lurker of the Loch",
+    "Wondrous Crucible"
+   ],
+   "graveyard_cast": [
+    "Emry, Lurker of the Loch",
+    "Faithless Looting",
+    "Silas Renn, Seeker Adept"
+   ],
+   "recursion": [
+    "Buried Ruin",
+    "Geth, Lord of the Vault",
+    "Metalwork Colossus",
+    "Spine of Ish Sah",
+    "Trading Post"
+   ],
+   "exile_cast": [
+    "Emry, Lurker of the Loch",
+    "Expressive Iteration",
+    "Silas Renn, Seeker Adept"
+   ],
+   "untap": [
+    "Fain, the Broker",
+    "Traxos, Scourge of Kroog"
+   ],
+   "artifact_tokens": [
+    "Fain, the Broker",
+    "Terisiare's Devastation"
+   ],
+   "treasure": [
+    "Fain, the Broker"
+   ],
+   "sacrifice_outlet": [
+    "Audacious Reshapers",
+    "Fain, the Broker",
+    "Farid, Enterprising Salvager",
+    "Herald of Anguish",
+    "Oni-Cult Anvil",
+    "Slobad, Goblin Tinkerer",
+    "Smelting Vat",
+    "Trading Post"
+   ],
+   "theft_control": [
+    "Geth, Lord of the Vault"
+   ],
+   "cost_reduction": [
+    "Blasphemous Act",
+    "Metalwork Colossus"
+   ],
+   "repeat_cast_copy": [
+    "Ashnod the Uncaring"
+   ]
+  }
+ },
+ {
+  "deck": "Most Wanted [OTC] [2024]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Most Wanted [OTC] [2024].dck",
+  "commanders": [
+   "Olivia, Opulent Outlaw"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "graveyard_cast": [
+    "Charred Graverobber",
+    "Graywater's Fixer"
+   ],
+   "recursion": [
+    "Charred Graverobber",
+    "Veinwitch Coven",
+    "Witch of the Moors",
+    "Back in Town"
+   ],
+   "exile_cast": [
+    "Dire Fleet Daredevil",
+    "Grenzo, Havoc Raiser"
+   ],
+   "untap": [
+    "Fain, the Broker"
+   ],
+   "artifact_tokens": [
+    "Olivia, Opulent Outlaw",
+    "Academy Manufactor",
+    "Captain Lannery Storm",
+    "Fain, the Broker",
+    "Impulsive Pilferer",
+    "Kamber, the Plunderer",
+    "Mari, the Killing Quill",
+    "Misfortune Teller",
+    "Seize the Spotlight",
+    "Deadly Dispute",
+    "Life Insurance",
+    "Rain of Riches",
+    "Shiny Impetus"
+   ],
+   "treasure": [
+    "Olivia, Opulent Outlaw",
+    "Academy Manufactor",
+    "Captain Lannery Storm",
+    "Fain, the Broker",
+    "Impulsive Pilferer",
+    "Mari, the Killing Quill",
+    "Misfortune Teller",
+    "Seize the Spotlight",
+    "Deadly Dispute",
+    "Life Insurance",
+    "Rain of Riches",
+    "Shiny Impetus"
+   ],
+   "clue_case": [
+    "Academy Manufactor"
+   ],
+   "sacrifice_outlet": [
+    "Fain, the Broker",
+    "Laurine, the Diversion",
+    "Deadly Dispute"
+   ],
+   "theft_control": [
+    "Captivating Crew",
+    "Humble Defector",
+    "Mass Mutiny",
+    "Seize the Spotlight"
+   ]
+  }
+ },
+ {
+  "deck": "Multiverse Reforged [FRC] [2026]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Multiverse Reforged [FRC] [2026].dck",
+  "commanders": [
+   "Jace, Multiverse Architect"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Currency Converter",
+    "Occult Epiphany"
+   ],
+   "dredge_selfmill": [
+    "Plan for All Outcomes"
+   ],
+   "graveyard_cast": [
+    "Lingering Souls"
+   ],
+   "recursion": [
+    "Avacyn, Angel of Horror"
+   ],
+   "untap": [
+    "Fabled Passage"
+   ],
+   "artifact_tokens": [
+    "Currency Converter",
+    "Restless Anchorage"
+   ],
+   "treasure": [
+    "Currency Converter"
+   ],
+   "morph_facedown": [
+    "Akroma, Angel of Fury"
+   ],
+   "theft_control": [
+    "Avacyn, Angel of Horror",
+    "Dack Fayden, Helping Hand",
+    "Jhoira, Weatherlight Corsair"
+   ],
+   "cost_reduction": [
+    "The Ur-Sphinx"
+   ],
+   "repeat_cast_copy": [
+    "Venser, Fervent Forger"
+   ],
+   "prison_detain": [
+    "Jace, Multiverse Architect"
+   ],
+   "lands_matter": [
+    "Nissa, Leyline Tamer",
+    "Omnath, Locus of the Void"
+   ]
+  }
+ },
+ {
+  "deck": "Mutant Menace [PIP] [2024]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Mutant Menace [PIP] [2024].dck",
+  "commanders": [
+   "The Wise Mothman"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "graveyard_cast": [
+    "Raul, Trouble Shooter",
+    "Young Deathclaws"
+   ],
+   "recursion": [
+    "Harold and Bob, First Numens",
+    "Infesting Radroach",
+    "The Master, Transcendent",
+    "Tato Farmer",
+    "Find"
+   ],
+   "land_recursion": [
+    "Tato Farmer"
+   ],
+   "exile_cast": [
+    "Raul, Trouble Shooter"
+   ],
+   "clue_case": [
+    "Piper Wright, Publick Reporter",
+    "Tireless Tracker"
+   ],
+   "sacrifice_outlet": [
+    "Jason Bright, Glowing Prophet"
+   ],
+   "counters_proliferate": [
+    "Agent Frank Horrigan",
+    "Lily Bowen, Raging Grandma",
+    "Vexing Radgull",
+    "Inexorable Tide",
+    "Atomize",
+    "Mutational Advantage",
+    "Radstorm",
+    "Contagion Clasp",
+    "Recon Craft Theta"
+   ],
+   "theft_control": [
+    "Harold and Bob, First Numens",
+    "The Master, Transcendent",
+    "Tato Farmer",
+    "Vault 87: Forced Evolution"
+   ],
+   "cost_reduction": [
+    "Lumbering Megasloth"
+   ],
+   "repeat_cast_copy": [
+    "Radstorm"
+   ],
+   "lands_matter": [
+    "Tato Farmer",
+    "Tireless Tracker"
+   ]
+  }
+ },
+ {
+  "deck": "Mystic Intellect [C19] [2019]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Mystic Intellect [C19] [2019].dck",
+  "commanders": [
+   "Sevinne, the Chronoclasm"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Desperate Ravings",
+    "Faithless Looting",
+    "Farm"
+   ],
+   "graveyard_cast": [
+    "Chemister's Insight",
+    "Deep Analysis",
+    "Desperate Ravings",
+    "Devil's Play",
+    "Divine Reckoning",
+    "Dusk",
+    "Faithless Looting",
+    "Farm",
+    "Fervent Denial",
+    "Ignite the Future",
+    "Increasing Devotion",
+    "Increasing Vengeance",
+    "Mass Diminish",
+    "Mystic Retrieval",
+    "Oona's Grace",
+    "Prismatic Strands",
+    "Purify the Grave",
+    "Ray of Distortion",
+    "Refuse",
+    "Rolling Temblor",
+    "Sevinne's Reclamation",
+    "Think Twice"
+   ],
+   "recursion": [
+    "Dusk",
+    "Gerrard, Weatherlight Hero",
+    "Mystic Retrieval",
+    "River Kelpie",
+    "Scaretiller",
+    "Sevinne's Reclamation",
+    "Sun Titan"
+   ],
+   "land_recursion": [
+    "Scaretiller"
+   ],
+   "exile_cast": [
+    "Elsha of the Infinite",
+    "Ignite the Future"
+   ],
+   "untap": [
+    "Pristine Angel",
+    "Pristine Skywise",
+    "Ral Zarek"
+   ],
+   "tapped_trigger": [
+    "Scaretiller"
+   ],
+   "artifact_tokens": [
+    "Dockside Extortionist"
+   ],
+   "treasure": [
+    "Dockside Extortionist"
+   ],
+   "cost_reduction": [
+    "Jace's Sanctum"
+   ],
+   "repeat_cast_copy": [
+    "Sevinne, the Chronoclasm",
+    "Sevinne's Reclamation"
+   ],
+   "prison_detain": [
+    "Ghostly Prison",
+    "Pramikon, Sky Rampart"
+   ]
+  }
+ },
+ {
+  "deck": "Nature of the Beast [C13] [2013]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Nature of the Beast [C13] [2013].dck",
+  "commanders": [
+   "Marath, Will of the Wild"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Curse of Chaos"
+   ],
+   "recursion": [
+    "Deadwood Treefolk",
+    "Eternal Dragon",
+    "Naya Charm",
+    "Restore"
+   ],
+   "land_recursion": [
+    "Restore"
+   ],
+   "tap_opponent": [
+    "Magus of the Arena"
+   ],
+   "theft_control": [
+    "Restore",
+    "Witch Hunt"
+   ],
+   "cost_reduction": [
+    "Krosan Warchief"
+   ],
+   "repeat_cast_copy": [
+    "Sprouting Vines"
+   ],
+   "prison_detain": [
+    "Mystic Barrier"
+   ],
+   "lands_matter": [
+    "Avenger of Zendikar",
+    "Baloth Woodcrasher",
+    "Grazing Gladehart",
+    "Rampaging Baloths",
+    "Seer's Sundial"
+   ]
+  }
+ },
+ {
+  "deck": "Nature's Vengeance [C18] [2018]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Nature's Vengeance [C18] [2018].dck",
+  "commanders": [
+   "Lord Windgrace"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Rubblehulk"
+   ],
+   "graveyard_cast": [
+    "Reality Scramble",
+    "Worm Harvest"
+   ],
+   "recursion": [
+    "Lord Windgrace",
+    "Centaur Vinecrasher",
+    "Charnelhoard Wurm",
+    "Grapple with the Past",
+    "Haunted Fengraf",
+    "Moldgraf Monstrosity",
+    "Soul of Innistrad",
+    "Stitch Together",
+    "Turntimber Sower"
+   ],
+   "land_recursion": [
+    "Lord Windgrace",
+    "Grapple with the Past",
+    "Turntimber Sower"
+   ],
+   "untap": [
+    "Hunting Wilds"
+   ],
+   "sacrifice_outlet": [
+    "Grim Backwoods"
+   ],
+   "theft_control": [
+    "Xantcha, Sleeper Agent"
+   ],
+   "repeat_cast_copy": [
+    "Fury Storm"
+   ],
+   "prison_detain": [
+    "Xantcha, Sleeper Agent"
+   ],
+   "lands_matter": [
+    "Avenger of Zendikar",
+    "Baloth Woodcrasher",
+    "Khalni Heart Expedition",
+    "Nesting Dragon",
+    "Rampaging Baloths",
+    "Retreat to Hagra",
+    "Seer's Sundial"
+   ]
+  }
+ },
+ {
+  "deck": "Necron Dynasties [40K] [2022]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Necron Dynasties [40K] [2022].dck",
+  "commanders": [
+   "Szarekh, the Silent King"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "dredge_selfmill": [
+    "Szarekh, the Silent King",
+    "Flayed One",
+    "Technomancer"
+   ],
+   "graveyard_cast": [
+    "Canoptek Tomb Sentinel",
+    "Chronomancer",
+    "Convergence of Dominion",
+    "Dread Return",
+    "Hexmark Destroyer",
+    "Lokhust Heavy Destroyer",
+    "Royal Warden",
+    "Skorpekh Lord",
+    "Their Number Is Legion",
+    "Tomb Blade",
+    "Triarch Praetorian"
+   ],
+   "recursion": [
+    "Szarekh, the Silent King",
+    "Beacon of Unrest",
+    "Canoptek Tomb Sentinel",
+    "Cryptek",
+    "Dread Return",
+    "Lychguard",
+    "Out of the Tombs",
+    "Resurrection Orb",
+    "Technomancer",
+    "The War in Heaven",
+    "Tomb Fortress",
+    "Triarch Praetorian"
+   ],
+   "exile_cast": [
+    "Mystic Forge",
+    "Their Number Is Legion"
+   ],
+   "sacrifice_outlet": [
+    "Chronomancer",
+    "Illuminor Szeras",
+    "Tomb Blade"
+   ],
+   "theft_control": [
+    "Beacon of Unrest",
+    "Cryptek"
+   ],
+   "cost_reduction": [
+    "Convergence of Dominion"
+   ]
+  }
+ },
+ {
+  "deck": "Obscura Operation [NCC] [2022]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Obscura Operation [NCC] [2022].dck",
+  "commanders": [
+   "Kamiz, Obscura Oculus"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Currency Converter",
+    "Ghostly Pilferer",
+    "Looter il-Kor",
+    "Oskar, Rubbish Reclaimer"
+   ],
+   "graveyard_cast": [
+    "Champion of Wits",
+    "Commit",
+    "Dusk",
+    "Skyway Robber"
+   ],
+   "recursion": [
+    "Dusk",
+    "Jailbreak",
+    "Obscura Charm",
+    "Obscura Confluence",
+    "Profane Command",
+    "Sun Titan",
+    "Writ of Return"
+   ],
+   "exile_cast": [
+    "Aerial Extortionist",
+    "Daxos of Meletis",
+    "Fallen Shinobi",
+    "Thief of Sanity"
+   ],
+   "artifact_tokens": [
+    "An Offer You Can't Refuse",
+    "Currency Converter",
+    "Life Insurance",
+    "Misfortune Teller",
+    "Smuggler's Share",
+    "Tivit, Seller of Secrets"
+   ],
+   "treasure": [
+    "An Offer You Can't Refuse",
+    "Currency Converter",
+    "Life Insurance",
+    "Misfortune Teller",
+    "Smuggler's Share",
+    "Tivit, Seller of Secrets"
+   ],
+   "clue_case": [
+    "Tivit, Seller of Secrets"
+   ],
+   "cost_reduction": [
+    "Oskar, Rubbish Reclaimer"
+   ]
+  }
+ },
+ {
+  "deck": "Odds and Ends [SLD] [2026]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Odds and Ends [SLD] [2026].dck",
+  "commanders": [
+   "Yennett, Cryptic Sovereign"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "dredge_selfmill": [
+    "Doom Whisperer"
+   ],
+   "recursion": [
+    "Breach the Multiverse",
+    "Virtue of Persistence"
+   ],
+   "exile_cast": [
+    "Aerial Extortionist",
+    "Thief of Sanity",
+    "Planeswalker's Mischief",
+    "Shared Fate"
+   ],
+   "untap": [
+    "Reconnaissance",
+    "Fabled Passage"
+   ],
+   "artifact_tokens": [
+    "Smuggler's Share"
+   ],
+   "treasure": [
+    "Smuggler's Share"
+   ],
+   "morph_facedown": [
+    "Jeskai Infiltrator"
+   ],
+   "alt_win": [
+    "Approach of the Second Sun"
+   ],
+   "theft_control": [
+    "Aminatou, the Fateshifter",
+    "Breach the Multiverse",
+    "Virtue of Persistence"
+   ],
+   "repeat_cast_copy": [
+    "Aboleth Spawn"
+   ],
+   "prison_detain": [
+    "Promise of Loyalty"
+   ]
+  }
+ },
+ {
+  "deck": "Open Hostility [C16] [2016]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Open Hostility [C16] [2016].dck",
+  "commanders": [
+   "Saskia the Unyielding"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "recursion": [
+    "Den Protector",
+    "Alesha, Who Smiles at Death",
+    "Naya Charm",
+    "Ravos, Soultender",
+    "Grave Upheaval"
+   ],
+   "untap": [
+    "Breath of Fury"
+   ],
+   "sacrifice_outlet": [
+    "Korozda Guildmage"
+   ],
+   "morph_facedown": [
+    "Den Protector",
+    "Thelonite Hermit"
+   ],
+   "theft_control": [
+    "Grab the Reins",
+    "Frenzied Fugue",
+    "Grave Upheaval"
+   ],
+   "cost_reduction": [
+    "Primeval Protector"
+   ]
+  }
+ },
+ {
+  "deck": "Painbow [DMC] [2022]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Painbow [DMC] [2022].dck",
+  "commanders": [
+   "Jared Carthalion"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Glint-Eye Nephilim",
+    "Sultai Charm"
+   ],
+   "recursion": [
+    "Jared Carthalion",
+    "Naya Charm",
+    "Nethroi, Apex of Death",
+    "Rienne, Angel of Rebirth"
+   ],
+   "untap": [
+    "Archelos, Lagoon Mystic",
+    "Tiller Engine"
+   ],
+   "tap_opponent": [
+    "Tiller Engine"
+   ],
+   "artifact_tokens": [
+    "Jared Carthalion"
+   ],
+   "treasure": [
+    "Jared Carthalion"
+   ],
+   "theft_control": [
+    "Atla Palani, Nest Tender"
+   ],
+   "lands_matter": [
+    "Tiller Engine"
+   ]
+  }
+ },
+ {
+  "deck": "Paradox Power [WHO] [2023]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Paradox Power [WHO] [2023].dck",
+  "commanders": [
+   "The Thirteenth Doctor",
+   "Yasmin Khan"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Me, the Immortal",
+    "Desolate Lighthouse"
+   ],
+   "dredge_selfmill": [
+    "River Song",
+    "Start the TARDIS",
+    "Wreck and Rebuild",
+    "Confession Dial",
+    "Gallifrey Council Chamber"
+   ],
+   "graveyard_cast": [
+    "Lunar Hatchling",
+    "Me, the Immortal",
+    "Start the TARDIS",
+    "Throes of Chaos",
+    "Wreck and Rebuild",
+    "Decaying Time Loop",
+    "Think Twice",
+    "Return the Past"
+   ],
+   "recursion": [
+    "Wreck and Rebuild"
+   ],
+   "land_recursion": [
+    "Wreck and Rebuild"
+   ],
+   "exile_cast": [
+    "Yasmin Khan",
+    "Frost Fair Lure Fish",
+    "Me, the Immortal",
+    "The Foretold Soldier",
+    "Impending Flux",
+    "Surge of Brilliance",
+    "Heaven Sent",
+    "The Flux"
+   ],
+   "untap": [
+    "The Thirteenth Doctor",
+    "Last Night Together",
+    "Sonic Screwdriver"
+   ],
+   "artifact_tokens": [
+    "Frost Fair Lure Fish",
+    "Graham O'Brien",
+    "Madame Vastra"
+   ],
+   "treasure": [
+    "Frost Fair Lure Fish"
+   ],
+   "clue_case": [
+    "Madame Vastra",
+    "Osgood, Operation Double",
+    "The Fugitive Doctor",
+    "Thijarian Witness",
+    "Fugitive of the Judoon",
+    "Heaven Sent"
+   ],
+   "sacrifice_outlet": [
+    "Strax, Sontaran Nurse"
+   ],
+   "counters_proliferate": [
+    "Sisterhood of Karn"
+   ],
+   "scry_surveil_payoff": [
+    "River Song"
+   ],
+   "theft_control": [
+    "Become the Pilot"
+   ],
+   "repeat_cast_copy": [
+    "Bill Potts",
+    "Osgood, Operation Double"
+   ],
+   "prison_detain": [
+    "Last Night Together"
+   ]
+  }
+ },
+ {
+  "deck": "Party Time [CLB] [2022]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Party Time [CLB] [2022].dck",
+  "commanders": [
+   "Nalia de'Arnise"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "graveyard_cast": [
+    "Dusk",
+    "Sevinne's Reclamation",
+    "Solemn Doomguide"
+   ],
+   "recursion": [
+    "Bloodsoaked Champion",
+    "Dusk",
+    "Order of Whiteclay",
+    "Puppeteer Clique",
+    "Sevinne's Reclamation",
+    "Thwart the Grave"
+   ],
+   "exile_cast": [
+    "Nalia de'Arnise",
+    "Glorious Protector",
+    "Gonti, Lord of Luxury"
+   ],
+   "untap": [
+    "Order of Whiteclay"
+   ],
+   "artifact_tokens": [
+    "Black Market Connections",
+    "Burakos, Party Leader",
+    "Grim Hireling"
+   ],
+   "treasure": [
+    "Black Market Connections",
+    "Burakos, Party Leader",
+    "Grim Hireling"
+   ],
+   "clue_case": [
+    "Bygone Bishop"
+   ],
+   "sacrifice_outlet": [
+    "Starlit Sanctum"
+   ],
+   "morph_facedown": [
+    "Grim Haruspex"
+   ],
+   "dungeon_initiative": [
+    "Seasoned Dungeoneer"
+   ],
+   "theft_control": [
+    "Puppeteer Clique"
+   ],
+   "combat_damage_trigger": [
+    "Grim Hireling"
+   ],
+   "cost_reduction": [
+    "Thwart the Grave",
+    "Valiant Changeling"
+   ],
+   "repeat_cast_copy": [
+    "Sevinne's Reclamation"
+   ]
+  }
+ },
+ {
+  "deck": "Peace Offering [BLC] [2024]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Peace Offering [BLC] [2024].dck",
+  "commanders": [
+   "Ms. Bumbleflower"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "recursion": [
+    "Peerless Recycling"
+   ],
+   "exile_cast": [
+    "Tamiyo, Field Researcher"
+   ],
+   "untap": [
+    "Illusionist's Gambit",
+    "Intellectual Offering"
+   ],
+   "artifact_tokens": [
+    "Bloodroot Apothecary",
+    "An Offer You Can't Refuse"
+   ],
+   "treasure": [
+    "Bloodroot Apothecary",
+    "An Offer You Can't Refuse"
+   ],
+   "counters_proliferate": [
+    "Kalonian Hydra"
+   ],
+   "alt_win": [
+    "Triskaidekaphile",
+    "Twenty-Toed Toad",
+    "Simic Ascendancy"
+   ],
+   "theft_control": [
+    "Coveted Jewel"
+   ],
+   "gift_donate": [
+    "Octomancer",
+    "Long River's Pull",
+    "Peerless Recycling",
+    "Perch Protection",
+    "Wear Down"
+   ],
+   "prison_detain": [
+    "Baird, Steward of Argive",
+    "Illusionist's Gambit",
+    "Promise of Loyalty"
+   ]
+  }
+ },
+ {
+  "deck": "Peer Through Time [C14] [2014]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Peer Through Time [C14] [2014].dck",
+  "commanders": [
+   "Teferi, Temporal Archmage"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Riptide Survivor"
+   ],
+   "graveyard_cast": [
+    "Cackling Counterpart"
+   ],
+   "recursion": [
+    "Artisan of Kozilek",
+    "Call to Mind",
+    "Fool's Demise"
+   ],
+   "untap": [
+    "Teferi, Temporal Archmage",
+    "Assault Suit",
+    "Intellectual Offering"
+   ],
+   "morph_facedown": [
+    "Brine Elemental",
+    "Dulcet Sirens",
+    "Fathom Seer",
+    "Riptide Survivor",
+    "Shaper Parasite",
+    "Willbender",
+    "Zoetic Cavern"
+   ],
+   "theft_control": [
+    "Assault Suit",
+    "Crown of Doom",
+    "Domineering Will",
+    "Fool's Demise"
+   ],
+   "cost_reduction": [
+    "Sapphire Medallion"
+   ],
+   "prison_detain": [
+    "Assault Suit"
+   ]
+  }
+ },
+ {
+  "deck": "Phantom Premonition [KHC] [2021]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Phantom Premonition [KHC] [2021].dck",
+  "commanders": [
+   "Ranar the Ever-Watchful"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "graveyard_cast": [
+    "Momentary Blink"
+   ],
+   "recursion": [
+    "Marshal's Anthem",
+    "Niko Defies Destiny",
+    "Sun Titan"
+   ],
+   "exile_cast": [
+    "Behold the Multiverse",
+    "Cosmic Intervention",
+    "Iron Verdict",
+    "Ravenform",
+    "Sage of the Beyond",
+    "Saw It Coming",
+    "Spectral Deluge",
+    "Stoic Farmer",
+    "Tales of the Ancestors",
+    "Warhorn Blast"
+   ],
+   "theft_control": [
+    "Day of the Dragons",
+    "Ghostly Flicker",
+    "Restoration Angel"
+   ],
+   "cost_reduction": [
+    "Ranar the Ever-Watchful",
+    "Sage of the Beyond"
+   ],
+   "prison_detain": [
+    "Ghostly Prison"
+   ]
+  }
+ },
+ {
+  "deck": "Planar Portal [AFC] [2021]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Planar Portal [AFC] [2021].dck",
+  "commanders": [
+   "Prosper, Tome-Bound"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "graveyard_cast": [
+    "Ignite the Future",
+    "Throes of Chaos"
+   ],
+   "recursion": [
+    "Danse Macabre",
+    "Death Tyrant",
+    "Lorcan, Warlock Collector"
+   ],
+   "exile_cast": [
+    "Prosper, Tome-Bound",
+    "Apex of Power",
+    "Chaos Channeler",
+    "Commune with Lava",
+    "Dark-Dweller Oracle",
+    "Dead Man's Chest",
+    "Dire Fleet Daredevil",
+    "Dream Pillager",
+    "Fiend of the Shadows",
+    "Gonti, Lord of Luxury",
+    "Hurl Through Hell",
+    "Ignite the Future",
+    "Light Up the Stage",
+    "Share the Spoils",
+    "Tectonic Giant",
+    "Theater of Horrors",
+    "You Find Some Prisoners"
+   ],
+   "tap_opponent": [
+    "Karazikar, the Eye Tyrant"
+   ],
+   "artifact_tokens": [
+    "Prosper, Tome-Bound",
+    "Bucknard's Everfull Purse",
+    "Grim Hireling",
+    "Reckless Endeavor",
+    "Shiny Impetus"
+   ],
+   "treasure": [
+    "Prosper, Tome-Bound",
+    "Bucknard's Everfull Purse",
+    "Grim Hireling",
+    "Reckless Endeavor",
+    "Shiny Impetus"
+   ],
+   "sacrifice_outlet": [
+    "Bag of Devouring",
+    "Chittering Witch",
+    "Dark-Dweller Oracle"
+   ],
+   "theft_control": [
+    "Bucknard's Everfull Purse",
+    "Danse Macabre",
+    "Lorcan, Warlock Collector",
+    "Piper of the Swarm"
+   ],
+   "combat_damage_trigger": [
+    "Grim Hireling"
+   ]
+  }
+ },
+ {
+  "deck": "Planeswalker Party [CMM] [2023]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Planeswalker Party [CMM] [2023].dck",
+  "commanders": [
+   "Commodore Guff"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Nahiri, the Harbinger",
+    "Narset of the Ancient Way",
+    "Oath of Jace"
+   ],
+   "recursion": [
+    "Jaya's Phoenix",
+    "Onakke Oathkeeper"
+   ],
+   "exile_cast": [
+    "Chandra, Legacy of Fire",
+    "Narset, Enlightened Master"
+   ],
+   "untap": [
+    "Honor-Worn Shaku"
+   ],
+   "counters_proliferate": [
+    "Deepglow Skate",
+    "Flux Channeler",
+    "Grateful Apparition",
+    "Karn's Bastion",
+    "Thrummingbird"
+   ],
+   "combat_damage_trigger": [
+    "Jaya's Phoenix"
+   ],
+   "cost_reduction": [
+    "Blasphemous Act"
+   ],
+   "repeat_cast_copy": [
+    "Jaya's Phoenix",
+    "Leori, Sparktouched Hunter",
+    "Repeated Reverberation"
+   ],
+   "prison_detain": [
+    "Norn's Annex",
+    "Onakke Oathkeeper",
+    "Promise of Loyalty",
+    "Teyo, Geometric Tactician"
+   ]
+  }
+ },
+ {
+  "deck": "Plunder the Graves [C15] [2015]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Plunder the Graves [C15] [2015].dck",
+  "commanders": [
+   "Meren of Clan Nel Toth"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Lotleth Troll"
+   ],
+   "graveyard_cast": [
+    "Extractor Demon",
+    "Sever the Bloodline",
+    "Spider Spawning"
+   ],
+   "recursion": [
+    "Meren of Clan Nel Toth",
+    "Skullwinder",
+    "Eternal Witness",
+    "Centaur Vinecrasher",
+    "Jarad, Golgari Lich Lord",
+    "Champion of Stray Souls",
+    "Victimize",
+    "Rise from the Grave",
+    "Wretched Confluence",
+    "Diabolic Servitude"
+   ],
+   "untap": [
+    "Great Oak Guardian"
+   ],
+   "sacrifice_outlet": [
+    "Korozda Guildmage",
+    "Blood Bairn",
+    "Jarad, Golgari Lich Lord",
+    "Phyrexian Plaguelord",
+    "Eater of Hope",
+    "Altar's Reap",
+    "Grim Backwoods",
+    "High Market"
+   ],
+   "theft_control": [
+    "Rise from the Grave"
+   ]
+  }
+ },
+ {
+  "deck": "Plunder the Graves [CMA] [2017]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Plunder the Graves [CMA] [2017].dck",
+  "commanders": [
+   "Meren of Clan Nel Toth"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Lotleth Troll"
+   ],
+   "graveyard_cast": [
+    "Extractor Demon",
+    "Sever the Bloodline",
+    "Spider Spawning"
+   ],
+   "recursion": [
+    "Meren of Clan Nel Toth",
+    "Skullwinder",
+    "Eternal Witness",
+    "Centaur Vinecrasher",
+    "Jarad, Golgari Lich Lord",
+    "Champion of Stray Souls",
+    "Victimize",
+    "Rise from the Grave",
+    "Wretched Confluence",
+    "Diabolic Servitude"
+   ],
+   "untap": [
+    "Great Oak Guardian"
+   ],
+   "sacrifice_outlet": [
+    "Korozda Guildmage",
+    "Blood Bairn",
+    "Jarad, Golgari Lich Lord",
+    "Phyrexian Plaguelord",
+    "Eater of Hope",
+    "Altar's Reap",
+    "Grim Backwoods",
+    "High Market"
+   ],
+   "theft_control": [
+    "Rise from the Grave"
+   ]
+  }
+ },
+ {
+  "deck": "Political Puppets [COM] [2011]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Political Puppets [COM] [2011].dck",
+  "commanders": [
+   "Zedruu the Greathearted"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "recursion": [
+    "Izzet Chronarch",
+    "Punishing Fire",
+    "Spurnmage Advocate"
+   ],
+   "tap_opponent": [
+    "Azorius Guildmage"
+   ],
+   "sacrifice_outlet": [
+    "Brion Stoutarm"
+   ],
+   "morph_facedown": [
+    "Chromeshell Crab"
+   ],
+   "theft_control": [
+    "Zedruu the Greathearted",
+    "Chromeshell Crab",
+    "Dominus of Fealty",
+    "Goblin Cadets",
+    "Insurrection",
+    "Reins of Power",
+    "Vedalken Plotter"
+   ],
+   "gift_donate": [
+    "Zedruu the Greathearted",
+    "Reins of Power"
+   ],
+   "repeat_cast_copy": [
+    "Flusterstorm",
+    "Wild Ricochet"
+   ],
+   "prison_detain": [
+    "Ghostly Prison",
+    "Prison Term",
+    "Propaganda",
+    "Vow of Duty",
+    "Vow of Flight",
+    "Vow of Lightning",
+    "Windborn Muse"
+   ]
+  }
+ },
+ {
+  "deck": "Power Hungry [C13] [2013]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Power Hungry [C13] [2013].dck",
+  "commanders": [
+   "Prossh, Skyraider of Kher"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Curse of Chaos"
+   ],
+   "recursion": [
+    "Charnelhoard Wurm",
+    "Endless Cockroaches",
+    "Fell Shepherd",
+    "Golgari Guildmage",
+    "Reincarnation",
+    "Restore",
+    "Spine of Ish Sah"
+   ],
+   "land_recursion": [
+    "Restore"
+   ],
+   "untap": [
+    "Goblin Sharpshooter"
+   ],
+   "sacrifice_outlet": [
+    "Prossh, Skyraider of Kher",
+    "Blood Rites",
+    "Carnage Altar",
+    "Elvish Skysweeper",
+    "Fell Shepherd",
+    "Goblin Bombardment",
+    "Golgari Guildmage",
+    "Grim Backwoods",
+    "Quagmire Druid",
+    "Scarland Thrinax",
+    "Shattergang Brothers",
+    "Stronghold Assassin",
+    "Viscera Seer"
+   ],
+   "theft_control": [
+    "Mass Mutiny",
+    "Restore"
+   ]
+  }
+ },
+ {
+  "deck": "Primal Genesis [C19] [2019]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Primal Genesis [C19] [2019] .dck",
+  "commanders": [
+   "Ghired, Conclave Exile"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "graveyard_cast": [
+    "Angel of Sanctions",
+    "Heart-Piercer Manticore"
+   ],
+   "recursion": [
+    "Naya Charm",
+    "Scaretiller"
+   ],
+   "land_recursion": [
+    "Scaretiller"
+   ],
+   "tapped_trigger": [
+    "Scaretiller"
+   ],
+   "sacrifice_outlet": [
+    "Heart-Piercer Manticore",
+    "Momentous Fall"
+   ],
+   "theft_control": [
+    "Atla Palani, Nest Tender",
+    "Tahngarth, First Mate"
+   ],
+   "prison_detain": [
+    "Doomed Artisan"
+   ],
+   "lands_matter": [
+    "Rampaging Baloths"
+   ]
+  }
+ },
+ {
+  "deck": "Prismari Artistry [SOC] [2026]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Prismari Artistry [SOC] [2026].dck",
+  "commanders": [
+   "Rootha, Mastering the Moment"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Big Score",
+    "Magma Opus"
+   ],
+   "dredge_selfmill": [
+    "Prismari Charm",
+    "Spectacle Summit"
+   ],
+   "graveyard_cast": [
+    "Deep Analysis",
+    "Throes of Chaos"
+   ],
+   "exile_cast": [
+    "Expressive Iteration"
+   ],
+   "untap": [
+    "Fabled Passage"
+   ],
+   "artifact_tokens": [
+    "Big Score",
+    "Magma Opus",
+    "Prismari Command",
+    "Goldspan Dragon",
+    "Galazeth Prismari",
+    "Storm-Kiln Artist"
+   ],
+   "treasure": [
+    "Big Score",
+    "Magma Opus",
+    "Prismari Command",
+    "Goldspan Dragon",
+    "Galazeth Prismari",
+    "Storm-Kiln Artist"
+   ],
+   "morph_facedown": [
+    "Reality Shift"
+   ],
+   "cost_reduction": [
+    "Volcanic Salvo",
+    "Blasphemous Act",
+    "Furygale Flocking",
+    "Dirgur Focusmage",
+    "Stormcatch Mentor",
+    "Thunderclap Drake"
+   ],
+   "repeat_cast_copy": [
+    "Mirrorwing Dragon",
+    "Thunderclap Drake"
+   ]
+  }
+ },
+ {
+  "deck": "Prismari Performance [C21] [2021]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Prismari Performance [C21] [2021].dck",
+  "commanders": [
+   "Zaffai, Thunder Conductor"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Elemental Masterpiece",
+    "Faithless Looting"
+   ],
+   "graveyard_cast": [
+    "Call the Skybreaker",
+    "Faithless Looting",
+    "Jaya Ballard"
+   ],
+   "recursion": [
+    "Charmbreaker Devils",
+    "Metallurgic Summonings",
+    "Volcanic Vision"
+   ],
+   "exile_cast": [
+    "Apex of Power",
+    "Expressive Iteration",
+    "Jaya Ballard",
+    "Mind's Desire"
+   ],
+   "artifact_tokens": [
+    "Brass's Bounty",
+    "Elemental Masterpiece",
+    "Storm-Kiln Artist"
+   ],
+   "treasure": [
+    "Brass's Bounty",
+    "Elemental Masterpiece",
+    "Storm-Kiln Artist"
+   ],
+   "theft_control": [
+    "Humble Defector"
+   ],
+   "cost_reduction": [
+    "Blasphemous Act",
+    "Octavia, Living Thesis"
+   ],
+   "repeat_cast_copy": [
+    "Dualcaster Mage",
+    "Fiery Encore",
+    "Mind's Desire",
+    "Naru Meha, Master Wizard",
+    "Pyromancer's Goggles",
+    "Radiant Performer",
+    "Swarm Intelligence"
+   ]
+  }
+ },
+ {
+  "deck": "Quandrix Unlimited [SOC] [2026]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Quandrix Unlimited [SOC] [2026].dck",
+  "commanders": [
+   "Zimone, Infinite Analyst"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Pull from Tomorrow",
+    "Troyan, Gutsy Explorer"
+   ],
+   "dredge_selfmill": [
+    "Paradox Gardens"
+   ],
+   "untap": [
+    "Fabled Passage",
+    "Animist's Awakening"
+   ],
+   "artifact_tokens": [
+    "Goldvein Hydra",
+    "The Goose Mother"
+   ],
+   "treasure": [
+    "Goldvein Hydra"
+   ],
+   "counters_proliferate": [
+    "Fractal Harness",
+    "Kinetic Ooze",
+    "Primordial Hydra",
+    "Tanazir Quandrix",
+    "Expansion Algorithm"
+   ],
+   "theft_control": [
+    "Entrancing Melody"
+   ],
+   "combat_damage_trigger": [
+    "Striding Shotcaller",
+    "Primo, the Unbounded"
+   ],
+   "cost_reduction": [
+    "Zimone, Infinite Analyst"
+   ],
+   "repeat_cast_copy": [
+    "Unbound Flourishing",
+    "Owlin Spiralmancer"
+   ]
+  }
+ },
+ {
+  "deck": "Quantum Quandrix [C21] [2021]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Quantum Quandrix [C21] [2021].dck",
+  "commanders": [
+   "Adrix and Nev, Twincasters"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Arashi, the Sky Asunder"
+   ],
+   "graveyard_cast": [
+    "Champion of Wits",
+    "Spitting Image"
+   ],
+   "recursion": [
+    "Ruxa, Patient Professor"
+   ],
+   "counters_proliferate": [
+    "Fractal Harness",
+    "Paradox Zone"
+   ],
+   "lands_matter": [
+    "Rampaging Baloths"
+   ]
+  }
+ },
+ {
+  "deck": "Quick Draw [OTC] [2024]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Quick Draw [OTC] [2024].dck",
+  "commanders": [
+   "Stella Lee, Wild Card"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Faithless Looting",
+    "Big Score"
+   ],
+   "graveyard_cast": [
+    "Deep Analysis",
+    "Faithless Looting",
+    "Galvanic Iteration",
+    "Radical Idea",
+    "Think Twice"
+   ],
+   "recursion": [
+    "Leyline Dowser"
+   ],
+   "exile_cast": [
+    "Stella Lee, Wild Card",
+    "Expressive Iteration",
+    "Lock and Load",
+    "Pyretic Charge"
+   ],
+   "untap": [
+    "Finale of Revelation",
+    "Leyline Dowser"
+   ],
+   "artifact_tokens": [
+    "Storm-Kiln Artist",
+    "Big Score"
+   ],
+   "treasure": [
+    "Storm-Kiln Artist",
+    "Big Score"
+   ],
+   "counters_proliferate": [
+    "Tezzeret's Gambit"
+   ],
+   "cost_reduction": [
+    "Eris, Roar of the Storm",
+    "Goblin Electromancer",
+    "Haughty Djinn",
+    "Kaza, Roil Chaser",
+    "Octavia, Living Thesis",
+    "Thunderclap Drake"
+   ],
+   "repeat_cast_copy": [
+    "Thunderclap Drake",
+    "Elemental Eruption",
+    "Finale of Promise",
+    "Galvanic Iteration"
+   ],
+   "prison_detain": [
+    "Propaganda"
+   ]
+  }
+ },
+ {
+  "deck": "Raining Cats and Dogs [SLD] [2024]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Raining Cats and Dogs [SLD] [2024].dck",
+  "commanders": [
+   "Rin and Seri, Inseparable"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Greater Tanuki"
+   ],
+   "graveyard_cast": [
+    "Dusk"
+   ],
+   "recursion": [
+    "Dusk"
+   ],
+   "exile_cast": [
+    "Realmwalker",
+    "Showdown of the Skalds"
+   ],
+   "gift_donate": [
+    "Nine Lives"
+   ],
+   "cost_reduction": [
+    "Herald's Horn",
+    "Oketra's Monument"
+   ],
+   "lands_matter": [
+    "Felidar Retreat"
+   ]
+  }
+ },
+ {
+  "deck": "Reap the Tides [CMR] [2020]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Reap the Tides [CMR] [2020].dck",
+  "commanders": [
+   "Aesi, Tyrant of Gyre Strait"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Nezahal, Primal Tide"
+   ],
+   "graveyard_cast": [
+    "Ramunap Excavator",
+    "Spitting Image"
+   ],
+   "recursion": [
+    "Eternal Witness"
+   ],
+   "exile_cast": [
+    "Ramunap Excavator"
+   ],
+   "untap": [
+    "Trench Behemoth"
+   ],
+   "tap_opponent": [
+    "Sharktocrab",
+    "Shipbreaker Kraken"
+   ],
+   "prison_detain": [
+    "Stormtide Leviathan"
+   ],
+   "lands_matter": [
+    "Aesi, Tyrant of Gyre Strait",
+    "Avenger of Zendikar",
+    "Ior Ruin Expedition",
+    "Khalni Heart Expedition",
+    "Rampaging Baloths",
+    "Retreat to Kazandu",
+    "Seer's Sundial",
+    "Sporemound",
+    "Trench Behemoth"
+   ]
+  }
+ },
+ {
+  "deck": "Rebellion Rising [ONC] [2023]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Rebellion Rising [ONC] [2023].dck",
+  "commanders": [
+   "Neyali, Suns' Vanguard"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "graveyard_cast": [
+    "Battle Screech",
+    "Increasing Devotion"
+   ],
+   "recursion": [
+    "Otharri, Suns' Glory",
+    "Buried Ruin"
+   ],
+   "exile_cast": [
+    "Neyali, Suns' Vanguard"
+   ],
+   "untap": [
+    "Hexplate Wallbreaker"
+   ],
+   "lands_matter": [
+    "Emeria Angel",
+    "Felidar Retreat"
+   ]
+  }
+ },
+ {
+  "deck": "Reign of Dragons [FDC] [2026]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Reign of Dragons [FDC] [2026].dck",
+  "commanders": [
+   "Lathliss, Dragon Queen"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Bitter Reunion",
+    "Hazoret's Monument",
+    "Thrill of Possibility",
+    "Unexpected Windfall"
+   ],
+   "recursion": [
+    "Spit Flame",
+    "Haven of the Spirit Dragon"
+   ],
+   "exile_cast": [
+    "Atsushi, the Blazing Sky",
+    "Dragonhawk, Fate's Tempest",
+    "Parapet Thrasher",
+    "Thundermane Dragon",
+    "Count on Luck",
+    "Outpost Siege"
+   ],
+   "untap": [
+    "Hellkite Charger",
+    "Scourge of the Throne"
+   ],
+   "artifact_tokens": [
+    "Atsushi, the Blazing Sky",
+    "Goldlust Triad",
+    "Sarkhan, Dragon Ascendant",
+    "Rapacious Dragon",
+    "Unexpected Windfall",
+    "Hit the Mother Lode"
+   ],
+   "treasure": [
+    "Atsushi, the Blazing Sky",
+    "Goldlust Triad",
+    "Sarkhan, Dragon Ascendant",
+    "Rapacious Dragon",
+    "Unexpected Windfall",
+    "Hit the Mother Lode"
+   ],
+   "cost_reduction": [
+    "Nogi, Draco-Zealot",
+    "Dragonlord's Servant",
+    "Dragonspeaker Shaman",
+    "Hazoret's Monument",
+    "Herald's Horn",
+    "Blasphemous Act"
+   ]
+  }
+ },
+ {
+  "deck": "Revenant Recon [MKC] [2024]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Revenant Recon [MKC] [2024].dck",
+  "commanders": [
+   "Mirko, Obsessive Theorist"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "dredge_selfmill": [
+    "Mirko, Obsessive Theorist",
+    "Copy Catchers",
+    "Dimir Spybug",
+    "Dogged Detective",
+    "Doom Whisperer",
+    "Dream Eater",
+    "Lazav, the Multifarious",
+    "Master of Death",
+    "Nightveil Sprite",
+    "Sinister Starfish",
+    "Thoughtbound Phantasm",
+    "Unshakable Tail",
+    "Watcher of Hours",
+    "Whispering Snitch",
+    "Charnel Serenade",
+    "Connive",
+    "Discovery",
+    "Notion Rain",
+    "Consider",
+    "Curate",
+    "Ephara's Dispersal",
+    "Mission Briefing",
+    "Otherworldly Gaze",
+    "Pile On",
+    "Price of Fame",
+    "Case of the Shifting Visage",
+    "Disinformation Campaign",
+    "Enhanced Surveillance",
+    "Ransom Note",
+    "Tocasia's Dig Site"
+   ],
+   "graveyard_cast": [
+    "Eye of Duskmantle",
+    "Vizier of Many Faces",
+    "Deep Analysis",
+    "Mission Briefing",
+    "Otherworldly Gaze"
+   ],
+   "recursion": [
+    "Mirko, Obsessive Theorist",
+    "Dogged Detective",
+    "Master of Death",
+    "Unshakable Tail",
+    "Charnel Serenade",
+    "Connive",
+    "Reanimate",
+    "Rise of the Dark Realms",
+    "Animate Dead",
+    "Necromancy",
+    "Drownyard Temple",
+    "Port of Karfell"
+   ],
+   "exile_cast": [
+    "Eye of Duskmantle",
+    "Mission Briefing"
+   ],
+   "clue_case": [
+    "Unshakable Tail",
+    "Case of the Shifting Visage",
+    "Foreboding Steamboat"
+   ],
+   "morph_facedown": [
+    "Ransom Note"
+   ],
+   "scry_surveil_payoff": [
+    "Mirko, Obsessive Theorist",
+    "Copy Catchers",
+    "Dimir Spybug",
+    "Thoughtbound Phantasm",
+    "Whispering Snitch",
+    "Disinformation Campaign",
+    "Enhanced Surveillance"
+   ],
+   "theft_control": [
+    "Connive",
+    "Reanimate",
+    "Rise of the Dark Realms",
+    "Animate Dead",
+    "Necromancy"
+   ],
+   "cost_reduction": [
+    "Ephara's Dispersal",
+    "Price of Fame"
+   ],
+   "repeat_cast_copy": [
+    "Case of the Shifting Visage"
+   ]
+  }
+ },
+ {
+  "deck": "Revival Trance [FIC] [2025]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Revival Trance [FIC] [2025].dck",
+  "commanders": [
+   "Terra, Herald of Hope"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Sabin, Master Monk",
+    "Umaro, Raging Yeti",
+    "Banon, the Returners' Leader",
+    "Key to the City",
+    "Laughing Mad",
+    "Big Score"
+   ],
+   "dredge_selfmill": [
+    "Terra, Herald of Hope",
+    "Siegfried, Famed Swordsman",
+    "Combustible Gearhulk",
+    "Stitcher's Supplier",
+    "Coin of Fate"
+   ],
+   "graveyard_cast": [
+    "Sabin, Master Monk",
+    "Banon, the Returners' Leader",
+    "Edgar, Master Machinist",
+    "Locke, Treasure Hunter",
+    "Priest of Fell Rites",
+    "Laughing Mad",
+    "Snort"
+   ],
+   "recursion": [
+    "Terra, Herald of Hope",
+    "General Leo Cristophe",
+    "Interceptor, Shadow's Hound",
+    "Sun Titan",
+    "Sepulchral Primordial",
+    "Flayer of the Hatebound",
+    "Priest of Fell Rites",
+    "The Falcon, Airship Restored",
+    "Phoenix Down",
+    "Rejoin the Fight",
+    "Reanimate",
+    "Rise of the Dark Realms",
+    "Stitch Together"
+   ],
+   "exile_cast": [
+    "Sabin, Master Monk",
+    "Banon, the Returners' Leader",
+    "Edgar, Master Machinist",
+    "Locke, Treasure Hunter"
+   ],
+   "artifact_tokens": [
+    "Locke, Treasure Hunter",
+    "Setzer, Wandering Gambler",
+    "Pitiless Plunderer",
+    "Big Score"
+   ],
+   "treasure": [
+    "Locke, Treasure Hunter",
+    "Setzer, Wandering Gambler",
+    "Pitiless Plunderer",
+    "Big Score"
+   ],
+   "sacrifice_outlet": [
+    "Shadow, Mysterious Assassin",
+    "High Market"
+   ],
+   "theft_control": [
+    "Sepulchral Primordial",
+    "Reanimate",
+    "Rise of the Dark Realms"
+   ],
+   "cost_reduction": [
+    "Cyan, Vengeful Samurai"
+   ]
+  }
+ },
+ {
+  "deck": "Riders of Rohan [LTC] [2023]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Riders of Rohan [LTC] [2023].dck",
+  "commanders": [
+   "\u00c9owyn, Shieldmaiden"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "graveyard_cast": [
+    "Increasing Devotion",
+    "Visions of Glory"
+   ],
+   "recursion": [
+    "Marshal's Anthem"
+   ],
+   "exile_cast": [
+    "Verge Rangers"
+   ],
+   "untap": [
+    "Combat Celebrant",
+    "Village Bell-Ringer"
+   ],
+   "tap_opponent": [
+    "Lossarnach Captain"
+   ],
+   "artifact_tokens": [
+    "Gimli of the Glittering Caves"
+   ],
+   "treasure": [
+    "Gimli of the Glittering Caves"
+   ],
+   "theft_control": [
+    "Call for Aid",
+    "Fealty to the Realm",
+    "Humble Defector",
+    "Zealous Conscripts"
+   ],
+   "cost_reduction": [
+    "Herald's Horn"
+   ],
+   "prison_detain": [
+    "Call for Aid",
+    "Champions of Minas Tirith",
+    "Fealty to the Realm"
+   ]
+  }
+ },
+ {
+  "deck": "Riveteer Rampage [NCC] [2022]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Riveteer Rampage [NCC] [2022].dck",
+  "commanders": [
+   "Henzie \"Toolbox\" Torre"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "dredge_selfmill": [
+    "World Shaper"
+   ],
+   "scavenge": [
+    "Dodgy Jalopy"
+   ],
+   "recursion": [
+    "Artisan of Kozilek",
+    "Greenwarden of Murasa",
+    "Next of Kin",
+    "The Beamtown Bullies",
+    "Victimize",
+    "Wave of Rats",
+    "World Shaper"
+   ],
+   "exile_cast": [
+    "Mezzio Mugger",
+    "Riveteers Charm"
+   ],
+   "artifact_tokens": [
+    "Jolene, the Plunder Queen",
+    "Rain of Riches"
+   ],
+   "treasure": [
+    "Jolene, the Plunder Queen",
+    "Rain of Riches"
+   ],
+   "sacrifice_outlet": [
+    "Bellowing Mauler",
+    "Evolutionary Leap",
+    "Industrial Advancement",
+    "Life's Legacy"
+   ],
+   "theft_control": [
+    "The Beamtown Bullies",
+    "Turf War"
+   ],
+   "cost_reduction": [
+    "Henzie \"Toolbox\" Torre",
+    "Blasphemous Act"
+   ],
+   "lands_matter": [
+    "Avenger of Zendikar"
+   ]
+  }
+ },
+ {
+  "deck": "Ruthless Regiment [C20] [2020]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Ruthless Regiment [C20] [2020].dck",
+  "commanders": [
+   "Jirina Kudro"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Nahiri, the Harbinger"
+   ],
+   "graveyard_cast": [
+    "Increasing Devotion"
+   ],
+   "recursion": [
+    "Alesha, Who Smiles at Death",
+    "Garna, the Bloodflame"
+   ],
+   "exile_cast": [
+    "Outpost Siege",
+    "Verge Rangers"
+   ],
+   "tap_opponent": [
+    "Sanctuary Lockdown"
+   ],
+   "artifact_tokens": [
+    "Shiny Impetus"
+   ],
+   "treasure": [
+    "Shiny Impetus"
+   ],
+   "sacrifice_outlet": [
+    "Titan Hunter"
+   ],
+   "theft_control": [
+    "Humble Defector",
+    "Captivating Crew"
+   ]
+  }
+ },
+ {
+  "deck": "Science! [PIP] [2024]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Science! [PIP] [2024].dck",
+  "commanders": [
+   "Dr. Madison Li"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Thirst for Knowledge",
+    "Unexpected Windfall"
+   ],
+   "graveyard_cast": [
+    "Arcade Gannon"
+   ],
+   "recursion": [
+    "Dr. Madison Li",
+    "Elder Owyn Lyons",
+    "Open the Vaults",
+    "Wake the Past",
+    "Buried Ruin"
+   ],
+   "exile_cast": [
+    "Arcade Gannon",
+    "Synth Eradicator",
+    "Mystic Forge"
+   ],
+   "untap": [
+    "T-45 Power Armor"
+   ],
+   "tap_opponent": [
+    "Vault 112: Sadistic Simulation",
+    "Dispatch"
+   ],
+   "artifact_tokens": [
+    "C.A.M.P.",
+    "Nuka-Cola Vending Machine",
+    "Overencumbered",
+    "Bottle-Cap Blast",
+    "Unexpected Windfall",
+    "Treasure Vault"
+   ],
+   "treasure": [
+    "Nuka-Cola Vending Machine",
+    "Bottle-Cap Blast",
+    "Unexpected Windfall",
+    "Treasure Vault"
+   ],
+   "clue_case": [
+    "James, Wandering Dad",
+    "Nick Valentine, Private Eye",
+    "Overencumbered"
+   ],
+   "sacrifice_outlet": [
+    "Liberty Prime, Recharged"
+   ],
+   "alt_win": [
+    "Mechanized Production"
+   ],
+   "combat_damage_trigger": [
+    "Rex, Cyber-Hound"
+   ],
+   "cost_reduction": [
+    "Sentry Bot"
+   ],
+   "prison_detain": [
+    "Overencumbered"
+   ]
+  }
+ },
+ {
+  "deck": "Scions & Spellcraft [FIC] [2025]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Scions & Spellcraft [FIC] [2025].dck",
+  "commanders": [
+   "Y'shtola, Night's Blessed"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Transpose"
+   ],
+   "dredge_selfmill": [
+    "Fandaniel, Telophoroi Ascian"
+   ],
+   "graveyard_cast": [
+    "Hildibrand Manderville",
+    "Lingering Souls"
+   ],
+   "recursion": [
+    "Krile Baldesion",
+    "Eye of Nidhogg"
+   ],
+   "exile_cast": [
+    "Hildibrand Manderville",
+    "Urianger Augurelt"
+   ],
+   "untap": [
+    "Sage's Nouliths"
+   ],
+   "artifact_tokens": [
+    "Tataru Taru"
+   ],
+   "treasure": [
+    "Tataru Taru"
+   ],
+   "theft_control": [
+    "Coveted Jewel"
+   ],
+   "cost_reduction": [
+    "Alisaie Leveilleur",
+    "Emet-Selch of the Third Seat",
+    "Lyse Hext",
+    "Urianger Augurelt",
+    "Into the Story"
+   ],
+   "prison_detain": [
+    "Observed Stasis",
+    "Propaganda"
+   ],
+   "lands_matter": [
+    "Archaeomancer's Map"
+   ]
+  }
+ },
+ {
+  "deck": "Scrappy Survivors [PIP] [2024]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Scrappy Survivors [PIP] [2024].dck",
+  "commanders": [
+   "Dogmeat, Ever Loyal"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Veronica, Dissident Scribe"
+   ],
+   "dredge_selfmill": [
+    "Dogmeat, Ever Loyal"
+   ],
+   "recursion": [
+    "Dogmeat, Ever Loyal",
+    "Cass, Hand of Vengeance",
+    "Brotherhood Outcast",
+    "Super Mutant Scavenger",
+    "Mantle of the Ancients",
+    "Rancor",
+    "Pre-War Formalwear",
+    "Buried Ruin"
+   ],
+   "exile_cast": [
+    "Armory Paladin"
+   ],
+   "untap": [
+    "Preston Garvey, Minuteman",
+    "Grim Reaper's Sprint",
+    "Pip-Boy 3000"
+   ],
+   "artifact_tokens": [
+    "Dogmeat, Ever Loyal",
+    "Duchess, Wayward Tavernkeep",
+    "Veronica, Dissident Scribe",
+    "Mister Gutsy",
+    "Commander Sofia Daguerre",
+    "Crimson Caravaneer",
+    "Gunner Conscript",
+    "Megaton's Fate",
+    "Break Down",
+    "Vault 101: Birthday Party",
+    "Vault 21: House Gambit",
+    "Sticky Fingers",
+    "Junk Jet",
+    "Junktown"
+   ],
+   "treasure": [
+    "Megaton's Fate",
+    "Vault 21: House Gambit",
+    "Sticky Fingers"
+   ],
+   "sacrifice_outlet": [
+    "Junk Jet"
+   ],
+   "cost_reduction": [
+    "Blasphemous Act",
+    "Grim Reaper's Sprint",
+    "Strong Back"
+   ],
+   "repeat_cast_copy": [
+    "Brass Knuckles"
+   ]
+  }
+ },
+ {
+  "deck": "Seize Control [C15] [2015]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Seize Control [C15] [2015].dck",
+  "commanders": [
+   "Mizzix of the Izmagnus"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Faithless Looting",
+    "Desperate Ravings"
+   ],
+   "graveyard_cast": [
+    "Faithless Looting",
+    "Mystic Retrieval",
+    "Call the Skybreaker",
+    "Desperate Ravings"
+   ],
+   "recursion": [
+    "Charmbreaker Devils",
+    "Mystic Retrieval"
+   ],
+   "exile_cast": [
+    "Melek, Izzet Paragon",
+    "Stolen Goods"
+   ],
+   "tap_opponent": [
+    "Sleep",
+    "Blustersquall"
+   ],
+   "theft_control": [
+    "Blatant Thievery",
+    "Reins of Power",
+    "Word of Seizing",
+    "Act of Aggression",
+    "Dominate"
+   ],
+   "gift_donate": [
+    "Reins of Power"
+   ],
+   "cost_reduction": [
+    "Mizzix of the Izmagnus",
+    "Goblin Electromancer",
+    "Seal of the Guildpact"
+   ],
+   "repeat_cast_copy": [
+    "Melek, Izzet Paragon"
+   ],
+   "prison_detain": [
+    "Rite of the Raging Storm"
+   ]
+  }
+ },
+ {
+  "deck": "Silverquill Influence [SOC] [2026]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Silverquill Influence [SOC] [2026].dck",
+  "commanders": [
+   "Killian, Decisive Mentor"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "dredge_selfmill": [
+    "Forum of Amity"
+   ],
+   "graveyard_cast": [
+    "Sentinel's Eyes"
+   ],
+   "recursion": [
+    "Animate Dead",
+    "Fallen Ideal",
+    "Angelic Destiny",
+    "Changing Loyalty",
+    "Forum Filibuster",
+    "Ghoulish Impetus",
+    "Gift of Immortality",
+    "Screams from Within"
+   ],
+   "untap": [
+    "Fabled Passage"
+   ],
+   "tap_opponent": [
+    "Killian, Decisive Mentor"
+   ],
+   "sacrifice_outlet": [
+    "Fallen Ideal"
+   ],
+   "theft_control": [
+    "Animate Dead",
+    "Changing Loyalty",
+    "Ghoulish Impetus"
+   ],
+   "cost_reduction": [
+    "Starfield Mystic",
+    "Transcendent Envoy",
+    "Killian, Ink Duelist"
+   ],
+   "repeat_cast_copy": [
+    "Changing Loyalty"
+   ],
+   "prison_detain": [
+    "Ghostly Prison",
+    "Combat Calligrapher",
+    "Nils, Discipline Enforcer",
+    "Eriette of the Charmed Apple",
+    "Promise of Loyalty"
+   ]
+  }
+ },
+ {
+  "deck": "Silverquill Statement [C21] [2021]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Silverquill Statement [C21] [2021].dck",
+  "commanders": [
+   "Breena, the Demagogue"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "recursion": [
+    "Debtors' Knell",
+    "Incarnation Technique",
+    "Infernal Offering",
+    "Magister of Worth",
+    "Together Forever"
+   ],
+   "exile_cast": [
+    "Author of Shadows",
+    "Cunning Rhetoric"
+   ],
+   "untap": [
+    "Fain, the Broker"
+   ],
+   "tap_opponent": [
+    "Citadel Siege",
+    "Deathbringer Liege",
+    "Elite Scaleguard"
+   ],
+   "artifact_tokens": [
+    "Fain, the Broker",
+    "Tempting Contract"
+   ],
+   "treasure": [
+    "Fain, the Broker",
+    "Tempting Contract"
+   ],
+   "sacrifice_outlet": [
+    "Fain, the Broker"
+   ],
+   "theft_control": [
+    "Coveted Jewel",
+    "Debtors' Knell",
+    "Pendant of Prosperity"
+   ],
+   "prison_detain": [
+    "Combat Calligrapher",
+    "Ghostly Prison",
+    "Nils, Discipline Enforcer",
+    "Orzhov Advokist",
+    "Promise of Loyalty",
+    "Vow of Duty",
+    "Windborn Muse"
+   ]
+  }
+ },
+ {
+  "deck": "Sliver Swarm [CMM] [2023]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Sliver Swarm [CMM] [2023].dck",
+  "commanders": [
+   "Sliver Gravemother"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Hollowhead Sliver"
+   ],
+   "graveyard_cast": [
+    "Sliver Gravemother",
+    "For the Ancestors"
+   ],
+   "exile_cast": [
+    "Capricious Sliver",
+    "Realmwalker"
+   ],
+   "cost_reduction": [
+    "Herald's Horn"
+   ],
+   "repeat_cast_copy": [
+    "Hatchery Sliver"
+   ]
+  }
+ },
+ {
+  "deck": "Sneak Attack [ZNC] [2020]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Sneak Attack [ZNC] [2020].dck",
+  "commanders": [
+   "Anowon, the Ruin Thief"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "dredge_selfmill": [
+    "Nightveil Sprite",
+    "Price of Fame"
+   ],
+   "graveyard_cast": [
+    "Marang River Prowler",
+    "Whispersteel Dagger"
+   ],
+   "recursion": [
+    "Endless Obedience",
+    "Extract from Darkness",
+    "Fated Return",
+    "Necromantic Selection",
+    "Rise from the Grave",
+    "Sepulchral Primordial",
+    "Soul Manipulation"
+   ],
+   "exile_cast": [
+    "Gonti, Lord of Luxury",
+    "Marang River Prowler",
+    "Whispersteel Dagger"
+   ],
+   "theft_control": [
+    "Endless Obedience",
+    "Extract from Darkness",
+    "Fated Return",
+    "Master Thief",
+    "Necromantic Selection",
+    "Rise from the Grave",
+    "Sepulchral Primordial",
+    "Spinal Embrace"
+   ],
+   "cost_reduction": [
+    "Frogtosser Banneret",
+    "Price of Fame"
+   ]
+  }
+ },
+ {
+  "deck": "Spirit Squadron [VOC] [2021]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Spirit Squadron [VOC] [2021].dck",
+  "commanders": [
+   "Millicent, Restless Revenant"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Ghostly Pilferer",
+    "Occult Epiphany"
+   ],
+   "recursion": [
+    "Angel of Flight Alabaster",
+    "Custodi Squire",
+    "Karmic Guide",
+    "Storm of Souls",
+    "Sudden Salvation"
+   ],
+   "tap_opponent": [
+    "Breath of the Sleepless",
+    "Nebelgast Herald",
+    "Shacklegeist",
+    "Timin, Youthful Geist",
+    "Verity Circle"
+   ],
+   "tapped_trigger": [
+    "Rhoda, Geist Avenger",
+    "Verity Circle"
+   ],
+   "clue_case": [
+    "Bygone Bishop",
+    "Disorder in the Court",
+    "Ethereal Investigator"
+   ],
+   "repeat_cast_copy": [
+    "Donal, Herald of Wings"
+   ],
+   "prison_detain": [
+    "Ghostly Prison",
+    "Windborn Muse"
+   ]
+  }
+ },
+ {
+  "deck": "Squirreled Away [BLC] [2024]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Squirreled Away [BLC] [2024].dck",
+  "commanders": [
+   "Hazel of the Rootbloom"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "graveyard_cast": [
+    "Woe Strider"
+   ],
+   "recursion": [
+    "Cache Grab"
+   ],
+   "untap": [
+    "Beledros Witherbloom"
+   ],
+   "artifact_tokens": [
+    "Academy Manufactor",
+    "Gilded Goose",
+    "Hazel's Brewmaster",
+    "Insatiable Frugivore",
+    "Moonstone Eulogist",
+    "Prosperous Innkeeper",
+    "Tireless Provisioner",
+    "Cache Grab",
+    "Deadly Dispute"
+   ],
+   "treasure": [
+    "Academy Manufactor",
+    "Prosperous Innkeeper",
+    "Tireless Provisioner",
+    "Deadly Dispute"
+   ],
+   "clue_case": [
+    "Academy Manufactor"
+   ],
+   "sacrifice_outlet": [
+    "Chittering Witch",
+    "Ravenous Squirrel",
+    "Skyfisher Spider",
+    "Woe Strider",
+    "Deadly Dispute",
+    "Chitterspitter",
+    "Grim Backwoods"
+   ],
+   "repeat_cast_copy": [
+    "Plumb the Forbidden",
+    "Chatterstorm"
+   ],
+   "lands_matter": [
+    "Tireless Provisioner"
+   ]
+  }
+ },
+ {
+  "deck": "Stalwart Unity [C16] [2016]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Stalwart Unity [C16] [2016].dck",
+  "commanders": [
+   "Kynaios and Tiro of Meletis"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Rubblehulk"
+   ],
+   "recursion": [
+    "Seeds of Renewal"
+   ],
+   "untap": [
+    "Assault Suit"
+   ],
+   "theft_control": [
+    "Humble Defector",
+    "Akroan Horse",
+    "Zedruu the Greathearted",
+    "Reins of Power",
+    "Assault Suit"
+   ],
+   "gift_donate": [
+    "Akroan Horse",
+    "Zedruu the Greathearted",
+    "Reins of Power"
+   ],
+   "cost_reduction": [
+    "Blasphemous Act"
+   ],
+   "prison_detain": [
+    "Gwafa Hazid, Profiteer",
+    "Windborn Muse",
+    "Blazing Archon",
+    "Assault Suit",
+    "Ghostly Prison",
+    "Propaganda",
+    "Sphere of Safety",
+    "Orzhov Advokist"
+   ]
+  }
+ },
+ {
+  "deck": "Subjective Reality [C18] [2018]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Subjective Reality [C18] [2018].dck",
+  "commanders": [
+   "Aminatou, the Fateshifter"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Varina, Lich Queen"
+   ],
+   "graveyard_cast": [
+    "Army of the Damned"
+   ],
+   "recursion": [
+    "Adarkar Valkyrie",
+    "Entreat the Dead",
+    "Phyrexian Delver"
+   ],
+   "exile_cast": [
+    "Aminatou's Augury",
+    "Primordial Mist"
+   ],
+   "morph_facedown": [
+    "Cloudform",
+    "Jeskai Infiltrator",
+    "Lightform",
+    "Primordial Mist"
+   ],
+   "theft_control": [
+    "Aminatou, the Fateshifter",
+    "Adarkar Valkyrie",
+    "Phyrexian Delver"
+   ],
+   "repeat_cast_copy": [
+    "Skull Storm"
+   ]
+  }
+ },
+ {
+  "deck": "Sultai Arisen [TDC] [2025]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Sultai Arisen [TDC] [2025].dck",
+  "commanders": [
+   "Kotis, Sibsig Champion"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Floral Evoker",
+    "Shigeki, Jukai Visionary",
+    "Welcome the Dead"
+   ],
+   "dredge_selfmill": [
+    "Teval, the Balanced Scale",
+    "Colossal Grave-Reaver",
+    "Stitcher's Supplier",
+    "Nyx Weaver",
+    "Life from the Loam",
+    "Crawling Sensation",
+    "Essence Anchor"
+   ],
+   "graveyard_cast": [
+    "Kotis, Sibsig Champion",
+    "Gravecrawler",
+    "Woe Strider",
+    "Timeless Witness",
+    "Welcome the Dead",
+    "Forbidden Alchemy",
+    "Conduit of Worlds"
+   ],
+   "recursion": [
+    "Teval, the Balanced Scale",
+    "Floral Evoker",
+    "Colossal Grave-Reaver",
+    "River Kelpie",
+    "Junji, the Midnight Sky",
+    "Tasigur, the Golden Fang",
+    "Multani, Yavimaya's Avatar",
+    "Shigeki, Jukai Visionary",
+    "Jarad, Golgari Lich Lord",
+    "Meren of Clan Nel Toth",
+    "Reassembling Skeleton",
+    "Timeless Witness",
+    "Nyx Weaver",
+    "Afterlife from the Loam",
+    "Will of the Sultai",
+    "Life from the Loam",
+    "Necromantic Selection",
+    "Victimize",
+    "Phyrexian Reclamation",
+    "Grapple with the Past",
+    "Drownyard Temple",
+    "Memorial to Folly"
+   ],
+   "land_recursion": [
+    "Floral Evoker",
+    "Steward of the Harvest",
+    "Tasigur, the Golden Fang",
+    "Life from the Loam",
+    "Grapple with the Past"
+   ],
+   "exile_cast": [
+    "Kotis, Sibsig Champion",
+    "Gravecrawler",
+    "Dauthi Voidwalker",
+    "Conduit of Worlds"
+   ],
+   "artifact_tokens": [
+    "Teval's Judgment"
+   ],
+   "treasure": [
+    "Teval's Judgment"
+   ],
+   "sacrifice_outlet": [
+    "Lord of the Forsaken",
+    "Woe Strider",
+    "Jarad, Golgari Lich Lord"
+   ],
+   "theft_control": [
+    "Junji, the Midnight Sky",
+    "Afterlife from the Loam",
+    "Necromantic Selection"
+   ],
+   "lands_matter": [
+    "Floral Evoker",
+    "Ob Nixilis, the Fallen",
+    "Avenger of Zendikar",
+    "Hedron Crab"
+   ]
+  }
+ },
+ {
+  "deck": "Swell the Host [C15] [2015]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Swell the Host [C15] [2015].dck",
+  "commanders": [
+   "Ezuri, Claw of Progress"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "recursion": [
+    "Eternal Witness",
+    "Skullwinder",
+    "Verdant Confluence"
+   ],
+   "untap": [
+    "Great Oak Guardian"
+   ],
+   "sacrifice_outlet": [
+    "High Market"
+   ],
+   "morph_facedown": [
+    "Thelonite Hermit",
+    "Zoetic Cavern"
+   ],
+   "theft_control": [
+    "Day of the Dragons"
+   ]
+  }
+ },
+ {
+  "deck": "Sworn to Darkness [C14] [2014]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Sworn to Darkness [C14] [2014].dck",
+  "commanders": [
+   "Ob Nixilis of the Black Oath"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "graveyard_cast": [
+    "Dread Return"
+   ],
+   "recursion": [
+    "Dread Return",
+    "Infernal Offering",
+    "Necromantic Selection",
+    "Profane Command",
+    "Victimize",
+    "Wake the Dead"
+   ],
+   "sacrifice_outlet": [
+    "Ob Nixilis of the Black Oath",
+    "Flesh Carver",
+    "Ghoulcaller Gisa"
+   ],
+   "theft_control": [
+    "Necromantic Selection",
+    "Wake the Dead"
+   ],
+   "cost_reduction": [
+    "Jet Medallion"
+   ],
+   "repeat_cast_copy": [
+    "Malicious Affliction"
+   ]
+  }
+ },
+ {
+  "deck": "Symbiotic Swarm [C20] [2020]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Symbiotic Swarm [C20] [2020].dck",
+  "commanders": [
+   "Kathril, Aspect Warper"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "dredge_selfmill": [
+    "Deadbridge Chant",
+    "Nyx Weaver",
+    "Splinterfright"
+   ],
+   "graveyard_cast": [
+    "Unburial Rites"
+   ],
+   "recursion": [
+    "Deadbridge Chant",
+    "Ever After",
+    "Memorial to Folly",
+    "Nyx Weaver",
+    "Reveillark",
+    "Skullwinder",
+    "Soul of Innistrad",
+    "Tayam, Luminous Enigma",
+    "Together Forever",
+    "Unbreakable Bond",
+    "Unburial Rites"
+   ],
+   "sacrifice_outlet": [
+    "Grim Backwoods"
+   ]
+  }
+ },
+ {
+  "deck": "Temur Roar [TDC] [2025]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Temur Roar [TDC] [2025].dck",
+  "commanders": [
+   "Eshki, Temur's Roar"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "recursion": [
+    "Spit Flame",
+    "Haven of the Spirit Dragon"
+   ],
+   "exile_cast": [
+    "Parapet Thrasher",
+    "Thundermane Dragon",
+    "Atsushi, the Blazing Sky",
+    "Zenith Festival"
+   ],
+   "untap": [
+    "Scourge of the Throne"
+   ],
+   "artifact_tokens": [
+    "Atsushi, the Blazing Sky",
+    "Gadrak, the Crown-Scourge",
+    "Rapacious Dragon"
+   ],
+   "treasure": [
+    "Atsushi, the Blazing Sky",
+    "Gadrak, the Crown-Scourge",
+    "Rapacious Dragon"
+   ],
+   "morph_facedown": [
+    "Reality Shift"
+   ],
+   "theft_control": [
+    "Keiga, the Tide Star",
+    "Opportunistic Dragon"
+   ],
+   "cost_reduction": [
+    "Nogi, Draco-Zealot",
+    "Sarkhan, Soul Aflame",
+    "Dragonlord's Servant",
+    "Blasphemous Act",
+    "Draconic Lore"
+   ],
+   "repeat_cast_copy": [
+    "Reflections of Littjara"
+   ],
+   "prison_detain": [
+    "Gadrak, the Crown-Scourge"
+   ],
+   "lands_matter": [
+    "Nesting Dragon"
+   ]
+  }
+ },
+ {
+  "deck": "The Fantastic Four [MSC] [2026]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/The Fantastic Four [MSC] [2026].dck",
+  "commanders": [
+   "Mister Fantastic"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Dragon Man, Reformed Robot"
+   ],
+   "dredge_selfmill": [
+    "H.E.R.B.I.E., Lovable Robot"
+   ],
+   "graveyard_cast": [
+    "Deep Analysis",
+    "Seize the Day",
+    "Dragon Man, Reformed Robot",
+    "Galvanic Iteration"
+   ],
+   "recursion": [
+    "Fantastic Elasticity"
+   ],
+   "exile_cast": [
+    "Expressive Iteration",
+    "Dragon Man, Reformed Robot"
+   ],
+   "untap": [
+    "Fabled Passage"
+   ],
+   "artifact_tokens": [
+    "Alicia Masters, Skilled Sculptor",
+    "Monologue Tax"
+   ],
+   "treasure": [
+    "Alicia Masters, Skilled Sculptor",
+    "Monologue Tax"
+   ],
+   "sacrifice_outlet": [
+    "Ultimate Nullification"
+   ],
+   "counters_proliferate": [
+    "The Thing"
+   ],
+   "cost_reduction": [
+    "Valeria Richards, Precocious"
+   ],
+   "repeat_cast_copy": [
+    "Galvanic Iteration",
+    "Cosmic Crucible"
+   ],
+   "prison_detain": [
+    "Promise of Loyalty",
+    "Willie Lumpkin, Postman"
+   ]
+  }
+ },
+ {
+  "deck": "The Host of Mordor [LTC] [2023]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/The Host of Mordor [LTC] [2023].dck",
+  "commanders": [
+   "Sauron, Lord of the Rings"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Desolate Lighthouse",
+    "Faithless Looting",
+    "Moria Scavenger",
+    "Thrill of Possibility"
+   ],
+   "dredge_selfmill": [
+    "Sauron, Lord of the Rings",
+    "Consider"
+   ],
+   "graveyard_cast": [
+    "Deep Analysis",
+    "Faithless Looting",
+    "Forbidden Alchemy",
+    "Lidless Gaze",
+    "Summons of Saruman",
+    "Wake the Dragon"
+   ],
+   "recursion": [
+    "Sauron, Lord of the Rings",
+    "Extract from Darkness",
+    "Reanimate",
+    "Too Greedily, Too Deep"
+   ],
+   "exile_cast": [
+    "Hostage Taker",
+    "Lidless Gaze"
+   ],
+   "untap": [
+    "Basalt Monolith",
+    "Scourge of the Throne"
+   ],
+   "artifact_tokens": [
+    "Cavern-Hoard Dragon",
+    "Shiny Impetus",
+    "The Balrog of Moria",
+    "Voracious Fell Beast"
+   ],
+   "treasure": [
+    "Cavern-Hoard Dragon",
+    "Shiny Impetus",
+    "The Balrog of Moria"
+   ],
+   "theft_control": [
+    "Extract from Darkness",
+    "Grishn\u00e1kh, Brash Instigator",
+    "In the Darkness Bind Them",
+    "Reanimate",
+    "Shelob, Dread Weaver",
+    "Subjugate the Hobbits",
+    "Too Greedily, Too Deep",
+    "Treasure Nabber"
+   ],
+   "cost_reduction": [
+    "Bitter Downfall",
+    "Blasphemous Act",
+    "Cavern-Hoard Dragon"
+   ]
+  }
+ },
+ {
+  "deck": "The Ruinous Powers [40K] [2022]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/The Ruinous Powers [40K] [2022].dck",
+  "commanders": [
+   "Abaddon the Despoiler"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "graveyard_cast": [
+    "Helbrute",
+    "Past in Flames"
+   ],
+   "recursion": [
+    "Exalted Flamer of Tzeentch",
+    "Nurgle's Conscription",
+    "Nurgle's Rot",
+    "Poxwalkers"
+   ],
+   "exile_cast": [
+    "Helbrute",
+    "The Ruinous Powers"
+   ],
+   "untap": [
+    "Assault Suit",
+    "Bloodthirster"
+   ],
+   "sacrifice_outlet": [
+    "Sloppity Bilepiper"
+   ],
+   "theft_control": [
+    "Assault Suit",
+    "Kh\u00e2rn the Betrayer",
+    "Nurgle's Conscription",
+    "The Horus Heresy"
+   ],
+   "combat_damage_trigger": [
+    "Tzaangor Shaman"
+   ],
+   "cost_reduction": [
+    "Blasphemous Act",
+    "Blood for the Blood God!",
+    "Herald of Slaanesh",
+    "Magnus the Red"
+   ],
+   "repeat_cast_copy": [
+    "Tzaangor Shaman"
+   ],
+   "prison_detain": [
+    "Assault Suit",
+    "Bloodthirster"
+   ],
+   "lands_matter": [
+    "The Lost and the Damned"
+   ]
+  }
+ },
+ {
+  "deck": "Timeless Wisdom [C20] [2020]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Timeless Wisdom [C20] [2020].dck",
+  "commanders": [
+   "Gavi, Nest Warden"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Gavi, Nest Warden",
+    "Mercurial Chemister",
+    "Spirit Cairn",
+    "Curator of Mysteries",
+    "Drake Haven",
+    "New Perspectives",
+    "The Locust God",
+    "Surly Badgersaur",
+    "Brallin, Skyshark Rider"
+   ],
+   "graveyard_cast": [
+    "Abandoned Sarcophagus"
+   ],
+   "recursion": [
+    "Eternal Dragon",
+    "Sun Titan",
+    "The Locust God",
+    "Herald of the Forgotten",
+    "Spellpyre Phoenix"
+   ],
+   "exile_cast": [
+    "Abandoned Sarcophagus",
+    "Rooting Moloch"
+   ],
+   "untap": [
+    "Vizier of Tumbling Sands"
+   ],
+   "artifact_tokens": [
+    "Surly Badgersaur",
+    "Shiny Impetus"
+   ],
+   "treasure": [
+    "Surly Badgersaur",
+    "Shiny Impetus"
+   ],
+   "cost_reduction": [
+    "Fluctuator"
+   ]
+  }
+ },
+ {
+  "deck": "Timey-Wimey [WHO] [2023]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Timey-Wimey [WHO] [2023].dck",
+  "commanders": [
+   "The Tenth Doctor",
+   "Rose Tyler"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "graveyard_cast": [
+    "Run for Your Life",
+    "As Foretold"
+   ],
+   "exile_cast": [
+    "Ecstatic Beauty",
+    "As Foretold",
+    "The Day of the Doctor"
+   ],
+   "untap": [
+    "Sonic Screwdriver",
+    "The Moment",
+    "The Pandorica",
+    "Out of Time"
+   ],
+   "artifact_tokens": [
+    "Astrid Peth",
+    "RMS Titanic",
+    "The Eleventh Hour"
+   ],
+   "treasure": [
+    "RMS Titanic"
+   ],
+   "clue_case": [
+    "Martha Jones",
+    "Rory Williams",
+    "Sally Sparrow"
+   ],
+   "repeat_cast_copy": [
+    "All of History, All at Once"
+   ]
+  }
+ },
+ {
+  "deck": "Tinker Time [MOC] [2023]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Tinker Time [MOC] [2023].dck",
+  "commanders": [
+   "Gimbal, Gremlin Prodigy"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "graveyard_cast": [
+    "Struggle"
+   ],
+   "recursion": [
+    "Spine of Ish Sah"
+   ],
+   "exile_cast": [
+    "Hedron Detonator",
+    "Rashmi and Ragavan"
+   ],
+   "tap_opponent": [
+    "Junk Winder"
+   ],
+   "artifact_tokens": [
+    "Academy Manufactor",
+    "Brass's Bounty",
+    "Crack Open",
+    "Curse of Opulence",
+    "Cutthroat Negotiator",
+    "Gilded Goose",
+    "Rashmi and Ragavan",
+    "Pain Distributor",
+    "Spell Swindle",
+    "Tireless Provisioner",
+    "Vampires' Vengeance"
+   ],
+   "treasure": [
+    "Academy Manufactor",
+    "Brass's Bounty",
+    "Crack Open",
+    "Cutthroat Negotiator",
+    "Rashmi and Ragavan",
+    "Pain Distributor",
+    "Spell Swindle",
+    "Tireless Provisioner"
+   ],
+   "clue_case": [
+    "Academy Manufactor",
+    "Root Out",
+    "Tireless Tracker",
+    "Weirding Wood"
+   ],
+   "sacrifice_outlet": [
+    "Combine Chrysalis",
+    "Pia and Kiran Nalaar"
+   ],
+   "morph_facedown": [
+    "Reality Shift"
+   ],
+   "repeat_cast_copy": [
+    "Echo Storm"
+   ],
+   "lands_matter": [
+    "Tireless Provisioner",
+    "Tireless Tracker"
+   ]
+  }
+ },
+ {
+  "deck": "Token Triumph [SCD] [2022]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Token Triumph [SCD] [2022].dck",
+  "commanders": [
+   "Emmara, Soul of the Accord"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Slate of Ancestry"
+   ],
+   "recursion": [
+    "Eternal Witness"
+   ],
+   "untap": [
+    "Curse of Bounty",
+    "Great Oak Guardian"
+   ],
+   "tapped_trigger": [
+    "Emmara, Soul of the Accord"
+   ],
+   "lands_matter": [
+    "Felidar Retreat",
+    "Maja, Bretagard Protector",
+    "Sporemound"
+   ]
+  }
+ },
+ {
+  "deck": "Tramplesaurus Rex [FDC] [2026]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Tramplesaurus Rex [FDC] [2026].dck",
+  "commanders": [
+   "Ghalta, Primal Hunger"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "gift_donate": [
+    "Scrapshooter"
+   ],
+   "cost_reduction": [
+    "Ghalta, Primal Hunger",
+    "Goreclaw, Terror of Qal Sisma",
+    "Rhonas's Monument"
+   ],
+   "prison_detain": [
+    "Rhonas the Indomitable"
+   ]
+  }
+ },
+ {
+  "deck": "Tricky Terrain [M3C] [2024]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Tricky Terrain [M3C] [2024].dck",
+  "commanders": [
+   "Omo, Queen of Vesuva"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Wonderscape Sage"
+   ],
+   "dredge_selfmill": [
+    "Rampant Frogantua"
+   ],
+   "graveyard_cast": [
+    "Ramunap Excavator",
+    "Uro, Titan of Nature's Wrath",
+    "March from Velis Vel"
+   ],
+   "recursion": [
+    "Rampant Frogantua",
+    "Skullwinder",
+    "Desert Warfare"
+   ],
+   "land_recursion": [
+    "Rampant Frogantua"
+   ],
+   "exile_cast": [
+    "Ramunap Excavator"
+   ],
+   "untap": [
+    "Nissa, Steward of Elements",
+    "Magus of the Candelabra",
+    "Sage of the Maze",
+    "Finale of Revelation"
+   ],
+   "artifact_tokens": [
+    "Volatile Fault"
+   ],
+   "treasure": [
+    "Volatile Fault"
+   ],
+   "sacrifice_outlet": [
+    "Lazotep Quarry"
+   ],
+   "theft_control": [
+    "Desert Warfare"
+   ],
+   "repeat_cast_copy": [
+    "Sunken Palace"
+   ],
+   "prison_detain": [
+    "Propaganda"
+   ],
+   "lands_matter": [
+    "Avenger of Zendikar",
+    "Rampaging Baloths",
+    "Scute Swarm",
+    "Tatyova, Benthic Druid",
+    "Seer's Sundial"
+   ]
+  }
+ },
+ {
+  "deck": "Turtle Power! [TMC] [2026]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Turtle Power! [TMC] [2026].dck",
+  "commanders": [
+   "Leonardo, the Balance",
+   "Michelangelo, the Heart"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "recursion": [
+    "Continue?",
+    "Together Forever",
+    "Mole Module"
+   ],
+   "untap": [
+    "Fabled Passage"
+   ],
+   "tapped_trigger": [
+    "City of Brass"
+   ],
+   "artifact_tokens": [
+    "Michelangelo, the Heart",
+    "Lita, Little Orphan Amphibian",
+    "Tokka & Rahzar, Unsupervised",
+    "Ninja Pizza",
+    "Coin of Mastery"
+   ],
+   "treasure": [
+    "Tokka & Rahzar, Unsupervised",
+    "Coin of Mastery"
+   ],
+   "clue_case": [
+    "April O'Neil, Live on the Scene"
+   ],
+   "sacrifice_outlet": [
+    "Rat King, Pale Piper",
+    "Tempestra, Dame of Games",
+    "Arcade Cabinet"
+   ],
+   "counters_proliferate": [
+    "Voracious Hydra",
+    "Big Mother Mouser",
+    "Level Up",
+    "Arcade Cabinet"
+   ],
+   "gift_donate": [
+    "Donatello, the Brains"
+   ],
+   "cost_reduction": [
+    "Blasphemous Act",
+    "Fast Forward",
+    "Game Over",
+    "Vanquish the Horde"
+   ],
+   "repeat_cast_copy": [
+    "Super Combo"
+   ]
+  }
+ },
+ {
+  "deck": "Tyranid Swarm [40K] [2022]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Tyranid Swarm [40K] [2022].dck",
+  "commanders": [
+   "The Swarmlord"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Old One Eye"
+   ],
+   "recursion": [
+    "Hormagaunt Horde",
+    "Old One Eye"
+   ],
+   "counters_proliferate": [
+    "The First Tyrannic War"
+   ],
+   "cost_reduction": [
+    "Herald's Horn",
+    "Hierophant Bio-Titan",
+    "Shadow in the Warp"
+   ],
+   "repeat_cast_copy": [
+    "Magus Lucea Kane"
+   ],
+   "lands_matter": [
+    "Hormagaunt Horde"
+   ]
+  }
+ },
+ {
+  "deck": "Undead Unleashed [MIC] [2021]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Undead Unleashed [MIC] [2021].dck",
+  "commanders": [
+   "Wilhelt, the Rotcleaver"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Forgotten Creation"
+   ],
+   "dredge_selfmill": [
+    "Eloise, Nephalia Sleuth",
+    "Gisa and Geralf",
+    "Liliana, Death's Majesty"
+   ],
+   "graveyard_cast": [
+    "Army of the Damned",
+    "Gisa and Geralf"
+   ],
+   "recursion": [
+    "Ghouls' Night Out",
+    "Gravespawn Sovereign",
+    "Liliana, Death's Majesty",
+    "Tomb Tyrant",
+    "Zombie Apocalypse"
+   ],
+   "exile_cast": [
+    "Gisa and Geralf"
+   ],
+   "clue_case": [
+    "Eloise, Nephalia Sleuth"
+   ],
+   "sacrifice_outlet": [
+    "Eater of Hope",
+    "Spark Reaper",
+    "Tomb Tyrant"
+   ],
+   "theft_control": [
+    "Curse of Unbinding",
+    "Ghouls' Night Out",
+    "Gravespawn Sovereign",
+    "Prowling Geistcatcher"
+   ],
+   "cost_reduction": [
+    "Gorex, the Tombshell"
+   ],
+   "lands_matter": [
+    "Curse of the Restless Dead"
+   ]
+  }
+ },
+ {
+  "deck": "Upgrades Unleashed [NEC] [2022]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Upgrades Unleashed [NEC] [2022].dck",
+  "commanders": [
+   "Chishiro, the Shattered Blade"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Ox of Agonas"
+   ],
+   "graveyard_cast": [
+    "Ox of Agonas"
+   ],
+   "recursion": [
+    "Unquenchable Fury"
+   ],
+   "exile_cast": [
+    "Kami of Celebration"
+   ],
+   "untap": [
+    "Akki Battle Squad",
+    "Bear Umbra"
+   ],
+   "counters_proliferate": [
+    "Ascendant Acolyte"
+   ],
+   "cost_reduction": [
+    "Primeval Protector",
+    "Walking Skyscraper"
+   ]
+  }
+ },
+ {
+  "deck": "Urza's Iron Alliance [BRC] [2022]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Urza's Iron Alliance [BRC] [2022].dck",
+  "commanders": [
+   "Urza, Chief Artificer"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Armix, Filigree Thrasher"
+   ],
+   "graveyard_cast": [
+    "Wire Surgeons"
+   ],
+   "recursion": [
+    "Sharuum the Hegemon",
+    "Teshar, Ancestor's Apostle"
+   ],
+   "exile_cast": [
+    "Kayla's Music Box"
+   ],
+   "untap": [
+    "Ethersworn Adjudicator"
+   ],
+   "tapped_trigger": [
+    "Sanwell, Avenger Ace"
+   ],
+   "artifact_tokens": [
+    "Wreck Hunter"
+   ],
+   "cost_reduction": [
+    "Etherium Sculptor"
+   ]
+  }
+ },
+ {
+  "deck": "Vampiric Bloodline [VOC] [2021]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Vampiric Bloodline [VOC] [2021].dck",
+  "commanders": [
+   "Strefan, Maurer Progenitor"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "madness": [
+    "Anje's Ravager",
+    "Avacyn's Judgment",
+    "Shadowgrange Archfiend",
+    "Stensia Masquerade",
+    "Stromkirk Occultist"
+   ],
+   "discard_payoff": [
+    "Anje's Ravager",
+    "Stromkirk Condemned",
+    "Timothar, Baron of Bats"
+   ],
+   "recursion": [
+    "Bloodline Necromancer",
+    "Sinister Waltz"
+   ],
+   "exile_cast": [
+    "Predators' Hour",
+    "Scion of Opulence",
+    "Stromkirk Occultist"
+   ],
+   "artifact_tokens": [
+    "Strefan, Maurer Progenitor",
+    "Arterial Alchemy",
+    "Bloodtithe Harvester",
+    "Glass-Cast Heart",
+    "Kamber, the Plunderer",
+    "Markov Enforcer",
+    "Scion of Opulence"
+   ],
+   "treasure": [
+    "Scion of Opulence"
+   ],
+   "sacrifice_outlet": [
+    "Indulgent Aristocrat",
+    "Laurine, the Diversion"
+   ],
+   "theft_control": [
+    "Mob Rule",
+    "Timothar, Baron of Bats"
+   ],
+   "cost_reduction": [
+    "Blasphemous Act"
+   ]
+  }
+ },
+ {
+  "deck": "Vampiric Bloodlust [C17] [2017]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Vampiric Bloodlust [C17] [2017].dck",
+  "commanders": [
+   "Edgar Markov"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Sangromancer"
+   ],
+   "recursion": [
+    "Bloodline Necromancer"
+   ],
+   "exile_cast": [
+    "Kheru Mind-Eater",
+    "Outpost Siege"
+   ],
+   "theft_control": [
+    "Captivating Vampire",
+    "New Blood"
+   ],
+   "cost_reduction": [
+    "Licia, Sanguine Tribune"
+   ]
+  }
+ },
+ {
+  "deck": "Veloci-Ramp-Tor [LCC] [2023]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Veloci-Ramp-Tor [LCC] [2023].dck",
+  "commanders": [
+   "Pantlaza, Sun-Favored"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "recursion": [
+    "Atzocan Seer",
+    "From the Rubble"
+   ],
+   "untap": [
+    "Zacama, Primal Calamity"
+   ],
+   "combat_damage_trigger": [
+    "Quartzwood Crasher"
+   ],
+   "cost_reduction": [
+    "Marauding Raptor",
+    "Otepec Huntmaster",
+    "Savage Stomp"
+   ],
+   "prison_detain": [
+    "Topiary Stomper",
+    "Wayward Swordtooth"
+   ]
+  }
+ },
+ {
+  "deck": "Virtue and Valor [WOC] [2023]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Virtue and Valor [WOC] [2023].dck",
+  "commanders": [
+   "Ellivere of the Wild Court"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Careful Cultivation"
+   ],
+   "recursion": [
+    "Angelic Destiny",
+    "Giant Inheritance",
+    "Loamcrafter Faun",
+    "Mantle of the Ancients",
+    "Retether",
+    "Spectral Steel",
+    "Sun Titan",
+    "Unfinished Business"
+   ],
+   "land_recursion": [
+    "Loamcrafter Faun"
+   ],
+   "untap": [
+    "Bear Umbra"
+   ],
+   "cost_reduction": [
+    "Danitha Capashen, Paragon",
+    "Jukai Naturalist",
+    "Starfield Mystic",
+    "Transcendent Envoy"
+   ]
+  }
+ },
+ {
+  "deck": "Wade into Battle [C15] [2015]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Wade into Battle [C15] [2015].dck",
+  "commanders": [
+   "Kalemne, Disciple of Iroas"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "recursion": [
+    "Dawnbreak Reclaimer",
+    "Sun Titan"
+   ],
+   "exile_cast": [
+    "Dream Pillager"
+   ],
+   "untap": [
+    "Basalt Monolith"
+   ],
+   "tap_opponent": [
+    "Dawnglare Invoker"
+   ],
+   "cost_reduction": [
+    "Stinkdrinker Daredevil",
+    "Urza's Incubator"
+   ],
+   "prison_detain": [
+    "Faith's Fetters",
+    "Rite of the Raging Storm"
+   ],
+   "lands_matter": [
+    "Seer's Sundial"
+   ]
+  }
+ },
+ {
+  "deck": "Wade into Battle [CM2] [2018]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Wade into Battle [CM2] [2018].dck",
+  "commanders": [
+   "Kalemne, Disciple of Iroas"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "recursion": [
+    "Dawnbreak Reclaimer",
+    "Sun Titan"
+   ],
+   "exile_cast": [
+    "Dream Pillager"
+   ],
+   "untap": [
+    "Basalt Monolith"
+   ],
+   "tap_opponent": [
+    "Dawnglare Invoker"
+   ],
+   "cost_reduction": [
+    "Stinkdrinker Daredevil",
+    "Urza's Incubator"
+   ],
+   "prison_detain": [
+    "Faith's Fetters",
+    "Rite of the Raging Storm"
+   ],
+   "lands_matter": [
+    "Seer's Sundial"
+   ]
+  }
+ },
+ {
+  "deck": "Wakanda Forever [MSC] [2026]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Wakanda Forever [MSC] [2026].dck",
+  "commanders": [
+   "T'Challa, the Black Panther"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Trading Post"
+   ],
+   "dredge_selfmill": [
+    "T'Chaka, Venerable King"
+   ],
+   "graveyard_cast": [
+    "Conduit of Worlds"
+   ],
+   "recursion": [
+    "Heart-Shaped Herb",
+    "Shuri's Fabricator",
+    "Trading Post",
+    "Ancestral Communion",
+    "Loyal Retainers",
+    "Metalwork Colossus",
+    "T'Chaka, Venerable King"
+   ],
+   "land_recursion": [
+    "T'Chaka, Venerable King"
+   ],
+   "exile_cast": [
+    "Conduit of Worlds"
+   ],
+   "tap_opponent": [
+    "Dispatch"
+   ],
+   "sacrifice_outlet": [
+    "Trading Post",
+    "Greater Good"
+   ],
+   "morph_facedown": [
+    "Whispersilk Cloak"
+   ],
+   "theft_control": [
+    "Coveted Jewel",
+    "Heart-Shaped Herb"
+   ],
+   "cost_reduction": [
+    "Vanquish the Horde",
+    "Metalwork Colossus"
+   ],
+   "repeat_cast_copy": [
+    "Ancestral Communion",
+    "Hatut Zeraze Strike Force"
+   ],
+   "prison_detain": [
+    "Bast, Panther Goddess",
+    "Queen Mother Ramonda"
+   ]
+  }
+ },
+ {
+  "deck": "We Are the Borg [TRC] [2026]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/We Are the Borg [TRC] [2026].dck",
+  "commanders": [
+   "The Borg Queen"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Seven of Nine, Tertiary Adjunct",
+    "Locutus, the One Who Speaks",
+    "Thirst for Knowledge",
+    "Bitter Triumph"
+   ],
+   "dredge_selfmill": [
+    "Transwarp Hub"
+   ],
+   "recursion": [
+    "Transwarp Hub"
+   ],
+   "tap_opponent": [
+    "Dispatch"
+   ],
+   "sacrifice_outlet": [
+    "Reclamation Specialist"
+   ],
+   "station": [
+    "Type-03 Borg Vessel",
+    "Borg Scout Sphere",
+    "Transwarp Hub",
+    "Class-4 Tactical Cube",
+    "Queen's Diamond"
+   ],
+   "cost_reduction": [
+    "Type-03 Borg Vessel",
+    "The Immortal Sun"
+   ],
+   "prison_detain": [
+    "The Immortal Sun"
+   ]
+  }
+ },
+ {
+  "deck": "Witherbloom Pestilence [SOC] [2026]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Witherbloom Pestilence [SOC] [2026].dck",
+  "commanders": [
+   "Dina, Essence Brewer"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "dredge_selfmill": [
+    "Titan's Grave",
+    "Umbral Collar Zealot"
+   ],
+   "graveyard_cast": [
+    "Woe Strider"
+   ],
+   "recursion": [
+    "Bloodghast",
+    "Nether Traitor",
+    "Teacher's Pest",
+    "Veinwitch Coven",
+    "Witch of the Moors",
+    "Deadly Brew",
+    "Witherbloom Command"
+   ],
+   "land_recursion": [
+    "Witherbloom Command"
+   ],
+   "untap": [
+    "Fabled Passage",
+    "Beledros Witherbloom"
+   ],
+   "artifact_tokens": [
+    "Gilded Goose",
+    "Gyome, Master Chef"
+   ],
+   "sacrifice_outlet": [
+    "Dina, Essence Brewer",
+    "High Market",
+    "Grim Backwoods",
+    "Woe Strider",
+    "Viscera Seer",
+    "Dina, Soul Steeper",
+    "Umbral Collar Zealot",
+    "Wight of the Reliquary",
+    "Yahenni, Undying Partisan",
+    "Witherbloom Charm"
+   ],
+   "cost_reduction": [
+    "Mortality Spear"
+   ],
+   "repeat_cast_copy": [
+    "Plumb the Forbidden"
+   ],
+   "lands_matter": [
+    "Bloodghast"
+   ]
+  }
+ },
+ {
+  "deck": "Witherbloom Witchcraft [C21] [2021]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Witherbloom Witchcraft [C21] [2021].dck",
+  "commanders": [
+   "Willowdusk, Essence Seer"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Sangromancer"
+   ],
+   "recursion": [
+    "Healing Technique",
+    "Pulse of Murasa",
+    "Revival Experiment",
+    "Silversmote Ghoul",
+    "Veinwitch Coven",
+    "Yedora, Grave Gardener"
+   ],
+   "land_recursion": [
+    "Pulse of Murasa",
+    "Yedora, Grave Gardener"
+   ],
+   "artifact_tokens": [
+    "Gingerbread Cabin",
+    "Gluttonous Troll",
+    "Gyome, Master Chef",
+    "Taste of Death"
+   ],
+   "sacrifice_outlet": [
+    "Dina, Soul Steeper",
+    "Gluttonous Troll",
+    "High Market"
+   ],
+   "cost_reduction": [
+    "Ezzaroot Channeler",
+    "Mortality Spear",
+    "Sproutback Trudge"
+   ]
+  }
+ },
+ {
+  "deck": "World Shaper [EOC] [2025]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/World Shaper [EOC] [2025].dck",
+  "commanders": [
+   "Hearthhull, the Worldseed"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Soul of Windgrace"
+   ],
+   "dredge_selfmill": [
+    "Aftermath Analyst",
+    "Uurg, Spawn of Turg",
+    "Dakmor Salvage"
+   ],
+   "graveyard_cast": [
+    "Exploration Broodship",
+    "Szarel, Genesis Shepherd",
+    "Formless Genesis"
+   ],
+   "recursion": [
+    "Centaur Vinecrasher",
+    "Loamcrafter Faun",
+    "Multani, Yavimaya's Avatar",
+    "Titania, Protector of Argoth",
+    "World Breaker",
+    "Soul of Windgrace",
+    "Aftermath Analyst",
+    "Groundskeeper",
+    "Splendid Reclamation"
+   ],
+   "land_recursion": [
+    "Loamcrafter Faun",
+    "Titania, Protector of Argoth",
+    "Soul of Windgrace",
+    "Groundskeeper"
+   ],
+   "exile_cast": [
+    "Exploration Broodship",
+    "Szarel, Genesis Shepherd",
+    "Evendo Brushrazer",
+    "Augur of Autumn",
+    "Oracle of Mul Daya",
+    "Escape to the Wilds"
+   ],
+   "untap": [
+    "Baloth Prime",
+    "Horizon Explorer",
+    "Moraug, Fury of Akoum",
+    "Fabled Passage"
+   ],
+   "clue_case": [
+    "Tireless Tracker"
+   ],
+   "station": [
+    "Hearthhull, the Worldseed",
+    "Exploration Broodship"
+   ],
+   "theft_control": [
+    "Soul of Windgrace"
+   ],
+   "cost_reduction": [
+    "Blasphemous Act"
+   ],
+   "lands_matter": [
+    "Moraug, Fury of Akoum",
+    "Rampaging Baloths",
+    "Tireless Tracker",
+    "Titania, Protector of Argoth",
+    "Omnath, Locus of Rage"
+   ]
+  }
+ },
+ {
+  "deck": "Wretched Ranks [FDC] [2026]",
+  "file": "vendor/forge/forge-gui/res/quest/commanderprecons/Wretched Ranks [FDC] [2026].dck",
+  "commanders": [
+   "Ghoulcaller Gisa"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Cryptbreaker"
+   ],
+   "dredge_selfmill": [
+    "Mire Triton",
+    "Undead Butler"
+   ],
+   "graveyard_cast": [
+    "Gravecrawler",
+    "Zul Ashur, Lich Lord",
+    "Army of the Damned",
+    "Moan of the Unhallowed"
+   ],
+   "recursion": [
+    "Lord of the Undead",
+    "Razorlash Transmogrant",
+    "Eternal Taskmaster",
+    "Undead Butler",
+    "Oversold Cemetery",
+    "Consumed by Greed",
+    "Cemetery Recruitment",
+    "Memorial to Folly"
+   ],
+   "exile_cast": [
+    "Gravecrawler",
+    "Zul Ashur, Lich Lord"
+   ],
+   "sacrifice_outlet": [
+    "Ghoulcaller Gisa",
+    "Ayara, First of Locthwain",
+    "Carrion Feeder"
+   ],
+   "gift_donate": [
+    "Consumed by Greed"
+   ],
+   "cost_reduction": [
+    "Undead Warchief",
+    "Bontu's Monument"
+   ]
+  }
+ }
+]

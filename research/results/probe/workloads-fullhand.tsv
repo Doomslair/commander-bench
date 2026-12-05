@@ -1,0 +1,105 @@
+state	card	type	cost	cast_from_hand	activated_on_battlefield	ai_verdict_hand	ai_verdict_battlefield
+fullhand	Alchemist's Greeting	Sorcery	{4}{R}	1	-	M1 DealDamage:WillPlay	-
+fullhand	Anje Falkenrath	Legendary Creature - Vampire	{1}{B}{R}	1	1	M1 PermanentCreature:WillPlay	M1 Draw:CantPlayAi/MissingPhaseRestrictions | M2 Draw:illegal
+fullhand	Anje's Ravager	Creature - Vampire Berserker	{2}{R}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+fullhand	Archfiend of Spite	Creature - Demon	{5}{B}{B}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+fullhand	Armix, Filigree Thrasher	Legendary Artifact Creature - Golem	{2}{B}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+fullhand	Asylum Visitor	Creature - Vampire Wizard	{1}{B}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+fullhand	Avacyn's Judgment	Sorcery	{1}{R}	0	-	M1 DealDamage:CantPlayAi/TargetingFailed | M2 DealDamage:CantPlayAi/TargetingFailed	-
+fullhand	Big Game Hunter	Creature - Human Rebel Assassin	{1}{B}{B}	0	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:unaffordable	-
+fullhand	Bitter Reunion	Enchantment	{1}{R}	1	0	M1 PermanentNoncreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentNoncreature:WillPlay	M1 PumpAll:CantPlayAi/CantPlayAi | M2 PumpAll:CantPlayAi/CantPlayAi
+fullhand	Bloodhall Priest	Creature - Vampire Cleric	{2}{B}{R}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+fullhand	Bone Miser	Creature - Zombie Wizard	{4}{B}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+fullhand	Call to the Netherworld	Sorcery	{B}	0	-	M1 ChangeZone:CantPlayAi/MissingPhaseRestrictions | M2 ChangeZone:CantPlayAi/TargetingFailed	-
+fullhand	Chainer, Nightmare Adept	Legendary Creature - Human Minion	{2}{B}{R}	1	0	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	M1 Effect:CantPlayAi/CantPlayAi | M2 Effect:CantPlayAi/CantPlayAi
+fullhand	Curator of Mysteries	Creature - Sphinx	{2}{U}{U}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+fullhand	Curse of Fool's Wisdom	Enchantment - Aura Curse	{4}{B}{B}	1	-	M1 Attach:WillPlay	-
+fullhand	Dark Withering	Instant	{4}{B}{B}	1	-	M1 Destroy:WillPlay	-
+fullhand	Desperate Ravings	Instant	{1}{R}	1	-	M1 Draw:CantPlayAi/MissingPhaseRestrictions | M2 Draw:WillPlay	-
+fullhand	Electric Revelation	Instant	{2}{R}	1	-	M1 Draw:CantPlayAi/MissingPhaseRestrictions | M2 Draw:WillPlay	-
+fullhand	Faith of the Devoted	Enchantment	{2}{B}	1	-	M1 PermanentNoncreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentNoncreature:WillPlay	-
+fullhand	Faithful Mending	Instant	{W}{U}	0	-	M1 GainLife:CantPlayAi/MissingPhaseRestrictions | M2 GainLife:CantPlayAi/MissingPhaseRestrictions	-
+fullhand	Faithless Looting	Sorcery	{R}	1	-	M1 Draw:CantPlayAi/MissingPhaseRestrictions | M2 Draw:WillPlay	-
+fullhand	Farm	Instant Sorcery	{4}{W}{U}	0	-	-	-
+fullhand	Fiery Temper	Instant	{1}{R}{R}	0	-	M1 DealDamage:CantPlayAi/TargetingFailed | M2 DealDamage:unaffordable	-
+fullhand	From Under the Floorboards	Sorcery	{3}{B}{B}	1	-	M1 Token:CantPlayAi/MissingPhaseRestrictions | M2 Token:WillPlay	-
+fullhand	Ghostly Pilferer	Creature - Spirit Rogue	{1}{U}	1	0	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	M1 Effect:CantPlayAi/CantPlayAi | M2 Effect:CantPlayAi/CantPlayAi
+fullhand	Gorgon Recluse	Creature - Gorgon	{3}{B}{B}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+fullhand	Grave Scrabbler	Creature - Zombie	{3}{B}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+fullhand	Grimoire of the Dead	Legendary Artifact - Book	{4}	0	0	M1 PermanentNoncreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentNoncreature:unaffordable	M1 PutCounter:CantPlayAi/WaitForMain2,ChangeZoneAll:illegal | M2 PutCounter:CantPlayAi/AnotherTime,ChangeZoneAll:illegal
+fullhand	Key to the City	Artifact	{2}	1	1	M1 PermanentNoncreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentNoncreature:WillPlay	M1 Effect:illegal | M2 Effect:illegal
+fullhand	Lotleth Troll	Creature - Zombie Troll	{B}{G}	1	0	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	M1 Regenerate:CantPlayAi/CantPlayAi,PutCounter:CantPlayAi/CantPlayAi | M2 Regenerate:CantPlayAi/CantPlayAi,PutCounter:illegal
+fullhand	Magmatic Insight	Sorcery	{R}	1	-	M1 Draw:CantPlayAi/MissingPhaseRestrictions | M2 Draw:WillPlay	-
+fullhand	Malevolent Whispers	Sorcery	{3}{R}	1	-	M1 GainControl:WillPlay	-
+fullhand	Merfolk Looter	Creature - Merfolk Rogue	{1}{U}	1	1	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	M1 Draw:CantPlayAi/MissingPhaseRestrictions | M2 Draw:illegal
+fullhand	Mindless Automaton	Artifact Creature - Construct	{4}	0	0	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:unaffordable	-
+fullhand	Murderous Compulsion	Sorcery	{1}{B}	0	-	M1 Destroy:CantPlayAi/TargetingFailed | M2 Destroy:CantPlayAi/TargetingFailed	-
+fullhand	Nightshade Assassin	Creature - Human Assassin	{2}{B}{B}	0	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:unaffordable	-
+fullhand	Obsessive Stitcher	Creature - Human Wizard	{1}{U}{B}	1	1	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	M1 Draw:CantPlayAi/MissingPhaseRestrictions,ChangeZone:CantPlayAi/CostNotAcceptable | M2 Draw:illegal,ChangeZone:illegal
+fullhand	Occult Epiphany	Instant	{X}{U}	1	-	M1 Draw:CantPlayAi/MissingPhaseRestrictions | M2 Draw:WillPlay	-
+fullhand	Pull from Tomorrow	Instant	{X}{U}{U}	0	-	M1 Draw:CantPlayAi/MissingPhaseRestrictions | M2 Draw:unaffordable	-
+fullhand	Radiant Solar	Creature - Angel	{5}{W}	0	0	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:unaffordable	M1 Venture:illegal | M2 Venture:illegal
+fullhand	Ro Laren, Double Agent	Legendary Creature - Bajoran Rogue Officer	{2}{R}	1	1	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	M1 Draw:CantPlayAi/MissingPhaseRestrictions | M2 Draw:illegal
+fullhand	Seven of Nine, Tertiary Adjunct	Legendary Artifact Creature - Borg	{2}{U}	1	0	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	M1 Draw:CantPlayAi/MissingPhaseRestrictions | M2 Draw:CantPlayAi/TargetingFailed
+fullhand	Stromkirk Occultist	Creature - Vampire Horror	{2}{R}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+fullhand	Sultai Charm	Instant	{B}{G}{U}	1	-	M1 Charm:WillPlay	-
+fullhand	Tezzeret, Betrayer of Flesh	Legendary Planeswalker - Tezzeret	{2}{U}{U}	1	0	M1 PermanentNoncreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentNoncreature:WillPlay	-
+fullhand	Thirst for Knowledge	Instant	{2}{U}	1	-	M1 Draw:CantPlayAi/MissingPhaseRestrictions | M2 Draw:WillPlay	-
+fullhand	Thrill of Possibility	Instant	{1}{R}	1	-	M1 Draw:CantPlayAi/MissingPhaseRestrictions | M2 Draw:WillPlay	-
+fullhand	Thrilling Discovery	Sorcery	{R}{W}	1	-	M1 GainLife:CantPlayAi/MissingPhaseRestrictions | M2 GainLife:WillPlay	-
+fullhand	Trading Post	Artifact	{4}	0	0	M1 PermanentNoncreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentNoncreature:unaffordable	M1 GainLife:CantPlayAi/MissingPhaseRestrictions,Token:CantPlayAi/MissingPhaseRestrictions,ChangeZone:CantPlayAi/MissingPhaseRestrictions,Draw:CantPlayAi/TargetingFailed | M2 GainLife:CantPlayAi/MissingPhaseRestrictions,Token:CantPlayAi/MissingPhaseRestrictions,ChangeZone:CantPlayAi/TargetingFailed,Draw:CantPlayAi/CostNotAcceptable
+fullhand	U.S.S. Enterprise-C, Time-Tossed	Legendary Artifact - Spacecraft	{5}	1	-	M1 PermanentNoncreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentNoncreature:WillPlay	-
+fullhand	Violent Eruption	Instant	{1}{R}{R}{R}	1	-	M1 DealDamage:WillPlay	-
+fullhand	Zombie Infestation	Enchantment	{1}{B}	1	0	M1 PermanentNoncreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentNoncreature:WillPlay	M1 Token:CantPlayAi/MissingPhaseRestrictions | M2 Token:CantPlayAi/MissingPhaseRestrictions
+rich	Alchemist's Greeting	Sorcery	{4}{R}	1	-	M1 DealDamage:WillPlay	-
+rich	Anje Falkenrath	Legendary Creature - Vampire	{1}{B}{R}	1	0	M1 PermanentCreature:WillPlay	M1 Draw:CantPlayAi/MissingPhaseRestrictions | M2 Draw:illegal
+rich	Anje's Ravager	Creature - Vampire Berserker	{2}{R}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+rich	Archfiend of Spite	Creature - Demon	{5}{B}{B}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+rich	Armix, Filigree Thrasher	Legendary Artifact Creature - Golem	{2}{B}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+rich	Asylum Visitor	Creature - Vampire Wizard	{1}{B}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+rich	Avacyn's Judgment	Sorcery	{1}{R}	0	-	M1 DealDamage:CantPlayAi/TargetingFailed | M2 DealDamage:CantPlayAi/TargetingFailed	-
+rich	Big Game Hunter	Creature - Human Rebel Assassin	{1}{B}{B}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+rich	Bitter Reunion	Enchantment	{1}{R}	1	0	M1 PermanentNoncreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentNoncreature:WillPlay	M1 PumpAll:CantPlayAi/CantPlayAi | M2 PumpAll:CantPlayAi/CantPlayAi
+rich	Bloodhall Priest	Creature - Vampire Cleric	{2}{B}{R}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+rich	Bone Miser	Creature - Zombie Wizard	{4}{B}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+rich	Call to the Netherworld	Sorcery	{B}	0	-	M1 ChangeZone:CantPlayAi/MissingPhaseRestrictions | M2 ChangeZone:CantPlayAi/TargetingFailed	-
+rich	Chainer, Nightmare Adept	Legendary Creature - Human Minion	{2}{B}{R}	1	0	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	M1 Effect:CantPlayAi/CantPlayAi | M2 Effect:illegal
+rich	Curator of Mysteries	Creature - Sphinx	{2}{U}{U}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+rich	Curse of Fool's Wisdom	Enchantment - Aura Curse	{4}{B}{B}	1	-	M1 Attach:WillPlay	-
+rich	Dark Withering	Instant	{4}{B}{B}	1	-	M1 Destroy:CantPlayAi/TargetingFailed	-
+rich	Desperate Ravings	Instant	{1}{R}	1	-	M1 Draw:CantPlayAi/MissingPhaseRestrictions | M2 Draw:WillPlay	-
+rich	Electric Revelation	Instant	{2}{R}	0	-	M1 Draw:CantPlayAi/MissingPhaseRestrictions | M2 Draw:illegal	-
+rich	Faith of the Devoted	Enchantment	{2}{B}	1	-	M1 PermanentNoncreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentNoncreature:WillPlay	-
+rich	Faithful Mending	Instant	{W}{U}	0	-	M1 GainLife:CantPlayAi/MissingPhaseRestrictions | M2 GainLife:CantPlayAi/MissingPhaseRestrictions	-
+rich	Faithless Looting	Sorcery	{R}	0	-	M1 Draw:CantPlayAi/MissingPhaseRestrictions | M2 Draw:CantPlayAi/CantPlayAi	-
+rich	Farm	Instant Sorcery	{4}{W}{U}	0	-	-	-
+rich	Fiery Temper	Instant	{1}{R}{R}	0	-	M1 DealDamage:CantPlayAi/TargetingFailed | M2 DealDamage:CantPlayAi/TargetingFailed	-
+rich	From Under the Floorboards	Sorcery	{3}{B}{B}	1	-	M1 Token:CantPlayAi/MissingPhaseRestrictions | M2 Token:WillPlay	-
+rich	Ghostly Pilferer	Creature - Spirit Rogue	{1}{U}	1	0	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	M1 Effect:CantPlayAi/CantPlayAi | M2 Effect:illegal
+rich	Gorgon Recluse	Creature - Gorgon	{3}{B}{B}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+rich	Grave Scrabbler	Creature - Zombie	{3}{B}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+rich	Grimoire of the Dead	Legendary Artifact - Book	{4}	1	0	M1 PermanentNoncreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentNoncreature:WillPlay	M1 PutCounter:CantPlayAi/WaitForMain2,ChangeZoneAll:illegal | M2 PutCounter:illegal,ChangeZoneAll:illegal
+rich	Key to the City	Artifact	{2}	1	0	M1 PermanentNoncreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentNoncreature:WillPlay	M1 Effect:CantPlayAi/CostNotAcceptable | M2 Effect:illegal
+rich	Lotleth Troll	Creature - Zombie Troll	{B}{G}	1	0	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	M1 Regenerate:CantPlayAi/CantPlayAi,PutCounter:CantPlayAi/CantPlayAi | M2 Regenerate:CantPlayAi/CantPlayAi,PutCounter:illegal
+rich	Magmatic Insight	Sorcery	{R}	0	-	M1 Draw:illegal | M2 Draw:illegal	-
+rich	Malevolent Whispers	Sorcery	{3}{R}	1	-	M1 GainControl:WillPlay	-
+rich	Merfolk Looter	Creature - Merfolk Rogue	{1}{U}	1	1	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	M1 Draw:CantPlayAi/MissingPhaseRestrictions | M2 Draw:illegal
+rich	Mindless Automaton	Artifact Creature - Construct	{4}	1	0	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+rich	Murderous Compulsion	Sorcery	{1}{B}	0	-	M1 Destroy:CantPlayAi/TargetingFailed | M2 Destroy:CantPlayAi/TargetingFailed	-
+rich	Nightshade Assassin	Creature - Human Assassin	{2}{B}{B}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+rich	Obsessive Stitcher	Creature - Human Wizard	{1}{U}{B}	1	1	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	M1 Draw:CantPlayAi/MissingPhaseRestrictions,ChangeZone:CantPlayAi/CostNotAcceptable | M2 Draw:illegal,ChangeZone:illegal
+rich	Occult Epiphany	Instant	{X}{U}	0	-	M1 Draw:CantPlayAi/MissingPhaseRestrictions | M2 Draw:CantPlayAi/CantPlayAi	-
+rich	Pull from Tomorrow	Instant	{X}{U}{U}	1	-	M1 Draw:CantPlayAi/MissingPhaseRestrictions | M2 Draw:WillPlay	-
+rich	Radiant Solar	Creature - Angel	{5}{W}	0	0	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:BadEtbEffects	M1 Venture:illegal | M2 Venture:illegal
+rich	Ro Laren, Double Agent	Legendary Creature - Bajoran Rogue Officer	{2}{R}	1	0	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	M1 Draw:CantPlayAi/MissingPhaseRestrictions | M2 Draw:illegal
+rich	Seven of Nine, Tertiary Adjunct	Legendary Artifact Creature - Borg	{2}{U}	1	0	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	M1 Draw:CantPlayAi/MissingPhaseRestrictions | M2 Draw:CantPlayAi/CantPlayAi
+rich	Stromkirk Occultist	Creature - Vampire Horror	{2}{R}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+rich	Sultai Charm	Instant	{B}{G}{U}	1	-	M1 Charm:WillPlay	-
+rich	Tezzeret, Betrayer of Flesh	Legendary Planeswalker - Tezzeret	{2}{U}{U}	1	0	M1 PermanentNoncreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentNoncreature:WillPlay	-
+rich	Thirst for Knowledge	Instant	{2}{U}	1	-	M1 Draw:CantPlayAi/MissingPhaseRestrictions | M2 Draw:WillPlay	-
+rich	Thrill of Possibility	Instant	{1}{R}	0	-	M1 Draw:CantPlayAi/MissingPhaseRestrictions | M2 Draw:illegal	-
+rich	Thrilling Discovery	Sorcery	{R}{W}	1	-	M1 GainLife:CantPlayAi/MissingPhaseRestrictions | M2 GainLife:WillPlay	-
+rich	Trading Post	Artifact	{4}	1	0	M1 PermanentNoncreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentNoncreature:WillPlay	M1 GainLife:CantPlayAi/MissingPhaseRestrictions,Token:CantPlayAi/MissingPhaseRestrictions,ChangeZone:CantPlayAi/TargetingFailed,Draw:CantPlayAi/CostNotAcceptable | M2 GainLife:illegal,Token:CantPlayAi/MissingPhaseRestrictions,ChangeZone:CantPlayAi/TargetingFailed,Draw:CantPlayAi/CostNotAcceptable
+rich	U.S.S. Enterprise-C, Time-Tossed	Legendary Artifact - Spacecraft	{5}	1	-	M1 PermanentNoncreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentNoncreature:WillPlay	-
+rich	Violent Eruption	Instant	{1}{R}{R}{R}	1	-	M1 DealDamage:WillPlay	-
+rich	Zombie Infestation	Enchantment	{1}{B}	1	0	M1 PermanentNoncreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentNoncreature:WillPlay	M1 Token:illegal | M2 Token:illegal

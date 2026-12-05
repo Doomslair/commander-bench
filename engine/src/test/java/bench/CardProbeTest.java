@@ -48,14 +48,49 @@ class CardProbeTest {
             "Forest;Island;Grizzly Bears;Hill Giant;Llanowar Elves;Swamp;Divination;Plains;Sol Ring;Mountain"));
 
     static String board(String hand, String battlefield) {
+        return board("rich", hand, battlefield);
+    }
+
+    /**
+     * Prepared states ({@code bench.probe.state}, comma-separated; default "rich"). Each changes one thing about the rich
+     * board, so a card that is used on one and not on another points at what the AI's decision depends on.
+     * <ul>
+     * <li>rich: fifteen lands, a Grizzly Bears and two Saprolings; a Hill Giant in hand; five cards in the graveyard</li>
+     * <li>starved: five lands, one of each colour</li>
+     * <li>fullhand: seven more cards in hand (lands and creatures): discarding and hand size matter</li>
+     * <li>emptyhand: the probed card is the only card in hand</li>
+     * <li>graveyard: a graveyard worth using (Craw Wurm, Serra Angel, Sol Ring, lands, Lightning Bolt)</li>
+     * <li>artifacts: three Treasures and two Clues, expendable artifact tokens</li>
+     * <li>threat: P0 at 10 life, P1 attacking next with Craw Wurm, Serra Angel and Baneslayer Angel</li>
+     * </ul>
+     */
+    static String board(String state, String hand, String battlefield) {
+        String lands = LANDS, inHand = "Hill Giant", graveyard = "Grizzly Bears;Lightning Bolt;Hill Giant;Divination;Llanowar Elves";
+        String extra = "", p1 = "Serra Angel;Hill Giant;Sol Ring;Glorious Anthem;Forest;Forest";
+        int life = 40;
+        switch (state) {
+            case "rich" -> { }
+            case "starved" -> lands = "Plains;Island;Swamp;Mountain;Forest";
+            case "fullhand" -> inHand = "Hill Giant;Forest;Island;Mountain;Grizzly Bears;Llanowar Elves;Swamp;Craw Wurm";
+            case "emptyhand" -> inHand = "";
+            case "graveyard" -> graveyard = "Craw Wurm;Serra Angel;Sol Ring;Forest;Island;Lightning Bolt;Llanowar Elves;Swamp";
+            case "artifacts" -> extra = ";T:c_a_treasure_sac;T:c_a_treasure_sac;T:c_a_treasure_sac;T:c_a_clue_draw;T:c_a_clue_draw";
+            case "threat" -> {
+                life = 10;
+                p1 = "Craw Wurm;Serra Angel;Baneslayer Angel;Forest;Forest";
+            }
+            default -> throw new IllegalArgumentException("unknown probe state " + state);
+        }
+        final String fullHand = String.join(";", java.util.stream.Stream.of(hand, inHand).filter(x -> !x.isEmpty()).toList());
         return String.join("\n",
                 "turn=3", "activeplayer=p0", "activephase=MAIN1",
-                "p0life=40", "p1life=40", "p2life=40", "p3life=40",
-                "p0battlefield=" + LANDS + ";Grizzly Bears;T:g_1_1_saproling;T:g_1_1_saproling" + (battlefield.isEmpty() ? "" : ";" + battlefield),
-                "p0hand=" + hand + (hand.isEmpty() ? "" : ";") + "Hill Giant",
-                "p0graveyard=Grizzly Bears;Lightning Bolt;Hill Giant;Divination;Llanowar Elves",
+                "p0life=" + life, "p1life=40", "p2life=40", "p3life=40",
+                "p0battlefield=" + lands + ";Grizzly Bears;T:g_1_1_saproling;T:g_1_1_saproling" + extra
+                        + (battlefield.isEmpty() ? "" : ";" + battlefield),
+                "p0hand=" + fullHand,
+                "p0graveyard=" + graveyard,
                 "p0library=" + LIBRARY,
-                "p1battlefield=Serra Angel;Hill Giant;Sol Ring;Glorious Anthem;Forest;Forest",
+                "p1battlefield=" + p1,
                 "p2battlefield=Baneslayer Angel;Plains;Plains",
                 "p3battlefield=Island;Island",
                 "p1library=" + Fixture.LIBRARY, "p2library=" + Fixture.LIBRARY, "p3library=" + Fixture.LIBRARY);
@@ -149,6 +184,22 @@ class CardProbeTest {
         return o.count("P0 " + verb + " " + Pattern.quote(name) + "($|[ (])") > 0;
     }
 
+    /**
+     * Cast from hand: the log names the spell, except a face-down one ("cast Morph", or no name for disguise and cloak),
+     * so a permanent of that name on P0's battlefield, face down included, counts too.
+     */
+    private static boolean cast(Fixture.Outcome o, String name) {
+        if (used(o, "cast", name)) {
+            return true;
+        }
+        for (forge.game.card.Card c : o.player(0).getCardsIn(ZoneType.Battlefield)) {
+            if (c.getPaperCard() != null && c.getPaperCard().getName().split(" // ")[0].equals(name)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     @Test
     void probe() throws Exception {
         final Path root = Path.of(System.getProperty("bench.root", ".."));
@@ -172,40 +223,45 @@ class CardProbeTest {
             names.retainAll(Files.readAllLines(Path.of(only)));
         }
         final int turns = Integer.getInteger("bench.probe.turns", 1);
+        final List<String> states = List.of(System.getProperty("bench.probe.state", "rich").split(","));
         final List<String> all = new ArrayList<>(names);
         final int from = Integer.getInteger("bench.probe.from", 0);
         final int to = Math.min(all.size(), Integer.getInteger("bench.probe.to", all.size()));
         final List<String> todo = all.subList(from, to);
         final ExecutorService pool = Executors.newFixedThreadPool(Integer.getInteger("bench.probe.threads", 4));
         final List<Future<String>> rows = new ArrayList<>();
-        for (String name : todo) {
-            rows.add(pool.submit(() -> {
-                final CardRules r = rules.get(name);
-                final boolean permanent = r.getType().isPermanent() && hasActivated(r);
-                String cast = "-", activated = "-";
-                final Verdicts handV = new Verdicts(name, ZoneType.Hand), playV = new Verdicts(name, ZoneType.Battlefield);
-                try {
-                    final Fixture.Outcome inHand = Fixture.play(board(name, ""), turns, 7, true, true, false, handV::watch);
-                    cast = used(inHand, "cast", name) ? "1" : "0";
-                    if (permanent) {
-                        final Fixture.Outcome inPlay = Fixture.play(board("", name), turns, 7, true, true, false, playV::watch);
-                        activated = used(inPlay, "activated", name) ? "1" : "0";
-                    }
-                } catch (Throwable t) {
-                    cast = "error " + t.getClass().getSimpleName();
-                }
-                return name + "\t" + r.getType() + "\t" + r.getManaCost() + "\t" + cast + "\t" + activated
-                        + "\t" + handV + "\t" + (permanent ? playV.toString() : "-");
-            }));
+        for (String state : states) {
+            for (String name : todo) {
+                rows.add(pool.submit(() -> probeOne(state, name, rules.get(name), turns)));
+            }
         }
+        pool.shutdown();
         final List<String> out = new ArrayList<>();
-        out.add("card\ttype\tcost\tcast_from_hand\tactivated_on_battlefield\tai_verdict_hand\tai_verdict_battlefield");
+        out.add("state\tcard\ttype\tcost\tcast_from_hand\tactivated_on_battlefield\tai_verdict_hand\tai_verdict_battlefield");
         for (Future<String> f : rows) {
             out.add(f.get());
         }
-        pool.shutdown();
         final Path file = Path.of(System.getProperty("bench.probe.out", "target/card-probe.tsv"));
         Files.write(file, out);
-        System.out.println("card probe: " + todo.size() + " of " + all.size() + " cards (" + from + ".." + to + ") -> " + file);
+        System.out.println("card probe: " + todo.size() + " of " + all.size() + " cards (" + from + ".." + to + "), states "
+                + states + " -> " + file);
+    }
+
+    private static String probeOne(String state, String name, CardRules r, int turns) {
+        final boolean permanent = r.getType().isPermanent() && hasActivated(r);
+        String cast = "-", activated = "-";
+        final Verdicts handV = new Verdicts(name, ZoneType.Hand), playV = new Verdicts(name, ZoneType.Battlefield);
+        try {
+            final Fixture.Outcome inHand = Fixture.play(board(state, name, ""), turns, 7, true, true, false, handV::watch);
+            cast = cast(inHand, name) ? "1" : "0";
+            if (permanent) {
+                final Fixture.Outcome inPlay = Fixture.play(board(state, "", name), turns, 7, true, true, false, playV::watch);
+                activated = used(inPlay, "activated", name) ? "1" : "0";
+            }
+        } catch (Throwable t) {
+            cast = "error " + t.getClass().getSimpleName();
+        }
+        return state + "\t" + name + "\t" + r.getType() + "\t" + r.getManaCost() + "\t" + cast + "\t" + activated
+                + "\t" + handV + "\t" + (permanent ? playV.toString() : "-");
     }
 }

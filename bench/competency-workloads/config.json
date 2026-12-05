@@ -1,0 +1,104 @@
+{
+  "baseSeed": 1,
+  "maxQualificationPods": 200,
+  "playoffGames": 4,
+  "maxRounds": 25,
+  "gameTimeoutSeconds": 1800,
+  "threads": 4,
+  "keepLogs": true,
+  "aiPlaysFlaggedCards": true,
+  "aiSearch": false,
+  "aiProfile": "Default",
+  "entrants": [
+    {
+      "name": "Merciless Rage [C19] [2019]",
+      "kind": "precon",
+      "precon": "Merciless Rage [C19] [2019]"
+    },
+    {
+      "name": "Mystic Intellect [C19] [2019]",
+      "kind": "precon",
+      "precon": "Mystic Intellect [C19] [2019]"
+    },
+    {
+      "name": "Revenant Recon [MKC] [2024]",
+      "kind": "precon",
+      "precon": "Revenant Recon [MKC] [2024]"
+    },
+    {
+      "name": "Plunder the Graves [C15] [2015]",
+      "kind": "precon",
+      "precon": "Plunder the Graves [C15] [2015]"
+    },
+    {
+      "name": "Desert Bloom [OTC] [2024]",
+      "kind": "precon",
+      "precon": "Desert Bloom [OTC] [2024]"
+    },
+    {
+      "name": "Deadly Disguise [MKC] [2024]",
+      "kind": "precon",
+      "precon": "Deadly Disguise [MKC] [2024]"
+    },
+    {
+      "name": "Faceless Menace [C19] [2019]",
+      "kind": "precon",
+      "precon": "Faceless Menace [C19] [2019]"
+    },
+    {
+      "name": "Deep Clue Sea [MKC] [2024]",
+      "kind": "precon",
+      "precon": "Deep Clue Sea [MKC] [2024]"
+    },
+    {
+      "name": "Dungeons of Death [AFC] [2021]",
+      "kind": "precon",
+      "precon": "Dungeons of Death [AFC] [2021]"
+    },
+    {
+      "name": "Counter Intelligence [EOC] [2025]",
+      "kind": "precon",
+      "precon": "Counter Intelligence [EOC] [2025]"
+    },
+    {
+      "name": "Corrupting Influence [ONC] [2023]",
+      "kind": "precon",
+      "precon": "Corrupting Influence [ONC] [2023]"
+    },
+    {
+      "name": "Federation Fleet [TRC] [2026]",
+      "kind": "precon",
+      "precon": "Federation Fleet [TRC] [2026]"
+    },
+    {
+      "name": "Food and Fellowship [LTC] [2023]",
+      "kind": "precon",
+      "precon": "Food and Fellowship [LTC] [2023]"
+    },
+    {
+      "name": "Urza's Iron Alliance [BRC] [2022]",
+      "kind": "precon",
+      "precon": "Urza's Iron Alliance [BRC] [2022]"
+    },
+    {
+      "name": "Grand Larceny [OTC] [2024]",
+      "kind": "precon",
+      "precon": "Grand Larceny [OTC] [2024]"
+    },
+    {
+      "name": "Political Puppets [COM] [2011]",
+      "kind": "precon",
+      "precon": "Political Puppets [COM] [2011]"
+    },
+    {
+      "name": "Spirit Squadron [VOC] [2021]",
+      "kind": "precon",
+      "precon": "Spirit Squadron [VOC] [2021]"
+    },
+    {
+      "name": "Peace Offering [BLC] [2024]",
+      "kind": "precon",
+      "precon": "Peace Offering [BLC] [2024]"
+    }
+  ]
+}
