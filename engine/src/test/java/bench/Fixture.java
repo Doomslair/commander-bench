@@ -126,6 +126,14 @@ final class Fixture {
     /** The AI settings of a fixture, each off or on: resource engines, combo-aware removal, deterministic combo plays. */
     static Outcome play(String state, int turns, long seed, boolean engines, boolean comboTargeting, boolean surePlays)
             throws Exception {
+        return play(state, turns, seed, engines, comboTargeting, surePlays, g -> {
+        });
+    }
+
+    /** As above, with settings for this game only, applied after {@link #setup} (safe with games played at once). */
+    static Outcome play(String state, int turns, long seed, boolean engines, boolean comboTargeting, boolean surePlays,
+            java.util.function.Consumer<Game> thisGame) throws Exception {
+        final java.util.function.Consumer<Game> shared = setup;
         Path root = Path.of(System.getProperty("bench.root", ".."));
         TournamentConfig cfg = Json.read(root.resolve("bench/tournament-ghave.json"), TournamentConfig.class);
         List<TournamentRunner.Entrant> ents = TournamentRunner.loadEntrants(cfg);
@@ -166,7 +174,8 @@ final class Fixture {
                 g.AI_PLAY_FLAGGED_CARDS = cfg.aiPlaysFlaggedCards;
                 g.AI_COMBO_TARGETING = comboTargeting;
                 g.AI_SURE_PLAYS = surePlays;
-                setup.accept(g);
+                shared.accept(g);
+                thisGame.accept(g);
                 g.subscribeToEvents(new StopAfterTurns(g, turns));
                 game[0] = g;
                 Board gs = new Board();
