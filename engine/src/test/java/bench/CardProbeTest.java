@@ -180,6 +180,15 @@ class CardProbeTest {
         return false;
     }
 
+    /** With {@code bench.probe.logs} set to a directory, each game's log is written there (to compare two probe runs). */
+    private static void keepLog(String state, String name, String zone, Fixture.Outcome o) throws java.io.IOException {
+        final String dir = System.getProperty("bench.probe.logs");
+        if (dir != null) {
+            Files.createDirectories(Path.of(dir));
+            Files.write(Path.of(dir, (state + "-" + name + "-" + zone).replaceAll("[^A-Za-z0-9.-]", "_") + ".txt"), o.log());
+        }
+    }
+
     private static boolean used(Fixture.Outcome o, String verb, String name) {
         return o.count("P0 " + verb + " " + Pattern.quote(name) + "($|[ (])") > 0;
     }
@@ -247,16 +256,18 @@ class CardProbeTest {
                 + states + " -> " + file);
     }
 
-    private static String probeOne(String state, String name, CardRules r, int turns) {
+    static String probeOne(String state, String name, CardRules r, int turns) {
         final boolean permanent = r.getType().isPermanent() && hasActivated(r);
         String cast = "-", activated = "-";
         final Verdicts handV = new Verdicts(name, ZoneType.Hand), playV = new Verdicts(name, ZoneType.Battlefield);
         try {
             final Fixture.Outcome inHand = Fixture.play(board(state, name, ""), turns, 7, true, true, false, handV::watch);
             cast = cast(inHand, name) ? "1" : "0";
+            keepLog(state, name, "hand", inHand);
             if (permanent) {
                 final Fixture.Outcome inPlay = Fixture.play(board(state, "", name), turns, 7, true, true, false, playV::watch);
                 activated = used(inPlay, "activated", name) ? "1" : "0";
+                keepLog(state, name, "battlefield", inPlay);
             }
         } catch (Throwable t) {
             cast = "error " + t.getClass().getSimpleName();

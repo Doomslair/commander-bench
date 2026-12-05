@@ -1,0 +1,81 @@
+diff --git a/forge-core/src/main/java/forge/token/TokenDb.java b/forge-core/src/main/java/forge/token/TokenDb.java
+--- a/forge-core/src/main/java/forge/token/TokenDb.java
++++ b/forge-core/src/main/java/forge/token/TokenDb.java
+@@ -1,6 +1,6 @@
+ package forge.token;
+ 
+-import com.google.common.collect.HashMultimap;
++import com.google.common.collect.LinkedHashMultimap;
+ import com.google.common.collect.Iterables;
+ import com.google.common.collect.Maps;
+ import com.google.common.collect.Multimap;
+@@ -30,7 +30,12 @@
+ 
+     // The image names should be the same as the script name + _set
+     // If that isn't found, consider falling back to the original token
+-    private final Multimap<String, PaperToken> allTokenByName = HashMultimap.create();
++    // Filled lazily (loadTokenFromSet) by every game thread: all access holds this object's lock. Unsynchronised, two
++    // games that first met the same token at once could leave a printing missing or listed twice, and since
++    // Aggregates.random draws once per printing, that shifted the random stream of every later game asking for it
++    // (games played side by side then depended on which reached the token first). Insertion order, not hash order:
++    // PaperToken has identity hashing, so a hash set listed the printings in an order that varied from run to run.
++    private final Multimap<String, PaperToken> allTokenByName = LinkedHashMultimap.create();
+     private final Map<String, PaperToken> extraTokensByName = Maps.newTreeMap(String.CASE_INSENSITIVE_ORDER);
+ 
+     private final CardEdition.Collection editions;
+@@ -68,7 +73,7 @@
+         return this.rulesByName.containsKey(rule);
+     }
+ 
+-    public void preloadTokens() {
++    public synchronized void preloadTokens() {
+         for (CardEdition edition : this.editions) {
+             for (Map.Entry<String, Collection<CardEdition.EditionEntry>> inSet : edition.getTokens().asMap().entrySet()) {
+                 String name = inSet.getKey();
+@@ -80,7 +85,7 @@
+         }
+     }
+ 
+-    protected boolean loadTokenFromSet(CardEdition edition, String name) {
++    protected synchronized boolean loadTokenFromSet(CardEdition edition, String name) {
+         String fullName = String.format("%s_%s", name, edition.getCode().toLowerCase());
+         if (allTokenByName.containsKey(fullName)) {
+             return true;
+@@ -111,7 +116,7 @@
+     // editions that register the token and pass the filter, or null if none.
+     // When preferEraMatchedArt is on and hostDate != null, instead picks the
+     // legal edition whose release date is closest to hostDate.
+-    public PaperToken getTokenFromEditions(String tokenName, Predicate<CardEdition> editionFilter, Date hostDate) {
++    public synchronized PaperToken getTokenFromEditions(String tokenName, Predicate<CardEdition> editionFilter, Date hostDate) {
+         if (editionFilter == null) {
+             for (CardEdition edition : this.editions) {
+                 if (restrictedTokenEntries.contains(edition.getCode() + "/" + tokenName)) continue;
+@@ -167,7 +172,7 @@
+     }
+ 
+     @Override
+-    public PaperToken getToken(String tokenName, String edition, int artIndex) {
++    public synchronized PaperToken getToken(String tokenName, String edition, int artIndex) {
+         // An edition this machine lacks has no tokens of its own: the fallback below picks one.
+         CardEdition realEdition = editions.get(edition);
+         if (realEdition == null) {
+@@ -248,7 +253,7 @@
+     }
+ 
+     @Override
+-    public List<PaperToken> getAllTokens() {
++    public synchronized List<PaperToken> getAllTokens() {
+         return new ArrayList<>(allTokenByName.values());
+     }
+ 
+@@ -268,8 +273,8 @@
+     }
+ 
+     @Override
+-    public Iterator<PaperToken> iterator() {
+-        return allTokenByName.values().iterator();
++    public synchronized Iterator<PaperToken> iterator() {
++        return new ArrayList<>(allTokenByName.values()).iterator();
+     }
+ 
+     public Map<String, CardRules> getRules() { return this.rulesByName;}

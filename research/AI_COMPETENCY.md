@@ -752,7 +752,19 @@ An effect aimed at "up to one target" or "any number of targets" may legally hav
   - the fight auras Pitiless Fists, Meltstrider's Resolve and Warbriar Blessing;
   - Chainsaw, Sky Cycle, a Case, U.S.S. Defiant and others.
 
-**Probe threads.** Run with four threads (the default), the probe gave different verdicts from one run to the next on 3 of 137 cards (Abomination, Badlands Revival, Primal Might). With one thread it is repeatable. Something is shared between fixture games played at once; the speed suite and tournaments, which also play four games at once, are exact. On/off comparisons here use `-Dbench.probe.threads=1`. The cause is not yet found.
+<a id="probe-threads"></a>**Probe threads.** Run with four threads (the default), the probe gave different verdicts from one run to the next on a few cards (Abomination, Terrifying Titan; Badlands Revival; Closing Statement; Primal Might). With one thread it was repeatable. The cause was Forge's shared token database, fixed by patch 0045:
+
+- Games played at once were set up identically, but in a fresh program some reached their first priority having drawn 4 more random numbers (399 instead of 395 in the Closing Statement game). Everything after that differed.
+- MyRandom's draw tally (`-Dforge.undo.debug=true`) pointed at `TokenDb`. Its token lookups pick a printing with `Aggregates.random`, which draws once per printing.
+- The printings are loaded the first time any game asks for a token (the rich probe board has Saproling tokens), into a `HashMultimap` with an unsynchronised check-then-load. Two games that met a token at once could leave a printing listed twice or missing, and the map kept that for the rest of the program. That is why it showed only in a fresh program, and why later rounds in the same program repeated the first.
+- `TokenDbConcurrencyTest` has eight threads load the same tokens into a fresh database at once. Without 0045 it failed twice out of two, with the map corrupted badly enough to throw `ArrayIndexOutOfBoundsException`. With 0045 it passes.
+- Proof: before the fix, five fresh 4-thread runs of the 25-card subset gave three different results. After it, five gave the single-thread result, and the full probe (watcher and engines on) gave byte-identical TSVs in three fresh programs.
+
+The speed suite and tournaments were exact before because by the time their timed games run, every token they use has already been loaded.
+
+Ruled out on the way: the verdict watcher, the resource engines, deck plans, identity hash codes (`-XX:hashCode=2` still varied), undo snapshots under memory pressure (none were dropped) and the AI's 5-second time limit per decision. That limit is still wall-clock: a decision that runs out of time keeps the plays it approved so far. Raising it to 600 s did not remove the variation, so it was not the cause here, but on a heavily loaded machine it remains a possible source of difference.
+
+`-Dbench.probe.logs=DIR` writes every probe game's log to `DIR`, for comparing two runs.
 
 **Speed suite**, against the same day with changes 16 and 17 off: 19 of 22 games identical. The other three are Landing Party's games: it now casts U.S.S. Defiant, Mirror Migrant (an up-to enters trigger), and in one game plays a different land the turn before. The 19 unchanged games took 3.8% less time (noise). That day's "off" run was itself 8.8% slower than the previous baseline, with all 22 games identical: the machine was slower.
 
