@@ -12,7 +12,8 @@ import forge.game.zone.ZoneType;
  * <li>a loop within one turn: more than {@link #MAX_ACTIONS_PER_TURN} spells, abilities, triggers and land plays in one
  * game turn. Normal games stay far below it (220 recorded tournament games: at most 162 in a turn, 99% at most 114).</li>
  * </ul>
- * Such a game is scored like one stopped at the turn limit.
+ * Such a game is scored like one stopped at the turn limit. These are the defaults; a tournament or Quick Match can change
+ * them or switch them off ({@link TournamentConfig#maxPermanents}, {@link TournamentConfig#maxActionsPerTurn}).
  */
 final class BoardLimit {
     private BoardLimit() { }
@@ -42,10 +43,10 @@ final class BoardLimit {
             ctx.actionSources.clear();
         }
         ctx.actionSources.merge(actionSource(ev), 1, Integer::sum);
-        if (++ctx.actionsThisTurn > MAX_ACTIONS_PER_TURN) {
+        if (++ctx.actionsThisTurn > ctx.maxActionsPerTurn && ctx.maxActionsPerTurn > 0) {
             ctx.actionLimitReached = true;
             ctx.limitNote = describeTurn(ctx);
-            ctx.log(ACTION_MARKER + ": more than " + MAX_ACTIONS_PER_TURN + " spells, abilities and land plays in game turn " + turn
+            ctx.log(ACTION_MARKER + ": more than " + ctx.maxActionsPerTurn + " spells, abilities and land plays in game turn " + turn
                     + " (" + ctx.limitNote + ").");
             game.setGameOver(GameEndReason.Draw);
             return true;
@@ -100,14 +101,14 @@ final class BoardLimit {
         if (ctx.boardLimitReached) {
             return true;
         }
-        if (game == null || game.isGameOver() || (++ctx.boardChecks & 15) != 0) {
+        if (game == null || game.isGameOver() || ctx.maxPermanents <= 0 || (++ctx.boardChecks & 15) != 0) {
             return false;
         }
         int n = game.getCardsIn(ZoneType.Battlefield).size();
-        if (n > MAX_PERMANENTS) {
+        if (n > ctx.maxPermanents) {
             ctx.boardLimitReached = true;
             ctx.limitNote = n + " permanents on the battlefield in game turn " + game.getPhaseHandler().getTurn();
-            ctx.log(MARKER + ": " + n + " permanents on the battlefield (limit " + MAX_PERMANENTS + ").");
+            ctx.log(MARKER + ": " + n + " permanents on the battlefield (limit " + ctx.maxPermanents + ").");
             game.setGameOver(GameEndReason.Draw);
             return true;
         }

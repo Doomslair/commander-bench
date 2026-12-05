@@ -175,7 +175,7 @@ public final class Main {
                 if (opt.containsKey("pods")) cfg.maxQualificationPods = Integer.parseInt(opt.get("pods"));
                 if (opt.containsKey("playoff-games")) cfg.playoffGames = Integer.parseInt(opt.get("playoff-games"));
                 if (opt.containsKey("threads")) cfg.threads = Integer.parseInt(opt.get("threads"));
-                if (opt.containsKey("rounds")) cfg.maxRounds = Integer.parseInt(opt.get("rounds"));
+                limitOptions(opt, cfg);
                 if (opt.containsKey("no-flagged")) cfg.aiPlaysFlaggedCards = false;
                 if (opt.containsKey("precons")) {
                     String sel = opt.get("precons");
@@ -227,10 +227,88 @@ public final class Main {
                 System.out.println("Wrote " + out.toAbsolutePath());
                 break;
             }
+            case "match": {
+                quietlyInitForge();
+                Path out = path(opt.getOrDefault("out", "runs/match-" + System.currentTimeMillis()));
+                TournamentConfig cfg = new TournamentConfig();
+                if (opt.containsKey("seed")) cfg.baseSeed = Long.parseLong(opt.get("seed"));
+                if (opt.containsKey("profile")) cfg.aiProfile = opt.get("profile");
+                cfg.aiSearch = opt.containsKey("default-mc");
+                limitOptions(opt, cfg);
+                java.util.Set<String> names = new java.util.HashSet<>();
+                if (opt.containsKey("precons")) {
+                    for (String title : opt.get("precons").split(",")) {
+                        TournamentConfig.Entry e = TournamentConfig.Entry.precon(title.trim());
+                        e.name = uniqueName(names, e.name);
+                        cfg.entrants.add(e);
+                    }
+                }
+                if (opt.containsKey("lists")) {
+                    for (String s : opt.get("lists").split(",")) {
+                        TournamentConfig.Entry e = TournamentConfig.Entry.list(uniqueName(names, deckName(s)), Files.readString(path(s), StandardCharsets.UTF_8));
+                        cfg.entrants.add(e);
+                    }
+                }
+                if (opt.containsKey("mc")) {
+                    String[] mc = opt.get("mc").split(",");
+                    if (mc.length != cfg.entrants.size()) {
+                        throw new IllegalArgumentException("--mc needs one of on/off/default per deck, in deck order");
+                    }
+                    for (int i = 0; i < mc.length; i++) {
+                        cfg.entrants.get(i).aiSearch = switch (mc[i].trim()) {
+                            case "on" -> Boolean.TRUE;
+                            case "off" -> Boolean.FALSE;
+                            case "default" -> null;
+                            default -> throw new IllegalArgumentException("--mc: on, off or default, not " + mc[i]);
+                        };
+                    }
+                }
+                if (opt.containsKey("first")) {
+                    Collections.rotate(cfg.entrants, -Integer.parseInt(opt.get("first")));
+                }
+                forge.ai.simulation.FlatMonteCarloStats.reset();
+                int rolloutsBefore = forge.ai.simulation.FlatMonteCarloPicker.getTotalRollouts();
+                TournamentRunner.GameRecord rec = TournamentRunner.quickMatch(cfg, out, null);
+                StringBuilder sb = new StringBuilder();
+                for (int s = 0; s < cfg.entrants.size(); s++) {
+                    TournamentConfig.Entry e = cfg.entrants.get(s);
+                    sb.append(String.format("seat %d: %s  Monte Carlo %s%s%s%n", s + 1, e.name, e.usesSearch(cfg.aiSearch) ? "on" : "off",
+                            rec.monteCarlo == null ? "" : " (controller: " + (rec.monteCarlo[s] ? "on" : "off") + ")",
+                            rec.placement == null ? "" : String.format("  place %.1f", rec.placement[s])));
+                }
+                sb.append(String.format("end: %s%s  winner: %s  game turns: %d  time: %.1f s  seed: %d%n", rec.end,
+                        rec.note == null ? "" : " (" + rec.note + ")", rec.winner == null ? "-" : cfg.entrants.get(rec.winner).name,
+                        rec.gameTurns, rec.millis / 1000.0, rec.seed));
+                sb.append("rollouts: ").append(forge.ai.simulation.FlatMonteCarloPicker.getTotalRollouts() - rolloutsBefore).append('\n');
+                String stats = forge.ai.simulation.FlatMonteCarloStats.summary();
+                sb.append(stats).append(stats.endsWith("\n") ? "" : "\n");
+                Files.writeString(out.resolve("summary.txt"), sb.toString());
+                System.out.print(sb);
+                System.out.println("Wrote " + out.toAbsolutePath());
+                break;
+            }
             default:
                 usage();
         }
         System.exit(0);
+    }
+
+    /** --rounds, --timeout-min, --max-permanents and --max-actions; 0 switches each off. */
+    static void limitOptions(Map<String, String> opt, TournamentConfig cfg) {
+        if (opt.containsKey("rounds")) cfg.maxRounds = Integer.parseInt(opt.get("rounds"));
+        if (opt.containsKey("timeout-min")) cfg.gameTimeoutSeconds = Integer.parseInt(opt.get("timeout-min")) * 60;
+        if (opt.containsKey("max-permanents")) cfg.maxPermanents = Integer.parseInt(opt.get("max-permanents"));
+        if (opt.containsKey("max-actions")) cfg.maxActionsPerTurn = Integer.parseInt(opt.get("max-actions"));
+        cfg.validateLimits();
+    }
+
+    /** The name, or "name (2)", "name (3)"... when the deck is already in (a mirror match). */
+    static String uniqueName(java.util.Set<String> names, String name) {
+        String n = name;
+        for (int k = 2; !names.add(n); k++) {
+            n = name + " (" + k + ")";
+        }
+        return n;
     }
 
     /** Resolves a path given on the command line against the caller's directory (scripts/run.sh changes directory). */
@@ -292,6 +370,10 @@ public final class Main {
                 + "  pods     --deck FILE [--trials 100] [--opponents 2|3] [--config pod.json] [--out DIR]\n"
                 + "  tournament --precons all|N|filter,... [--lists DIR|FILE,...] [--pods 1820] [--playoff-games 4] [--seed 1]\n"
                 + "           [--threads N] [--rounds 25] [--config tournament.json] [--out DIR] [--resume RUN_DIR]\n"
+                + "           [--timeout-min 30] [--max-permanents 1000] [--max-actions 500]   (0 switches a limit off)\n"
+                + "  match    --precons TITLE,TITLE[,...] [--lists FILE,...] [--mc on|off|default,...] [--default-mc] [--first SEAT]\n"
+                + "           [--seed 1] [--profile Default] [--rounds 25] [--timeout-min 30] [--max-permanents 1000] [--max-actions 500] [--out DIR]\n"
+                + "                                                           one 2-4 player game; a title given twice is a mirror\n"
                 + "  speed    [--suite bench/speed-suite.json] [--threads 4] [--only LABEL,...] [--baseline RUN_DIR] [--out DIR]\n"
                 + "                                                           replay fixed games; time them and check they play the same\n"
                 + "  speed-compare --a BASELINE_RUN --b RUN                   compare two speed runs (times, identical game logs)\n"

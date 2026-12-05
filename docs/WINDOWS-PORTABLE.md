@@ -34,7 +34,9 @@ Reported on a machine with 32 logical processors:
 **Slow extraction.**
 - The first package carried `res\` as loose files: 34,482 card scripts and about 22,000 other files (the quest worlds alone are 9,768, the adventure data 5,865). Windows Explorer extracts that many small files very slowly.
 - Packing the card scripts into `cardsfolder.zip` (the previous commit on this branch) removed most of them, but left the 22,000.
-- **Now:** the whole of `res\` is one archive, and the launcher unpacks it with .NET's zip code. On Linux under Mono that took 2.3 to 2.8 s for the 22,000 files plus the card archive. On Windows it will be slower, because antivirus scans each new file; that time has not been measured.
+- **Now:** the whole of `res\` is one archive, and the launcher unpacks it with .NET's zip code, once, behind a progress window.
+  - On Linux under Mono that took 2.3 to 2.8 s for the 22,000 files plus the card archive.
+  - On the GitHub Actions Windows Server 2022 machine (Defender on, as GitHub sets it up) it took 37.4 s. Unpacking the download itself (`tar`, a few hundred files) took 2.3 s there.
 
 **The hang.** It could not be reproduced on Windows here (see below). Starting the packaged layout on Linux under Xvfb with 32 processors emulated (`-XX:ActiveProcessorCount=32`, which sizes Forge's card-loading pool at 64 threads) reached the home screen normally, also under Turkish and German locales. Four defects that leave a start stuck on the splash screen without any message were found instead, and are fixed by patch 0052:
 
@@ -70,16 +72,17 @@ Reported on a machine with 32 logical processors:
 | launcher: first-start unpacking, progress window, log, exit code, `-J` options, smoke-test mode | Linux under Mono (WinForms) with the same C# source | yes: unpacked in 2.3 to 2.8 s; Forge's home screen reached |
 | Commander Bench tests | Linux | 117 pass, 0 failures (4 skipped) |
 | benchmark games unchanged | Linux, 22-game speed suite | 22 of 22 identical |
-| the package built on Windows, extracted with `tar` into a path with spaces, started with `CommanderBench.exe --smoke-test` (32 processors emulated) | GitHub Actions `windows-2022`, every build | see the workflow run; the log is uploaded as `smoke-test-launcher-log` |
+| the package built on Windows, extracted with `tar` into a path with spaces, started with `CommanderBench.exe --smoke-test` (32 processors emulated) | GitHub Actions `windows-2022`, every build (log uploaded as `smoke-test-launcher-log`) | yes, run 47556826648 (commit 8287262): extracted in 2.3 s; first-start unpacking 37.4 s; cards read from the archive in 4.3 s; home screen after 32.2 s; exit code 0. No Java, Git or Maven on the path the launcher used: it started the bundled `runtime\bin\java.exe` |
 
 **Not verified:**
 - Nothing has run on the reporting user's machine. The original hang was not reproduced on Windows: Wine could not run in the development environment (it aborts at start). The cause of the reported hang is therefore not confirmed. What is known:
   - the four defects above each produce exactly that symptom;
   - every one of them now ends in a message or a log entry instead.
   - If the start still stops, `launcher.log` will show where (the stage and a thread dump after 3 minutes).
-- Explorer's own extraction time for the new ZIP, and the first start's unpacking time under Windows Defender.
+- Explorer's own extraction time for the new ZIP (the build machine extracts with `tar`), and the first start's unpacking time on a desktop with real-time antivirus other than the build machine's.
+- The build machine has Java installed (to build Forge). The launcher starts the bundled runtime by its full path, so it does not use that Java, but a machine with no Java at all has not been tried.
 - Windows 10 and 11 desktops, high-DPI scaling and paths with non-ASCII characters. The build machine is Windows Server 2022.
-- The .NET launcher on Windows itself (beyond the smoke test): its windows and messages were checked under Mono on Linux.
+- The .NET launcher's windows and messages on Windows: the smoke test runs it without windows. They were checked under Mono on Linux.
 - Licensing and redistribution review before a public release, as before.
 
 ## Maintainer

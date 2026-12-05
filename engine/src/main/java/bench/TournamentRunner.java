@@ -72,6 +72,11 @@ public final class TournamentRunner {
         public long millis;
         public String log;
         public String note;
+        /**
+         * Per seat: whether Monte Carlo was switched on for that player, as its AI controller read it in the game (not
+         * as configured). Recorded only when some entrant has Monte Carlo on; null otherwise and in older files.
+         */
+        public boolean[] monteCarlo;
         /** Nanoseconds of each AI decision by kind (not written to the tournament's JSON). */
         public transient java.util.Map<String, List<Long>> decisionNanos;
     }
@@ -679,7 +684,45 @@ public final class TournamentRunner {
         return new GameWatch(title(g), seatNames(g, r.entrants), true);
     }
 
-    /** A single two-to-four-player match using the tournament engine, without the 16-deck qualification. */
+    /** How a game ends without a winner, with the limits of this configuration (the defaults give the original wording). */
+    static String gameEndText(TournamentConfig cfg) {
+        StringBuilder sb = new StringBuilder("Game end: ");
+        java.util.List<String> limits = new ArrayList<>();
+        if (cfg.maxPermanents > 0) {
+            limits.add("a game whose battlefield passes " + cfg.maxPermanents + " permanents (runaway token loops would otherwise exhaust memory)");
+        }
+        if (cfg.maxActionsPerTurn > 0) {
+            limits.add("one with more than " + cfg.maxActionsPerTurn + " spells, abilities and land plays in a single turn (a loop)");
+        }
+        if (cfg.maxRounds > 0) {
+            sb.append("a game with no winner after ").append(cfg.maxRounds).append(" rounds (").append(cfg.maxRounds * 4)
+                    .append(" game turns) stops at the turn limit and is scored as above (survivors by life).");
+            if (!limits.isEmpty()) {
+                sb.append(" So does ").append(String.join(" and ", limits)).append('.');
+            }
+        } else {
+            sb.append("there is no turn limit.");
+            if (!limits.isEmpty()) {
+                sb.append(" A game stops, and is scored as above (survivors by life), at ").append(String.join(" and at ", limits)).append('.');
+            }
+        }
+        if (cfg.maxRounds > 0 || !limits.isEmpty()) {
+            sb.append(" These limits count, so where they stop a game does not depend on the machine.");
+        }
+        if (cfg.maxPermanents == 0 || cfg.maxActionsPerTurn == 0) {
+            sb.append(" Switched off: ").append(cfg.maxPermanents == 0 ? "the board limit" : "")
+                    .append(cfg.maxPermanents == 0 && cfg.maxActionsPerTurn == 0 ? " and " : "")
+                    .append(cfg.maxActionsPerTurn == 0 ? "the action (loop) limit" : "")
+                    .append("; a runaway game then ends only by a manual stop or the timeout.");
+        }
+        return sb.append(' ').toString();
+    }
+
+    /**
+     * A single two-to-four-player match using the tournament engine, without the 16-deck qualification. Entrant i sits in
+     * seat i and seat 0 takes the first turn; a deck may appear twice under different names (a mirror). Each entrant's
+     * {@link TournamentConfig.Entry#aiSearch} sets Monte Carlo for that player only.
+     */
     public static GameRecord quickMatch(TournamentConfig cfg, Path dir, GameWatch watch) throws IOException {
         if (cfg.entrants.size() < 2 || cfg.entrants.size() > 4) {
             throw new IllegalArgumentException("Select two to four entrants.");
@@ -687,6 +730,7 @@ public final class TournamentRunner {
         if (cfg.entrants.stream().map(e -> e.name).distinct().count() != cfg.entrants.size()) {
             throw new IllegalArgumentException("Entrant names must be unique.");
         }
+        cfg.validateLimits();
         List<Entrant> ents = loadEntrants(cfg);
         List<Integer> seats = new ArrayList<>();
         for (int i = 0; i < ents.size(); i++) {
@@ -782,6 +826,8 @@ public final class TournamentRunner {
         TrialContext ctx = new TrialContext(gc, null, Integer.MAX_VALUE, rec.seed, null, false, PodConfig.defaultPilot());
         ctx.podMode = true;
         ctx.startingSeat = 0;
+        ctx.maxPermanents = cfg.maxPermanents;
+        ctx.maxActionsPerTurn = cfg.maxActionsPerTurn;
         Tracker tracker = new Tracker(ctx, cfg.maxRounds * rec.seats.size());
         tracker.watch = watch;
         ctx.allAiBinder = tracker::bind;
@@ -800,6 +846,13 @@ public final class TournamentRunner {
         rec.decisionNanos = g.decisionNanos;
         rec.gameTurns = tracker.gameTurns;
         Game game = ctx.game;
+        if (game != null && rec.seats.stream().anyMatch(id -> cfg.entrants.get(id).usesSearch(cfg.aiSearch))) {
+            List<Player> seated = game.getRegisteredPlayers();
+            rec.monteCarlo = new boolean[seated.size()];
+            for (int i = 0; i < seated.size(); i++) {
+                rec.monteCarlo[i] = forge.ai.AiController.flatMcSwitchedOn(seated.get(i));
+            }
+        }
         if (g.end.startsWith("cancelled")) {
             rec.end = "cancelled";
             if (watch != null) {
@@ -1136,10 +1189,7 @@ public final class TournamentRunner {
         r.method.add("Semifinals: pods A (1, 8, 9, 16), B (2, 7, 10, 15), C (3, 6, 11, 14), D (4, 5, 12, 13). Each semifinal and the grand final play "
                 + cfg.playoffGames + " game(s) with the seats rotated each game" + (cfg.playoffGames % 4 == 0 ? " (every deck sits in every seat equally often)" : "")
                 + "; the pod winner has the most points, then most wins, then the best average placement, then the higher qualification seed.");
-        r.method.add("Game end: a game with no winner after " + cfg.maxRounds + " rounds (" + cfg.maxRounds * 4 + " game turns) stops at the turn limit and is scored "
-                + "as above (survivors by life). So does a game whose battlefield passes " + BoardLimit.MAX_PERMANENTS + " permanents (runaway "
-                + "token loops would otherwise exhaust memory) and one with more than " + BoardLimit.MAX_ACTIONS_PER_TURN + " spells, abilities and "
-                + "land plays in a single turn (a loop). These limits count, so where they stop a game does not depend on the machine. "
+        r.method.add(gameEndText(cfg)
                 + (cfg.gameTimeoutSeconds == 0 ? "The wall-clock game timeout is disabled. "
                 : "A game over " + cfg.gameTimeoutSeconds + " s of computer time is stopped as a timeout and scored the same way; this safety net depends on the machine. ")
                 + "Games that crash are void (no points) and listed.");

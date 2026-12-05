@@ -53,6 +53,9 @@ public final class TrialContext {
     /** Game stopped because the battlefield exploded ({@link BoardLimit}). */
     boolean boardLimitReached;
     int boardChecks;
+    /** The board and action limits of this game (BoardLimit); zero switches one off. */
+    int maxPermanents = BoardLimit.MAX_PERMANENTS;
+    int maxActionsPerTurn = BoardLimit.MAX_ACTIONS_PER_TURN;
     /** Game stopped by too many actions in one turn ({@link BoardLimit#checkActions}). */
     boolean actionLimitReached;
     int actionTurn = -1;

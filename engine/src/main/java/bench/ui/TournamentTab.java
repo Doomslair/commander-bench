@@ -469,12 +469,32 @@ final class TournamentTab extends JPanel {
         JPanel options = new JPanel(new GridLayout(0, 1));
         options.add(new JLabel("Seat 1 (takes the first turn):"));
         options.add(first);
+        boolean anySearch = false;
         for (TournamentConfig.Entry entry : cfg.entrants) {
             options.add(new JLabel(entry.name + ": Monte Carlo " + (entry.usesSearch(cfg.aiSearch) ? "ON" : "OFF")));
+            anySearch |= entry.usesSearch(cfg.aiSearch);
         }
-        options.add(new JLabel("Safety limit: " + (cfg.gameTimeoutSeconds == 0 ? "Never timeout" : cfg.gameTimeoutSeconds + " seconds") + "; search is not seed-reproducible."));
+        JCheckBox noTurnLimit = new JCheckBox("No turn limit (otherwise " + cfg.maxRounds + " rounds, as set)", false);
+        JCheckBox runaway = new JCheckBox("Stop runaway games: over " + cfg.maxPermanents + " permanents, or over "
+                + cfg.maxActionsPerTurn + " actions in one turn (a loop)", true);
+        runaway.setToolTipText("<html>Counted limits: a token loop can otherwise grow the board until Java runs out of memory,<br>"
+                + "and an endless loop would only end with Stop or the safety limit.</html>");
+        options.add(noTurnLimit);
+        options.add(runaway);
+        options.add(new JLabel("Safety limit: " + (cfg.gameTimeoutSeconds == 0 ? "never time out" : cfg.gameTimeoutSeconds / 60 + " minutes")
+                + "; Stop match ends the game at any time."));
+        if (anySearch) {
+            options.add(new JLabel("Monte Carlo budgets are wall-clock time: the game cannot be replayed exactly from its seed."));
+        }
         if (JOptionPane.showConfirmDialog(this, options, "Quick match", JOptionPane.OK_CANCEL_OPTION) != JOptionPane.OK_OPTION) {
             return;
+        }
+        if (noTurnLimit.isSelected()) {
+            cfg.maxRounds = 0;
+        }
+        if (!runaway.isSelected()) {
+            cfg.maxPermanents = 0;
+            cfg.maxActionsPerTurn = 0;
         }
         Collections.rotate(cfg.entrants, -first.getSelectedIndex());
         Path dir;

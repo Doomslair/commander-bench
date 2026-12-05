@@ -15,8 +15,15 @@ public class TournamentConfig {
     public int maxQualificationPods = 1820;
     /** Games per semifinal pod and in the final: seats rotate each game, so 4 = every deck sits in every seat once. */
     public int playoffGames = 4;
-    /** A game with no winner after this many rounds ends at the turn limit; survivors are ranked by life. */
+    /** A game with no winner after this many rounds ends at the turn limit; survivors are ranked by life. Zero: no turn limit. */
     public int maxRounds = 25;
+    /**
+     * A game whose battlefield passes this many permanents ends at the board limit (a runaway token loop would otherwise
+     * exhaust memory). Zero switches the limit off. Older result files have no value and get the default.
+     */
+    public int maxPermanents = BoardLimit.MAX_PERMANENTS;
+    /** A game with more than this many spells, abilities and land plays in one turn ends at the action limit (a loop). Zero: off. */
+    public int maxActionsPerTurn = BoardLimit.MAX_ACTIONS_PER_TURN;
     /** Wall-clock safety net per game (load dependent; reported separately). Zero disables it. */
     public int gameTimeoutSeconds = 1800;
     public int threads = 1;
@@ -120,13 +127,21 @@ public class TournamentConfig {
         }
     }
 
+    /** The game limits; zero switches each off. */
+    public void validateLimits() {
+        if (gameTimeoutSeconds < 0) {
+            throw new IllegalArgumentException("gameTimeoutSeconds must be nonnegative (0 = never)");
+        }
+        if (maxRounds < 0 || maxPermanents < 0 || maxActionsPerTurn < 0) {
+            throw new IllegalArgumentException("maxRounds, maxPermanents and maxActionsPerTurn must be nonnegative (0 = no limit)");
+        }
+    }
+
     public void validate() {
         if (entrants.size() < 16) {
             throw new IllegalArgumentException("A tournament needs at least 16 decks (16 advance to the semifinals); got " + entrants.size() + ".");
         }
-        if (gameTimeoutSeconds < 0) {
-            throw new IllegalArgumentException("gameTimeoutSeconds must be nonnegative (0 = never)");
-        }
+        validateLimits();
         if (maxQualificationPods < 1) {
             throw new IllegalArgumentException("maxQualificationPods must be at least 1");
         }
