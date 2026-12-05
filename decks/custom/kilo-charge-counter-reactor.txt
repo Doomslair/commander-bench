@@ -1,0 +1,93 @@
+// Commander
+1 Kilo, Apogee Mind
+// Main
+1 Inspirit, Flagship Vessel
+1 Synthesizer Labship
+1 Lumen-Class Frigate
+1 Uthros Research Craft
+1 The Seriema
+1 The Eternity Elevator
+1 Dawnsire, Sunstar Dreadnought
+1 U.S.S. Enterprise-D, Galaxy-Class
+1 Transwarp Hub
+1 U.S.S. Prometheus, Prototype
+1 D-7 Battle Cruiser
+1 Warmaker Gunship
+1 Paradise Mantle
+1 Relic of Legends
+1 Freed from the Real
+1 Pemmin's Aura
+1 Pili-Pala
+1 Training Grounds
+1 Patriar's Seal
+1 Thousand-Year Elixir
+1 Unbender Tine
+1 Voltaic Key
+1 Clock of Omens
+1 Filigree Sages
+1 Moxite Refinery
+1 Power Conduit
+1 Coretapper
+1 Surge Node
+1 Insight Engine
+1 Lux Cannon
+1 Titan Forge
+1 All Will Be One
+1 Darksteel Reactor
+1 Walking Ballista
+1 Lux Artillery
+1 Thrummingbird
+1 Tekuthal, Inquiry Dominus
+1 Sulu, Heroic Helmsman
+1 Lupine Prototype
+1 Bygone Colossus
+1 Sai, Master Thopterist
+1 Efficient Construction
+1 Whirler Rogue
+1 Brash Taunter
+1 Captain Jean-Luc Picard
+1 Sol Ring
+1 Arcane Signet
+1 Talisman of Progress
+1 Talisman of Creativity
+1 Talisman of Conviction
+1 Azorius Signet
+1 Izzet Signet
+1 Boros Signet
+1 Everflowing Chalice
+1 Astral Cornucopia
+1 Swords to Plowshares
+1 Dispatch
+1 Generous Gift
+1 Chaos Warp
+1 Wear // Tear
+1 Vandalblast
+1 Organic Extinction
+1 Counterspell
+1 Command Tower
+1 Exotic Orchard
+1 Raugrin Triome
+1 Sea of Clouds
+1 Training Center
+1 Spectator Seating
+1 Hallowed Fountain
+1 Steam Vents
+1 Sacred Foundry
+1 Adarkar Wastes
+1 Shivan Reef
+1 Battlefield Forge
+1 Glacial Fortress
+1 Sulfur Falls
+1 Clifftop Retreat
+1 Spirebluff Canal
+1 Seachrome Coast
+1 Inspiring Vantage
+1 Adagia, Windswept Bastion
+1 Uthros, Titanic Godcore
+1 Kavaron, Memorial World
+1 Inventors' Fair
+1 Spire of Industry
+1 Minamo, School at Water's Edge
+5 Island
+4 Plains
+3 Mountain

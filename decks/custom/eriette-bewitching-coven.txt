@@ -1,0 +1,94 @@
+// Commander
+1 Eriette, the Beguiler
+// Main
+1 Eriette of the Charmed Apple
+1 Killian, Ink Duelist
+1 Killian, Decisive Mentor
+1 Alela, Artful Provocateur
+1 Y'shtola, Night's Blessed
+1 Accursed Witch
+1 Bitterheart Witch
+1 Witch Enchanter // Witch-Blessed Meadow
+1 Witch of the Moors
+1 Zur the Enchanter
+1 Sram, Senior Edificer
+1 Mesa Enchantress
+1 Kor Spiritdancer
+1 Hateful Eidolon
+1 Starfield Mystic
+1 Danitha Capashen, Paragon
+1 Ardenn, Intrepid Archaeologist
+1 Flight of Fancy
+1 Sage's Reverie
+1 Ocular Halo
+1 Staggering Insight
+1 Pentarch Ward
+1 Unquestioned Authority
+1 Unholy Indenture
+1 Rune of Sustenance
+1 Traveler's Cloak
+1 Sleeper's Robe
+1 Mask of Riddles
+1 Ophidian Eye
+1 Octopus Umbra
+1 Drake Umbra
+1 Celestial Mantle
+1 Eldrazi Conscription
+1 Corrupted Conscience
+1 Songbirds' Blessing
+1 Auramancer's Guise
+1 Take Flight
+1 On Serra's Wings
+1 Protective Bubble
+1 Holy Mantle
+1 Kaya's Ghostform
+1 In Bolas's Clutches
+1 Fool's Demise
+1 Curse of Misfortunes
+1 Curse of Thirst
+1 Curse of Death's Hold
+1 Curse of Disturbance
+1 Curse of Verbosity
+1 Curse of Silence
+1 Curse of Surveillance
+1 Sol Ring
+1 Arcane Signet
+1 Talisman of Dominance
+1 Talisman of Hierarchy
+1 Talisman of Progress
+1 Azorius Signet
+1 Dimir Signet
+1 Orzhov Signet
+1 Replenish
+1 Retether
+1 Aura Finesse
+1 Teferi's Protection
+1 Greater Auramancy
+1 Command Tower
+1 Exotic Orchard
+1 Raffine's Tower
+1 Hallowed Fountain
+1 Watery Grave
+1 Godless Shrine
+1 Glacial Fortress
+1 Drowned Catacomb
+1 Isolated Chapel
+1 Deserted Beach
+1 Shipwreck Marsh
+1 Shattered Sanctum
+1 Adarkar Wastes
+1 Underground River
+1 Caves of Koilos
+1 Sea of Clouds
+1 Morphic Pool
+1 Vault of Champions
+1 Hall of Heliod's Generosity
+1 High Market
+1 Phyrexian Tower
+1 Witch's Cottage
+1 Flooded Strand
+1 Polluted Delta
+1 Marsh Flats
+4 Plains
+4 Island
+3 Swamp

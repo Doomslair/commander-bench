@@ -9299,6 +9299,560 @@
   }
  },
  {
+  "deck": "acererak-endless-dungeon",
+  "file": "decks/custom/acererak-endless-dungeon.txt",
+  "commanders": [
+   "Acererak the Archlich"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Torment of Hailfire",
+    "Takenuma, Abandoned Mire"
+   ],
+   "graveyard_cast": [
+    "From the Catacombs"
+   ],
+   "recursion": [
+    "Fates' Reversal",
+    "Dungeon Crawler",
+    "From the Catacombs",
+    "Reanimate",
+    "Victimize",
+    "Rise of the Dark Realms",
+    "Takenuma, Abandoned Mire",
+    "Buried Ruin"
+   ],
+   "exile_cast": [
+    "Bolas's Citadel"
+   ],
+   "artifact_tokens": [
+    "Black Market Connections"
+   ],
+   "treasure": [
+    "Black Market Connections"
+   ],
+   "sacrifice_outlet": [
+    "Acererak the Archlich",
+    "Ayara, First of Locthwain",
+    "Torment of Hailfire"
+   ],
+   "dungeon_initiative": [
+    "Acererak the Archlich",
+    "Dungeon Map",
+    "Yuan-Ti Fang-Blade",
+    "Zombie Ogre",
+    "Clattering Skeletons",
+    "Precipitous Drop",
+    "Fates' Reversal",
+    "Ravenloft Adventurer",
+    "Passageway Seer",
+    "Vicious Battlerager",
+    "From the Catacombs",
+    "Dungeon Descent"
+   ],
+   "theft_control": [
+    "From the Catacombs",
+    "Reanimate",
+    "Rise of the Dark Realms"
+   ],
+   "cost_reduction": [
+    "Jet Medallion",
+    "Bontu's Monument",
+    "Cloud Key",
+    "Herald's Horn",
+    "Urza's Incubator",
+    "Heartless Summoning",
+    "Semblance Anvil"
+   ]
+  }
+ },
+ {
+  "deck": "alaundo-apocalypse-engine",
+  "file": "decks/custom/alaundo-apocalypse-engine.txt",
+  "commanders": [
+   "Alaundo the Seer"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Kozilek, the Great Distortion",
+    "Boseiju, Who Endures",
+    "Otawara, Soaring City"
+   ],
+   "dredge_selfmill": [
+    "Hedge Maze"
+   ],
+   "graveyard_cast": [
+    "Fatestitcher",
+    "Fanatic of Rhonas"
+   ],
+   "recursion": [
+    "It That Betrays"
+   ],
+   "untap": [
+    "Seeker of Skybreak",
+    "Kiora's Follower",
+    "Aphetto Alchemist",
+    "Vizier of Tumbling Sands",
+    "Kelpie Guide",
+    "Ioreth of the Healing House",
+    "Forensic Researcher",
+    "Quirion Ranger",
+    "Scryb Ranger",
+    "Wirewood Symbiote",
+    "Intruder Alarm",
+    "Chakram Retriever",
+    "Thousand-Year Elixir",
+    "Magewright's Stone",
+    "Patriar's Seal",
+    "Mana Vault",
+    "Minamo, School at Water's Edge"
+   ],
+   "tap_opponent": [
+    "Forensic Researcher"
+   ],
+   "morph_facedown": [
+    "Aphetto Alchemist"
+   ],
+   "dungeon_initiative": [
+    "Venture Forth"
+   ],
+   "alt_win": [
+    "Thassa's Oracle"
+   ],
+   "theft_control": [
+    "It That Betrays",
+    "Expropriate"
+   ],
+   "cost_reduction": [
+    "Emrakul, the Promised End"
+   ],
+   "repeat_cast_copy": [
+    "Illusionist's Bracers"
+   ]
+  }
+ },
+ {
+  "deck": "anje-full-madness",
+  "file": "decks/custom/anje-full-madness.txt",
+  "commanders": [
+   "Anje Falkenrath"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "madness": [
+    "Call to the Netherworld",
+    "Asylum Visitor",
+    "Murderous Compulsion",
+    "Alms of the Vein",
+    "Big Game Hunter",
+    "Markov Baron",
+    "Gisa's Bidding",
+    "Grave Scrabbler",
+    "Hell Mongrel",
+    "Kitchen Imp",
+    "Nightshade Assassin",
+    "From Under the Floorboards",
+    "Necrogoyf",
+    "Curse of Fool's Wisdom",
+    "Dark Withering",
+    "Archfiend of Spite",
+    "Shadowgrange Archfiend",
+    "Blazing Rootwalla",
+    "Avacyn's Judgment",
+    "Anje's Ravager",
+    "Bloodmad Vampire",
+    "Fiery Temper",
+    "Stensia Masquerade",
+    "Stromkirk Occultist",
+    "Violent Eruption",
+    "Alchemist's Greeting",
+    "Incorrigible Youths",
+    "Reckless Wurm",
+    "Revolutionist",
+    "Bloodhall Priest",
+    "Terminal Agony",
+    "Brain Gorgers",
+    "Voldaren Pariah",
+    "Weirded Vampire"
+   ],
+   "discard_payoff": [
+    "Anje Falkenrath",
+    "Hell Mongrel",
+    "Anje's Ravager",
+    "Birgi, God of Storytelling",
+    "Skirge Familiar",
+    "Hazoret's Monument",
+    "Artist's Talent",
+    "Rummaging Goblin",
+    "Mad Prophet",
+    "Tortured Existence",
+    "Bone Miser",
+    "Archfiend of Ifnir",
+    "Surly Badgersaur",
+    "Monument to Endurance",
+    "Takenuma, Abandoned Mire",
+    "Sokenzan, Crucible of Defiance"
+   ],
+   "recursion": [
+    "Call to the Netherworld",
+    "Grave Scrabbler",
+    "Revolutionist",
+    "Tortured Existence",
+    "Takenuma, Abandoned Mire"
+   ],
+   "exile_cast": [
+    "Stromkirk Occultist",
+    "Birgi, God of Storytelling",
+    "Prosper, Tome-Bound"
+   ],
+   "untap": [
+    "Anje Falkenrath"
+   ],
+   "artifact_tokens": [
+    "Storm-Kiln Artist",
+    "Surly Badgersaur",
+    "Monument to Endurance",
+    "Prosper, Tome-Bound"
+   ],
+   "treasure": [
+    "Storm-Kiln Artist",
+    "Surly Badgersaur",
+    "Monument to Endurance",
+    "Prosper, Tome-Bound"
+   ],
+   "sacrifice_outlet": [
+    "Brain Gorgers"
+   ],
+   "cost_reduction": [
+    "Hazoret's Monument",
+    "Jet Medallion",
+    "Ruby Medallion",
+    "Artist's Talent"
+   ],
+   "repeat_cast_copy": [
+    "Nalfeshnee"
+   ]
+  }
+ },
+ {
+  "deck": "baylen-clockwork-tokens",
+  "file": "decks/custom/baylen-clockwork-tokens.txt",
+  "commanders": [
+   "Baylen, the Haymaker"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "recursion": [
+    "Ojer Taq, Deepest Foundation"
+   ],
+   "counters_proliferate": [
+    "Paradox Zone"
+   ],
+   "prison_detain": [
+    "Sandwurm Convergence"
+   ],
+   "lands_matter": [
+    "Felidar Retreat"
+   ]
+  }
+ },
+ {
+  "deck": "eriette-bewitching-coven",
+  "file": "decks/custom/eriette-bewitching-coven.txt",
+  "commanders": [
+   "Eriette, the Beguiler"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "recursion": [
+    "Accursed Witch",
+    "Witch of the Moors",
+    "Unholy Indenture",
+    "Fool's Demise",
+    "Replenish",
+    "Retether"
+   ],
+   "tap_opponent": [
+    "Killian, Decisive Mentor",
+    "Octopus Umbra"
+   ],
+   "sacrifice_outlet": [
+    "High Market",
+    "Phyrexian Tower"
+   ],
+   "morph_facedown": [
+    "Traveler's Cloak"
+   ],
+   "aura_on_opponent": [
+    "Curse of Misfortunes"
+   ],
+   "theft_control": [
+    "Eriette, the Beguiler",
+    "Accursed Witch",
+    "Unholy Indenture",
+    "Corrupted Conscience",
+    "Kaya's Ghostform",
+    "In Bolas's Clutches",
+    "Fool's Demise"
+   ],
+   "cost_reduction": [
+    "Killian, Ink Duelist",
+    "Accursed Witch",
+    "Starfield Mystic",
+    "Danitha Capashen, Paragon"
+   ],
+   "prison_detain": [
+    "Eriette of the Charmed Apple"
+   ]
+  }
+ },
+ {
+  "deck": "felix-combat-damage",
+  "file": "decks/custom/felix-combat-damage.txt",
+  "commanders": [
+   "Felix Five-Boots"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Looter il-Kor",
+    "Gix, Yawgmoth Praetor",
+    "Key to the City"
+   ],
+   "recursion": [
+    "Archpriest of Shadows"
+   ],
+   "exile_cast": [
+    "Thada Adel, Acquisitor",
+    "Thief of Sanity",
+    "Fallen Shinobi",
+    "Nashi, Moon Sage's Scion",
+    "Rogue Class"
+   ],
+   "untap": [
+    "Sword of Feast and Famine",
+    "Fabled Passage"
+   ],
+   "artifact_tokens": [
+    "Grim Hireling"
+   ],
+   "treasure": [
+    "Grim Hireling"
+   ],
+   "morph_facedown": [
+    "Whispersilk Cloak",
+    "Reality Shift"
+   ],
+   "combat_damage_trigger": [
+    "Grim Hireling"
+   ]
+  }
+ },
+ {
+  "deck": "hylda-freeze-and-seize",
+  "file": "decks/custom/hylda-freeze-and-seize.txt",
+  "commanders": [
+   "Hylda of the Icy Crown"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Eiganjo, Seat of the Empire",
+    "Otawara, Soaring City"
+   ],
+   "dredge_selfmill": [
+    "Meticulous Archive"
+   ],
+   "recursion": [
+    "Tamiyo, the Moon Sage"
+   ],
+   "untap": [
+    "Ballynock Trapper",
+    "Staff of Domination",
+    "Thousand-Year Elixir",
+    "Magewright's Stone",
+    "Freed from the Real",
+    "Pemmin's Aura",
+    "Patriar's Seal",
+    "Minamo, School at Water's Edge"
+   ],
+   "tap_opponent": [
+    "Opposition",
+    "Citadel Siege",
+    "Court Street Denizen",
+    "Kapsho Kitefins",
+    "Dreamshackle Geist",
+    "Timin, Youthful Geist",
+    "Topplegeist",
+    "Icewrought Sentry",
+    "Gideon's Lawkeeper",
+    "Goldmeadow Harrier",
+    "Law-Rune Enforcer",
+    "Minister of Impediments",
+    "Ballynock Trapper",
+    "Benalish Trapper",
+    "Master Decoy",
+    "Icy Manipulator",
+    "Hylda's Crown of Winter",
+    "Puppet Strings",
+    "Staff of Domination",
+    "Trip Noose",
+    "Thassa, Deep-Dwelling",
+    "Niblis of Frost",
+    "Niblis of the Urn",
+    "Verity Circle",
+    "Sharae of Numbing Depths",
+    "Solitary Sanctuary",
+    "Icy Blast"
+   ],
+   "tapped_trigger": [
+    "Hylda of the Icy Crown",
+    "Icewrought Sentry",
+    "Verity Circle",
+    "Sharae of Numbing Depths",
+    "Rhoda, Geist Avenger",
+    "Solitary Sanctuary",
+    "Betrayal"
+   ],
+   "artifact_tokens": [
+    "Smothering Tithe",
+    "Restless Anchorage"
+   ],
+   "treasure": [
+    "Smothering Tithe"
+   ],
+   "scry_surveil_payoff": [
+    "Elvish Mariner"
+   ],
+   "theft_control": [
+    "Thassa, Deep-Dwelling",
+    "Willbreaker"
+   ],
+   "cost_reduction": [
+    "Training Grounds"
+   ],
+   "repeat_cast_copy": [
+    "Illusionist's Bracers"
+   ]
+  }
+ },
+ {
+  "deck": "jaheira-industrial-arms",
+  "file": "decks/custom/jaheira-industrial-arms.txt",
+  "commanders": [
+   "Jaheira, Friend of the Forest",
+   "Street Urchin"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Big Score",
+    "Unexpected Windfall",
+    "Demand Answers",
+    "Seize the Spoils"
+   ],
+   "graveyard_cast": [
+    "Strike It Rich"
+   ],
+   "recursion": [
+    "Bristlebud Farmer"
+   ],
+   "exile_cast": [
+    "Professional Face-Breaker",
+    "Hedron Detonator"
+   ],
+   "untap": [
+    "Retrofitter Foundry",
+    "Clock of Omens",
+    "Fabled Passage"
+   ],
+   "artifact_tokens": [
+    "Tireless Provisioner",
+    "Sarinth Greatwurm",
+    "Gilded Goose",
+    "Tough Cookie",
+    "Bristlebud Farmer",
+    "Fae Offering",
+    "Bootleggers' Stash",
+    "Jolene, the Plunder Queen",
+    "Professional Face-Breaker",
+    "Old Gnawbone",
+    "Goldspan Dragon",
+    "The Cabbage Merchant",
+    "Coin of Mastery",
+    "Prized Statue",
+    "Strike It Rich",
+    "Academy Manufactor",
+    "Peregrin Took",
+    "Nuka-Cola Vending Machine",
+    "Xorn",
+    "Night of the Sweets' Revenge",
+    "Big Score",
+    "Unexpected Windfall",
+    "Trail of Crumbs",
+    "Seize the Spoils",
+    "Treasure Vault",
+    "The Shire",
+    "Gingerbread Cabin"
+   ],
+   "treasure": [
+    "Tireless Provisioner",
+    "Fae Offering",
+    "Bootleggers' Stash",
+    "Jolene, the Plunder Queen",
+    "Professional Face-Breaker",
+    "Old Gnawbone",
+    "Goldspan Dragon",
+    "Coin of Mastery",
+    "Prized Statue",
+    "Strike It Rich",
+    "Academy Manufactor",
+    "Nuka-Cola Vending Machine",
+    "Xorn",
+    "Big Score",
+    "Unexpected Windfall",
+    "Seize the Spoils",
+    "Treasure Vault"
+   ],
+   "clue_case": [
+    "Tireless Tracker",
+    "Fae Offering",
+    "Tamiyo's Journal",
+    "Academy Manufactor"
+   ],
+   "sacrifice_outlet": [
+    "Street Urchin",
+    "Pia and Kiran Nalaar",
+    "Krark-Clan Ironworks"
+   ],
+   "alt_win": [
+    "Hellkite Tyrant"
+   ],
+   "theft_control": [
+    "Hellkite Tyrant"
+   ],
+   "combat_damage_trigger": [
+    "Professional Face-Breaker"
+   ],
+   "lands_matter": [
+    "Toggo, Goblin Weaponsmith",
+    "Tireless Tracker",
+    "Tireless Provisioner",
+    "Sarinth Greatwurm"
+   ]
+  }
+ },
+ {
   "deck": "kadena-face-down",
   "file": "decks/custom/kadena-face-down.txt",
   "commanders": [
@@ -9376,162 +9930,6 @@
    ],
    "lands_matter": [
     "Zimone, Mystery Unraveler"
-   ]
-  }
- },
- {
-  "deck": "necrobloom-dredge-landfall",
-  "file": "decks/custom/necrobloom-dredge-landfall.txt",
-  "commanders": [
-   "The Necrobloom"
-  ],
-  "cards": 100,
-  "missing": [],
-  "mechanics": {
-   "discard_payoff": [
-    "Boseiju, Who Endures"
-   ],
-   "dredge_selfmill": [
-    "Icetill Explorer",
-    "Life from the Loam",
-    "Six",
-    "Aftermath Analyst",
-    "World Shaper",
-    "Lumra, Bellow of the Woods",
-    "Lush Portico",
-    "Underground Mortuary",
-    "Shadowy Backstreet",
-    "Dakmor Salvage"
-   ],
-   "graveyard_cast": [
-    "The Necrobloom",
-    "Icetill Explorer",
-    "Six",
-    "Crucible of Worlds",
-    "Ramunap Excavator",
-    "Ancient Greenwarden",
-    "Creeping Renaissance",
-    "Worm Harvest"
-   ],
-   "recursion": [
-    "Life from the Loam",
-    "Six",
-    "Aftermath Analyst",
-    "World Shaper",
-    "Splendid Reclamation",
-    "Lumra, Bellow of the Woods",
-    "Creeping Renaissance"
-   ],
-   "land_recursion": [
-    "Life from the Loam",
-    "Six"
-   ],
-   "exile_cast": [
-    "Oracle of Mul Daya",
-    "Icetill Explorer",
-    "Crucible of Worlds",
-    "Ramunap Excavator",
-    "Ancient Greenwarden"
-   ],
-   "untap": [
-    "Spelunking",
-    "Amulet of Vigor",
-    "Fabled Passage"
-   ],
-   "artifact_tokens": [
-    "Tireless Provisioner"
-   ],
-   "treasure": [
-    "Tireless Provisioner"
-   ],
-   "clue_case": [
-    "Tireless Tracker"
-   ],
-   "sacrifice_outlet": [
-    "The Gitrog, Ravenous Ride",
-    "Altar of Dementia"
-   ],
-   "cost_reduction": [
-    "Fluctuator"
-   ],
-   "lands_matter": [
-    "The Necrobloom",
-    "Icetill Explorer",
-    "Tireless Tracker",
-    "Seer's Sundial",
-    "Lotus Cobra",
-    "Tireless Provisioner",
-    "Retreat to Hagra"
-   ]
-  }
- },
- {
-  "deck": "acererak-endless-dungeon",
-  "file": "decks/custom/acererak-endless-dungeon.txt",
-  "commanders": [
-   "Acererak the Archlich"
-  ],
-  "cards": 100,
-  "missing": [],
-  "mechanics": {
-   "discard_payoff": [
-    "Torment of Hailfire",
-    "Takenuma, Abandoned Mire"
-   ],
-   "graveyard_cast": [
-    "From the Catacombs"
-   ],
-   "recursion": [
-    "Fates' Reversal",
-    "Dungeon Crawler",
-    "From the Catacombs",
-    "Reanimate",
-    "Victimize",
-    "Rise of the Dark Realms",
-    "Takenuma, Abandoned Mire",
-    "Buried Ruin"
-   ],
-   "exile_cast": [
-    "Bolas's Citadel"
-   ],
-   "artifact_tokens": [
-    "Black Market Connections"
-   ],
-   "treasure": [
-    "Black Market Connections"
-   ],
-   "sacrifice_outlet": [
-    "Acererak the Archlich",
-    "Ayara, First of Locthwain",
-    "Torment of Hailfire"
-   ],
-   "dungeon_initiative": [
-    "Acererak the Archlich",
-    "Dungeon Map",
-    "Yuan-Ti Fang-Blade",
-    "Zombie Ogre",
-    "Clattering Skeletons",
-    "Precipitous Drop",
-    "Fates' Reversal",
-    "Ravenloft Adventurer",
-    "Passageway Seer",
-    "Vicious Battlerager",
-    "From the Catacombs",
-    "Dungeon Descent"
-   ],
-   "theft_control": [
-    "From the Catacombs",
-    "Reanimate",
-    "Rise of the Dark Realms"
-   ],
-   "cost_reduction": [
-    "Jet Medallion",
-    "Bontu's Monument",
-    "Cloud Key",
-    "Herald's Horn",
-    "Urza's Incubator",
-    "Heartless Summoning",
-    "Semblance Anvil"
    ]
   }
  },
@@ -9632,6 +10030,284 @@
   }
  },
  {
+  "deck": "kilo-charge-counter-reactor",
+  "file": "decks/custom/kilo-charge-counter-reactor.txt",
+  "commanders": [
+   "Kilo, Apogee Mind"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "dredge_selfmill": [
+    "Transwarp Hub"
+   ],
+   "recursion": [
+    "Transwarp Hub"
+   ],
+   "exile_cast": [
+    "U.S.S. Enterprise-D, Galaxy-Class"
+   ],
+   "untap": [
+    "Freed from the Real",
+    "Pemmin's Aura",
+    "Pili-Pala",
+    "Patriar's Seal",
+    "Thousand-Year Elixir",
+    "Unbender Tine",
+    "Voltaic Key",
+    "Clock of Omens",
+    "Filigree Sages",
+    "Minamo, School at Water's Edge"
+   ],
+   "tap_opponent": [
+    "Dispatch"
+   ],
+   "tapped_trigger": [
+    "Kilo, Apogee Mind"
+   ],
+   "counters_proliferate": [
+    "Kilo, Apogee Mind",
+    "Walking Ballista",
+    "Thrummingbird",
+    "Tekuthal, Inquiry Dominus"
+   ],
+   "station": [
+    "Inspirit, Flagship Vessel",
+    "Synthesizer Labship",
+    "Lumen-Class Frigate",
+    "Uthros Research Craft",
+    "The Seriema",
+    "The Eternity Elevator",
+    "Dawnsire, Sunstar Dreadnought",
+    "U.S.S. Enterprise-D, Galaxy-Class",
+    "Transwarp Hub",
+    "U.S.S. Prometheus, Prototype",
+    "D-7 Battle Cruiser",
+    "Warmaker Gunship",
+    "Sulu, Heroic Helmsman",
+    "Adagia, Windswept Bastion",
+    "Uthros, Titanic Godcore",
+    "Kavaron, Memorial World"
+   ],
+   "alt_win": [
+    "Darksteel Reactor"
+   ],
+   "cost_reduction": [
+    "Training Grounds"
+   ],
+   "prison_detain": [
+    "Lupine Prototype"
+   ]
+  }
+ },
+ {
+  "deck": "merieke-tap-to-kill",
+  "file": "decks/custom/merieke-tap-to-kill.txt",
+  "commanders": [
+   "Merieke Ri Berit"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Otawara, Soaring City",
+    "Eiganjo, Seat of the Empire",
+    "Takenuma, Abandoned Mire"
+   ],
+   "graveyard_cast": [
+    "Fatestitcher"
+   ],
+   "recursion": [
+    "Adarkar Valkyrie",
+    "Grave Betrayal",
+    "Buried Ruin",
+    "Takenuma, Abandoned Mire"
+   ],
+   "untap": [
+    "Ioreth of the Healing House",
+    "Aphetto Alchemist",
+    "Captain America, Living Legend",
+    "Patriar's Seal",
+    "Thousand-Year Elixir",
+    "Thornbite Staff",
+    "Sting, the Glinting Dagger",
+    "Freed from the Real",
+    "Pemmin's Aura",
+    "Unstoppable Plan",
+    "Minamo, School at Water's Edge"
+   ],
+   "tap_opponent": [
+    "Thassa, Deep-Dwelling"
+   ],
+   "tapped_trigger": [
+    "Captain America, Living Legend"
+   ],
+   "artifact_tokens": [
+    "King Macar, the Gold-Cursed"
+   ],
+   "sacrifice_outlet": [
+    "Stronghold Assassin"
+   ],
+   "morph_facedown": [
+    "Aphetto Alchemist"
+   ],
+   "theft_control": [
+    "Merieke Ri Berit",
+    "Beguiler of Wills",
+    "Empress Galina",
+    "Adarkar Valkyrie",
+    "Thassa, Deep-Dwelling",
+    "Grave Betrayal"
+   ],
+   "cost_reduction": [
+    "Avatar of Woe"
+   ],
+   "repeat_cast_copy": [
+    "Illusionist's Bracers"
+   ],
+   "prison_detain": [
+    "Shauku, Endbringer"
+   ]
+  }
+ },
+ {
+  "deck": "minstrel-oops-all-lands",
+  "file": "decks/custom/minstrel-oops-all-lands.txt",
+  "commanders": [
+   "The Wandering Minstrel"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Boseiju, Who Endures",
+    "Otawara, Soaring City",
+    "Eiganjo, Seat of the Empire",
+    "Takenuma, Abandoned Mire",
+    "Sokenzan, Crucible of Defiance"
+   ],
+   "dredge_selfmill": [
+    "Hedge Maze"
+   ],
+   "recursion": [
+    "Ishgard, the Holy See",
+    "Eden, Seat of the Sanctum",
+    "Takenuma, Abandoned Mire",
+    "Petrified Field"
+   ],
+   "land_recursion": [
+    "Petrified Field"
+   ],
+   "untap": [
+    "The Wandering Minstrel",
+    "Gond Gate",
+    "Westvale Abbey",
+    "Maze of Ith",
+    "Deserted Temple"
+   ],
+   "artifact_tokens": [
+    "Heap Gate",
+    "The Gold Saucer"
+   ],
+   "treasure": [
+    "Heap Gate",
+    "The Gold Saucer"
+   ],
+   "alt_win": [
+    "Maze's End"
+   ],
+   "prison_detain": [
+    "Glacial Chasm"
+   ]
+  }
+ },
+ {
+  "deck": "necrobloom-dredge-landfall",
+  "file": "decks/custom/necrobloom-dredge-landfall.txt",
+  "commanders": [
+   "The Necrobloom"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Boseiju, Who Endures"
+   ],
+   "dredge_selfmill": [
+    "Icetill Explorer",
+    "Life from the Loam",
+    "Six",
+    "Aftermath Analyst",
+    "World Shaper",
+    "Lumra, Bellow of the Woods",
+    "Lush Portico",
+    "Underground Mortuary",
+    "Shadowy Backstreet",
+    "Dakmor Salvage"
+   ],
+   "graveyard_cast": [
+    "The Necrobloom",
+    "Icetill Explorer",
+    "Six",
+    "Crucible of Worlds",
+    "Ramunap Excavator",
+    "Ancient Greenwarden",
+    "Creeping Renaissance",
+    "Worm Harvest"
+   ],
+   "recursion": [
+    "Life from the Loam",
+    "Six",
+    "Aftermath Analyst",
+    "World Shaper",
+    "Splendid Reclamation",
+    "Lumra, Bellow of the Woods",
+    "Creeping Renaissance"
+   ],
+   "land_recursion": [
+    "Life from the Loam",
+    "Six"
+   ],
+   "exile_cast": [
+    "Oracle of Mul Daya",
+    "Icetill Explorer",
+    "Crucible of Worlds",
+    "Ramunap Excavator",
+    "Ancient Greenwarden"
+   ],
+   "untap": [
+    "Spelunking",
+    "Amulet of Vigor",
+    "Fabled Passage"
+   ],
+   "artifact_tokens": [
+    "Tireless Provisioner"
+   ],
+   "treasure": [
+    "Tireless Provisioner"
+   ],
+   "clue_case": [
+    "Tireless Tracker"
+   ],
+   "sacrifice_outlet": [
+    "The Gitrog, Ravenous Ride",
+    "Altar of Dementia"
+   ],
+   "cost_reduction": [
+    "Fluctuator"
+   ],
+   "lands_matter": [
+    "The Necrobloom",
+    "Icetill Explorer",
+    "Tireless Tracker",
+    "Seer's Sundial",
+    "Lotus Cobra",
+    "Tireless Provisioner",
+    "Retreat to Hagra"
+   ]
+  }
+ },
+ {
   "deck": "omnath-fetch-landfall",
   "file": "decks/custom/omnath-fetch-landfall.txt",
   "commanders": [
@@ -9722,45 +10398,50 @@
   }
  },
  {
-  "deck": "felix-combat-damage",
-  "file": "decks/custom/felix-combat-damage.txt",
+  "deck": "tazri-sniper-division",
+  "file": "decks/custom/tazri-sniper-division.txt",
   "commanders": [
-   "Felix Five-Boots"
+   "Tazri, Stalwart Survivor"
   ],
   "cards": 100,
   "missing": [],
   "mechanics": {
-   "discard_payoff": [
-    "Looter il-Kor",
-    "Gix, Yawgmoth Praetor",
-    "Key to the City"
+   "graveyard_cast": [
+    "Vithian Stinger"
    ],
    "recursion": [
-    "Archpriest of Shadows"
+    "Tazri, Stalwart Survivor",
+    "Whip of Erebos"
+   ],
+   "land_recursion": [
+    "Deathrite Shaman"
    ],
    "exile_cast": [
-    "Thada Adel, Acquisitor",
-    "Thief of Sanity",
-    "Fallen Shinobi",
-    "Nashi, Moon Sage's Scion",
-    "Rogue Class"
+    "Syr Carah, the Bold"
    ],
    "untap": [
-    "Sword of Feast and Famine",
-    "Fabled Passage"
+    "Goblin Sharpshooter",
+    "Gelectrode",
+    "Saryth, the Viper's Fang",
+    "Captain America, Living Legend",
+    "Kiora's Follower",
+    "Thornbite Staff",
+    "Sting, the Glinting Dagger",
+    "Thousand-Year Elixir",
+    "Unstoppable Plan"
    ],
-   "artifact_tokens": [
-    "Grim Hireling"
+   "tapped_trigger": [
+    "Captain America, Living Legend",
+    "City of Brass"
    ],
-   "treasure": [
-    "Grim Hireling"
+   "theft_control": [
+    "Beguiler of Wills"
    ],
-   "morph_facedown": [
-    "Whispersilk Cloak",
-    "Reality Shift"
+   "cost_reduction": [
+    "Zagras, Thief of Heartbeats"
    ],
-   "combat_damage_trigger": [
-    "Grim Hireling"
+   "prison_detain": [
+    "Shauku, Endbringer"
    ]
   }
  }

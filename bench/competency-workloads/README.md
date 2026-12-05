@@ -23,7 +23,7 @@ Decks chosen because they use one mechanic often (from `scripts/deck-mechanics.p
 | Spirit Squadron [VOC] [2021] | tapping opponents' creatures |
 | Peace Offering [BLC] [2024] | alternative wins |
 
-Custom decks (`custom.json`): the decklists in `decks/custom/` (`// Commander` and `// Main` headings, `N Card` lines), each checked with `scripts/deck-mechanics.py FILE...`. That script reports the cards Forge has no script for, and what the deck exercises. All eleven have no unsupported cards:
+Custom decks (`custom.json`): the decklists in `decks/custom/` (`// Commander` and `// Main` headings, `N Card` lines), each checked with `scripts/deck-mechanics.py FILE...`. That script reports the cards Forge has no script for, and what the deck exercises. All sixteen have no unsupported cards:
 
 | Deck | Mechanics it exercises |
 |---|---|
@@ -38,6 +38,11 @@ Custom decks (`custom.json`): the decklists in `decks/custom/` (`// Commander` a
 | kenrith-oops-all-cases | Cases, Clues, Detectives, alternative wins |
 | omnath-fetch-landfall | fetch lands, landfall, extra land drops |
 | felix-combat-damage | evasion, combat-damage triggers |
+| hylda-freeze-and-seize | tapping opponents' creatures (Hylda triggers), Willbreaker theft, untap engines |
+| eriette-bewitching-coven | Auras cast on opponents' permanents (Eriette theft), curses, enchantress draws |
+| baylen-clockwork-tokens | token makers, token doublers, populate, untap engines |
+| kilo-charge-counter-reactor | station, charge counters, proliferate on tap (Kilo), untappers, Darksteel Reactor |
+| minstrel-oops-all-lands | lands only: Gates (Maze's End), Towns, Field of the Dead, land tutors, channel |
 
 Rebuild the config after adding a decklist: `scripts/deck-config.py decks/custom/*.txt > bench/competency-workloads/custom.json` (settings are copied from `config.json`). The same script turns any list of cards into a probe config: one deck, a commander, then one line per card.
 
