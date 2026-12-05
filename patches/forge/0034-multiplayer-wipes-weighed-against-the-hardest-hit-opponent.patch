@@ -1,84 +1,3 @@
-diff --git a/forge-ai/src/main/java/forge/ai/MassRemoval.java b/forge-ai/src/main/java/forge/ai/MassRemoval.java
-new file mode 100644
---- /dev/null
-+++ b/forge-ai/src/main/java/forge/ai/MassRemoval.java
-@@ -0,0 +1,76 @@
-+package forge.ai;
-+
-+import java.util.function.ToIntFunction;
-+
-+import forge.game.card.Card;
-+import forge.game.player.Player;
-+
-+/**
-+ * Mass removal with several opponents (Game.AI_MULTIPLAYER_WIPES). Forge's logic for an effect that kills creatures on
-+ * every side (DamageAll, PumpAll -X/-X, PutCounterAll -1/-1, DestroyAll) weighs what one opponent loses against what
-+ * the AI loses, and that opponent is picked without looking at the board: the one with the lowest life, the highest,
-+ * or the first in turn order. A wipe that clears the board of the player to fear is then judged on a player who may
-+ * have nothing to lose. Here every opponent's losses count, in two conditions in Forge's own units: the trade against
-+ * the opponent who loses the most clears the threshold Forge's DestroyAll logic uses with several opponents (200
-+ * shared among them), and the whole swing, every opponent's losses against the AI's, clears Forge's 200. The first
-+ * keeps the AI from trading into the table when it is the one ahead; the second keeps a wipe from being spent as
-+ * removal for one small creature. With one opponent nothing changes.
-+ */
-+public final class MassRemoval {
-+    private MassRemoval() {
-+    }
-+
-+    /** Whether the multiplayer valuation applies: switched on, and more than one opponent. */
-+    public static boolean on(final Player ai) {
-+        return ai.getGame().AI_MULTIPLAYER_WIPES && ai.getOpponents().size() > 1;
-+    }
-+
-+    /**
-+     * By how much the wipe clears both conditions (positive: worth casting), given what it costs each player
-+     * ({@code loss}, in creature-evaluation units).
-+     */
-+    public static int surplus(final Player ai, final ToIntFunction<Player> loss) {
-+        final int own = loss.applyAsInt(ai);
-+        int hardest = 0, total = 0;
-+        for (final Player opp : ai.getOpponents()) {
-+            final int value = loss.applyAsInt(opp);
-+            hardest = Math.max(hardest, value);
-+            total += value;
-+        }
-+        return Math.min(hardest - own - 200 / ai.getOpponents().size(), total - own - 200);
-+    }
-+
-+    /** The opponent with the largest {@code loss}; {@code usual} is kept unless another loses strictly more. */
-+    public static Player hardestHit(final Player ai, final ToIntFunction<Player> loss, final Player usual) {
-+        Player best = usual;
-+        int bestValue = usual == null ? Integer.MIN_VALUE : loss.applyAsInt(usual);
-+        for (final Player opp : ai.getOpponents()) {
-+            if (opp == usual) {
-+                continue;
-+            }
-+            final int value = loss.applyAsInt(opp);
-+            if (value > bestValue) {
-+                best = opp;
-+                bestValue = value;
-+            }
-+        }
-+        return best;
-+    }
-+
-+    /**
-+     * What {@code n} -1/-1 counters on each of {@code creatures} cost their controller: the creatures that die, and for
-+     * the others the power and toughness they keep losing, in the creature evaluation's own units (15 a point of
-+     * power, 10 of toughness).
-+     */
-+    public static int minusCountersLoss(final Iterable<Card> creatures, final int n) {
-+        int loss = 0;
-+        for (final Card c : creatures) {
-+            if (c.getNetToughness() <= n) {
-+                loss += ComputerUtilCard.evaluateCreature(c);
-+            } else {
-+                loss += Math.min(n, Math.max(0, c.getNetPower())) * 15 + n * 10;
-+            }
-+        }
-+        return loss;
-+    }
-+}
 diff --git a/forge-game/src/main/java/forge/game/Game.java b/forge-game/src/main/java/forge/game/Game.java
 --- a/forge-game/src/main/java/forge/game/Game.java
 +++ b/forge-game/src/main/java/forge/game/Game.java
@@ -222,7 +141,21 @@ diff --git a/forge-ai/src/main/java/forge/ai/ability/PumpAllAi.java b/forge-ai/s
  
  public class PumpAllAi extends PumpAiBase {
  
-@@ -75,18 +76,23 @@
+@@ -63,6 +64,13 @@
+             }
+         }
+ 
++        // Toxic Deluge: -X/-X to every creature with X free to choose (paid in life there), scripted without IsCurse:
++        // a wipe, judged as the others (MassRemoval), with the smallest X that gets the most out of it
++        if (MassRemoval.on(ai) && !sa.usesTargeting() && "-X".equals(sa.getParam("NumDef"))
++                && "Count$xPaid".equals(sa.getSVar("X"))) {
++            return MassRemoval.chooseMinusX(ai, sa, sa.getParamOrDefault("ValidCards", ""));
++        }
++
+         final int power = AbilityUtils.calculateAmount(source, sa.getParam("NumAtt"), sa);
+         final int defense = AbilityUtils.calculateAmount(source, sa.getParam("NumDef"), sa);
+         final List<String> keywords = sa.hasParam("KW") ? Arrays.asList(sa.getParam("KW").split(" & ")) : new ArrayList<>();
+@@ -75,18 +83,23 @@
  
          if (sa.isCurse()) {
              if (defense < 0) { // try to destroy creatures
@@ -253,3 +186,132 @@ diff --git a/forge-ai/src/main/java/forge/ai/ability/PumpAllAi.java b/forge-ai/s
              } // -X/-X end
              else if (power < 0) { // -X/-0
                  if (phase.isAfter(PhaseType.COMBAT_DECLARE_BLOCKERS)
+diff --git a/forge-ai/src/main/java/forge/ai/MassRemoval.java b/forge-ai/src/main/java/forge/ai/MassRemoval.java
+new file mode 100644
+--- /dev/null
++++ b/forge-ai/src/main/java/forge/ai/MassRemoval.java
+@@ -0,0 +1,124 @@
++package forge.ai;
++
++import java.util.HashMap;
++import java.util.Map;
++import java.util.function.ToIntFunction;
++
++import forge.game.card.Card;
++import forge.game.card.CardCollection;
++import forge.game.card.CardLists;
++import forge.game.cost.CostPart;
++import forge.game.cost.CostPayLife;
++import forge.game.player.Player;
++import forge.game.spellability.SpellAbility;
++
++/**
++ * Mass removal with several opponents (Game.AI_MULTIPLAYER_WIPES). Forge's logic for an effect that kills creatures on
++ * every side (DamageAll, PumpAll -X/-X, PutCounterAll -1/-1, DestroyAll) weighs what one opponent loses against what
++ * the AI loses, and that opponent is picked without looking at the board: the one with the lowest life, the highest,
++ * or the first in turn order. A wipe that clears the board of the player to fear is then judged on a player who may
++ * have nothing to lose. Here every opponent's losses count, in two conditions in Forge's own units: the trade against
++ * the opponent who loses the most clears the threshold Forge's DestroyAll logic uses with several opponents (200
++ * shared among them), and the whole swing, every opponent's losses against the AI's, clears Forge's 200. The first
++ * keeps the AI from trading into the table when it is the one ahead; the second keeps a wipe from being spent as
++ * removal for one small creature. With one opponent nothing changes.
++ */
++public final class MassRemoval {
++    private MassRemoval() {
++    }
++
++    /** Whether the multiplayer valuation applies: switched on, and more than one opponent. */
++    public static boolean on(final Player ai) {
++        return ai.getGame().AI_MULTIPLAYER_WIPES && ai.getOpponents().size() > 1;
++    }
++
++    /**
++     * By how much the wipe clears both conditions (positive: worth casting), given what it costs each player
++     * ({@code loss}, in creature-evaluation units).
++     */
++    public static int surplus(final Player ai, final ToIntFunction<Player> loss) {
++        final int own = loss.applyAsInt(ai);
++        int hardest = 0, total = 0;
++        for (final Player opp : ai.getOpponents()) {
++            final int value = loss.applyAsInt(opp);
++            hardest = Math.max(hardest, value);
++            total += value;
++        }
++        return Math.min(hardest - own - 200 / ai.getOpponents().size(), total - own - 200);
++    }
++
++    /** The opponent with the largest {@code loss}; {@code usual} is kept unless another loses strictly more. */
++    public static Player hardestHit(final Player ai, final ToIntFunction<Player> loss, final Player usual) {
++        Player best = usual;
++        int bestValue = usual == null ? Integer.MIN_VALUE : loss.applyAsInt(usual);
++        for (final Player opp : ai.getOpponents()) {
++            if (opp == usual) {
++                continue;
++            }
++            final int value = loss.applyAsInt(opp);
++            if (value > bestValue) {
++                best = opp;
++                bestValue = value;
++            }
++        }
++        return best;
++    }
++
++    /**
++     * A wipe that gives every creature -X/-X, X free to choose (Toxic Deluge): the smallest X that gets the most out
++     * of it, if that clears {@link #surplus}. X paid in life is kept to half the AI's life, and never below the 4 life
++     * Forge's cost check keeps. Sets X on the spell when it says yes.
++     */
++    public static AiAbilityDecision chooseMinusX(final Player ai, final SpellAbility sa, final String valid) {
++        final SpellAbility root = sa.getRootAbility();
++        int max = ComputerUtilCost.setMaxXValue(sa, ai, sa.isTrigger());
++        for (final CostPart part : root.getPayCosts().getCostParts()) {
++            if (part instanceof CostPayLife && "X".equals(part.getAmount())) {
++                max = Math.min(max, Math.min(ai.getLife() / 2, ai.getLife() - ComputerUtilCost.lifeToKeep(sa, 4)));
++            }
++        }
++        final Card source = sa.getHostCard();
++        final Map<Player, CardCollection> creatures = new HashMap<>();
++        int toughest = 0;
++        for (final Player p : ai.getGame().getPlayers()) {
++            final CardCollection list = CardLists.getValidCards(p.getCreaturesInPlay(), valid, source.getController(), source, sa);
++            creatures.put(p, list);
++            for (final Card c : list) {
++                toughest = Math.max(toughest, c.getNetToughness());
++            }
++        }
++        int best = 0, bestX = 0;
++        for (int x = 1; x <= Math.min(max, toughest); x++) {
++            final int k = x;
++            final int value = surplus(ai, p -> ComputerUtilCard.evaluateCreatureList(
++                    CardLists.filter(creatures.get(p), c -> c.getNetToughness() <= k)));
++            if (value > best) {
++                best = value;
++                bestX = x;
++            }
++        }
++        if (bestX == 0) {
++            root.setXManaCostPaid(0);
++            return new AiAbilityDecision(0, AiPlayDecision.CantPlayAi);
++        }
++        root.setXManaCostPaid(bestX);
++        return new AiAbilityDecision(100, AiPlayDecision.WillPlay);
++    }
++
++    /**
++     * What {@code n} -1/-1 counters on each of {@code creatures} cost their controller: the creatures that die, and for
++     * the others the power and toughness they keep losing, in the creature evaluation's own units (15 a point of
++     * power, 10 of toughness).
++     */
++    public static int minusCountersLoss(final Iterable<Card> creatures, final int n) {
++        int loss = 0;
++        for (final Card c : creatures) {
++            if (c.getNetToughness() <= n) {
++                loss += ComputerUtilCard.evaluateCreature(c);
++            } else {
++                loss += Math.min(n, Math.max(0, c.getNetPower())) * 15 + n * 10;
++            }
++        }
++        return loss;
++    }
++}

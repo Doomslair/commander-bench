@@ -54,12 +54,27 @@ class BoardWipeTest {
     /** Each kind of wipe: the stock AI looks at the wrong opponent and holds it; judged against P2, it is cast. */
     @Test
     void wipeIsJudgedAgainstTheOpponentWhoLosesTheMost() throws Exception {
-        for (String wipe : new String[] {"Blasphemous Act", "Languish", "Black Sun's Zenith", "Wrath of God"}) {
+        for (String wipe : new String[] {"Blasphemous Act", "Languish", "Black Sun's Zenith", "Wrath of God", "Toxic Deluge"}) {
             final Fixture.Outcome stock = play(wipe, SMALL, BIG, false);
             assertEquals(0, cast(stock, wipe), wipe + ": the stock AI weighs an opponent with a single small creature");
             final Fixture.Outcome on = play(wipe, SMALL, BIG, true);
             assertEquals(1, cast(on, wipe), wipe + "\n" + on.dump());
             assertEquals(0, on.player(2).getCreaturesInPlay().size(), wipe + ": P2's board is gone");
+        }
+    }
+
+    /**
+     * Toxic Deluge, X paid in life, on the board where the AI holds the big creatures: X=2 kills the three opponents'
+     * small creatures and none of the AI's, for 2 life.
+     */
+    @Test
+    void toxicDelugeTakesTheSmallestXThatPays() throws Exception {
+        final Fixture.Outcome on = play("Toxic Deluge", BIG, "Grizzly Bears", true);
+        assertEquals(1, cast(on, "Toxic Deluge"), on.dump());
+        assertEquals(3, on.player(0).getCreaturesInPlay().size(), "the AI's creatures survive");
+        assertEquals(38, on.player(0).getLife(), "2 life paid");
+        for (int p = 1; p <= 3; p++) {
+            assertEquals(0, on.player(p).getCreaturesInPlay().size(), "P" + p + "'s creature is gone");
         }
     }
 
