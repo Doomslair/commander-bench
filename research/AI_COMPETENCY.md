@@ -384,7 +384,7 @@ Measurement is the whole cost; the rest is noise.
 
 - Each switch turns off with `-Dbench.engines=false`, `-Dbench.comboTargeting=false` or `-Dbench.deckKnowledge=false`. With all three off, the 22-game suite plays exactly as the reference (22 of 22).
 - With the new defaults, the 22-game suite plays exactly as the all-on run (22 of 22).
-- **Comparisons with older runs:** results made before this change, and their configs (which don't name these settings), were made with the three off. To replay them, pass the three `=false` switches.
+- **Comparisons with older runs:** results made before this change, and their configs (which don't name these settings), were made with the three off. To replay them, pass the three `=false` switches. Results made before changes 8–10 were made with those three off too: replaying one of them also needs `-Dbench.multiplayerWipes=false -Dbench.tokenFodder=false -Dbench.optionalSubs=false`.
 
 ## Audit 2: which cards the AI leaves unused, and why (`CardProbeTest`)
 
