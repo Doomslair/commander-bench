@@ -163,6 +163,8 @@ public final class GameRun {
                 g.AI_THRESHOLDS = ctx.config.aiThresholds;
                 g.AI_TAP_ABILITY_VALUE = ctx.config.aiTapAbilityValue;
                 g.AI_TRIGGER_TARGETS = ctx.config.aiTriggerTargets;
+                g.AI_COST_BENEFITS = ctx.config.aiCostBenefits;
+                g.AI_SEQUENCING = ctx.config.aiSequencing;
                 if (ctx.config.aiDeckKnowledge) {
                     g.AI_DECK_COMBOS = DeckKnowledge.forGame(g);
                 }

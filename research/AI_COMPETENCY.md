@@ -1003,6 +1003,65 @@ The first changed decision in each game:
 - **Ability values**: the table is coarse. Krenko-style token makers are worth 2 whatever the count, and a creature held back for an ability the AI's own logic then declines to use loses its attack for nothing.
 - **Hylda**: tappers are used after combat rather than to clear blockers first. The triggers are still collected.
 
+## Change 22: costs with a benefit of their own, and tapping a blocker before combat (patch 0049, settings `aiCostBenefits`, `aiSequencing`)
+
+Some costs are worth paying for their own sake: tapping Kilo, Apogee Mind proliferates, and a Clue that is about to be sacrificed can still tap for mana. Some actions are worth more in a particular order, such as tapping a blocker before attacking rather than after. The situations are in `bench/scenarios/sequencing/`; the "x-" ones are negative cases.
+
+**Audit, every default on before this change:**
+
+| situation | what the AI did | verdict |
+|---|---|---|
+| Kilo and Relic of Legends ("tap an untapped legendary creature you control: add one mana"), charge counters out, the end step of the player before the AI | Kilo stays untapped, though it untaps in the AI's untap step | **wrong, fixed** |
+| Kilo enchanted with Freed from the Real ({U}: untap), Relic of Legends, Darksteel Reactor at 12 | nothing: Relic's blue untaps Kilo and each tap proliferates, so the Reactor reaches 20 and wins | **wrong, fixed** |
+| Jaheira, Friend of the Forest ("tokens you control have {T}: add {G}"), two Clues, two Forests | cracks one Clue with the Forests: 1 card | **wrong, fixed**: each Clue taps for {G} toward its own {2}, 2 cards |
+| Jaheira, two Treasures, a Forest, Centaur Courser in hand | casts Courser with Jaheira's {G} from the Treasures, keeping both | right |
+| Hylda of the Icy Crown and Icy Manipulator, a Craw Wurm for each opponent | keeps Icy for an opponent's turn and does not attack | **wrong, fixed**: Forge taps blockers on its own turn only for an aggressive AI profile |
+| Krenko, Mob Boss with three Goblins, open opponents | attacks for 3; its tap makes four tokens | **wrong, fixed**: change 21 valued every token ability at 2 |
+
+**What changed.** All of it is in `forge.ai.ContextValue`; nothing is played out.
+
+- **Tap triggers as a cost benefit** (`aiCostBenefits`). A permanent's tap is worth something when one of the AI's "whenever this becomes tapped" triggers sees it (Kilo's proliferate, a draw, a token, counters). A proliferate counts only if there is a counter it would add to, and a draw only if the library has more than 7 cards.
+  - A cost that taps "an untapped creature you control" picks such a creature first.
+  - A mana ability that taps one is activated at the end step of the player before the AI. The creature untaps in the AI's untap step, so the lost mana costs nothing. Not at any other end step: the creature would stay tapped through other opponents' turns.
+  - With an untap ability that costs one mana the tap makes (Freed from the Real on Kilo, tapped by Relic of Legends), the AI goes round, one step at a time at an empty stack in its own main phase:
+    - it stops when the trigger is worth nothing more, or after 40 rounds a turn (Forge's existing runaway-loop limit);
+    - the untap is paid only with the mana of the tap, so the loop never spends a land;
+    - this is not part of `LoopRunner`, which runs only with Monte Carlo or `surePlays`.
+- **A permanent sacrificed for its own ability pays toward it** (`aiCostBenefits`). Forge never used the source of an ability to pay for it. When the ability sacrifices its source and the source can tap for mana without being sacrificed (a Clue with Jaheira), that mana goes first. Mana is paid before the sacrifice, so this is legal.
+- **Token abilities by count** (`aiCostBenefits`). In the tap-ability-or-attack comparison of change 21, a token ability is worth 1 point plus 1 per token (Krenko with three Goblins makes four, so 5 points), not 2 points whatever the count.
+- **A declined ability stops holding the creature back** (`aiCostBenefits`). If a creature was kept home for its tap ability and none of its abilities was activated by its next attack, the AI's own ability logic turned the ability down. The creature then attacks for two rounds of turns before it can be held again.
+- **Tap the only blocker before combat** (`aiSequencing`). On the AI's own turn before attackers are declared, a tap ability with a reusable cost (Icy Manipulator, Goldmeadow Harrier) is aimed at an opponent's only untapped creature that could block the AI's attackers. This applies only when those attackers have at least 2 power against that opponent. Spells are excluded: a Dispatch cast without metalcraft only taps a creature, which wastes a card.
+
+**Fixtures** (`SequencingTest`, each with the setting off and on):
+
+| situation | off | on |
+|---|---|---|
+| Kilo, Relic, Darksteel Reactor at 3: from P3's main phase through the AI's turn | Reactor 4 (Kilo's attack) | Reactor 5 (Relic at P3's end step, then the attack) |
+| Kilo, Freed from the Real, Relic, Reactor at 12 | no activation | 8 rounds, Reactor at 20: P0 wins |
+| Jaheira, two Clues, two Forests | 1 Clue cracked | 2 |
+| Krenko with three Goblins | attacks | stays home and makes 4 Goblins in the next opponent's turn |
+| Hylda, Icy Manipulator, one Craw Wurm each | no tap, no attack | taps P1's Craw Wurm, Hylda's trigger puts a counter on her, she attacks P1 for 4 |
+
+Negative cases, with every default on:
+- At P1's end step, Relic does not tap Kilo: it would stay tapped for two turns.
+- Freed from the Real with no counters out: no loop.
+- Two Craw Wurms for each opponent: Icy is not used before combat and Hylda does not attack.
+- Jaheira with Treasures: neither is sacrificed.
+
+**Speed suite**, against change 21's run:
+- With both settings off: 22 of 22 games identical.
+- With them on: 21 of 22 identical. In game 62, Zimone, Quandrix Prodigy attacks: it had been kept home for an ability that the AI then did not use. The game went 4 turns longer and the seat that won changed.
+- The first build also aimed Dispatch at a blocker in game 74 (no metalcraft: a card spent to tap). Spells were then excluded and the game is identical again.
+- No illegal action or exception in any log.
+- Game time (summed): 370.5 s with the settings on, 359.1 s with them off on the same day (+3%, within the run-to-run noise of up to 8%).
+
+**Default: on**, both. `-Dbench.costBenefits=false` and `-Dbench.sequencing=false` turn them off.
+
+**Still open:**
+- The declined-ability memory is per game. It is not checked by a fixture: it needs a game long enough for the AI to decline the ability.
+- A finite tap and untap, where the untap costs more than the tap makes, is not taken: that would trade mana for one trigger, and the AI has no measure of that trade yet.
+- Sacrificed permanents chosen for another ability's cost (a sacrifice outlet) are not tapped for mana first. Only the source of the ability is.
+
 ## Audit: which planning components need Monte Carlo
 
 | component | rollouts, clock or game copies? | how it is gated | finding |
@@ -1049,6 +1108,7 @@ The first changed decision in each game:
 | + lands chosen for landfall (change 19), against 0045's run the same day | 20 unchanged games: −3.2% (noise) | | 2 of 22 |
 | + attacking an open opponent (change 20), against change 19 | 409 s instead of 433 s (−5.6%): games 4% shorter, attack decisions 7.7 s instead of 8.8 s | not rerun (over 5 minutes) | 21 of 22 |
 | + contextual action values (change 21), against change 20 | 399 s instead of 409 s (−2.5%, within run-to-run noise); with the settings off, 22 of 22 identical | not rerun (over 5 minutes) | 10 of 22 |
+| + cost benefits and sequencing (change 22), against change 21 | 370.5 s on, 359.1 s off the same day (+3%, noise); with the settings off, 22 of 22 identical | not rerun (over 5 minutes) | 1 of 22 |
 
 ## Patch 0029: game copies that outlive a commander
 

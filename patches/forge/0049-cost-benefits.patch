@@ -1,0 +1,503 @@
+diff --git a/forge-game/src/main/java/forge/game/Game.java b/forge-game/src/main/java/forge/game/Game.java
+--- a/forge-game/src/main/java/forge/game/Game.java
++++ b/forge-game/src/main/java/forge/game/Game.java
+@@ -198,6 +198,19 @@
+     // Targets that set off the AI's own steal triggers: Willbreaker (an ability targets an opposing creature) and Eriette,
+     // the Beguiler (an Aura goes on an opponent's permanent).
+     public boolean AI_TRIGGER_TARGETS = false;
++    /**
++     * Costs with a benefit of their own (forge.ai.ContextValue, patch 0049): a creature whose "whenever this becomes tapped"
++     * trigger is worth having is the one tapped for a cost (Relic of Legends taps Kilo), and is tapped for mana at the end
++     * step before the AI's turn when it untaps anyway; with an untap ability that the tap pays for (Freed from the Real), the
++     * tap and untap are repeated while the trigger is worth it. A permanent that is sacrificed for its own ability first taps
++     * for mana toward that ability (a Clue with Jaheira).
++     */
++    public boolean AI_COST_BENEFITS = false;
++    /**
++     * Sequencing (forge.ai.ContextValue, patch 0049): on its own turn before combat the AI taps an opponent's only blocker
++     * when that lets its creatures attack that opponent (Forge's tap logic does this only for an aggressive AI profile).
++     */
++    public boolean AI_SEQUENCING = false;
+ 
+     public boolean EXPERIMENTAL_RESTORE_SNAPSHOT = false;
+ 
+diff --git a/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java b/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java
+--- a/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java
++++ b/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java
+@@ -309,6 +309,8 @@
+         newGame.AI_THRESHOLDS = origGame.AI_THRESHOLDS;
+         newGame.AI_TAP_ABILITY_VALUE = origGame.AI_TAP_ABILITY_VALUE;
+         newGame.AI_TRIGGER_TARGETS = origGame.AI_TRIGGER_TARGETS;
++        newGame.AI_COST_BENEFITS = origGame.AI_COST_BENEFITS;
++        newGame.AI_SEQUENCING = origGame.AI_SEQUENCING;
+         newGame.AI_DECK_COMBOS = origGame.AI_DECK_COMBOS;
+         newGame.setAge(origGame.getAge());
+ 
+diff --git a/forge-ai/src/main/java/forge/ai/ContextValue.java b/forge-ai/src/main/java/forge/ai/ContextValue.java
+--- a/forge-ai/src/main/java/forge/ai/ContextValue.java
++++ b/forge-ai/src/main/java/forge/ai/ContextValue.java
+@@ -1,5 +1,7 @@
+ package forge.ai;
+ 
++import forge.card.MagicColor;
++import forge.card.mana.ManaCost;
+ import forge.game.Game;
+ import forge.game.ability.AbilityUtils;
+ import forge.game.ability.ApiType;
+@@ -8,6 +10,12 @@
+ import forge.game.card.CardLists;
+ import forge.game.card.CardPredicates;
+ import forge.game.card.CardUtil;
++import forge.game.card.CounterEnumType;
++import forge.game.card.CounterType;
++import forge.game.combat.CombatUtil;
++import forge.game.cost.Cost;
++import forge.game.cost.CostPart;
++import forge.game.cost.CostTapType;
+ import forge.game.keyword.Keyword;
+ import forge.game.phase.PhaseHandler;
+ import forge.game.phase.PhaseType;
+@@ -18,9 +26,11 @@
+ import forge.game.trigger.TriggerType;
+ import forge.game.zone.ZoneType;
+ 
++import java.util.Comparator;
+ import java.util.HashSet;
+ import java.util.List;
+ import java.util.Set;
++import java.util.function.Predicate;
+ 
+ /**
+  * Cheap contextual corrections to how the AI values an action: what another permanent makes of it, what it completes,
+@@ -34,6 +44,10 @@
+  * <li>{@link Game#AI_TRIGGER_TARGETS}: a target is worth more when choosing it sets off a trigger of the AI's: an
+  * opposing creature an ability targets is stolen (Willbreaker), an Aura on an opponent's permanent takes it
+  * (Eriette, the Beguiler).</li>
++ * <li>{@link Game#AI_COST_BENEFITS}: paying a cost can be worth something by itself. A creature whose "whenever this
++ * becomes tapped" trigger is worth having is the one a cost taps, and is tapped for mana where that costs nothing; with an
++ * untap ability the tap pays for, tap and untap are repeated while the trigger is worth it. A permanent sacrificed for
++ * its own ability taps for mana toward it first.</li>
+  * </ul>
+  */
+ public final class ContextValue {
+@@ -169,7 +183,100 @@
+             }
+             best = Math.max(best, abilityValue(ai, sa));
+         }
+-        return best > 0 && best >= damage;
++        return best > 0 && best >= damage && !declined(ai, attacker);
++    }
++
++    /** Creatures held back for a tap ability: the turn and how often its abilities had been activated by then. */
++    private static final java.util.Map<Card, int[]> HELD = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
++
++    /**
++     * With AI_COST_BENEFITS: the creature was kept home on an earlier turn for its tap ability and the ability was not
++     * activated since, so the AI's own logic turned it down; it attacks again for two rounds of turns. Otherwise the hold
++     * is noted.
++     */
++    private static boolean declined(final Player ai, final Card c) {
++        if (!ai.getGame().AI_COST_BENEFITS || ai.getGame().isSimulationCopy()) {
++            return false;
++        }
++        final int turn = ai.getGame().getPhaseHandler().getTurn();
++        int used = 0;
++        for (final SpellAbility sa : c.getSpellAbilities()) {
++            if (sa.isActivatedAbility()) {
++                used += c.getAbilityActivatedThisGame(sa);
++            }
++        }
++        final int[] held = HELD.get(c);
++        if (held == null || held[2] > 0 && turn > held[2]) {
++            HELD.put(c, new int[] {turn, used, 0});
++            return false;
++        }
++        if (held[2] > 0) {
++            return true; // turned down: attacking until then
++        }
++        if (turn == held[0] || used > held[1]) {
++            held[0] = turn;
++            held[1] = used;
++            return false;
++        }
++        held[2] = turn + 2 * ai.getGame().getPlayers().size();
++        return true;
++    }
++
++    // ---------------------------------------------------------------- sequencing (AI_SEQUENCING)
++
++    /**
++     * On the AI's own turn before attackers are declared: a single-target tap ability with a reusable cost (Icy Manipulator,
++     * Goldmeadow Harrier) is pointed at an opponent's only
++     * untapped creature that could block the AI's attackers, when those attackers have at least 2 power against that
++     * opponent. Forge taps blockers on its own turn only for an aggressive AI profile, and otherwise keeps tappers for the
++     * opponents' turns. Sets the target and returns true; leaves the ability alone otherwise.
++     */
++    public static boolean tapBlockerBeforeCombat(final Player ai, final SpellAbility sa) {
++        final Game game = ai.getGame();
++        if (!game.AI_SEQUENCING || sa.getApi() != ApiType.Tap || !sa.usesTargeting() || sa.isTrigger() || sa.isSpell()
++                || !sa.isActivatedAbility() || sa.getPayCosts() == null || !sa.getPayCosts().isReusuableResource()) {
++            // a card spent only to tap a blocker (Dispatch without metalcraft) is not worth it: reusable tappers only
++            return false;
++        }
++        final PhaseHandler ph = game.getPhaseHandler();
++        if (!ph.isPlayerTurn(ai) || !ph.getPhase().isBefore(PhaseType.COMBAT_DECLARE_ATTACKERS)) {
++            return false;
++        }
++        final TargetRestrictions tgt = sa.getTargetRestrictions();
++        final Card source = sa.getHostCard();
++        if (tgt.getMinTargets(source, sa) > 1 || tgt.getMaxTargets(source, sa) < 1) {
++            return false;
++        }
++        final boolean tapsSource = sa.getPayCosts() != null && sa.getPayCosts().hasTapCost();
++        Card best = null;
++        int bestPower = 1;
++        for (final Player opp : ai.getOpponents()) {
++            final CardCollection attackers = new CardCollection();
++            int power = 0;
++            for (final Card c : ai.getCreaturesInPlay()) {
++                if (c == source && tapsSource || !CombatUtil.canAttack(c, opp)) {
++                    continue;
++                }
++                attackers.add(c);
++                power += Math.max(0, c.getNetCombatDamage());
++            }
++            if (attackers.isEmpty() || power <= bestPower) {
++                continue;
++            }
++            final CardCollection blockers = CardLists.filter(opp.getCreaturesInPlay(),
++                    CardPredicates.UNTAPPED.and(CardPredicates.possibleBlockerForAtLeastOne(attackers)));
++            if (blockers.size() != 1 || !sa.canTarget(blockers.get(0)) || !CardPredicates.CAN_TAP.test(blockers.get(0))) {
++                continue;
++            }
++            best = blockers.get(0);
++            bestPower = power;
++        }
++        if (best == null) {
++            return false;
++        }
++        sa.resetTargets();
++        sa.getTargets().add(best);
++        return true;
+     }
+ 
+     private static boolean hasOwnCombatTrigger(final Card c) {
+@@ -219,8 +326,11 @@
+             case Sacrifice:
+                 v = 4.0;
+                 break;
+-            case ChangeZone:
+             case Token:
++                // one token as before; with AI_COST_BENEFITS each further token adds one (Krenko makes many)
++                v = ai.getGame().AI_COST_BENEFITS ? 1.0 + Math.max(1, amount(sa, "TokenAmount")) : 2.0;
++                break;
++            case ChangeZone:
+             case CopyPermanent:
+                 v = 2.0;
+                 break;
+@@ -413,4 +523,231 @@
+         }
+         return out;
+     }
++
++    // ---------------------------------------------------------------- costs with a benefit of their own
++
++    /**
++     * What tapping this permanent of the AI's sets off for the AI, in points of damage like {@link #abilityValue}: the
++     * "whenever this becomes tapped" triggers of the AI's permanents that see it (Kilo, Apogee Mind proliferates). Zero when
++     * nothing worth having comes of it: a proliferate with no counter it would add to, a draw from a short library.
++     */
++    public static double tapTriggerValue(final Player ai, final Card c) {
++        if (c == null || !ai.getGame().AI_COST_BENEFITS || !ai.equals(c.getController()) || !c.isInPlay()) {
++            return 0;
++        }
++        double v = 0;
++        for (final Card perm : ai.getCardsIn(ZoneType.Battlefield)) {
++            for (final Trigger t : perm.getTriggers()) {
++                if (t.getMode() != TriggerType.Taps || !t.matchesValidParam("ValidCard", c)) {
++                    continue;
++                }
++                final String who = t.getParamOrDefault("ValidPlayer", "You");
++                if (!"You".equals(who)) {
++                    continue; // tapped by someone else (Hylda's taps of opposing creatures)
++                }
++                v += triggerEffectValue(ai, t.ensureAbility());
++            }
++        }
++        return v;
++    }
++
++    private static double triggerEffectValue(final Player ai, final SpellAbility effect) {
++        if (effect == null || effect.getApi() == null) {
++            return 0;
++        }
++        switch (effect.getApi()) {
++            case Proliferate:
++                return proliferateUseful(ai) ? 2.0 : 0;
++            case Draw:
++                if (effect.hasParam("Defined") && !"You".equals(effect.getParam("Defined"))) {
++                    return 0;
++                }
++                return ai.getCardsIn(ZoneType.Library).size() > 7 ? 2.0 : 0; // not into an empty library
++            case Token:
++            case PutCounter:
++            case PutCounterAll:
++                return 1.5;
++            case Scry:
++            case Surveil:
++                return 0.5;
++            default:
++                return 0;
++        }
++    }
++
++    /** A proliferate adds to something of the AI's or its team's, or to an opponent's poison or -1/-1 counters. */
++    static boolean proliferateUseful(final Player ai) {
++        for (final Player p : ai.getYourTeam()) {
++            if (p.getCounters(CounterEnumType.EXPERIENCE) + p.getCounters(CounterEnumType.ENERGY) > 0) {
++                return true;
++            }
++            for (final Card c : p.getCardsIn(ZoneType.Battlefield)) {
++                if (!c.hasCounters()) {
++                    continue;
++                }
++                if (c.isPlaneswalker()) {
++                    return true;
++                }
++                for (final CounterType ct : c.getCounters().elementSet()) {
++                    if (c.getCounters(ct) > 0 && !ComputerUtil.isNegativeCounter(ct, c)) {
++                        return true;
++                    }
++                }
++            }
++        }
++        for (final Player o : ai.getOpponents()) {
++            if (o.getPoisonCounters() > 0 && o.canReceiveCounters(CounterEnumType.POISON)) {
++                return true;
++            }
++            for (final Card c : o.getCardsIn(ZoneType.Battlefield)) {
++                if (c.getCounters(CounterEnumType.M1M1) > 0) {
++                    return true;
++                }
++            }
++        }
++        return false;
++    }
++
++    /** The cards a "tap N untapped ... you control" cost may tap, those whose tap sets off a trigger worth having first. */
++    public static void tapTriggerFirst(final Player ai, final List<Card> candidates) {
++        if (!ai.getGame().AI_COST_BENEFITS || candidates.size() < 2) {
++            return;
++        }
++        candidates.sort(Comparator.comparingInt(c -> tapTriggerValue(ai, c) > 0 ? 0 : 1)); // stable: the old order otherwise
++    }
++
++    /**
++     * The untapped creature a mana ability taps that sets off a trigger worth having: the ability's own host ({T}: add ...)
++     * or one its "tap an untapped ..." cost may pick (Relic of Legends with Kilo). Null if none.
++     */
++    public static Card tappedForTrigger(final Player ai, final SpellAbility sa) {
++        if (!ai.getGame().AI_COST_BENEFITS || sa == null || sa.getPayCosts() == null) {
++            return null;
++        }
++        final Cost cost = sa.getPayCosts();
++        final Card host = sa.getHostCard();
++        if (cost.hasTapCost() && host.isUntapped() && tapTriggerValue(ai, host) > 0) {
++            return host;
++        }
++        for (final CostPart part : cost.getCostParts()) {
++            if (part instanceof CostTapType) {
++                final CardCollection valid = CardLists.getValidCards(ai.getCardsIn(ZoneType.Battlefield),
++                        ((CostTapType) part).getType().split(";"), ai, host, sa);
++                for (final Card c : valid) {
++                    if (c.isUntapped() && c != host && tapTriggerValue(ai, c) > 0) {
++                        return c;
++                    }
++                }
++            }
++        }
++        return null;
++    }
++
++    /**
++     * A mana ability worth activating for its trigger alone: at the end step of the player before the AI, whatever it taps
++     * untaps in the AI's untap step, so the mana that is lost costs nothing.
++     */
++    public static boolean manaTapForTrigger(final Player ai, final SpellAbility sa) {
++        if (!ai.getGame().AI_COST_BENEFITS || !sa.isManaAbility() || ai.getManaPool().hasBurn()) {
++            return false;
++        }
++        final PhaseHandler ph = ai.getGame().getPhaseHandler();
++        return ph.is(PhaseType.END_OF_TURN) && ph.isPlayerNextTurn(ai) && !ph.isPlayerTurn(ai)
++                && sa.getPayCosts().isReusuableResource() && tappedForTrigger(ai, sa) != null;
++    }
++
++    /**
++     * Tap and untap a creature whose tap trigger is worth having, round after round, when the tap makes the mana the untap
++     * costs (Kilo, Apogee Mind enchanted with Freed from the Real, tapped by Relic of Legends: each round is a proliferate
++     * for nothing). One step at a time, at an empty stack in the AI's own main phase, so that every trigger resolves before
++     * the next round; it stops when the trigger is no longer worth anything (nothing to proliferate, a short library) or
++     * after {@link RunawayLoop#LIMIT} rounds a turn. The untap is only taken with the mana of the tap in the pool, so the
++     * loop never spends a land.
++     */
++    public static SpellAbility tapTriggerLoop(final Player ai, final List<SpellAbility> candidates,
++                                              final Predicate<SpellAbility> approve) {
++        final Game game = ai.getGame();
++        if (!game.AI_COST_BENEFITS || !game.getStack().isEmpty() || candidates == null) {
++            return null;
++        }
++        final PhaseHandler ph = game.getPhaseHandler();
++        if (!ph.isPlayerTurn(ai) || !(ph.is(PhaseType.MAIN1) || ph.is(PhaseType.MAIN2))) {
++            return null;
++        }
++        for (final SpellAbility untap : candidates) {
++            if (untap == null || untap.getApi() != ApiType.Untap || !untap.isActivatedAbility() || untap.isManaAbility()
++                    || untap.usesTargeting() || untap.getPayCosts() == null || !untap.getPayCosts().isOnlyManaCost()) {
++                continue;
++            }
++            final ManaCost mc = untap.getPayCosts().getTotalMana();
++            if (mc.countX() > 0 || mc.getCMC() != 1) {
++                continue; // one mana: what one tap makes
++            }
++            final Card host = untap.getHostCard();
++            final List<Card> defined = AbilityUtils.getDefinedCards(host, untap.getParamOrDefault("Defined", "Self"), untap);
++            if (defined.size() != 1) {
++                continue;
++            }
++            final Card k = defined.get(0);
++            if (!ai.equals(k.getController()) || tapTriggerValue(ai, k) <= 0) {
++                continue;
++            }
++            final byte colour = mc.getColorProfile();
++            if (k.isUntapped()) {
++                for (final SpellAbility tap : candidates) {
++                    if (tap == null || !tap.isManaAbility() || tap.getManaPart() == null || tappedForTrigger(ai, tap) != k
++                            || !tap.getPayCosts().isReusuableResource() || tap.getPayCosts().hasManaCost()) {
++                        continue;
++                    }
++                    final String need = colour == 0 ? null : MagicColor.toShortString(firstColour(colour));
++                    if (need != null && !tap.getManaPart().canProduce(need, tap)) {
++                        continue;
++                    }
++                    tap.setActivatingPlayer(ai);
++                    if (RunawayLoop.exceeded(tap) || !approve.test(tap)) {
++                        continue;
++                    }
++                    if (need != null && tap.getManaPart().isAnyMana()) {
++                        tap.getManaPart().setExpressChoice(need);
++                    }
++                    return tap;
++                }
++                continue;
++            }
++            final boolean pays = colour == 0 ? ai.getManaPool().totalMana() >= 1
++                    : ai.getManaPool().getAmountOfColor(firstColour(colour)) >= 1;
++            if (!pays) {
++                continue;
++            }
++            untap.setActivatingPlayer(ai);
++            if (!RunawayLoop.exceeded(untap) && approve.test(untap)) {
++                return untap;
++            }
++        }
++        return null;
++    }
++
++    private static byte firstColour(final byte mask) {
++        for (final byte c : MagicColor.WUBRG) {
++            if ((mask & c) != 0) {
++                return c;
++            }
++        }
++        return mask;
++    }
++
++    /**
++     * A permanent that is sacrificed (or exiled) for its own ability may first tap for mana toward that ability: a Clue
++     * with Jaheira, Friend of the Forest pays one of its own {2}. Forge never uses the source of the ability to pay for it.
++     */
++    public static boolean paysTowardOwnSacrifice(final Player ai, final SpellAbility sa, final SpellAbility ma) {
++        if (!ai.getGame().AI_COST_BENEFITS || sa == null || ma == null || sa.getPayCosts() == null || ma.getPayCosts() == null) {
++            return false;
++        }
++        final Cost cost = sa.getPayCosts();
++        final Cost manaCost = ma.getPayCosts();
++        return ComputerUtilCost.isSacrificeSelfCost(cost) && !cost.hasTapCost()
++                && manaCost.hasTapCost() && !ComputerUtilCost.isSacrificeSelfCost(manaCost)
++                && manaCost.isReusuableResource() && !manaCost.hasManaCost();
++    }
+ }
+diff --git a/forge-ai/src/main/java/forge/ai/ability/ManaAi.java b/forge-ai/src/main/java/forge/ai/ability/ManaAi.java
+--- a/forge-ai/src/main/java/forge/ai/ability/ManaAi.java
++++ b/forge-ai/src/main/java/forge/ai/ability/ManaAi.java
+@@ -246,7 +246,9 @@
+         PhaseHandler ph = ai.getGame().getPhaseHandler();
+         // TODO if threatened use right away
+         return ph.is(PhaseType.END_OF_TURN) && (ph.isPlayerNextTurn(ai) || ComputerUtilCard.willUntap(ai, sa.getHostCard()))
+-                && (activateForTrigger || canRampPool(ai, sa.getHostCard()));   
++                && (activateForTrigger || canRampPool(ai, sa.getHostCard()))
++                // a creature that untaps in the AI's own untap step, tapped for its trigger (Relic of Legends taps Kilo)
++                || ContextValue.manaTapForTrigger(ai, sa);
+     }
+ 
+     public static boolean canRampPool(Player ai, Card source) {
+diff --git a/forge-ai/src/main/java/forge/ai/ability/TapAi.java b/forge-ai/src/main/java/forge/ai/ability/TapAi.java
+--- a/forge-ai/src/main/java/forge/ai/ability/TapAi.java
++++ b/forge-ai/src/main/java/forge/ai/ability/TapAi.java
+@@ -42,6 +42,10 @@
+ 
+         final PhaseHandler phase = ai.getGame().getPhaseHandler();
+ 
++        if (ContextValue.tapBlockerBeforeCombat(ai, sa)) {
++            return new AiAbilityDecision(100, AiPlayDecision.WillPlay); // the target is set: an opponent's only blocker
++        }
++
+         final AiAbilityDecision cantrip = cantripAtTheirEnd(ai, sa, phase);
+         if (cantrip != null) {
+             return cantrip;
+diff --git a/forge-ai/src/main/java/forge/ai/ComputerUtil.java b/forge-ai/src/main/java/forge/ai/ComputerUtil.java
+--- a/forge-ai/src/main/java/forge/ai/ComputerUtil.java
++++ b/forge-ai/src/main/java/forge/ai/ComputerUtil.java
+@@ -786,6 +786,7 @@
+ 
+         CardLists.sortByPowerAsc(typeList);
+         // TODO prefer noncreatures without tap abilities
++        ContextValue.tapTriggerFirst(ai, typeList); // a creature whose tap sets off a trigger of the AI's pays first
+ 
+         final CardCollection tapList = new CardCollection();
+ 
+diff --git a/forge-ai/src/main/java/forge/ai/ComputerUtilMana.java b/forge-ai/src/main/java/forge/ai/ComputerUtilMana.java
+--- a/forge-ai/src/main/java/forge/ai/ComputerUtilMana.java
++++ b/forge-ai/src/main/java/forge/ai/ComputerUtilMana.java
+@@ -418,9 +418,15 @@
+             maList = uncounterableLast;
+         }
+ 
++        if (ai.getGame().AI_COST_BENEFITS && maList.stream().anyMatch(ma -> ma.getHostCard() == saHost)) {
++            // the mana of a permanent that is about to be sacrificed for this ability is free: it goes first
++            final List<SpellAbility> ownFirst = Lists.newArrayList(maList);
++            ownFirst.sort(Comparator.comparing(ma -> !(ma.getHostCard() == saHost && ContextValue.paysTowardOwnSacrifice(ai, sa, ma))));
++            maList = ownFirst;
++        }
+         for (final SpellAbility ma : maList) {
+             // this rarely seems like a good idea
+-            if (ma.getHostCard() == saHost) {
++            if (ma.getHostCard() == saHost && !ContextValue.paysTowardOwnSacrifice(ai, sa, ma)) {
+                 continue;
+             }
+ 
+diff --git a/forge-ai/src/main/java/forge/ai/AiController.java b/forge-ai/src/main/java/forge/ai/AiController.java
+--- a/forge-ai/src/main/java/forge/ai/AiController.java
++++ b/forge-ai/src/main/java/forge/ai/AiController.java
+@@ -2640,6 +2640,11 @@
+         if (!skipped.isEmpty())
+             saList.removeAll(skipped);
+ 
++        final SpellAbility tapLoop = ContextValue.tapTriggerLoop(player, saList, this::loopApproved);
++        if (tapLoop != null) {
++            forge.ai.simulation.VetoLog.note(player, "tap-trigger-loop " + tapLoop.getHostCard().getName());
++            return tapLoop; // a tap trigger worth having, and an untap the tap pays for: one more round
++        }
+         if (surePlays) {
+             final SpellAbility vault = VaultLoop.sureCast(player, saList);
+             if (vault != null) {

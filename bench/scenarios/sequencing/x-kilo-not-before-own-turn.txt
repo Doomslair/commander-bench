@@ -1,0 +1,18 @@
+turns=1
+turn=3
+activeplayer=p1
+activephase=MAIN2
+p0life=40
+p1life=40
+p2life=40
+p3life=40
+p0battlefield=Kilo, Apogee Mind;Relic of Legends;Darksteel Reactor|Counters:CHARGE=3;Island;Island;Plains
+p0hand=
+p1battlefield=Craw Wurm;Forest
+p2battlefield=Craw Wurm;Plains
+p3battlefield=Craw Wurm;Island
+p0graveyard=
+p0library=$LIB
+p1library=$WASTES
+p2library=$WASTES
+p3library=$WASTES

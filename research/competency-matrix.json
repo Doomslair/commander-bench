@@ -145,13 +145,22 @@
    "rules": "yes", "recognizes": "yes", "evaluates": "yes", "executes": "yes",
    "reproduced": "ContextValueTest", "corrected": "0048 aiTriggerTargets"},
   {"group": "D", "capability": "tap opposing creatures for commander triggers", "cards": ["Hylda of the Icy Crown", "Icy Manipulator", "Goldmeadow Harrier"], "decks": ["hylda-freeze-and-seize"],
-   "rules": "yes", "recognizes": "yes", "evaluates": "partial", "executes": "yes",
-   "reproduced": "scenario (AI_COMPETENCY change 21)", "corrected": "no (already right; used after combat)"},
+   "rules": "yes", "recognizes": "yes", "evaluates": "yes", "executes": "yes",
+   "reproduced": "SequencingTest", "corrected": "0049 aiSequencing (an opponent's only blocker is tapped before combat)"},
   {"group": "D", "capability": "tap a creature for its tapped trigger (proliferate)", "cards": ["Kilo, Apogee Mind", "Relic of Legends"], "decks": ["kilo-charge-counter-reactor"],
-   "rules": "yes", "recognizes": "no", "evaluates": "no", "executes": "yes",
-   "reproduced": "scenario (AI_COMPETENCY change 21)", "corrected": "no"},
+   "rules": "yes", "recognizes": "yes", "evaluates": "yes", "executes": "yes",
+   "reproduced": "SequencingTest", "corrected": "0049 aiCostBenefits"},
   {"group": "E", "capability": "station to thresholds with creatures that would not attack", "cards": ["Lumen-Class Frigate"], "decks": ["kilo-charge-counter-reactor"],
    "rules": "yes", "recognizes": "yes", "evaluates": "yes", "executes": "yes",
-   "reproduced": "scenario (AI_COMPETENCY change 21)", "corrected": "no (already right)"}
+   "reproduced": "scenario (AI_COMPETENCY change 21)", "corrected": "no (already right)"},
+  {"group": "F", "capability": "go round a tap trigger with an untap the tap pays for", "cards": ["Kilo, Apogee Mind", "Freed from the Real", "Relic of Legends", "Darksteel Reactor"], "decks": ["kilo-charge-counter-reactor"],
+   "rules": "yes", "recognizes": "yes", "evaluates": "yes", "executes": "yes",
+   "reproduced": "SequencingTest", "corrected": "0049 aiCostBenefits"},
+  {"group": "B", "capability": "tap a token for mana before sacrificing it for its own ability", "cards": ["Jaheira, Friend of the Forest", "Clue"], "decks": ["jaheira-industrial-arms"],
+   "rules": "yes", "recognizes": "yes", "evaluates": "yes", "executes": "yes",
+   "reproduced": "SequencingTest", "corrected": "0049 aiCostBenefits"},
+  {"group": "A", "capability": "value a token ability by the number of tokens", "cards": ["Krenko, Mob Boss"], "decks": [],
+   "rules": "yes", "recognizes": "yes", "evaluates": "yes", "executes": "yes",
+   "reproduced": "SequencingTest", "corrected": "0049 aiCostBenefits"}
  ]
 }
