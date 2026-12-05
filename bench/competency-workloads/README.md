@@ -31,3 +31,5 @@ Probe the workloads in a prepared state (one state per run, each run under five 
         -Dbench.probe.state=graveyard -Dbench.probe.out=$PWD/../runs/probe-graveyard.tsv
 
 States: `rich` (default: lands, a creature, opponents with creatures), `starved` (two lands), `fullhand`, `emptyhand`, `graveyard` (a stocked graveyard), `artifacts` (artifacts and tokens on the battlefield), `threat` (an opponent with a big attacker). Baselines are in `research/results/probe/`.
+
+What each capability's status is (recognized, evaluated, executed, reproduced, corrected) is tracked in `research/competency-matrix.json`.

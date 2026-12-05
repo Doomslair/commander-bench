@@ -255,9 +255,11 @@ Every seat is played by Forge's AI, with these additions (all on by default; eac
 | X paid in life | A spell whose X is paid in life, such as Fire Covenant, is cast with an X the AI can afford, paying only what its targets need, instead of never | `-Dbench.lifeX=false` |
 | Harmless enters triggers | A creature is no longer kept in hand because its enters ability has nothing useful to do, when that ability allows no targets or only helps the AI's own creatures (Deepglow Skate, Gatta and Luzzu) | `-Dbench.harmlessEtb=false` |
 | Repeated modes | A "choose three, the same mode may be chosen more than once" spell such as Fiery Confluence is cast by repeating its good modes (2 damage to each opponent, a token), instead of waiting for three different good ones | `-Dbench.repeatModes=false` |
+| Madness | A madness deck uses its discard outlets to cast madness cards cheaply in its main phase (Anje Falkenrath discarding Alchemist's Greeting), instead of paying full price | `-Dbench.madnessPlays=false` |
+| Free triggers | A free "venture into the dungeon" trigger is taken, and a creature is no longer kept in hand because its enters ability (tokens, a library search, animating its own artifacts) has nothing to do right now (Radiant Solar, Threefold Thunderhulk, Tower Winder) | `-Dbench.freeTriggers=false` |
 | AI plays cards Forge marks as hard for it | See [Test a deck against precons](#test-a-deck-against-precons-inside-forge) | the checkbox, or `aiPlaysFlaggedCards` in a config |
 
-With the first nine off, games play exactly as they did before these were added. How they were built and measured: [research/AI_COMPETENCY.md](../research/AI_COMPETENCY.md).
+With the first eleven off, games play exactly as they did before these were added. How they were built and measured: [research/AI_COMPETENCY.md](../research/AI_COMPETENCY.md).
 
 ## How long things take
 

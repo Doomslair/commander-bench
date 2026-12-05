@@ -36,7 +36,7 @@ public class GoldfishConfig {
      * are on unless turned off: {@code -Dbench.engines=false}, {@code -Dbench.comboTargeting=false},
      * {@code -Dbench.deckKnowledge=false}, {@code -Dbench.multiplayerWipes=false}, {@code -Dbench.tokenFodder=false}, {@code -Dbench.optionalSubs=false},
      * {@code -Dbench.lifeX=false}, {@code -Dbench.harmlessEtb=false},
-     * {@code -Dbench.repeatModes=false}.
+     * {@code -Dbench.repeatModes=false}, {@code -Dbench.madnessPlays=false}, {@code -Dbench.freeTriggers=false}.
      */
     static boolean onByDefault(String property) {
         return Boolean.parseBoolean(System.getProperty(property, "true"));
@@ -100,6 +100,18 @@ public class GoldfishConfig {
      * hurts its opponents. {@code -Dbench.repeatModes=false} turns it off.
      */
     public boolean aiRepeatModes = GoldfishConfig.onByDefault("bench.repeatModes");
+    /**
+     * Madness without Monte Carlo (Forge's Game.AI_MADNESS_PLAYS, patch 0040): in a madness deck, a discard outlet that
+     * turns a madness card into a cheap spell is played in the AI's main phase instead of the card being hard-cast.
+     * {@code -Dbench.madnessPlays=false} turns it off.
+     */
+    public boolean aiMadnessPlays = GoldfishConfig.onByDefault("bench.madnessPlays");
+    /**
+     * Free triggers (Forge's Game.AI_FREE_TRIGGERS, patch 0041): free venture triggers are taken, and a creature is not
+     * held for an untargeted enters trigger that only does something for the AI. {@code -Dbench.freeTriggers=false}
+     * turns it off.
+     */
+    public boolean aiFreeTriggers = GoldfishConfig.onByDefault("bench.freeTriggers");
     /**
      * Forge's full AI search (flat Monte Carlo rollouts), as in Forge's own games. Stronger, but its budget is
      * wall-clock time, so results depend on machine load and are NOT reproducible. Off by default.

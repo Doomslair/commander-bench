@@ -384,7 +384,7 @@ Measurement is the whole cost; the rest is noise.
 
 - Each switch turns off with `-Dbench.engines=false`, `-Dbench.comboTargeting=false` or `-Dbench.deckKnowledge=false`. With all three off, the 22-game suite plays exactly as the reference (22 of 22).
 - With the new defaults, the 22-game suite plays exactly as the all-on run (22 of 22).
-- **Comparisons with older runs:** results made before this change, and their configs (which don't name these settings), were made with the three off. To replay them, pass the three `=false` switches. Results made before changes 8–13 were made with those six off too: replaying one of them also needs `-Dbench.multiplayerWipes=false -Dbench.tokenFodder=false -Dbench.optionalSubs=false -Dbench.lifeX=false -Dbench.harmlessEtb=false -Dbench.repeatModes=false`.
+- **Comparisons with older runs:** results made before this change, and their configs (which don't name these settings), were made with the three off. To replay them, pass the three `=false` switches. Results made before changes 8–15 were made with those eight off too: replaying one of them also needs `-Dbench.multiplayerWipes=false -Dbench.tokenFodder=false -Dbench.optionalSubs=false -Dbench.lifeX=false -Dbench.harmlessEtb=false -Dbench.repeatModes=false -Dbench.madnessPlays=false -Dbench.freeTriggers=false`.
 
 ## Audit 2: which cards the AI leaves unused, and why (`CardProbeTest`)
 
@@ -637,6 +637,66 @@ The confluences ("choose three; you may choose the same mode more than once") an
 
 **Default: on.** Fixture both ways, tests pass (67 run, 0 failures, 3 opt-in skipped), reproducible. `-Dbench.repeatModes=false` turns it off.
 
+## Change 14: madness without Monte Carlo (patch 0040, setting `aiMadnessPlays`)
+
+Found with the competency workloads (`bench/competency-workloads`). Forge's deck plan recognises a madness deck (`ComboPlan`: at least three madness cards and three discard outlets) and has the right plays for it, but the one that makes the outlet play (`sureMadnessPlay`) runs only in Monte Carlo's picker. Without it, the plan only holds the outlet back until the madness window, which is set for the rollouts: the AI's second main phase for a sorcery-speed outlet, the opponent's end step for an instant-speed one. Anje Falkenrath ({T}, discard a card: draw a card) waited for an end step it often reached tapped. Meanwhile the plain heuristics hard-cast the madness cards: Alchemist's Greeting for five mana instead of two.
+
+**The change.** Without Monte Carlo, in a deck the plan reads as a madness deck:
+
+- the outlet play that turns a castable madness card into a cheap spell is made at once, before the other plays are chosen;
+- on the AI's own turn the madness window is any main phase, whatever the outlet's speed;
+- the discard is the most valuable madness card whose madness cost can be paid (the plan's own choice, unchanged), and the madness card must have a legal target.
+
+On an opponent's turn the window is unchanged (their end step, for an instant-speed outlet). Games with Monte Carlo on are unchanged.
+
+**A fixture fix found on the way.** The AI reads its deck plan once, at its first decision. In a fixture that can come before the state is applied, so the plan was read from the entrant's deck the fixture starts with, not from the state's cards. Fixtures now have the AI read it again once the state is in place. All existing tests pass with it.
+
+**Fixture** (`MadnessPlaysTest`): Merciless Rage's list as P0's library, Anje Falkenrath and six lands, Fiery Temper, Alchemist's Greeting and Bloodhall Priest in hand; two turns.
+- Stock: Alchemist's Greeting is hard-cast. Only Fiery Temper is cast for its madness cost, at an opponent's end step.
+- With the setting: Anje discards all three, and all three are cast for their madness costs. Bloodhall Priest, a 4/4, is on the battlefield.
+
+**Speed suite.** With only this switch on, 22 of 22 games are identical to the previous default; no deck of the suite is a madness deck. Timing: +1.4% (noise).
+
+**Default: on.** Fixture both ways, tests pass (72 run, 0 failures, 3 opt-in skipped), reproducible. `-Dbench.madnessPlays=false` turns it off.
+
+## Change 15: free triggers that only help (patch 0041, setting `aiFreeTriggers`)
+
+The re-probe after change 12 still found 23 permanents held for `BadEtbEffects` on the workloads. Four were creatures whose trigger has nothing to do now, but can't hurt:
+
+- **Radiant Solar** (venture). Forge's venture logic waits for the opponent's end step when an ability has a mana cost. A trigger's cost is `{0}`, which Forge counts as a mana cost, so the free venture was refused at any other moment.
+- **Threefold Thunderhulk.** It makes Gnome tokens equal to its power, which the logic reads as 0 before it enters.
+- **Tower Winder** searches for a Command Tower that is not in the library.
+- **Cyberdrive Awakener** animates noncreature artifacts the AI does not have.
+
+**The change.**
+- A free venture is taken whatever the phase.
+- A creature is no longer held for an untargeted enters trigger that only does something for the AI, if the rest of the trigger's chain is approved (asked on a random-number stream of its own, as in change 12). Such a trigger:
+  - makes the AI's tokens;
+  - ventures, or takes the initiative;
+  - gains it life;
+  - scries, surveils, investigates, amasses, explores or discovers;
+  - searches its own library or graveyard for its hand or battlefield;
+  - pumps, animates or puts counters (not −1/−1) only on what it controls.
+- Effects given to another player, and targeted effects, are judged as before.
+
+**Fixture** (`FreeTriggersTest`): each of the four with nine lands. Stock: held. With the setting: cast.
+
+**Re-probe** of the 23 held permanents: the four are now cast. The others are right to wait, or are left for later:
+- **Right to wait:**
+  - a targeted trigger with nothing worth hitting (Phantom Steed, Savvy Trader, Soul-Guide Lantern, Titania);
+  - a flash answer (Smirking Spelljacker);
+  - a kicker-only effect (Thieving Skydiver);
+  - a symmetric poison counter (Ichor Rats).
+- **Left for later:**
+  - Sphinx of Enlightenment, refused because an opponent draws one card while the AI draws two;
+  - Wreck Hunter, whose token trigger targets a player to count artifacts.
+
+These two are in the competency matrix.
+
+**Speed suite.** With both switches on, 3 of 22 games change. Each first differs at a decision the log does not show (which Forge is fetched, which Island is played, which creatures attack). That is the knock-on seen in change 12: a creature that was held is now evaluated further, which moves the game's random sequence. With this switch off, 22 of 22 are identical. The 19 unchanged games took 2.1% less time (noise).
+
+**Default: on.** Fixture both ways, tests pass (72 run, 0 failures, 3 opt-in skipped), reproducible. `-Dbench.freeTriggers=false` turns it off.
+
 ## Audit: which planning components need Monte Carlo
 
 | component | rollouts, clock or game copies? | how it is gated | finding |
@@ -674,6 +734,8 @@ The confluences ("choose three; you may choose the same mode more than once") an
 | + X paid in life (change 11), against the same day with it off | 19 unchanged games +6.6% in one pair; 9 timing games, 4 alternated runs: −5.8% (noise) | | 3 of 22 |
 | + harmless enters triggers (change 12), against the same day with it off | 14 unchanged games: +0.7% | | 8 of 22 |
 | + repeated modes (change 13), against the same day with it off | 9 timing games, 4 alternated runs: −5.0% (noise; +8.4% in one off-then-on pair) | | 0 of 22; 2 of 32 engine games |
+| + madness plays (change 14), against the same day with it off | 22 of 22 identical; +1.4% (noise) | | 0 of 22 |
+| + free triggers (change 15), against change 14 | 19 unchanged games: −2.1% (noise) | | 3 of 22 |
 
 ## Patch 0029: game copies that outlive a commander
 

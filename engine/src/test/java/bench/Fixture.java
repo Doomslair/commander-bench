@@ -95,10 +95,50 @@ final class Fixture {
                     p.createCommanderEffect();
                 }
             }
+            // The AI reads its deck plan (the combos of its list) once, at its first decision, which can come before the
+            // state is applied, from the entrant's deck the fixture starts with. Have it read the state's cards instead.
+            for (Player p : game.getPlayers()) {
+                if (p.getController() instanceof forge.ai.PlayerControllerAi) {
+                    try {
+                        PLAN.set(((forge.ai.PlayerControllerAi) p.getController()).getAi(), null);
+                    } catch (IllegalAccessException e) {
+                        throw new IllegalStateException(e);
+                    }
+                }
+            }
+        }
+    }
+
+    private static final java.lang.reflect.Field PLAN;
+
+    static {
+        try {
+            PLAN = forge.ai.AiController.class.getDeclaredField("flatMcDeckPlan");
+            PLAN.setAccessible(true);
+        } catch (NoSuchFieldException e) {
+            throw new ExceptionInInitializerError(e);
         }
     }
 
     private Fixture() {
+    }
+
+    /** The main deck of one of Forge's Commander precons, as a state's library entry ("Card;Card;..."). */
+    static String preconLibrary(String precon) throws java.io.IOException {
+        final List<String> out = new java.util.ArrayList<>();
+        boolean main = false;
+        for (String l : java.nio.file.Files.readAllLines(Path.of("res/quest/commanderprecons/" + precon + ".dck"))) {
+            if (l.startsWith("[")) {
+                main = l.equals("[Main]");
+            } else if (main && l.matches("^\\d+ .*")) {
+                final String[] p = l.split(" ", 2);
+                final String name = p[1].split("\\|")[0];
+                for (int i = 0; i < Integer.parseInt(p[0]); i++) {
+                    out.add(name);
+                }
+            }
+        }
+        return String.join(";", out);
     }
 
     /**
@@ -180,6 +220,8 @@ final class Fixture {
                 g.AI_LIFE_X = cfg.aiLifeX;
                 g.AI_HARMLESS_ETB = cfg.aiHarmlessEtb;
                 g.AI_REPEAT_MODES = cfg.aiRepeatModes;
+                g.AI_MADNESS_PLAYS = cfg.aiMadnessPlays;
+                g.AI_FREE_TRIGGERS = cfg.aiFreeTriggers;
                 shared.accept(g);
                 thisGame.accept(g);
                 g.subscribeToEvents(new StopAfterTurns(g, turns));

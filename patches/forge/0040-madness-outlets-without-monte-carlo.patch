@@ -1,0 +1,58 @@
+diff --git a/forge-game/src/main/java/forge/game/Game.java b/forge-game/src/main/java/forge/game/Game.java
+--- a/forge-game/src/main/java/forge/game/Game.java
++++ b/forge-game/src/main/java/forge/game/Game.java
+@@ -158,6 +158,11 @@
+     // only hurts its opponents. Forge never repeats a mode, so such a spell is cast only when three different modes are
+     // each worth it. Off by default; copies inherit it.
+     public boolean AI_REPEAT_MODES = false;
++    // Madness without Monte Carlo: in a madness deck, a discard outlet that turns a madness card in hand into a cheap
++    // spell is played in the AI's own main phase (ComboPlan.sureMadnessPlay), as Monte Carlo's picker does in its window.
++    // Without it the outlet waits for a window only Monte Carlo uses and the card is hard-cast. Off by default; copies
++    // inherit it.
++    public boolean AI_MADNESS_PLAYS = false;
+ 
+     public boolean EXPERIMENTAL_RESTORE_SNAPSHOT = false;
+ 
+diff --git a/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java b/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java
+--- a/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java
++++ b/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java
+@@ -299,6 +299,7 @@
+         newGame.AI_LIFE_X = origGame.AI_LIFE_X;
+         newGame.AI_HARMLESS_ETB = origGame.AI_HARMLESS_ETB;
+         newGame.AI_REPEAT_MODES = origGame.AI_REPEAT_MODES;
++        newGame.AI_MADNESS_PLAYS = origGame.AI_MADNESS_PLAYS;
+         newGame.AI_DECK_COMBOS = origGame.AI_DECK_COMBOS;
+         newGame.setAge(origGame.getAge());
+ 
+diff --git a/forge-ai/src/main/java/forge/ai/AiController.java b/forge-ai/src/main/java/forge/ai/AiController.java
+--- a/forge-ai/src/main/java/forge/ai/AiController.java
++++ b/forge-ai/src/main/java/forge/ai/AiController.java
+@@ -2621,6 +2621,13 @@
+             }
+         }
+ 
++        if (game.AI_MADNESS_PLAYS && !game.getAIFlatMonteCarlo() && game.getStack().isEmpty()) {
++            final SpellAbility madness = deckPlan(player).combos.sureMadnessPlay(player, saList);
++            if (madness != null) {
++                return madness; // the outlet that turns a madness card into a cheap spell: before it is hard-cast
++            }
++        }
++
+         if (!mustRespond && game.getStack().isEmpty()
+                 && (game.getPhaseHandler().is(PhaseType.UPKEEP) || game.getPhaseHandler().is(PhaseType.DRAW))) {
+             // Nothing to answer in an upkeep or draw step, whoever's turn it is: a spell waits for the main phase, the attack or
+diff --git a/forge-ai/src/main/java/forge/ai/simulation/ComboPlan.java b/forge-ai/src/main/java/forge/ai/simulation/ComboPlan.java
+--- a/forge-ai/src/main/java/forge/ai/simulation/ComboPlan.java
++++ b/forge-ai/src/main/java/forge/ai/simulation/ComboPlan.java
+@@ -1933,6 +1933,11 @@
+             return false;
+         }
+         final PhaseHandler ph = ai.getGame().getPhaseHandler();
++        if (ph.isPlayerTurn(ai) && ai.getGame().AI_MADNESS_PLAYS && !ai.getGame().getAIFlatMonteCarlo()) {
++            // without Monte Carlo nothing waits for the opponent's end step on purpose, and a tapped outlet (Anje
++            // attacked) would leave the card to be hard-cast: any main phase of the AI's own turn will do
++            return ph.getPhase().isMain();
++        }
+         if (ph.isPlayerTurn(ai)) {
+             return ph.is(PhaseType.MAIN2) && !isInstantSpeed(outlet);
+         }

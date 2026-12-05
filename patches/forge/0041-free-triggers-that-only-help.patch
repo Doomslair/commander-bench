@@ -1,0 +1,127 @@
+diff --git a/forge-game/src/main/java/forge/game/Game.java b/forge-game/src/main/java/forge/game/Game.java
+--- a/forge-game/src/main/java/forge/game/Game.java
++++ b/forge-game/src/main/java/forge/game/Game.java
+@@ -163,6 +163,11 @@
+     // Without it the outlet waits for a window only Monte Carlo uses and the card is hard-cast. Off by default; copies
+     // inherit it.
+     public boolean AI_MADNESS_PLAYS = false;
++    // Free triggers that only help the AI: a free venture trigger is taken whatever the phase (Forge's venture logic
++    // reads a trigger's zero cost as a mana cost and waits for the opponent's end step), and a creature is not held for
++    // an untargeted enters trigger that only does something for the AI (makes its tokens, searches its library, animates
++    // its artifacts) when that trigger has nothing to do now. Off by default; copies inherit it.
++    public boolean AI_FREE_TRIGGERS = false;
+ 
+     public boolean EXPERIMENTAL_RESTORE_SNAPSHOT = false;
+ 
+diff --git a/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java b/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java
+--- a/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java
++++ b/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java
+@@ -300,6 +300,7 @@
+         newGame.AI_HARMLESS_ETB = origGame.AI_HARMLESS_ETB;
+         newGame.AI_REPEAT_MODES = origGame.AI_REPEAT_MODES;
+         newGame.AI_MADNESS_PLAYS = origGame.AI_MADNESS_PLAYS;
++        newGame.AI_FREE_TRIGGERS = origGame.AI_FREE_TRIGGERS;
+         newGame.AI_DECK_COMBOS = origGame.AI_DECK_COMBOS;
+         newGame.setAge(origGame.getAge());
+ 
+diff --git a/forge-ai/src/main/java/forge/ai/AiController.java b/forge-ai/src/main/java/forge/ai/AiController.java
+--- a/forge-ai/src/main/java/forge/ai/AiController.java
++++ b/forge-ai/src/main/java/forge/ai/AiController.java
+@@ -351,6 +351,11 @@
+                 return false;
+             }
+         }
++        return restApproved(ai, root);
++    }
++
++    /** The AI's logic approves of every sub-ability of the chain (asked without touching the game's random numbers). */
++    private static boolean restApproved(final Player ai, final SpellAbility root) {
+         // the AI's logic for the rest of the chain may draw random numbers ("80% of the time"): it draws from a fixed
+         // stream of its own, so that asking leaves the game's sequence as it was
+         final AbilitySub sub = root.getSubAbility();
+@@ -366,6 +371,62 @@
+         }
+     }
+ 
++    /** Untargeted effects that do something only for the player who controls them, given the parameters forYou checks. */
++    private static final Set<ApiType> FOR_YOU_UNTARGETED = EnumSet.of(ApiType.Token, ApiType.Venture, ApiType.TakeInitiative,
++            ApiType.GainLife, ApiType.Scry, ApiType.Surveil, ApiType.Investigate, ApiType.Amass, ApiType.Explore,
++            ApiType.Discover, ApiType.ChangeZone, ApiType.AnimateAll, ApiType.PumpAll, ApiType.PutCounter, ApiType.PutCounterAll);
++
++    /**
++     * Whether an enters trigger the AI's logic says no to is an untargeted effect that only does something for the AI
++     * (Game.AI_FREE_TRIGGERS): its tokens are the AI's (Threefold Thunderhulk, whose power the logic reads as 0 before it
++     * enters), it searches the AI's own library or graveyard (Tower Winder), it pumps or animates only what the AI
++     * controls (Cyberdrive Awakener) or ventures. Turned down, it only had nothing to do; the creature is still worth
++     * casting. The rest of the chain must be approved.
++     */
++    static boolean forYouEtb(final Player ai, final Card card, final SpellAbility root) {
++        final ApiType api = root.getApi();
++        if (root.isCurse() || root.usesTargeting() || api == null || !FOR_YOU_UNTARGETED.contains(api)) {
++            return false;
++        }
++        for (final String p : new String[] {"Defined", "DefinedPlayer", "TokenOwner"}) {
++            final String v = root.getParam(p);
++            if (v != null && !"You".equals(v) && !"Self".equals(v)) {
++                return false; // given to, or done to, someone else
++            }
++        }
++        if ("M1M1".equals(root.getParam("CounterType")) || root.getParamOrDefault("NumAtt", "").startsWith("-")
++                || root.getParamOrDefault("NumDef", "").startsWith("-") || root.getParamOrDefault("Power", "").startsWith("-")) {
++            return false;
++        }
++        switch (api) {
++            case ChangeZone: { // a search of the AI's own library or graveyard, to its hand or battlefield
++                final String origin = root.getParamOrDefault("Origin", "");
++                final String dest = root.getParamOrDefault("Destination", "");
++                if (!(origin.contains("Library") || origin.contains("Graveyard")) || origin.contains("Battlefield")
++                        || !("Hand".equals(dest) || "Battlefield".equals(dest))
++                        || !root.getParamOrDefault("ChangeType", "").contains("YouOwn") && !root.hasParam("Hidden")) {
++                    return false;
++                }
++                break;
++            }
++            case AnimateAll:
++            case PumpAll:
++            case PutCounterAll:
++                if (!root.getParamOrDefault("ValidCards", "").contains("YouCtrl")) {
++                    return false;
++                }
++                break;
++            case PutCounter:
++                if (!"Self".equals(root.getParam("Defined"))) {
++                    return false;
++                }
++                break;
++            default:
++                break;
++        }
++        return restApproved(ai, root);
++    }
++
+     private boolean checkETBEffectsPreparedCard(final Card card, final SpellAbility sa, final ApiType api) {
+         final Player activator = sa.getActivatingPlayer();
+ 
+@@ -506,6 +567,9 @@
+                 if (api == null && card.isCreature() && game.AI_HARMLESS_ETB && harmlessEtb(activator, card, exSA)) {
+                     continue; // the trigger can't cost anything: the creature is worth casting without it
+                 }
++                if (api == null && card.isCreature() && game.AI_FREE_TRIGGERS && forYouEtb(activator, card, exSA)) {
++                    continue; // the trigger only does something for the AI, and has nothing to do now
++                }
+                 return false;
+             }
+         }
+diff --git a/forge-ai/src/main/java/forge/ai/ability/VentureAi.java b/forge-ai/src/main/java/forge/ai/ability/VentureAi.java
+--- a/forge-ai/src/main/java/forge/ai/ability/VentureAi.java
++++ b/forge-ai/src/main/java/forge/ai/ability/VentureAi.java
+@@ -24,6 +24,9 @@
+     protected AiAbilityDecision canPlay(Player aiPlayer, SpellAbility sa) {
+         // do it at opponent's EOT if able to prevent spending mana early
+         PhaseHandler ph = aiPlayer.getGame().getPhaseHandler();
++        if (aiPlayer.getGame().AI_FREE_TRIGGERS && sa.getPayCosts().isFree()) {
++            return new AiAbilityDecision(100, AiPlayDecision.WillPlay); // a trigger, or a free ability: no mana to keep
++        }
+         if (sa.getPayCosts().hasManaCost() || sa.getPayCosts().hasTapCost()) {
+             if (isSorcerySpeed(sa, aiPlayer)) {
+                 if (ph.is(PhaseType.MAIN2, aiPlayer)) {
