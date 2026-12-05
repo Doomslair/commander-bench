@@ -27,7 +27,30 @@ New-Item -ItemType Directory -Path "$app/lib","$app/licenses","$app/profile","$a
 Copy-Item $forgeJars[0].FullName "$app/lib/forge.jar"
 Copy-Item $benchJars[0].FullName "$app/lib/bench.jar"
 # Forge expects res/ under its working directory.
-Copy-Item "$forge/forge-gui/res" "$app/res" -Recurse
+# Match Forge's own distribution format: one archive instead of thousands of loose card scripts.
+$resSource = Join-Path $forge 'forge-gui/res'
+New-Item -ItemType Directory -Path "$app/res","$app/res/cardsfolder" | Out-Null
+Get-ChildItem -LiteralPath $resSource -Force | Where-Object { $_.Name -ne 'cardsfolder' } | ForEach-Object {
+    Copy-Item -LiteralPath $_.FullName -Destination "$app/res" -Recurse -Force
+}
+Add-Type -AssemblyName System.IO.Compression
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+$cardSource = Join-Path $resSource 'cardsfolder'
+$cardZip = Join-Path $app 'res/cardsfolder/cardsfolder.zip'
+$cardFiles = @(Get-ChildItem -LiteralPath $cardSource -Recurse -File -Filter '*.txt')
+if ($cardFiles.Count -eq 0) { throw 'No card scripts found.' }
+$archive = [IO.Compression.ZipFile]::Open($cardZip, [IO.Compression.ZipArchiveMode]::Create)
+try {
+    foreach ($card in $cardFiles) {
+        $relative = $card.FullName.Substring($cardSource.Length + 1).Replace('\','/')
+        [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, $card.FullName, $relative, [IO.Compression.CompressionLevel]::Fastest) | Out-Null
+    }
+} finally { $archive.Dispose() }
+$archive = [IO.Compression.ZipFile]::OpenRead($cardZip)
+try {
+    if ($archive.Entries.Count -ne $cardFiles.Count) { throw 'Card archive entry count mismatch.' }
+} finally { $archive.Dispose() }
+Write-Host "Packaged $($cardFiles.Count) card scripts in cardsfolder.zip."
 Copy-Item "$root/decks" "$app/decks" -Recurse
 Copy-Item "$root/LICENSE" "$app/licenses/CommanderBench-GPL.txt"
 $forgeLicense = Get-ChildItem $forge -File | Where-Object { $_.Name -match '^(LICENSE|COPYING)(\..*)?$' } | Select-Object -First 1
@@ -109,7 +132,7 @@ Pinned Forge source: https://github.com/Card-Forge/forge/tree/$forgeCommit
 The accompanying source archive contains the pinned upstream tree and exact Bench sources/patches.
 "@ | Set-Content "$app/README.txt" -Encoding Ascii
 # Structural checks only; no long tournament tests.
-foreach ($required in @('CommanderBench.exe','runtime/bin/java.exe','lib/forge.jar','lib/bench.jar','res/cardsfolder','launcher.args','forge.profile.properties')) {
+foreach ($required in @('CommanderBench.exe','runtime/bin/java.exe','lib/forge.jar','lib/bench.jar','res/cardsfolder/cardsfolder.zip','launcher.args','forge.profile.properties')) {
     if (-not (Test-Path (Join-Path $app $required))) { throw "Missing package component: $required" }
 }
 & "$app/runtime/bin/java.exe" -version
