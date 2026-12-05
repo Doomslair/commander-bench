@@ -261,6 +261,8 @@ Each objective is a **separate game** from the same opening hand and library ord
 
 ## AI settings
 
+**In Forge's own games** (playing against the AI from Forge's menus, quest, Adventure), the same improvements, except resource engines and deck knowledge, are on with **Preferences → AI: Improved Heuristics** (on by default; patch 0054). Off gives stock Forge's AI. Details: [research/INTERACTIVE_AI.md](../research/INTERACTIVE_AI.md).
+
 Every seat is played by Forge's AI, with these additions (all on by default; each can be turned off on the command line, for example `JAVA_OPTS="-Dbench.engines=false" scripts/run.sh ...`):
 
 | Setting | What it does | Turn off with |

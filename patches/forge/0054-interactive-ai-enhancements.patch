@@ -1,0 +1,236 @@
+diff --git a/forge-ai/src/main/java/forge/ai/AiEnhancements.java b/forge-ai/src/main/java/forge/ai/AiEnhancements.java
+new file mode 100644
+--- /dev/null
++++ b/forge-ai/src/main/java/forge/ai/AiEnhancements.java
+@@ -0,0 +1,89 @@
++package forge.ai;
++
++import java.util.Arrays;
++import java.util.LinkedHashMap;
++import java.util.Map;
++import java.util.Set;
++import java.util.function.BiConsumer;
++import java.util.stream.Collectors;
++
++import forge.game.Game;
++
++/**
++ * The AI improvements of the Commander Bench patches, for every game Forge hosts (patch 0054): constructed, Commander,
++ * quest, Adventure, gauntlet. Each one is a switch on {@link Game} that is off in stock Forge; the benchmark switches
++ * them itself, one by one. With the preference "AI: improved heuristics" (on by default) a hosted game gets the set
++ * the benchmark uses by default.
++ * <p>
++ * None of them uses the clock, rollouts or copies of the game: they change which play the heuristic AI picks, not how
++ * long it thinks. They apply with Monte Carlo on or off. Left out on purpose:
++ * <ul>
++ * <li>{@code AI_SURE_PLAYS} and {@code AI_COMBO_ASSEMBLY}: off in the benchmark too (Monte Carlo makes those plays).</li>
++ * <li>{@code AI_DECK_COMBOS}: the benchmark gives every AI seat the combos of every deck in the game, read from the
++ * decklists. Against a person that would be reading their decklist, so a hosted game keeps Forge's general combo
++ * lists.</li>
++ * </ul>
++ * One can be switched off without the others with {@code -Dforge.ai.enhancementsOff=NAME,NAME} (names as in
++ * {@link #names()}), to compare or to rule one out.
++ */
++public final class AiEnhancements {
++    private static final Map<String, BiConsumer<Game, Boolean>> SWITCHES = new LinkedHashMap<>();
++
++    static {
++        SWITCHES.put("playFlaggedCards", (g, on) -> g.AI_PLAY_FLAGGED_CARDS = on);
++        SWITCHES.put("comboTargeting", (g, on) -> g.AI_COMBO_TARGETING = on);
++        SWITCHES.put("multiplayerWipes", (g, on) -> g.AI_MULTIPLAYER_WIPES = on);
++        SWITCHES.put("tokenFodder", (g, on) -> g.AI_TOKEN_FODDER = on);
++        SWITCHES.put("optionalSubs", (g, on) -> g.AI_OPTIONAL_SUBS = on);
++        SWITCHES.put("lifeX", (g, on) -> g.AI_LIFE_X = on);
++        SWITCHES.put("harmlessEtb", (g, on) -> g.AI_HARMLESS_ETB = on);
++        SWITCHES.put("repeatModes", (g, on) -> g.AI_REPEAT_MODES = on);
++        SWITCHES.put("madnessPlays", (g, on) -> g.AI_MADNESS_PLAYS = on);
++        SWITCHES.put("freeTriggers", (g, on) -> g.AI_FREE_TRIGGERS = on);
++        SWITCHES.put("sharedDraw", (g, on) -> g.AI_SHARED_DRAW = on);
++        SWITCHES.put("upToTargets", (g, on) -> g.AI_UP_TO_TARGETS = on);
++        SWITCHES.put("attachCreated", (g, on) -> g.AI_ATTACH_CREATED = on);
++        SWITCHES.put("landfallLands", (g, on) -> g.AI_LANDFALL_LANDS = on);
++        SWITCHES.put("openDefender", (g, on) -> g.AI_OPEN_DEFENDER = on);
++        SWITCHES.put("thresholds", (g, on) -> g.AI_THRESHOLDS = on);
++        SWITCHES.put("tapAbilityValue", (g, on) -> g.AI_TAP_ABILITY_VALUE = on);
++        SWITCHES.put("triggerTargets", (g, on) -> g.AI_TRIGGER_TARGETS = on);
++        SWITCHES.put("costBenefits", (g, on) -> g.AI_COST_BENEFITS = on);
++        SWITCHES.put("sequencing", (g, on) -> g.AI_SEQUENCING = on);
++        SWITCHES.put("engineCoverage", (g, on) -> g.AI_ENGINE_COVERAGE = on);
++        SWITCHES.put("comboPieces", (g, on) -> g.AI_COMBO_PIECES = on);
++        SWITCHES.put("damageAnyOpponent", (g, on) -> g.AI_DAMAGE_ANY_OPPONENT = on);
++    }
++
++    private AiEnhancements() {
++    }
++
++    /** The names of the improvements, in the order they were added. */
++    public static Set<String> names() {
++        return SWITCHES.keySet();
++    }
++
++    /** The improvements switched off by {@code -Dforge.ai.enhancementsOff}. */
++    public static Set<String> switchedOff() {
++        final String off = System.getProperty("forge.ai.enhancementsOff", "");
++        return Arrays.stream(off.split(",")).map(String::trim).filter(s -> !s.isEmpty()).collect(Collectors.toSet());
++    }
++
++    /** Switches every improvement on (but those switched off by the system property), or every one off. */
++    public static void apply(final Game game, final boolean enabled) {
++        final Set<String> off = switchedOff();
++        for (final Map.Entry<String, BiConsumer<Game, Boolean>> e : SWITCHES.entrySet()) {
++            e.getValue().accept(game, enabled && !off.contains(e.getKey()));
++        }
++    }
++
++    /** Switches one improvement; false if there is none by that name. */
++    public static boolean set(final Game game, final String name, final boolean enabled) {
++        final BiConsumer<Game, Boolean> s = SWITCHES.get(name);
++        if (s == null) {
++            return false;
++        }
++        s.accept(game, enabled);
++        return true;
++    }
++}
+diff --git a/forge-gui/src/main/java/forge/localinstance/properties/ForgePreferences.java b/forge-gui/src/main/java/forge/localinstance/properties/ForgePreferences.java
+--- a/forge-gui/src/main/java/forge/localinstance/properties/ForgePreferences.java
++++ b/forge-gui/src/main/java/forge/localinstance/properties/ForgePreferences.java
+@@ -223,6 +223,7 @@
+         MATCH_AI_SIDEBOARDING_MODE("AI"),
+         MATCH_AI_TIMEOUT("5"),
+         MATCH_AI_FLAT_MONTE_CARLO("true"),
++        MATCH_AI_ENHANCED("true"),
+         UI_ENABLE_AI_CHEATS ("false"),
+         //MATCH_EXPERIMENTAL_RESTORE("false"),
+ 
+diff --git a/forge-gui/src/main/java/forge/gamemodes/match/HostedMatch.java b/forge-gui/src/main/java/forge/gamemodes/match/HostedMatch.java
+--- a/forge-gui/src/main/java/forge/gamemodes/match/HostedMatch.java
++++ b/forge-gui/src/main/java/forge/gamemodes/match/HostedMatch.java
+@@ -204,6 +204,8 @@
+         game.AI_FLAT_MONTE_CARLO_MAX = !forge.gui.GuiBase.isMobile();
+         // ...and a phone gets the lite settings (attack search, cheap lookahead) instead of the bare profile values.
+         game.AI_FLAT_MONTE_CARLO_LITE = forge.gui.GuiBase.isMobile();
++        // the heuristic improvements of the Commander Bench patches, with Monte Carlo on or off (patch 0054)
++        forge.ai.AiEnhancements.apply(game, FModel.getPreferences().getPrefBoolean(FPref.MATCH_AI_ENHANCED));
+ 
+         StaticData.instance().setSourceImageForClone(FModel.getPreferences().getPrefBoolean(FPref.UI_CLONE_MODE_SOURCE));
+ 
+diff --git a/forge-gui-desktop/src/main/java/forge/screens/home/settings/CSubmenuPreferences.java b/forge-gui-desktop/src/main/java/forge/screens/home/settings/CSubmenuPreferences.java
+--- a/forge-gui-desktop/src/main/java/forge/screens/home/settings/CSubmenuPreferences.java
++++ b/forge-gui-desktop/src/main/java/forge/screens/home/settings/CSubmenuPreferences.java
+@@ -130,6 +130,7 @@
+         lstControls.add(Pair.of(view.getCbSingletons(), FPref.DECKGEN_SINGLETONS));
+         lstControls.add(Pair.of(view.getCbEnableAICheats(), FPref.UI_ENABLE_AI_CHEATS));
+         lstControls.add(Pair.of(view.getCbAiFlatMonteCarlo(), FPref.MATCH_AI_FLAT_MONTE_CARLO));
++        lstControls.add(Pair.of(view.getCbAiEnhanced(), FPref.MATCH_AI_ENHANCED));
+         lstControls.add(Pair.of(view.getCbEnableUnknownCards(), FPref.UI_LOAD_UNKNOWN_CARDS));
+         lstControls.add(Pair.of(view.getCbAllowCustomCardsDeckConformance(), FPref.ALLOW_CUSTOM_CARDS_IN_DECKS_CONFORMANCE));
+         lstControls.add(Pair.of(view.getCbImageFetcher(), FPref.UI_ENABLE_ONLINE_IMAGE_FETCHER));
+diff --git a/forge-gui-desktop/src/main/java/forge/screens/home/settings/VSubmenuPreferences.java b/forge-gui-desktop/src/main/java/forge/screens/home/settings/VSubmenuPreferences.java
+--- a/forge-gui-desktop/src/main/java/forge/screens/home/settings/VSubmenuPreferences.java
++++ b/forge-gui-desktop/src/main/java/forge/screens/home/settings/VSubmenuPreferences.java
+@@ -76,6 +76,7 @@
+     private final JCheckBox cbAnteIncludeBasicLands = new OptionsCheckBox(localizer.getMessage("cbAnteIncludeBasicLands"));
+     private final JCheckBox cbEnableAICheats = new OptionsCheckBox(localizer.getMessage("cbEnableAICheats"));
+     private final JCheckBox cbAiFlatMonteCarlo = new OptionsCheckBox(localizer.getMessage("cbAiFlatMonteCarlo"));
++    private final JCheckBox cbAiEnhanced = new OptionsCheckBox(localizer.getMessage("cbAiEnhanced"));
+     private final JCheckBox cbManaBurn = new OptionsCheckBox(localizer.getMessage("cbManaBurn"));
+     private final JCheckBox cbOrderCombatants = new OptionsCheckBox(localizer.getMessage("cbOrderCombatants"));
+     private final JCheckBox cbManaLostPrompt = new OptionsCheckBox(localizer.getMessage("cbManaLostPrompt"));
+@@ -251,6 +252,9 @@
+         pnlPrefs.add(cbAiFlatMonteCarlo, titleConstraints);
+         pnlPrefs.add(new NoteLabel(localizer.getMessage("nlAiFlatMonteCarlo")), descriptionConstraints);
+ 
++        pnlPrefs.add(cbAiEnhanced, titleConstraints);
++        pnlPrefs.add(new NoteLabel(localizer.getMessage("nlAiEnhanced")), descriptionConstraints);
++
+         pnlPrefs.add(cbManaBurn, titleConstraints);
+         pnlPrefs.add(new NoteLabel(localizer.getMessage("nlManaBurn")), descriptionConstraints);
+ 
+@@ -788,6 +792,10 @@
+         return cbAiFlatMonteCarlo;
+     }
+ 
++    public JCheckBox getCbAiEnhanced() {
++        return cbAiEnhanced;
++    }
++
+     /** @return {@link javax.swing.JCheckBox} */
+     public JCheckBox getCbEnableUnknownCards() {
+         return cbEnableUnknownCards;
+diff --git a/forge-gui-desktop/src/main/java/forge/view/SimulateMatch.java b/forge-gui-desktop/src/main/java/forge/view/SimulateMatch.java
+--- a/forge-gui-desktop/src/main/java/forge/view/SimulateMatch.java
++++ b/forge-gui-desktop/src/main/java/forge/view/SimulateMatch.java
+@@ -39,6 +39,8 @@
+ public class SimulateMatch {
+     /** Set by -mc: null leaves the game default (off, as the GUI's preference is only applied by HostedMatch). */
+     private static Boolean flatMonteCarlo = null;
++    /** The heuristic improvements of patch 0054: -ai enhanced or stock; by default the match preference, as in the GUI. */
++    private static boolean aiEnhanced = true;
+     private static Boolean flatMonteCarloMax = null;
+ 
+     public static void simulate(String[] args) {
+@@ -113,6 +115,15 @@
+             }
+         }
+         FlatMonteCarloStats.reset();
++        aiEnhanced = FModel.getPreferences().getPrefBoolean(forge.localinstance.properties.ForgePreferences.FPref.MATCH_AI_ENHANCED);
++        if (params.containsKey("ai")) {
++            final String aiValue = params.get("ai").isEmpty() ? "enhanced" : params.get("ai").get(0);
++            if (!"enhanced".equalsIgnoreCase(aiValue) && !"stock".equalsIgnoreCase(aiValue)) {
++                System.out.println("Unknown value for -ai (use enhanced or stock): " + aiValue);
++                return;
++            }
++            aiEnhanced = "enhanced".equalsIgnoreCase(aiValue);
++        }
+ 
+         Long seed = null;
+         if (params.containsKey("s")) {
+@@ -236,6 +247,7 @@
+         System.out.println("\tA - AI profile per player, in the same order as the decks (e.g. -a Default Experimental)");
+         System.out.println("\tc - Clock flag. Set the maximum time in seconds before calling the match a draw, defaults to 120.");
+         System.out.println("\tmc - Flat Monte Carlo AI refinement for this run, on, max or off (default off in simulations; max = desktop strength). Prints timing statistics at the end when on.");
++        System.out.println("\tai - The AI's improved heuristics (patch 0054): enhanced or stock. Defaults to the match preference.");
+         System.out.println("\tq - Quiet flag. Output just the game result, not the entire game log.");
+     }
+ 
+@@ -249,6 +261,7 @@
+             g1.AI_FLAT_MONTE_CARLO = flatMonteCarlo;
+             g1.AI_FLAT_MONTE_CARLO_MAX = Boolean.TRUE.equals(flatMonteCarloMax);
+         }
++        forge.ai.AiEnhancements.apply(g1, aiEnhanced);
+         // will run match in the same thread
+         try {
+             TimeLimitedCodeBlock.runWithTimeout(() -> {
+diff --git a/forge-gui-mobile/src/forge/screens/settings/SettingsPage.java b/forge-gui-mobile/src/forge/screens/settings/SettingsPage.java
+--- a/forge-gui-mobile/src/forge/screens/settings/SettingsPage.java
++++ b/forge-gui-mobile/src/forge/screens/settings/SettingsPage.java
+@@ -231,6 +231,9 @@
+         lstSettings.addItem(new BooleanSetting(FPref.MATCH_AI_FLAT_MONTE_CARLO,
+             Forge.getLocalizer().getMessage("cbAiFlatMonteCarlo"),
+             Forge.getLocalizer().getMessage("nlAiFlatMonteCarlo")), 1);
++        lstSettings.addItem(new BooleanSetting(FPref.MATCH_AI_ENHANCED,
++            Forge.getLocalizer().getMessage("cbAiEnhanced"),
++            Forge.getLocalizer().getMessage("nlAiEnhanced")), 1);
+         lstSettings.addItem(new BooleanSetting(FPref.LEGACY_MANABURN,
+             Forge.getLocalizer().getMessage("cbManaBurn"),
+             Forge.getLocalizer().getMessage("nlManaBurn")), 1);
+diff --git a/forge-gui/res/languages/en-US.properties b/forge-gui/res/languages/en-US.properties
+--- a/forge-gui/res/languages/en-US.properties
++++ b/forge-gui/res/languages/en-US.properties
+@@ -94,6 +94,7 @@
+ cbAnteIncludeBasicLands=Ante Can Include Basic Lands
+ cbEnableAICheats=Allow AI Cheating
+ cbAiFlatMonteCarlo=AI: Flat Monte Carlo + Heuristics
++cbAiEnhanced=AI: Improved Heuristics
+ cbManaBurn=Mana Burn
+ cbOrderCombatants=Order Combatants
+ cbManaLostPrompt=Prompt Mana Pool Emptying
+@@ -252,6 +253,7 @@
+ nlAnteMatchRarity=Attempts to make antes the same rarity for all players.
+ nlAnteIncludeBasicLands=Allows basic lands to be selected for ante, matching original paper Magic rules.
+ nlEnableAICheats=Allow the AI to cheat to gain advantage (for personalities that have cheat shuffling options set).
++nlAiEnhanced=Fixes and judgement improvements to the AI's ordinary play (removal and damage aimed at any opponent's threats and combo pieces, board wipes judged against every opponent, cast order, costs worth paying, triggers and modal spells it used to skip). They do not make the AI think longer, and apply with or without Monte Carlo. Takes effect in the next game.
+ nlAiFlatMonteCarlo=Lets the AI compare a few of its candidate plays (including holding mana up for instants) by sampling short playouts, which helps control and combo decks. Time per turn is capped, so it stays usable on phones. Takes effect in the next game.
+ nlManaBurn=Play with mana burn (from pre-Magic 2010 rules).
+ nlOrderCombatants=Play with legacy ordering combatants (rule from Magic 2010 to pre-Foundations).
