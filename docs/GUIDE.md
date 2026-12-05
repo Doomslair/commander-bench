@@ -251,9 +251,10 @@ Every seat is played by Forge's AI, with these additions (all on by default; eac
 | Deck knowledge | Every seat knows the combos each deck in the game can make, from the decklists, Forge's combo list and, if present, a local Commander Spellbook snapshot (`scripts/spellbook-snapshot.py`; not committed) | `-Dbench.deckKnowledge=false` |
 | Board wipes with several opponents | A wipe is judged against every opponent: cast when the opponent who loses the most, and all of them together, lose more than the AI (Forge looks at one opponent, picked by life or turn order) | `-Dbench.multiplayerWipes=false` |
 | Tokens as sacrifice fodder | A "sacrifice a creature/artifact" cost can be paid with a small token or a Treasure-like token, so cards like Deadly Dispute or Stronghold Assassin get used. A card the deck paid for is never fodder | `-Dbench.tokenFodder=false` |
+| Optional parts don't block a spell | A part of a spell the AI could decline anyway (proliferate, "you may") no longer stops it from casting the spell when that part has nothing to do, such as Tezzeret's Gambit with no counters around | `-Dbench.optionalSubs=false` |
 | AI plays cards Forge marks as hard for it | See [Test a deck against precons](#test-a-deck-against-precons-inside-forge) | the checkbox, or `aiPlaysFlaggedCards` in a config |
 
-With the first five off, games play exactly as they did before these were added. How they were built and measured: [research/AI_COMPETENCY.md](../research/AI_COMPETENCY.md).
+With the first six off, games play exactly as they did before these were added. How they were built and measured: [research/AI_COMPETENCY.md](../research/AI_COMPETENCY.md).
 
 ## How long things take
 

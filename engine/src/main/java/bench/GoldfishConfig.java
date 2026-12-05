@@ -34,7 +34,7 @@ public class GoldfishConfig {
     /**
      * The AI improvements that met the acceptance rule (fixtures, tests, reproducibility, budget; research/AI_COMPETENCY.md)
      * are on unless turned off: {@code -Dbench.engines=false}, {@code -Dbench.comboTargeting=false},
-     * {@code -Dbench.deckKnowledge=false}, {@code -Dbench.multiplayerWipes=false}, {@code -Dbench.tokenFodder=false}.
+     * {@code -Dbench.deckKnowledge=false}, {@code -Dbench.multiplayerWipes=false}, {@code -Dbench.tokenFodder=false}, {@code -Dbench.optionalSubs=false}.
      */
     static boolean onByDefault(String property) {
         return Boolean.parseBoolean(System.getProperty(property, "true"));
@@ -74,6 +74,12 @@ public class GoldfishConfig {
      * Stronghold Assassin get used. {@code -Dbench.tokenFodder=false} turns it off.
      */
     public boolean aiTokenFodder = GoldfishConfig.onByDefault("bench.tokenFodder");
+    /**
+     * Optional sub-effects don't veto (Forge's Game.AI_OPTIONAL_SUBS, patch 0036): a part of a spell its controller may
+     * decline when it resolves (proliferate, "you may") no longer stops the AI from casting the spell when that part
+     * has nothing to do. {@code -Dbench.optionalSubs=false} turns it off.
+     */
+    public boolean aiOptionalSubs = GoldfishConfig.onByDefault("bench.optionalSubs");
     /**
      * Forge's full AI search (flat Monte Carlo rollouts), as in Forge's own games. Stronger, but its budget is
      * wall-clock time, so results depend on machine load and are NOT reproducible. Off by default.

@@ -37,6 +37,8 @@ public class TournamentConfig {
     public boolean aiMultiplayerWipes = GoldfishConfig.onByDefault("bench.multiplayerWipes");
     /** See {@link GoldfishConfig#aiTokenFodder}. */
     public boolean aiTokenFodder = GoldfishConfig.onByDefault("bench.tokenFodder");
+    /** See {@link GoldfishConfig#aiOptionalSubs}. */
+    public boolean aiOptionalSubs = GoldfishConfig.onByDefault("bench.optionalSubs");
     /**
      * Recorded by the run, not set: what every AI seat knew of the decks ("open decklists; Forge catalogue ... +
      * Commander Spellbook 7.4.4 (export ...)"), or "none" with deck knowledge off.

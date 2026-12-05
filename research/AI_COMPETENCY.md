@@ -529,6 +529,32 @@ The 19 unchanged games took 4.5% less time, which is noise. The check is one fil
 
 **Default: on.** Fixtures both ways, tests pass (58 run, 0 failures, 3 opt-in skipped), reproducible, no measurable cost. `-Dbench.tokenFodder=false` turns it off.
 
+## Change 10: optional sub-effects don't veto (patch 0036, setting `aiOptionalSubs`)
+
+Forge's AI approves a spell's main effect, then asks each sub-effect whether it is worth it (`chkDrawbackWithSubs`), and a single "no" stops the whole spell. Tezzeret's Gambit (draw two cards, then proliferate) is never cast while nothing has a counter: the proliferate logic says no. The same goes for Vraska, Betrayal's Sting's draw-and-proliferate ability.
+
+**The change.** A sub-effect its controller may decline when it resolves can't make the spell worse, so its "no" no longer vetoes. That covers:
+
+- proliferate, where any number of permanents and players may be chosen, none included;
+- an effect its script makes optional for the controller (`Optional$ True`, with no other player deciding and nothing targeted).
+
+Every other sub-effect still vetoes as before. This is deliberately narrow: "up to one target" and other partial choices are left alone, because the rest of such an effect still happens.
+
+**Fixture** (`OptionalSubEffectTest`): Tezzeret's Gambit with nothing to proliferate. Stock: not cast. With the setting: cast.
+
+**Card probe.** On the 221 cards the probe still found unused before changes 8–10, 18 are now used. One of them is from this change (Tezzeret's Gambit); the rest are from changes 8 and 9.
+
+**Speed suite.** With the switch off, 22 of 22 games play exactly as the previous default. With it on, 7 of 22 change, 17 with the same winner. The first differences:
+
+- Tezzeret's Gambit cast, in three games;
+- Vraska, Betrayal's Sting's draw-and-proliferate ability, in two;
+- Merciful Mandate;
+- a life payment for Tezzeret's Gambit's Phyrexian mana.
+
+The 15 unchanged games took 4.6% longer. The new code runs only after a sub-effect has already said no, so this is noise: the same afternoon, a run whose new code no game reached measured +6.5%.
+
+**Default: on.** Fixture both ways, tests pass (60 run, 0 failures, 3 opt-in skipped), reproducible. `-Dbench.optionalSubs=false` turns it off.
+
 ## Audit: which planning components need Monte Carlo
 
 | component | rollouts, clock or game copies? | how it is gated | finding |
@@ -561,6 +587,8 @@ The 19 unchanged games took 4.5% less time, which is noise. The check is one fil
 | all three on, the new default (change 7), against the same day with them off | ordinary +0.7%, unchanged expensive −1.0%, pathological −1.1%; P95 −4%; live heap −3.6% | not rerun (over 5 minutes); engine suite: unchanged games within ±4% noise, 1.1% measured engine cost | 2 of 22; 4 of 32 engine games |
 | + multiplayer wipes (change 8), against the same day with it off | the 9 unchanged games, median of 3 alternated runs: ordinary −3.0%, expensive +4.3%, pathological +4.7%, all +3.3%; no retained data | not rerun; engine suite: 16 unchanged games +2.9% | 13 of 22; 16 of 32 engine games |
 | + token fodder (change 9), against the same day with it off | 19 unchanged games: −4.5% (noise); no retained data | not rerun | 3 of 22 |
+| + Toxic Deluge (change 8, second part), against change 9 | 22 of 22 identical (no deck plays it); +6.5% with no code path reached (noise) | | 0 of 22 |
+| + optional sub-effects (change 10), against the same day with it off | 15 unchanged games: +4.6% (noise: the code runs only after a refusal) | | 7 of 22 |
 
 ## Patch 0029: game copies that outlive a commander
 

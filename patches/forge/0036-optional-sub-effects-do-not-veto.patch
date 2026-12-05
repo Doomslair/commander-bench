@@ -1,0 +1,70 @@
+diff --git a/forge-game/src/main/java/forge/game/Game.java b/forge-game/src/main/java/forge/game/Game.java
+--- a/forge-game/src/main/java/forge/game/Game.java
++++ b/forge-game/src/main/java/forge/game/Game.java
+@@ -139,6 +139,11 @@
+     // below, or a token with mana value 0 (Treasure, Clue, Food). Forge's own default preference, which also takes
+     // nontoken cards of low mana value (Sol Ring), is off in its profiles. Off by default; copies inherit it.
+     public boolean AI_TOKEN_FODDER = false;
++    // Whether a sub-effect its controller may decline when it resolves (proliferate; "you may", Optional$ True) can veto
++    // the spell or ability it is part of when the AI's logic for it says no (Tezzeret's Gambit: draw two, then
++    // proliferate with nothing to proliferate). With this on it can't: declining it costs nothing. Off by default;
++    // copies inherit it.
++    public boolean AI_OPTIONAL_SUBS = false;
+ 
+     public boolean EXPERIMENTAL_RESTORE_SNAPSHOT = false;
+ 
+diff --git a/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java b/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java
+--- a/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java
++++ b/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java
+@@ -295,6 +295,7 @@
+         newGame.AI_COMBO_ASSEMBLY = origGame.AI_COMBO_ASSEMBLY;
+         newGame.AI_MULTIPLAYER_WIPES = origGame.AI_MULTIPLAYER_WIPES;
+         newGame.AI_TOKEN_FODDER = origGame.AI_TOKEN_FODDER;
++        newGame.AI_OPTIONAL_SUBS = origGame.AI_OPTIONAL_SUBS;
+         newGame.AI_DECK_COMBOS = origGame.AI_DECK_COMBOS;
+         newGame.setAge(origGame.getAge());
+ 
+diff --git a/forge-ai/src/main/java/forge/ai/SpellAbilityAi.java b/forge-ai/src/main/java/forge/ai/SpellAbilityAi.java
+--- a/forge-ai/src/main/java/forge/ai/SpellAbilityAi.java
++++ b/forge-ai/src/main/java/forge/ai/SpellAbilityAi.java
+@@ -11,6 +11,7 @@
+ import forge.card.ICardFace;
+ import forge.card.mana.ManaCost;
+ import forge.game.GameEntity;
++import forge.game.ability.ApiType;
+ import forge.game.ability.SpellAbilityEffect;
+ import forge.game.card.Card;
+ import forge.game.card.CardCollection;
+@@ -273,7 +274,11 @@
+         final AbilitySub subAb = ab.getSubAbility();
+         AiAbilityDecision decision = SpellApiToAi.Converter.get(ab).chkDrawback(aiPlayer, ab);
+         if (!decision.willingToPlay()) {
+-            return decision;
++            // a sub-effect the AI may decline when it resolves can't make the whole worse (Game.AI_OPTIONAL_SUBS)
++            if (!aiPlayer.getGame().AI_OPTIONAL_SUBS || !declinableByController(ab)) {
++                return decision;
++            }
++            decision = new AiAbilityDecision(100, AiPlayDecision.WillPlay);
+         }
+ 
+         if (subAb == null) {
+@@ -285,6 +290,19 @@
+     }
+ 
+     /**
++     * Whether the controller may decline this sub-effect when it resolves, so that it never makes the spell worse:
++     * proliferate (any number of permanents and players, none included), or an effect its script makes optional for
++     * the controller ("you may": Optional$ True, with no other player deciding).
++     */
++    static boolean declinableByController(final SpellAbility ab) {
++        if (ab.getApi() == ApiType.Proliferate) {
++            return true;
++        }
++        return "True".equalsIgnoreCase(ab.getParam("Optional")) && !ab.hasParam("OptionalDecider") && (!ab.hasParam("Defined") || "You".equals(ab.getParam("Defined")))
++                && !ab.usesTargeting();
++    }
++
++    /**
+      * Handles the AI decision to play a sub-SpellAbility
+      */
+     public AiAbilityDecision chkDrawback(final Player aiPlayer, final SpellAbility sa) {

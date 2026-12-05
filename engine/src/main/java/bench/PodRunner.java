@@ -258,6 +258,7 @@ public final class PodRunner {
         gc.aiDeckKnowledge = cfg.aiDeckKnowledge;
         gc.aiMultiplayerWipes = cfg.aiMultiplayerWipes;
         gc.aiTokenFodder = cfg.aiTokenFodder;
+        gc.aiOptionalSubs = cfg.aiOptionalSubs;
         gc.aiSearch = cfg.aiSearch;
         TrialContext ctx = new TrialContext(gc, null, Integer.MAX_VALUE, t.seed, null, false, cfg.pilot);
         ctx.podMode = true;
