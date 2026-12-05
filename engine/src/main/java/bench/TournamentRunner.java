@@ -738,6 +738,7 @@ public final class TournamentRunner {
         gc.aiOptionalSubs = cfg.aiOptionalSubs;
         gc.aiLifeX = cfg.aiLifeX;
         gc.aiHarmlessEtb = cfg.aiHarmlessEtb;
+        gc.aiRepeatModes = cfg.aiRepeatModes;
         gc.aiSearch = cfg.aiSearch;
         TrialContext ctx = new TrialContext(gc, null, Integer.MAX_VALUE, rec.seed, null, false, PodConfig.defaultPilot());
         ctx.podMode = true;

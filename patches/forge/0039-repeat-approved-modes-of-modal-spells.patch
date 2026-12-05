@@ -1,0 +1,107 @@
+diff --git a/forge-game/src/main/java/forge/game/Game.java b/forge-game/src/main/java/forge/game/Game.java
+--- a/forge-game/src/main/java/forge/game/Game.java
++++ b/forge-game/src/main/java/forge/game/Game.java
+@@ -153,6 +153,11 @@
+     // targets are the AI's own (Gatta and Luzzu). Forge holds such a creature unless its life is in danger. Off by
+     // default; copies inherit it.
+     public boolean AI_HARMLESS_ETB = false;
++    // Whether a modal spell that may choose the same mode more than once (Fiery Confluence, Righteous Confluence) fills
++    // the choices it is short of by repeating a mode it approved, if that mode is untargeted and only helps the AI or
++    // only hurts its opponents. Forge never repeats a mode, so such a spell is cast only when three different modes are
++    // each worth it. Off by default; copies inherit it.
++    public boolean AI_REPEAT_MODES = false;
+ 
+     public boolean EXPERIMENTAL_RESTORE_SNAPSHOT = false;
+ 
+diff --git a/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java b/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java
+--- a/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java
++++ b/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java
+@@ -298,6 +298,7 @@
+         newGame.AI_OPTIONAL_SUBS = origGame.AI_OPTIONAL_SUBS;
+         newGame.AI_LIFE_X = origGame.AI_LIFE_X;
+         newGame.AI_HARMLESS_ETB = origGame.AI_HARMLESS_ETB;
++        newGame.AI_REPEAT_MODES = origGame.AI_REPEAT_MODES;
+         newGame.AI_DECK_COMBOS = origGame.AI_DECK_COMBOS;
+         newGame.setAge(origGame.getAge());
+ 
+diff --git a/forge-ai/src/main/java/forge/ai/ability/CharmAi.java b/forge-ai/src/main/java/forge/ai/ability/CharmAi.java
+--- a/forge-ai/src/main/java/forge/ai/ability/CharmAi.java
++++ b/forge-ai/src/main/java/forge/ai/ability/CharmAi.java
+@@ -4,6 +4,7 @@
+ import forge.ai.*;
+ import forge.game.GameActionUtil;
+ import forge.game.ability.AbilityUtils;
++import forge.game.ability.ApiType;
+ import forge.game.ability.effects.CharmEffect;
+ import forge.game.card.Card;
+ import forge.game.keyword.Keyword;
+@@ -316,6 +317,23 @@
+         if (chosen.size() == min - 1 && goodChoice != null) {
+             chosen.add(0, goodChoice);  // hack to make Dromoka's Command fight targets work
+         }
++        // a mode may be chosen more than once: fill what is missing with the approved modes that can be repeated
++        if (chosen.size() < min && sa.hasParam("CanRepeatModes") && ai.getGame().AI_REPEAT_MODES) {
++            final List<AbilitySub> pool = new ArrayList<>(chosen);
++            if (goodChoice != null && !pool.contains(goodChoice)) {
++                pool.add(goodChoice);
++            }
++            pool.removeIf(m -> repeatRank(ai, m, min) < 0);
++            if (!pool.isEmpty()) {
++                pool.sort(java.util.Comparator.comparingInt(m -> repeatRank(ai, m, min)));
++                if (goodChoice != null && !chosen.contains(goodChoice) && pool.contains(goodChoice)) {
++                    chosen.add(goodChoice);
++                }
++                while (chosen.size() < min) {
++                    chosen.add(pool.get(0));
++                }
++            }
++        }
+         if (chosen.size() != min) {
+             chosen.clear();
+         }
+@@ -323,6 +341,45 @@
+         return chosen;
+     }
+ 
++    /**
++     * How good a mode is to repeat, lower first; -1 if it is not repeated: only untargeted modes that help the AI alone
++     * (tokens, cards, a land, life) or hurt its opponents alone (damage, life loss), since their worth adds up with each
++     * copy. A mode that hits every creature, or that needs a target, is worth something else the second time.
++     */
++    static int repeatRank(final Player ai, final AbilitySub m, final int copies) {
++        if (m.usesTargeting() || m.getSubAbility() != null || (m.isCurse() && !forOpponents(m))) {
++            return -1;
++        }
++        final String defined = m.getParamOrDefault("Defined", "You");
++        final boolean forYou = "You".equals(defined) && "You".equals(m.getParamOrDefault("TokenOwner", "You"));
++        final ApiType api = m.getApi();
++        if (api == ApiType.Token && forYou) {
++            return 0;
++        }
++        if (api == ApiType.Draw && forYou) {
++            return ai.getCardsIn(forge.game.zone.ZoneType.Library).size() > copies
++                    * AbilityUtils.calculateAmount(m.getHostCard(), m.getParamOrDefault("NumCards", "1"), m) ? 1 : -1;
++        }
++        if ((api == ApiType.DealDamage || api == ApiType.LoseLife) && forOpponents(m)) {
++            return 2;
++        }
++        if (api == ApiType.ChangeZone && forYou && "Library".equals(m.getParam("Origin")) && m.hasParam("ChangeType")) {
++            return 3;
++        }
++        if (api == ApiType.Proliferate || api == ApiType.Scry && forYou) {
++            return 4;
++        }
++        if (api == ApiType.GainLife && forYou) {
++            return 5;
++        }
++        return -1;
++    }
++
++    private static boolean forOpponents(final AbilitySub m) {
++        final String defined = m.getParamOrDefault("Defined", "");
++        return defined.startsWith("Player.Opponent") || "Opponent".equals(defined);
++    }
++
+     private void handleDependentModes(SpellAbility sa, List<AbilitySub> chosen, AbilitySub sub) {
+         // ensure once one mode found a viable X others reuse it to avoid screwing up
+         if (chosen.isEmpty() && sa.costHasManaX()) {

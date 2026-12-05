@@ -35,7 +35,8 @@ public class GoldfishConfig {
      * The AI improvements that met the acceptance rule (fixtures, tests, reproducibility, budget; research/AI_COMPETENCY.md)
      * are on unless turned off: {@code -Dbench.engines=false}, {@code -Dbench.comboTargeting=false},
      * {@code -Dbench.deckKnowledge=false}, {@code -Dbench.multiplayerWipes=false}, {@code -Dbench.tokenFodder=false}, {@code -Dbench.optionalSubs=false},
-     * {@code -Dbench.lifeX=false}, {@code -Dbench.harmlessEtb=false}.
+     * {@code -Dbench.lifeX=false}, {@code -Dbench.harmlessEtb=false},
+     * {@code -Dbench.repeatModes=false}.
      */
     static boolean onByDefault(String property) {
         return Boolean.parseBoolean(System.getProperty(property, "true"));
@@ -93,6 +94,12 @@ public class GoldfishConfig {
      * effect with only the AI's own things to target). {@code -Dbench.harmlessEtb=false} turns it off.
      */
     public boolean aiHarmlessEtb = GoldfishConfig.onByDefault("bench.harmlessEtb");
+    /**
+     * Repeated modes (Forge's Game.AI_REPEAT_MODES, patch 0039): a modal spell that may choose a mode more than once
+     * (Fiery Confluence) fills the choices it is short of by repeating a mode it approved that only helps the AI or only
+     * hurts its opponents. {@code -Dbench.repeatModes=false} turns it off.
+     */
+    public boolean aiRepeatModes = GoldfishConfig.onByDefault("bench.repeatModes");
     /**
      * Forge's full AI search (flat Monte Carlo rollouts), as in Forge's own games. Stronger, but its budget is
      * wall-clock time, so results depend on machine load and are NOT reproducible. Off by default.

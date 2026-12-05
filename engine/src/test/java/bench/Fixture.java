@@ -179,6 +179,7 @@ final class Fixture {
                 g.AI_OPTIONAL_SUBS = cfg.aiOptionalSubs;
                 g.AI_LIFE_X = cfg.aiLifeX;
                 g.AI_HARMLESS_ETB = cfg.aiHarmlessEtb;
+                g.AI_REPEAT_MODES = cfg.aiRepeatModes;
                 shared.accept(g);
                 thisGame.accept(g);
                 g.subscribeToEvents(new StopAfterTurns(g, turns));

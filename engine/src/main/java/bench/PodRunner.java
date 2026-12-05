@@ -261,6 +261,7 @@ public final class PodRunner {
         gc.aiOptionalSubs = cfg.aiOptionalSubs;
         gc.aiLifeX = cfg.aiLifeX;
         gc.aiHarmlessEtb = cfg.aiHarmlessEtb;
+        gc.aiRepeatModes = cfg.aiRepeatModes;
         gc.aiSearch = cfg.aiSearch;
         TrialContext ctx = new TrialContext(gc, null, Integer.MAX_VALUE, t.seed, null, false, cfg.pilot);
         ctx.podMode = true;

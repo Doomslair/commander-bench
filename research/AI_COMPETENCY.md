@@ -384,7 +384,7 @@ Measurement is the whole cost; the rest is noise.
 
 - Each switch turns off with `-Dbench.engines=false`, `-Dbench.comboTargeting=false` or `-Dbench.deckKnowledge=false`. With all three off, the 22-game suite plays exactly as the reference (22 of 22).
 - With the new defaults, the 22-game suite plays exactly as the all-on run (22 of 22).
-- **Comparisons with older runs:** results made before this change, and their configs (which don't name these settings), were made with the three off. To replay them, pass the three `=false` switches. Results made before changes 8–12 were made with those five off too: replaying one of them also needs `-Dbench.multiplayerWipes=false -Dbench.tokenFodder=false -Dbench.optionalSubs=false -Dbench.lifeX=false -Dbench.harmlessEtb=false`.
+- **Comparisons with older runs:** results made before this change, and their configs (which don't name these settings), were made with the three off. To replay them, pass the three `=false` switches. Results made before changes 8–13 were made with those six off too: replaying one of them also needs `-Dbench.multiplayerWipes=false -Dbench.tokenFodder=false -Dbench.optionalSubs=false -Dbench.lifeX=false -Dbench.harmlessEtb=false -Dbench.repeatModes=false`.
 
 ## Audit 2: which cards the AI leaves unused, and why (`CardProbeTest`)
 
@@ -614,6 +614,29 @@ The 14 unchanged games took 0.7% longer (−4.7% and −2.9% in two earlier buil
 
 **Default: on.** Fixture both ways, tests pass (65 run, 0 failures, 3 opt-in skipped), reproducible. `-Dbench.harmlessEtb=false` turns it off.
 
+## Change 13: modes chosen more than once (patch 0039, setting `aiRepeatModes`)
+
+The confluences ("choose three; you may choose the same mode more than once") and similar cards are modal spells that may repeat a mode. Forge supports repeated modes when a person casts them, but its AI never repeats one (`CharmAi`: "the AI doesn't know how to effectively handle repeated choices"). It approves each mode on its own and casts the spell only if three different modes pass. Fiery Confluence is held unless there is an artifact to destroy and the 1-damage sweep is also worth it, so the card probe gave it `CantPlayAi` at every priority.
+
+**The change.** When such a spell is short of approved modes, the missing choices are filled by repeating one it approved, if that mode's worth adds up with each copy:
+
+- untargeted, and only helping the AI (a token, a card while the library has enough, a basic land from the library, proliferate, scry, life), or only hurting its opponents (damage or life loss to each opponent);
+- a mode that hits every creature or needs a target is not repeated: the second copy is worth something else;
+- among those, tokens come first, then cards, damage to opponents, land, proliferate or scry, and life last.
+
+**Fixture** (`RepeatModesTest`):
+
+- Fiery Confluence, with a Sol Ring on an opponent's side. Stock: held. With the setting: the Sol Ring is destroyed and each opponent is dealt 2 damage twice. The 1-damage mode is not chosen, so the AI's Grizzly Bears lives.
+- Righteous Confluence, with no enchantment to exile. Stock: held. With the setting: two Knight tokens and 5 life.
+
+**Speed suites.**
+
+- 22-game suite: no deck plays such a card. With the switch on, 22 of 22 games are identical to it off.
+- Engine suite: 2 of 32 games change. In one, Fiery Confluence is cast (2 damage twice to each opponent and an artifact destroyed), and the winner changes. In the other, no cast differs: the AI now reaches its usual "80% of the time" roll for the Confluence it holds, which moves the game's random sequence.
+- Timing: the unchanged games read +8.4% and +10.8% in off-then-on pairs. Four alternated runs (off, on, on, off) of the 9 timing games, all identical both ways, gave −5.0%. Their totals (210, 210, 204, 226 s) show the drift between runs. The new code runs only for a spell that may repeat modes and is short of approved ones.
+
+**Default: on.** Fixture both ways, tests pass (67 run, 0 failures, 3 opt-in skipped), reproducible. `-Dbench.repeatModes=false` turns it off.
+
 ## Audit: which planning components need Monte Carlo
 
 | component | rollouts, clock or game copies? | how it is gated | finding |
@@ -650,6 +673,7 @@ The 14 unchanged games took 0.7% longer (−4.7% and −2.9% in two earlier buil
 | + optional sub-effects (change 10), against the same day with it off | 15 unchanged games: +4.6% (noise: the code runs only after a refusal) | | 7 of 22 |
 | + X paid in life (change 11), against the same day with it off | 19 unchanged games +6.6% in one pair; 9 timing games, 4 alternated runs: −5.8% (noise) | | 3 of 22 |
 | + harmless enters triggers (change 12), against the same day with it off | 14 unchanged games: +0.7% | | 8 of 22 |
+| + repeated modes (change 13), against the same day with it off | 9 timing games, 4 alternated runs: −5.0% (noise; +8.4% in one off-then-on pair) | | 0 of 22; 2 of 32 engine games |
 
 ## Patch 0029: game copies that outlive a commander
 
