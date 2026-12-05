@@ -1,0 +1,116 @@
+diff --git a/forge-game/src/main/java/forge/game/Game.java b/forge-game/src/main/java/forge/game/Game.java
+--- a/forge-game/src/main/java/forge/game/Game.java
++++ b/forge-game/src/main/java/forge/game/Game.java
+@@ -172,6 +172,10 @@
+     // the AI gives the cards to its weakest opponent when it draws more than that opponent, or as many with two or more
+     // opponents, instead of never. Off by default; copies inherit it.
+     public boolean AI_SHARED_DRAW = false;
++    // A sub-effect aimed at "up to N" targets (TargetMin 0) that finds no target it likes does nothing, so it no longer
++    // vetoes the ability it belongs to (Seven of Nine's loot, whose reflexive trigger puts counters on up to one
++    // artifact). Off by default; copies inherit it.
++    public boolean AI_UP_TO_TARGETS = false;
+ 
+     public boolean EXPERIMENTAL_RESTORE_SNAPSHOT = false;
+ 
+diff --git a/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java b/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java
+--- a/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java
++++ b/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java
+@@ -302,6 +302,7 @@
+         newGame.AI_MADNESS_PLAYS = origGame.AI_MADNESS_PLAYS;
+         newGame.AI_FREE_TRIGGERS = origGame.AI_FREE_TRIGGERS;
+         newGame.AI_SHARED_DRAW = origGame.AI_SHARED_DRAW;
++        newGame.AI_UP_TO_TARGETS = origGame.AI_UP_TO_TARGETS;
+         newGame.AI_DECK_COMBOS = origGame.AI_DECK_COMBOS;
+         newGame.setAge(origGame.getAge());
+ 
+diff --git a/forge-ai/src/main/java/forge/ai/SpellAbilityAi.java b/forge-ai/src/main/java/forge/ai/SpellAbilityAi.java
+--- a/forge-ai/src/main/java/forge/ai/SpellAbilityAi.java
++++ b/forge-ai/src/main/java/forge/ai/SpellAbilityAi.java
+@@ -195,6 +195,31 @@
+     }
+ 
+     public final AiAbilityDecision doTriggerNoCostWithSubs(final Player aiPlayer, final SpellAbility sa, final boolean mandatory) {
++        if (mandatory && aiPlayer.getGame().AI_UP_TO_TARGETS && sa.getApi() == ApiType.Fight && sa.usesTargeting()
++                && sa.getMinTargets() == 0) {
++            // a fight with "up to one target creature": choosing none is legal, so the mandatory trigger takes only a
++            // target the AI's logic wants, instead of any legal one (Warbriar Blessing's enchanted creature fighting an
++            // opponent's bigger creature). Only fights: elsewhere a forced target costs the AI nothing, and asking twice
++            // can change the game (the logic may copy cards, using up ids and timestamps). Asked on a fixed random stream
++            // of its own, so that asking leaves the game's random sequence as it was.
++            final java.util.Random gameRandom = MyRandom.getRandom();
++            MyRandom.setRandom(new java.util.Random(0));
++            final AiAbilityDecision wanted;
++            try {
++                wanted = doTriggerNoCost(aiPlayer, sa, false);
++            } finally {
++                MyRandom.setRandom(gameRandom);
++            }
++            sa.resetTargets(); // as before asking: the stock path below chooses its own targets
++            if (!wanted.willingToPlay()) {
++                final AbilitySub subAb = sa.getSubAbility();
++                if (subAb == null) {
++                    return new AiAbilityDecision(100, AiPlayDecision.WillPlay);
++                }
++                final AiAbilityDecision rest = chkDrawbackWithSubs(aiPlayer, subAb);
++                return rest.willingToPlay() ? rest : new AiAbilityDecision(50, AiPlayDecision.MandatoryPlay);
++            }
++        }
+         AiAbilityDecision decision = doTriggerNoCost(aiPlayer, sa, mandatory);
+ 
+         if (!decision.willingToPlay() && !"Always".equals(sa.getParam("AILogic"))) {
+@@ -275,7 +300,10 @@
+         AiAbilityDecision decision = SpellApiToAi.Converter.get(ab).chkDrawback(aiPlayer, ab);
+         if (!decision.willingToPlay()) {
+             // a sub-effect the AI may decline when it resolves can't make the whole worse (Game.AI_OPTIONAL_SUBS)
+-            if (!aiPlayer.getGame().AI_OPTIONAL_SUBS || !declinableByController(ab)) {
++            if (aiPlayer.getGame().AI_UP_TO_TARGETS && decision.decision() == AiPlayDecision.TargetingFailed
++                    && ab.usesTargeting() && ab.getMinTargets() == 0) {
++                ab.resetTargets(); // "up to N targets" with none worth choosing: the sub-effect does nothing (Game.AI_UP_TO_TARGETS)
++            } else if (!aiPlayer.getGame().AI_OPTIONAL_SUBS || !declinableByController(ab)) {
+                 return decision;
+             }
+             decision = new AiAbilityDecision(100, AiPlayDecision.WillPlay);
+diff --git a/forge-ai/src/main/java/forge/ai/AiController.java b/forge-ai/src/main/java/forge/ai/AiController.java
+--- a/forge-ai/src/main/java/forge/ai/AiController.java
++++ b/forge-ai/src/main/java/forge/ai/AiController.java
+@@ -354,6 +354,28 @@
+         return restApproved(ai, root);
+     }
+ 
++    /**
++     * Whether a noncreature permanent does something besides the enters trigger {@code etb} (Game.AI_UP_TO_TARGETS): a
++     * static ability, a non-mana activated ability, or another trigger that is not its own leaving the battlefield. A
++     * removal enchantment that exiles "up to one" target until it leaves has nothing else, so it is still held.
++     */
++    static boolean valueBesides(final Card card, final Trigger etb) {
++        if (!card.getStaticAbilities().isEmpty()) {
++            return true;
++        }
++        for (final SpellAbility sa : card.getSpellAbilities()) {
++            if (sa.isActivatedAbility() && !sa.isManaAbility()) {
++                return true;
++            }
++        }
++        for (final Trigger t : card.getTriggers()) {
++            if (t != etb && !(t.getMode() == TriggerType.ChangesZone && "Battlefield".equals(t.getParam("Origin")))) {
++                return true;
++            }
++        }
++        return false;
++    }
++
+     /** The AI's logic approves of every sub-ability of the chain (asked without touching the game's random numbers). */
+     private static boolean restApproved(final Player ai, final SpellAbility root) {
+         // the AI's logic for the rest of the chain may draw random numbers ("80% of the time"): it draws from a fixed
+@@ -570,6 +592,11 @@
+                 if (api == null && card.isCreature() && game.AI_FREE_TRIGGERS && forYouEtb(activator, card, exSA)) {
+                     continue; // the trigger only does something for the AI, and has nothing to do now
+                 }
++                if (api == null && !card.isCreature() && game.AI_UP_TO_TARGETS && exSA.usesTargeting() && exSA.getMinTargets() == 0
++                        && !exSA.isCurse() && valueBesides(card, tr) && restApproved(activator, exSA)) {
++                    exSA.resetTargets(); // "any number of" / "up to N" targets with none worth choosing (Communal Brewing)
++                    continue;
++                }
+                 return false;
+             }
+         }

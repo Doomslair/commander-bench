@@ -1,0 +1,100 @@
+// Commander
+1 Merieke Ri Berit
+// Main
+1 Visara the Dreadful
+1 Avatar of Woe
+1 Royal Assassin
+1 Intrepid Hero
+1 Kiku, Night's Flower
+1 Kalitas, Bloodchief of Ghet
+1 King's Assassin
+1 Shauku, Endbringer
+1 Bounty Hunter
+1 Stronghold Assassin
+1 Beguiler of Wills
+1 Empress Galina
+1 Archivist
+1 Adarkar Valkyrie
+1 Arcanis the Omnipotent
+1 Mother of Runes
+1 Giver of Runes
+1 Loran of the Third Path
+1 Azami, Lady of Scrolls
+1 Prodigal Sorcerer
+1 Thornwind Faeries
+1 Zuran Spellcaster
+1 Suq'Ata Firewalker
+1 Ioreth of the Healing House
+1 Fatestitcher
+1 Aphetto Alchemist
+1 Drumbellower
+1 Captain America, Living Legend
+1 Marvin, Murderous Mimic
+1 Necrotic Ooze
+1 Devout Chaplain
+1 Tradewind Rider
+1 King Macar, the Gold-Cursed
+1 Robaran Mercenaries
+1 Sol Ring
+1 Arcane Signet
+1 Azorius Signet
+1 Dimir Signet
+1 Orzhov Signet
+1 Talisman of Dominance
+1 Talisman of Progress
+1 Talisman of Hierarchy
+1 Patriar's Seal
+1 Thousand-Year Elixir
+1 Thornbite Staff
+1 Sting, the Glinting Dagger
+1 Illusionist's Bracers
+1 Swiftfoot Boots
+1 Basilisk Collar
+1 Gorgon Flail
+1 Gorgon's Head
+1 Viridian Longbow
+1 Freed from the Real
+1 Pemmin's Aura
+1 Black Market
+1 Thassa, Deep-Dwelling
+1 Unstoppable Plan
+1 Psionic Gift
+1 Grave Betrayal
+1 Swords to Plowshares
+1 Anguished Unmaking
+1 Teferi's Protection
+1 Fabricate
+1 Command Tower
+1 Exotic Orchard
+1 Raffine's Tower
+1 Arcane Sanctum
+1 Watery Grave
+1 Hallowed Fountain
+1 Godless Shrine
+1 Drowned Catacomb
+1 Glacial Fortress
+1 Isolated Chapel
+1 Underground River
+1 Adarkar Wastes
+1 Caves of Koilos
+1 Shipwreck Marsh
+1 Deserted Beach
+1 Shattered Sanctum
+1 Sunken Hollow
+1 Prairie Stream
+1 Fetid Pools
+1 Irrigated Farmland
+1 Clearwater Pathway // Murkwater Pathway
+1 Brightclimb Pathway // Grimclimb Pathway
+1 Hengegate Pathway // Mistgate Pathway
+1 Minamo, School at Water's Edge
+1 Hall of Heliod's Generosity
+1 Buried Ruin
+1 Arcane Lighthouse
+1 Otawara, Soaring City
+1 Eiganjo, Seat of the Empire
+1 Takenuma, Abandoned Mire
+1 Inventors' Fair
+2 Island
+2 Swamp
+1 Plains

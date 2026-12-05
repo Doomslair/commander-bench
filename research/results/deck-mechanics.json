@@ -9297,5 +9297,401 @@
     "Bontu's Monument"
    ]
   }
+ },
+ {
+  "deck": "alaundo-apocalypse-engine",
+  "file": "decks/custom/alaundo-apocalypse-engine.txt",
+  "commanders": [
+   "Alaundo the Seer"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Kozilek, the Great Distortion",
+    "Boseiju, Who Endures",
+    "Otawara, Soaring City"
+   ],
+   "dredge_selfmill": [
+    "Hedge Maze"
+   ],
+   "graveyard_cast": [
+    "Fatestitcher",
+    "Fanatic of Rhonas"
+   ],
+   "recursion": [
+    "It That Betrays"
+   ],
+   "untap": [
+    "Seeker of Skybreak",
+    "Kiora's Follower",
+    "Aphetto Alchemist",
+    "Vizier of Tumbling Sands",
+    "Kelpie Guide",
+    "Ioreth of the Healing House",
+    "Forensic Researcher",
+    "Quirion Ranger",
+    "Scryb Ranger",
+    "Wirewood Symbiote",
+    "Intruder Alarm",
+    "Chakram Retriever",
+    "Thousand-Year Elixir",
+    "Magewright's Stone",
+    "Patriar's Seal",
+    "Mana Vault",
+    "Minamo, School at Water's Edge"
+   ],
+   "tap_opponent": [
+    "Forensic Researcher"
+   ],
+   "morph_facedown": [
+    "Aphetto Alchemist"
+   ],
+   "dungeon_initiative": [
+    "Venture Forth"
+   ],
+   "alt_win": [
+    "Thassa's Oracle"
+   ],
+   "theft_control": [
+    "It That Betrays",
+    "Expropriate"
+   ],
+   "cost_reduction": [
+    "Emrakul, the Promised End"
+   ],
+   "repeat_cast_copy": [
+    "Illusionist's Bracers"
+   ]
+  }
+ },
+ {
+  "deck": "anje-full-madness",
+  "file": "decks/custom/anje-full-madness.txt",
+  "commanders": [
+   "Anje Falkenrath"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "madness": [
+    "Call to the Netherworld",
+    "Asylum Visitor",
+    "Murderous Compulsion",
+    "Alms of the Vein",
+    "Big Game Hunter",
+    "Markov Baron",
+    "Gisa's Bidding",
+    "Grave Scrabbler",
+    "Hell Mongrel",
+    "Kitchen Imp",
+    "Nightshade Assassin",
+    "From Under the Floorboards",
+    "Necrogoyf",
+    "Curse of Fool's Wisdom",
+    "Dark Withering",
+    "Archfiend of Spite",
+    "Shadowgrange Archfiend",
+    "Blazing Rootwalla",
+    "Avacyn's Judgment",
+    "Anje's Ravager",
+    "Bloodmad Vampire",
+    "Fiery Temper",
+    "Stensia Masquerade",
+    "Stromkirk Occultist",
+    "Violent Eruption",
+    "Alchemist's Greeting",
+    "Incorrigible Youths",
+    "Reckless Wurm",
+    "Revolutionist",
+    "Bloodhall Priest",
+    "Terminal Agony",
+    "Brain Gorgers",
+    "Voldaren Pariah",
+    "Weirded Vampire"
+   ],
+   "discard_payoff": [
+    "Anje Falkenrath",
+    "Hell Mongrel",
+    "Anje's Ravager",
+    "Birgi, God of Storytelling",
+    "Skirge Familiar",
+    "Hazoret's Monument",
+    "Artist's Talent",
+    "Rummaging Goblin",
+    "Mad Prophet",
+    "Tortured Existence",
+    "Bone Miser",
+    "Archfiend of Ifnir",
+    "Surly Badgersaur",
+    "Monument to Endurance",
+    "Takenuma, Abandoned Mire",
+    "Sokenzan, Crucible of Defiance"
+   ],
+   "recursion": [
+    "Call to the Netherworld",
+    "Grave Scrabbler",
+    "Revolutionist",
+    "Tortured Existence",
+    "Takenuma, Abandoned Mire"
+   ],
+   "exile_cast": [
+    "Stromkirk Occultist",
+    "Birgi, God of Storytelling",
+    "Prosper, Tome-Bound"
+   ],
+   "untap": [
+    "Anje Falkenrath"
+   ],
+   "artifact_tokens": [
+    "Storm-Kiln Artist",
+    "Surly Badgersaur",
+    "Monument to Endurance",
+    "Prosper, Tome-Bound"
+   ],
+   "treasure": [
+    "Storm-Kiln Artist",
+    "Surly Badgersaur",
+    "Monument to Endurance",
+    "Prosper, Tome-Bound"
+   ],
+   "sacrifice_outlet": [
+    "Brain Gorgers"
+   ],
+   "cost_reduction": [
+    "Hazoret's Monument",
+    "Jet Medallion",
+    "Ruby Medallion",
+    "Artist's Talent"
+   ],
+   "repeat_cast_copy": [
+    "Nalfeshnee"
+   ]
+  }
+ },
+ {
+  "deck": "jaheira-industrial-arms",
+  "file": "decks/custom/jaheira-industrial-arms.txt",
+  "commanders": [
+   "Jaheira, Friend of the Forest",
+   "Street Urchin"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Big Score",
+    "Unexpected Windfall",
+    "Demand Answers",
+    "Seize the Spoils"
+   ],
+   "graveyard_cast": [
+    "Strike It Rich"
+   ],
+   "recursion": [
+    "Bristlebud Farmer"
+   ],
+   "exile_cast": [
+    "Professional Face-Breaker",
+    "Hedron Detonator"
+   ],
+   "untap": [
+    "Retrofitter Foundry",
+    "Clock of Omens",
+    "Fabled Passage"
+   ],
+   "artifact_tokens": [
+    "Tireless Provisioner",
+    "Sarinth Greatwurm",
+    "Gilded Goose",
+    "Tough Cookie",
+    "Bristlebud Farmer",
+    "Fae Offering",
+    "Bootleggers' Stash",
+    "Jolene, the Plunder Queen",
+    "Professional Face-Breaker",
+    "Old Gnawbone",
+    "Goldspan Dragon",
+    "The Cabbage Merchant",
+    "Coin of Mastery",
+    "Prized Statue",
+    "Strike It Rich",
+    "Academy Manufactor",
+    "Peregrin Took",
+    "Nuka-Cola Vending Machine",
+    "Xorn",
+    "Night of the Sweets' Revenge",
+    "Big Score",
+    "Unexpected Windfall",
+    "Trail of Crumbs",
+    "Seize the Spoils",
+    "Treasure Vault",
+    "The Shire",
+    "Gingerbread Cabin"
+   ],
+   "treasure": [
+    "Tireless Provisioner",
+    "Fae Offering",
+    "Bootleggers' Stash",
+    "Jolene, the Plunder Queen",
+    "Professional Face-Breaker",
+    "Old Gnawbone",
+    "Goldspan Dragon",
+    "Coin of Mastery",
+    "Prized Statue",
+    "Strike It Rich",
+    "Academy Manufactor",
+    "Nuka-Cola Vending Machine",
+    "Xorn",
+    "Big Score",
+    "Unexpected Windfall",
+    "Seize the Spoils",
+    "Treasure Vault"
+   ],
+   "clue_case": [
+    "Tireless Tracker",
+    "Fae Offering",
+    "Tamiyo's Journal",
+    "Academy Manufactor"
+   ],
+   "sacrifice_outlet": [
+    "Street Urchin",
+    "Pia and Kiran Nalaar",
+    "Krark-Clan Ironworks"
+   ],
+   "alt_win": [
+    "Hellkite Tyrant"
+   ],
+   "theft_control": [
+    "Hellkite Tyrant"
+   ],
+   "combat_damage_trigger": [
+    "Professional Face-Breaker"
+   ],
+   "lands_matter": [
+    "Toggo, Goblin Weaponsmith",
+    "Tireless Tracker",
+    "Tireless Provisioner",
+    "Sarinth Greatwurm"
+   ]
+  }
+ },
+ {
+  "deck": "merieke-tap-to-kill",
+  "file": "decks/custom/merieke-tap-to-kill.txt",
+  "commanders": [
+   "Merieke Ri Berit"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "discard_payoff": [
+    "Otawara, Soaring City",
+    "Eiganjo, Seat of the Empire",
+    "Takenuma, Abandoned Mire"
+   ],
+   "graveyard_cast": [
+    "Fatestitcher"
+   ],
+   "recursion": [
+    "Adarkar Valkyrie",
+    "Grave Betrayal",
+    "Buried Ruin",
+    "Takenuma, Abandoned Mire"
+   ],
+   "untap": [
+    "Ioreth of the Healing House",
+    "Aphetto Alchemist",
+    "Captain America, Living Legend",
+    "Patriar's Seal",
+    "Thousand-Year Elixir",
+    "Thornbite Staff",
+    "Sting, the Glinting Dagger",
+    "Freed from the Real",
+    "Pemmin's Aura",
+    "Unstoppable Plan",
+    "Minamo, School at Water's Edge"
+   ],
+   "tap_opponent": [
+    "Thassa, Deep-Dwelling"
+   ],
+   "tapped_trigger": [
+    "Captain America, Living Legend"
+   ],
+   "artifact_tokens": [
+    "King Macar, the Gold-Cursed"
+   ],
+   "sacrifice_outlet": [
+    "Stronghold Assassin"
+   ],
+   "morph_facedown": [
+    "Aphetto Alchemist"
+   ],
+   "theft_control": [
+    "Merieke Ri Berit",
+    "Beguiler of Wills",
+    "Empress Galina",
+    "Adarkar Valkyrie",
+    "Thassa, Deep-Dwelling",
+    "Grave Betrayal"
+   ],
+   "cost_reduction": [
+    "Avatar of Woe"
+   ],
+   "repeat_cast_copy": [
+    "Illusionist's Bracers"
+   ],
+   "prison_detain": [
+    "Shauku, Endbringer"
+   ]
+  }
+ },
+ {
+  "deck": "tazri-sniper-division",
+  "file": "decks/custom/tazri-sniper-division.txt",
+  "commanders": [
+   "Tazri, Stalwart Survivor"
+  ],
+  "cards": 100,
+  "missing": [],
+  "mechanics": {
+   "graveyard_cast": [
+    "Vithian Stinger"
+   ],
+   "recursion": [
+    "Tazri, Stalwart Survivor",
+    "Whip of Erebos"
+   ],
+   "land_recursion": [
+    "Deathrite Shaman"
+   ],
+   "exile_cast": [
+    "Syr Carah, the Bold"
+   ],
+   "untap": [
+    "Goblin Sharpshooter",
+    "Gelectrode",
+    "Saryth, the Viper's Fang",
+    "Captain America, Living Legend",
+    "Kiora's Follower",
+    "Thornbite Staff",
+    "Sting, the Glinting Dagger",
+    "Thousand-Year Elixir",
+    "Unstoppable Plan"
+   ],
+   "tapped_trigger": [
+    "Captain America, Living Legend",
+    "City of Brass"
+   ],
+   "theft_control": [
+    "Beguiler of Wills"
+   ],
+   "cost_reduction": [
+    "Zagras, Thief of Heartbeats"
+   ],
+   "prison_detain": [
+    "Shauku, Endbringer"
+   ]
+  }
  }
 ]

@@ -23,12 +23,24 @@ Decks chosen because they use one mechanic often (from `scripts/deck-mechanics.p
 | Spirit Squadron [VOC] [2021] | tapping opponents' creatures |
 | Peace Offering [BLC] [2024] | alternative wins |
 
-Custom decks: add an entrant `{"name": "...", "kind": "list", "list": "1 Card Name\n..."}`, with a `[Commander]` line first. `scripts/deck-mechanics.py FILE...` checks a decklist first: it reports the cards Forge has no script for and what the deck exercises.
+Custom decks (`custom.json`): the decklists in `decks/custom/` (`// Commander` and `// Main` headings, `N Card` lines), each checked with `scripts/deck-mechanics.py FILE...`. That script reports the cards Forge has no script for, and what the deck exercises. The five so far have no unsupported cards:
+
+| Deck | Mechanics it exercises |
+|---|---|
+| anje-full-madness | madness, discard outlets |
+| merieke-tap-to-kill | tap abilities, untappers, pingers, Loran |
+| tazri-sniper-division | pingers, tap abilities |
+| alaundo-apocalypse-engine | untap engines, time counters, eldrazi |
+| jaheira-industrial-arms | artifacts, equipment, tokens |
+
+Rebuild the config after adding a decklist: `scripts/deck-config.py decks/custom/*.txt > bench/competency-workloads/custom.json` (settings are copied from `config.json`). The same script turns any list of cards into a probe config: one deck, a commander, then one line per card.
 
 Probe the workloads in a prepared state (one state per run, each run under five minutes):
 
     cd engine && mvn -q -o test -Dtest=CardProbeTest -Dbench.probe=$PWD/../bench/competency-workloads/config.json \
         -Dbench.probe.state=graveyard -Dbench.probe.out=$PWD/../runs/probe-graveyard.tsv
+
+Abilities that wait for an opponent's end step (Forge's draw and token logic) need `-Dbench.probe.turns=4`. To compare a setting on and off, probe with `-Dbench.probe.threads=1`: with four threads (the default) a few cards' verdicts change from run to run.
 
 States: `rich` (default: lands, a creature, opponents with creatures), `starved` (two lands), `fullhand`, `emptyhand`, `graveyard` (a stocked graveyard), `artifacts` (artifacts and tokens on the battlefield), `threat` (an opponent with a big attacker). Baselines are in `research/results/probe/`.
 

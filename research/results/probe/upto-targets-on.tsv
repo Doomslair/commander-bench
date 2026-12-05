@@ -1,0 +1,185 @@
+state	card	type	cost	cast_from_hand	activated_on_battlefield	ai_verdict_hand	ai_verdict_battlefield
+rich	Aang's Iceberg	Enchantment	{2}{W}	1	1	M1 PermanentNoncreature:WillPlay	M1 Sacrifice:WillPlay
+rich	Abomination, Terrifying Titan	Legendary Creature - Gamma Villain	{3}{R/G}	1	0	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	M1 PutCounter:CantPlayAi/CantPlayAi | M2 PutCounter:CantPlayAi/CantPlayAi
+rich	Aggressive Negotiations	Sorcery	{2}{B}	0	-	M1 ChangeZone:CantPlayAi/CantPlayAi | M2 ChangeZone:CantPlayAi/CantPlayAi	-
+rich	Airbender Ascension	Enchantment	{1}{W}	1	-	M1 PermanentNoncreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentNoncreature:WillPlay	-
+rich	Ajani, Inspiring Leader	Legendary Planeswalker - Ajani	{4}{W}{W}	1	0	M1 PermanentNoncreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentNoncreature:WillPlay	-
+rich	All Suns' Dawn	Sorcery	{4}{G}	0	-	M1 ChangeZone:CantPlayAi/MissingPhaseRestrictions | M2 ChangeZone:CantPlayAi/TargetingFailed	-
+rich	Arcade Cabinet	Artifact	{3}	1	0	M1 PermanentNoncreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentNoncreature:WillPlay	M1 MultiplyCounter:CantPlayAi/TargetingFailed | M2 MultiplyCounter:CantPlayAi/TargetingFailed
+rich	Arm the Cathars	Sorcery	{1}{W}{W}	0	-	M1 Pump:CantPlayAi/TargetingFailed | M2 Pump:CantPlayAi/TargetingFailed	-
+rich	Assassin Gauntlet	Artifact - Equipment	{2}{U}	0	-	M1 PermanentNoncreature:BadEtbEffects | M2 PermanentNoncreature:BadEtbEffects	-
+rich	Assert Perfection	Sorcery	{1}{G}	0	-	M1 Pump:CantPlayAi/TargetingFailed | M2 Pump:CantPlayAi/TargetingFailed	-
+rich	Assimilation Aegis	Artifact - Equipment	{1}{W}{U}	1	-	M1 PermanentNoncreature:WillPlay	-
+rich	Atraxa, Praetors' Voice	Legendary Creature - Phyrexian Angel Horror	{G}{W}{U}{B}	1	-	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	-
+rich	Awaken the Inferno	Sorcery	{4}{R}	1	-	M1 DealDamage:WillPlay	-
+rich	Back for More	Instant	{4}{B}{G}	1	-	M1 ChangeZone:CantPlayAi/TargetingFailed	-
+rich	Badlands Revival	Sorcery	{3}{B}{G}	0	-	M1 ChangeZone:CantPlayAi/TargetingFailed | M2 ChangeZone:CantPlayAi/TargetingFailed	-
+rich	Bespoke Bō	Artifact - Equipment	{2}{U}	1	-	M1 PermanentNoncreature:WillPlay	-
+rich	Bionic Blow	Sorcery	{X}{R}{R}	1	-	M1 Pump:WillPlay	-
+rich	Boom Box	Artifact	{2}	1	1	M1 PermanentNoncreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentNoncreature:WillPlay	M1 TargetOnly:WillPlay
+rich	Burrog Barrage	Instant	{1}{G}	1	-	M1 Pump:CantPlayAi/TargetingFailed | M2 Pump:WillPlay	-
+rich	Candela, Aegis of Adagia	Legendary Artifact - Spacecraft	{W}	1	-	M1 PermanentNoncreature:CantPlayAi/MissingPhaseRestrictions	-
+rich	Case of the Gorgon's Kiss	Enchantment - Case	{B}	1	-	M1 PermanentNoncreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentNoncreature:WillPlay	-
+rich	Cathartic Parting	Sorcery	{1}{G}	1	-	M1 ChangeZone:WillPlay	-
+rich	Celebrate the Mountain-king	Enchantment	{3}{W}	1	-	M1 PermanentNoncreature:WillPlay	-
+rich	Chainsaw	Artifact - Equipment	{1}{R}	1	-	M1 PermanentNoncreature:WillPlay	-
+rich	Chakra Meditation	Enchantment	{2}{U}	1	-	M1 PermanentNoncreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentNoncreature:WillPlay	-
+rich	Chandra, Dressed to Kill	Legendary Planeswalker - Chandra	{1}{R}{R}	1	0	M1 PermanentNoncreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentNoncreature:WillPlay	-
+rich	Chandra, Pyromaster	Legendary Planeswalker - Chandra	{2}{R}{R}	1	0	M1 PermanentNoncreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentNoncreature:WillPlay	-
+rich	Channeled Force	Instant	{2}{U}{R}	0	-	M1 Draw:CantPlayAi/MissingPhaseRestrictions | M2 Draw:illegal	-
+rich	Chaotic Transformation	Sorcery	{5}{R}	1	-	M1 TargetOnly:WillPlay	-
+rich	Chelonian Tackle	Sorcery	{2}{G}	0	-	M1 Pump:CantPlayAi/TargetingFailed | M2 Pump:CantPlayAi/TargetingFailed	-
+rich	Clear the Stage	Instant	{4}{B}	0	-	M1 Pump:CantPlayAi/TargetingFailed | M2 Pump:CantPlayAi/TargetingFailed	-
+rich	Closing Statement	Instant	{3}{W}{B}	1	-	M1 Destroy:WillPlay	-
+rich	Collector's Case	Artifact	{1}{U}	1	0	M1 PermanentNoncreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentNoncreature:WillPlay	M1 Tap:CantPlayAi/CantPlayAi | M2 Tap:CantPlayAi/CantPlayAi
+rich	Combat Tutorial	Sorcery	{2}{U}	1	-	M1 Draw:CantPlayAi/MissingPhaseRestrictions | M2 Draw:WillPlay	-
+rich	Communal Brewing	Enchantment	{2}{G}	1	-	M1 PermanentNoncreature:WillPlay	-
+rich	Conduct Electricity	Instant	{4}{R}	1	-	M1 DealDamage:WillPlay	-
+rich	Convert to Slime	Sorcery	{3}{B}{G}	1	-	M1 TargetOnly:WillPlay	-
+rich	Cost of Brilliance	Sorcery	{2}{B}	1	-	M1 Draw:CantPlayAi/MissingPhaseRestrictions | M2 Draw:WillPlay	-
+rich	Crawl from the Cellar	Sorcery	{B}	1	-	M1 ChangeZone:CantPlayAi/MissingPhaseRestrictions | M2 ChangeZone:WillPlay	-
+rich	Crop Sigil	Enchantment	{G}	1	0	M1 PermanentNoncreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentNoncreature:WillPlay	M1 ChangeZone:illegal | M2 ChangeZone:illegal
+rich	Cruel Revival	Instant	{4}{B}	0	-	M1 Destroy:CantPlayAi/TargetingFailed | M2 Destroy:CantPlayAi/TargetingFailed	-
+rich	Curse of the Werefox	Sorcery	{2}{G}	0	-	M1 Token:CantPlayAi/MissingPhaseRestrictions | M2 Token:CantPlayAi/MissingNeededCards	-
+rich	Cut In	Sorcery	{3}{R}	0	-	M1 DealDamage:CantPlayAi/CantPlayAi | M2 DealDamage:CantPlayAi/CantPlayAi	-
+rich	Dark Salvation	Sorcery	{X}{X}{B}	1	-	M1 Token:WillPlay	-
+rich	Demonic Junker	Artifact - Vehicle	{6}{B}	1	-	M1 PermanentNoncreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentNoncreature:WillPlay	-
+rich	Devious Cover-Up	Instant	{2}{U}{U}	0	-	M1 Counter:CantPlayAi/TargetingFailed | M2 Counter:CantPlayAi/TargetingFailed	-
+rich	Dimension X Pizzasaur	Artifact Creature - Food Alien Mutant	{3}{B}	1	0	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	M1 GainLife:CantPlayAi/MissingPhaseRestrictions | M2 GainLife:CantPlayAi/MissingPhaseRestrictions
+rich	Dissection Practice	Instant	{B}	0	-	M1 LoseLife:CantPlayAi/CantPlayAi | M2 LoseLife:CantPlayAi/CantPlayAi	-
+rich	Domineering Will	Instant	{3}{U}	1	-	M1 TargetOnly:CantPlayAi/MissingPhaseRestrictions	-
+rich	Donatello's Science Lesson	Instant	{2}{U}	0	-	M1 Tap:CantPlayAi/CantPlayAi | M2 Tap:CantPlayAi/CantPlayAi	-
+rich	Down for Repairs	Sorcery	{2}{B}	0	-	M1 Discard:CantPlayAi/CantPlayAi | M2 Discard:CantPlayAi/CantPlayAi	-
+rich	Drach'Nyen	Legendary Artifact - Equipment	{4}{B}{R}	1	-	M1 PermanentNoncreature:WillPlay	-
+rich	Drafna's Restoration	Sorcery	{U}	1	-	M1 TargetOnly:WillPlay	-
+rich	Dragonclaw Strike	Sorcery	{2/G}{2/U}{2/R}	0	-	M1 Pump:CantPlayAi/TargetingFailed | M2 Pump:CantPlayAi/TargetingFailed	-
+rich	Dragonspark Reactor	Artifact	{1}{R}	1	0	M1 PermanentNoncreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentNoncreature:WillPlay	M1 DealDamage:CantPlayAi/CantPlayAi | M2 DealDamage:CantPlayAi/CantPlayAi
+rich	Dubious Delicacy	Artifact - Food	{2}{B}	0	0	M1 PermanentNoncreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentNoncreature:BadEtbEffects	M1 GainLife:CantPlayAi/MissingPhaseRestrictions,LoseLife:CantPlayAi/CantPlayAi | M2 GainLife:CantPlayAi/MissingPhaseRestrictions,LoseLife:CantPlayAi/CantPlayAi
+rich	Dwell on the Past	Sorcery	{G}	0	-	M1 TargetOnly:CantPlayAi/CantPlayAi | M2 TargetOnly:CantPlayAi/MissingPhaseRestrictions	-
+rich	Earth Rumble	Sorcery	{3}{G}	0	-	M1 Earthbend:CantPlayAi/TargetingFailed | M2 Earthbend:CantPlayAi/TargetingFailed	-
+rich	Eriette's Whisper	Sorcery	{3}{B}	0	-	M1 Discard:CantPlayAi/CantPlayAi | M2 Discard:CantPlayAi/CantPlayAi	-
+rich	Espers to Magicite	Instant	{3}{B}	1	-	M1 ChangeZoneAll:WillPlay	-
+rich	Essence Capture	Instant	{U}{U}	0	-	M1 Counter:CantPlayAi/TargetingFailed | M2 Counter:CantPlayAi/TargetingFailed	-
+rich	Everything Pizza	Artifact - Food	{2}	1	0	M1 PermanentNoncreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentNoncreature:WillPlay	M1 GainLife:CantPlayAi/MissingPhaseRestrictions | M2 GainLife:CantPlayAi/MissingPhaseRestrictions
+rich	Explosive Entry	Sorcery	{1}{R}	0	-	M1 Destroy:CantPlayAi/WillPlay | M2 Destroy:CantPlayAi/TargetingFailed	-
+rich	Extraordinary Journey	Enchantment	{X}{X}{U}{U}	1	-	M1 PermanentNoncreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentNoncreature:unaffordable	-
+rich	Feral Encounter	Sorcery	{G}{G}	0	-	M1 Dig:CantPlayAi/TargetingFailed | M2 Dig:CantPlayAi/TargetingFailed	-
+rich	Fertilid's Favor	Instant	{3}{G}	1	-	M1 ChangeZone:WillPlay	-
+rich	Fiery Annihilation	Instant	{2}{R}	0	-	M1 DealDamage:CantPlayAi/CantPlayAi | M2 DealDamage:CantPlayAi/CantPlayAi	-
+rich	Fight with Fire	Sorcery	{2}{R}	0	-	M1 DealDamage:WillPlay | M2 DealDamage:WillPlay	-
+rich	Filigree Vector	Artifact Creature - Phyrexian Construct	{3}{W}	0	0	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:BadEtbEffects	M1 Proliferate:illegal | M2 Proliferate:illegal
+rich	Finale of Promise	Sorcery	{X}{R}{R}	0	-	M1 TargetOnly:CantPlayAi/CantPlayAi | M2 TargetOnly:CantPlayAi/MissingPhaseRestrictions	-
+rich	Fleeting Reflection	Instant	{1}{U}	0	-	M1 Pump:CantPlayAi/MissingPhaseRestrictions | M2 Pump:CantPlayAi/MissingPhaseRestrictions	-
+rich	Friendly Rivalry	Instant	{R}{G}	0	-	M1 TargetOnly:CantPlayAi/MissingPhaseRestrictions | M2 TargetOnly:CantPlayAi/FailedToCast	-
+rich	Gaea's Blessing	Sorcery	{1}{G}	0	-	M1 TargetOnly:CantPlayAi/CantPlayAi | M2 TargetOnly:CantPlayAi/MissingPhaseRestrictions	-
+rich	Geth's Summons	Sorcery	{2}{B}{B}	1	-	M1 ChangeZone:CantPlayAi/WillPlay	-
+rich	Glider Staff	Artifact - Equipment	{2}{W}	1	-	M1 PermanentNoncreature:WillPlay	-
+rich	Gold Rush	Instant	{1}{G}	0	-	M1 Token:CantPlayAi/MissingPhaseRestrictions | M2 Token:CantPlayAi/MissingPhaseRestrictions	-
+rich	Graceful Takedown	Sorcery	{1}{G}	0	-	M1 TargetOnly:CantPlayAi/MissingNeededCards | M2 TargetOnly:CantPlayAi/MissingNeededCards	-
+rich	Grasp of Fate	Enchantment	{1}{W}{W}	1	-	M1 PermanentNoncreature:WillPlay	-
+rich	Graveyard Dig	Sorcery	{1}{B/G}	1	-	M1 ChangeZone:CantPlayAi/MissingPhaseRestrictions | M2 ChangeZone:WillPlay	-
+rich	Here Comes a New Hero!	Sorcery	{X}{2}{U}	0	-	M1 Draw:CantPlayAi/MissingPhaseRestrictions | M2 Draw:CantPlayAi/CantPlayAi	-
+rich	High-Speed Hoverbike	Artifact - Vehicle	{2}	1	-	M1 PermanentNoncreature:CantPlayAi/MissingPhaseRestrictions	-
+rich	Homesickness	Instant	{4}{U}{U}	1	-	M1 Draw:CantPlayAi/MissingPhaseRestrictions | M2 Draw:WillPlay	-
+rich	Hostile Takeover	Sorcery	{2}{U}{B}{R}	0	-	M1 Animate:CantPlayAi/CantPlayAi | M2 Animate:CantPlayAi/MissingPhaseRestrictions	-
+rich	Impractical Joke	Sorcery	{R}	0	-	M1 Effect:CantPlayAi/CantPlayAi | M2 Effect:CantPlayAi/CantPlayAi	-
+rich	Invasion Submersible	Artifact - Vehicle	{2}{U}	1	1	M1 PermanentNoncreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentNoncreature:WillPlay	M1 Animate:illegal | M2 Animate:illegal
+rich	Karn's Temporal Sundering	Legendary Sorcery	{4}{U}{U}	0	-	M1 AddTurn:illegal | M2 AddTurn:illegal	-
+rich	Katara's Reversal	Instant	{2}{U}{U}	0	-	M1 Counter:CantPlayAi/TargetingFailed | M2 Counter:CantPlayAi/TargetingFailed	-
+rich	Kaya, Geist Hunter	Legendary Planeswalker - Kaya	{1}{W}{B}	1	0	M1 PermanentNoncreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentNoncreature:WillPlay	-
+rich	Kaya, Spirits' Justice	Legendary Planeswalker - Kaya	{2}{W}{B}	1	0	M1 PermanentNoncreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentNoncreature:WillPlay	-
+rich	King Solomon's Frogs	Legendary Artifact	{3}{W}	1	1	M1 PermanentNoncreature:CantPlayAi/MissingPhaseRestrictions	M1 BecomeMonarch:WillPlay
+rich	Kiora, Master of the Depths	Legendary Planeswalker - Kiora	{2}{G}{U}	1	0	M1 PermanentNoncreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentNoncreature:WillPlay	-
+rich	Krosan Reclamation	Instant	{1}{G}	0	-	M1 TargetOnly:CantPlayAi/CantPlayAi | M2 TargetOnly:CantPlayAi/MissingPhaseRestrictions	-
+rich	Lethal Protection	Sorcery	{3}{B}	0	-	M1 Destroy:WillPlay | M2 Destroy:CantPlayAi/WillPlay	-
+rich	Liminal Hold	Enchantment	{3}{W}	1	-	M1 PermanentNoncreature:WillPlay	-
+rich	Living Lectern	Artifact Creature - Construct	{1}{U}	1	0	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	M1 Draw:CantPlayAi/CostNotAcceptable | M2 Draw:CantPlayAi/CostNotAcceptable
+rich	Mabel's Mettle	Instant	{1}{W}	0	-	M1 Pump:CantPlayAi/MissingPhaseRestrictions | M2 Pump:CantPlayAi/MissingPhaseRestrictions	-
+rich	Mantle of the Ancients	Enchantment - Aura	{3}{W}{W}	1	-	M1 Attach:WillPlay	-
+rich	Marshal's Anthem	Enchantment	{2}{W}{W}	1	-	M1 PermanentNoncreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentNoncreature:WillPlay	-
+rich	Masterpiece Vault	Artifact	{3}	1	1	M1 PermanentNoncreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentNoncreature:WillPlay	M1 Sacrifice:WillPlay
+rich	Mega Flare	Sorcery	{2}{R}	1	-	M1 Token:CantPlayAi/MissingPhaseRestrictions | M2 Token:WillPlay	-
+rich	Meltstrider's Resolve	Enchantment - Aura	{G}	1	-	M1 Attach:WillPlay	-
+rich	Memory's Journey	Instant	{1}{U}	0	-	M1 TargetOnly:CantPlayAi/CantPlayAi | M2 TargetOnly:CantPlayAi/MissingPhaseRestrictions	-
+rich	Mjölnir, Hammer of Thor	Legendary Artifact - Equipment	{3}{R}	1	0	M1 PermanentNoncreature:WillPlay	M1 DamageAll:illegal,Attach:CantPlayAi/TargetingFailed | M2 DamageAll:illegal,Attach:CantPlayAi/TargetingFailed
+rich	Monstrous Step	Sorcery	{4}{G}	0	-	M1 Pump:CantPlayAi/TargetingFailed | M2 Pump:CantPlayAi/TargetingFailed	-
+rich	Mysterious Limousine	Artifact - Vehicle	{3}{W}{W}	1	-	M1 PermanentNoncreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentNoncreature:WillPlay	-
+rich	Nissa's Judgment	Sorcery	{4}{G}	1	-	M1 PutCounter:WillPlay	-
+rich	Nissa, Genesis Mage	Legendary Planeswalker - Nissa	{5}{G}{G}	1	0	M1 PermanentNoncreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentNoncreature:WillPlay	-
+rich	Once and Future	Instant	{3}{G}	1	-	M1 ChangeZone:CantPlayAi/MissingPhaseRestrictions | M2 ChangeZone:WillPlay	-
+rich	Outpace Oblivion	Enchantment	{2}{R}	1	0	M1 PermanentNoncreature:WillPlay	M1 DealDamage:CantPlayAi/TargetingFailed | M2 DealDamage:CantPlayAi/TargetingFailed
+rich	Path to the World Tree	Enchantment	{1}{G}	1	0	M1 PermanentNoncreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentNoncreature:WillPlay	M1 GainLife:CantPlayAi/MissingPhaseRestrictions | M2 GainLife:CantPlayAi/MissingPhaseRestrictions
+rich	Phantom Blade	Artifact - Equipment	{4}{B}	1	-	M1 PermanentNoncreature:WillPlay	-
+rich	Pinnacle Kill-Ship	Artifact - Spacecraft	{7}	1	-	M1 PermanentNoncreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentNoncreature:WillPlay	-
+rich	Pitiless Fists	Enchantment - Aura	{3}{G}	1	-	M1 Attach:WillPlay	-
+rich	Plan for All Outcomes	Enchantment	{3}{U}	1	-	M1 PermanentNoncreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentNoncreature:WillPlay	-
+rich	Polymorphous Rush	Instant	{2}{U}	0	-	M1 ChooseCard:CantPlayAi/CantPlayAi | M2 ChooseCard:CantPlayAi/CantPlayAi	-
+rich	Prayer of Binding	Enchantment	{3}{W}	1	-	M1 PermanentNoncreature:CantPlayAi/MissingPhaseRestrictions	-
+rich	Primal Might	Sorcery	{X}{G}	0	-	M1 Pump:WillPlay | M2 Pump:unaffordable	-
+rich	Pull Through the Weft	Sorcery	{3}{G}{G}	0	-	M1 ChangeZone:CantPlayAi/MissingPhaseRestrictions | M2 ChangeZone:CantPlayAi/CantPlayAi	-
+rich	Pull from the Deep	Sorcery	{2}{U}{U}	1	-	M1 ChangeZone:CantPlayAi/MissingPhaseRestrictions | M2 ChangeZone:WillPlay	-
+rich	Put Away	Instant	{2}{U}{U}	0	-	M1 Counter:CantPlayAi/TargetingFailed | M2 Counter:CantPlayAi/TargetingFailed	-
+rich	Pyretic Rebirth	Instant	{2}{B}{R}	1	-	M1 ChangeZone:CantPlayAi/MissingPhaseRestrictions | M2 ChangeZone:WillPlay	-
+rich	Quandrix Command	Instant	{1}{G}{U}	1	-	M1 Charm:CantPlayAi/WillPlay	-
+rich	Quarantine Field	Enchantment	{X}{X}{W}{W}	1	-	M1 PermanentNoncreature:WillPlay	-
+rich	Rally Maneuver	Instant	{2}{W}	0	-	M1 Pump:CantPlayAi/MissingPhaseRestrictions | M2 Pump:CantPlayAi/MissingPhaseRestrictions	-
+rich	Reap	Instant	{1}{G}	0	-	M1 TargetOnly:CantPlayAi/MissingPhaseRestrictions | M2 TargetOnly:CantPlayAi/MissingPhaseRestrictions	-
+rich	Reasonable Doubt	Instant	{1}{U}	0	-	M1 Counter:CantPlayAi/TargetingFailed | M2 Counter:CantPlayAi/TargetingFailed	-
+rich	Reconstruct History	Sorcery	{2}{R}{W}	0	-	M1 ChangeZone:CantPlayAi/MissingPhaseRestrictions | M2 ChangeZone:CantPlayAi/TargetingFailed	-
+rich	Relive the Past	Sorcery	{5}{G}{W}	1	-	M1 TargetOnly:WillPlay	-
+rich	Render Speechless	Sorcery	{2}{W}{B}	0	-	M1 Discard:CantPlayAi/CantPlayAi | M2 Discard:CantPlayAi/CantPlayAi	-
+rich	Repel Intruders	Instant	{3}{W/U}	0	-	M1 Token:CantPlayAi/MissingPhaseRestrictions | M2 Token:CantPlayAi/MissingPhaseRestrictions	-
+rich	Repulsive Mutation	Instant	{X}{G}{U}	1	-	M1 PutCounter:CantPlayAi/TargetingFailed	-
+rich	Restoration Specialist	Creature - Dwarf Artificer	{1}{W}	1	0	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	M1 ChangeZone:CantPlayAi/TargetingFailed | M2 ChangeZone:CantPlayAi/TargetingFailed
+rich	Restorative Technique	Sorcery	{2}{G}	1	-	M1 GainLife:CantPlayAi/MissingPhaseRestrictions | M2 GainLife:WillPlay	-
+rich	Retrieve	Sorcery	{2}{G}	0	-	M1 ChangeZone:CantPlayAi/MissingPhaseRestrictions | M2 ChangeZone:CantPlayAi/CantPlayAi	-
+rich	Rhino's Rampage	Sorcery	{R/G}	0	-	M1 Pump:CantPlayAi/TargetingFailed | M2 Pump:CantPlayAi/TargetingFailed	-
+rich	Rise from the Wreck	Sorcery	{2}{G}	1	-	M1 TargetOnly:WillPlay	-
+rich	Rise of Extus	Sorcery	{4}{W/B}{W/B}	0	-	M1 ChangeZone:CantPlayAi/TargetingFailed | M2 ChangeZone:CantPlayAi/TargetingFailed	-
+rich	Rite of Renewal	Sorcery	{3}{G}	0	-	M1 ChangeZone:CantPlayAi/MissingPhaseRestrictions | M2 ChangeZone:CantPlayAi/CantPlayAi	-
+rich	River Heralds' Boon	Instant	{1}{G}	0	-	M1 PutCounter:CantPlayAi/TargetingFailed | M2 PutCounter:CantPlayAi/TargetingFailed	-
+rich	Rogues' Gallery	Sorcery	{2}{B}	0	-	M1 ChangeZone:CantPlayAi/MissingPhaseRestrictions | M2 ChangeZone:CantPlayAi/TargetingFailed	-
+rich	S.H.I.E.L.D. Flying Car	Artifact - Vehicle	{2}{U}	1	-	M1 PermanentNoncreature:CantPlayAi/MissingPhaseRestrictions	-
+rich	Seasoned Cryomancer	Creature - Human Wizard	{1}{U}{U}	0	0	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:BadEtbEffects	M1 Draw:illegal | M2 Draw:illegal
+rich	Secret Invasion	Enchantment - Aura	{1}{U}{U}	0	-	M1 Attach:CantPlayAi/TargetingFailed | M2 Attach:CantPlayAi/TargetingFailed	-
+rich	Seismic Shift	Sorcery	{3}{R}	1	-	M1 Destroy:WillPlay	-
+rich	Serene Remembrance	Sorcery	{G}	1	-	M1 ChangeZone:WillPlay	-
+rich	Seven of Nine, Tertiary Adjunct	Legendary Artifact Creature - Borg	{2}{U}	1	1	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	M1 Draw:CantPlayAi/MissingPhaseRestrictions | M2 Draw:illegal
+rich	Shatter the Oath	Sorcery	{3}{B}{B}	0	-	M1 Destroy:CantPlayAi/TargetingFailed | M2 Destroy:CantPlayAi/TargetingFailed	-
+rich	Shreds of Sanity	Sorcery	{2}{R}	1	-	M1 ChangeZone:CantPlayAi/MissingPhaseRestrictions | M2 ChangeZone:WillPlay	-
+rich	Singularity Rupture	Sorcery	{3}{U}{B}{B}	1	-	M1 DestroyAll:WillPlay	-
+rich	Sky Cycle	Artifact - Vehicle	{4}{R}	1	-	M1 PermanentNoncreature:WillPlay	-
+rich	Slight Malfunction	Sorcery	{1}{R}	1	-	M1 Charm:WillPlay	-
+rich	Smell Fear	Sorcery	{1}{G}	0	-	M1 Proliferate:CantPlayAi/CantPlayAi | M2 Proliferate:CantPlayAi/CantPlayAi	-
+rich	Soul of Shandalar	Creature - Avatar	{4}{R}{R}	1	0	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:WillPlay	M1 DealDamage:CantPlayAi/TargetingFailed,DealDamage:illegal | M2 DealDamage:unaffordable,DealDamage:illegal
+rich	Specimen Freighter	Artifact - Spacecraft	{5}{U}	1	-	M1 PermanentNoncreature:WillPlay	-
+rich	Stream of Consciousness	Instant - Arcane	{1}{U}	0	-	M1 TargetOnly:CantPlayAi/CantPlayAi | M2 TargetOnly:CantPlayAi/MissingPhaseRestrictions	-
+rich	Struggle for Skemfar	Sorcery	{3}{G}	0	-	M1 PutCounter:CantPlayAi/TargetingFailed | M2 PutCounter:CantPlayAi/TargetingFailed	-
+rich	Stunning Shot	Sorcery	{1}{W}	1	-	M1 PutCounter:WillPlay	-
+rich	Sway of Illusion	Instant	{1}{U}	0	-	M1 ChooseColor:CantPlayAi/MissingLogic | M2 ChooseColor:CantPlayAi/MissingLogic	-
+rich	Tasha, the Witch Queen	Legendary Planeswalker - Tasha	{3}{U}{B}	1	0	M1 PermanentNoncreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentNoncreature:WillPlay	-
+rich	Teferi, Who Slows the Sunset	Legendary Planeswalker - Teferi	{2}{W}{U}	1	0	M1 PermanentNoncreature:WillPlay	-
+rich	The Kenriths' Royal Funeral	Legendary Enchantment	{2}{W}{B}	1	-	M1 PermanentNoncreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentNoncreature:WillPlay	-
+rich	The Rollercrusher Ride	Legendary Enchantment	{X}{2}{R}	1	-	M1 PermanentNoncreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentNoncreature:unaffordable	-
+rich	Thwart the Grave	Sorcery	{4}{B}{B}	0	-	M1 ChangeZone:CantPlayAi/TargetingFailed | M2 ChangeZone:CantPlayAi/TargetingFailed	-
+rich	Tinybones Joins Up	Legendary Enchantment	{B}	1	-	M1 PermanentNoncreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentNoncreature:WillPlay	-
+rich	Touch the Spirit Realm	Enchantment	{2}{W}	1	0	M1 PermanentNoncreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentNoncreature:WillPlay	M1 ChangeZone:illegal | M2 ChangeZone:illegal
+rich	Trap Essence	Instant	{G}{U}{R}	0	-	M1 Counter:CantPlayAi/TargetingFailed | M2 Counter:CantPlayAi/TargetingFailed	-
+rich	Trick Shot	Instant	{4}{R}	1	-	M1 DealDamage:WillPlay	-
+rich	Trickster's Stratagem	Sorcery	{3}{U}	0	-	M1 ChangeZone:CantPlayAi/CantPlayAi | M2 ChangeZone:CantPlayAi/TargetingFailed	-
+rich	Twisted Fealty	Sorcery	{2}{R}	0	-	M1 GainControl:CantPlayAi/CantPlayAi | M2 GainControl:CantPlayAi/CantPlayAi	-
+rich	U.S.S. Defiant, Mirror Migrant	Legendary Artifact - Spacecraft	{2}	1	-	M1 PermanentNoncreature:CantPlayAi/MissingPhaseRestrictions	-
+rich	U.S.S. Defiant, Tough Little Ship	Legendary Artifact - Spacecraft	{6}	1	-	M1 PermanentNoncreature:WillPlay	-
+rich	Unfinished Business	Sorcery	{3}{W}{W}	0	-	M1 ChangeZone:CantPlayAi/TargetingFailed | M2 ChangeZone:CantPlayAi/TargetingFailed	-
+rich	Unidentified Hovership	Artifact - Vehicle	{1}{W}{W}	1	-	M1 PermanentNoncreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentNoncreature:WillPlay	-
+rich	Unstable Experiment	Instant	{1}{U}	0	-	M1 Draw:CantPlayAi/MissingPhaseRestrictions | M2 Draw:CantPlayAi/CantPlayAi	-
+rich	Urgent Necropsy	Instant	{2}{B}{G}	1	-	M1 TargetOnly:CantPlayAi/MissingPhaseRestrictions	-
+rich	Venom Blast	Sorcery	{2}{G}{G}	1	-	M1 PutCounter:WillPlay	-
+rich	Vibrant Outburst	Instant	{U}{R}	0	-	M1 DealDamage:CantPlayAi/TargetingFailed | M2 DealDamage:CantPlayAi/TargetingFailed	-
+rich	Warbriar Blessing	Enchantment - Aura	{1}{G}	1	-	M1 Attach:WillPlay	-
+rich	Whirlwind Technique	Instant - Lesson	{4}{U}{U}	0	-	M1 Draw:CantPlayAi/MissingPhaseRestrictions | M2 Draw:CantPlayAi/CantPlayAi	-
+rich	Winterthorn Blessing	Sorcery	{G}{U}	1	-	M1 PutCounter:WillPlay	-
+rich	Witch's Mark	Sorcery	{1}{R}	0	-	M1 Draw:CantPlayAi/MissingPhaseRestrictions | M2 Draw:CantPlayAi/CantPlayAi	-
+rich	Witness the Future	Sorcery	{2}{U}	1	-	M1 TargetOnly:CantPlayAi/CantPlayAi | M2 TargetOnly:WillPlay	-
+rich	Yawgmoth's Vile Offering	Legendary Sorcery	{4}{B}	0	-	M1 ChangeZone:illegal | M2 ChangeZone:illegal	-
+rich	Yoshimaru, Scrappy Stray	Legendary Creature - Dog	{1}{G}	0	0	M1 PermanentCreature:CantPlayAi/MissingPhaseRestrictions | M2 PermanentCreature:BadEtbEffects	M1 PutCounter:CantPlayAi/TargetingFailed | M2 PutCounter:CantPlayAi/TargetingFailed

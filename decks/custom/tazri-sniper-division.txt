@@ -1,0 +1,102 @@
+// Commander
+1 Tazri, Stalwart Survivor
+// Main
+1 Goblin Sharpshooter
+1 Cunning Sparkmage
+1 Vulshok Sorcerer
+1 Prodigal Pyromancer
+1 Prodigal Sorcerer
+1 Gelectrode
+1 Izzet Staticaster
+1 Razorfin Hunter
+1 Vithian Stinger
+1 Heartless Hidetsugu
+1 Zuran Spellcaster
+1 Suq'Ata Firewalker
+1 Fireslinger
+1 Blood Cultist
+1 Syr Carah, the Bold
+1 Kelsien, the Plague
+1 Deathbringer Thoctar
+1 Niv-Mizzet, the Firemind
+1 Saryth, the Viper's Fang
+1 Zagras, Thief of Heartbeats
+1 Archetype of Finality
+1 Nightshade Peddler
+1 Seedborn Muse
+1 Captain America, Living Legend
+1 Drumbellower
+1 Mother of Runes
+1 Arcanis the Omnipotent
+1 Beguiler of Wills
+1 Visara the Dreadful
+1 Shauku, Endbringer
+1 Bloom Tender
+1 Faeburrow Elder
+1 Vito, Thorn of the Dusk Rose
+1 Poison-Tip Archer
+1 Loran of the Third Path
+1 Marvin, Murderous Mimic
+1 Tree of Perdition
+1 Sakura-Tribe Elder
+1 Kiora's Follower
+1 Deathrite Shaman
+1 Incubation Druid
+1 Kinnan, Bonder Prodigy
+1 Sol Ring
+1 Arcane Signet
+1 Chromatic Lantern
+1 Whip of Erebos
+1 Basilisk Collar
+1 Gorgon Flail
+1 Shadowspear
+1 Viridian Longbow
+1 Thornbite Staff
+1 Sting, the Glinting Dagger
+1 Thousand-Year Elixir
+1 Swiftfoot Boots
+1 True Conviction
+1 Unstoppable Plan
+1 Curiosity
+1 Aura Shards
+1 Black Market
+1 Nature's Lore
+1 Three Visits
+1 Heroic Intervention
+1 Open the Armory
+1 Command Tower
+1 Exotic Orchard
+1 City of Brass
+1 Mana Confluence
+1 Reflecting Pool
+1 The World Tree
+1 Vault of the Archangel
+1 Flooded Strand
+1 Polluted Delta
+1 Bloodstained Mire
+1 Wooded Foothills
+1 Windswept Heath
+1 Misty Rainforest
+1 Verdant Catacombs
+1 Scalding Tarn
+1 Arid Mesa
+1 Marsh Flats
+1 Hallowed Fountain
+1 Watery Grave
+1 Blood Crypt
+1 Stomping Ground
+1 Temple Garden
+1 Godless Shrine
+1 Steam Vents
+1 Overgrown Tomb
+1 Sacred Foundry
+1 Breeding Pool
+1 Jetmir's Garden
+1 Ziatora's Proving Ground
+1 Xander's Lounge
+1 Spara's Headquarters
+1 Plains
+1 Island
+1 Swamp
+1 Mountain
+1 Forest

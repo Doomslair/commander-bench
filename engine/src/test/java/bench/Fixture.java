@@ -222,6 +222,8 @@ final class Fixture {
                 g.AI_REPEAT_MODES = cfg.aiRepeatModes;
                 g.AI_MADNESS_PLAYS = cfg.aiMadnessPlays;
                 g.AI_FREE_TRIGGERS = cfg.aiFreeTriggers;
+                g.AI_SHARED_DRAW = cfg.aiSharedDraw;
+                g.AI_UP_TO_TARGETS = cfg.aiUpToTargets;
                 shared.accept(g);
                 thisGame.accept(g);
                 g.subscribeToEvents(new StopAfterTurns(g, turns));

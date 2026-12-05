@@ -264,6 +264,8 @@ public final class PodRunner {
         gc.aiRepeatModes = cfg.aiRepeatModes;
         gc.aiMadnessPlays = cfg.aiMadnessPlays;
         gc.aiFreeTriggers = cfg.aiFreeTriggers;
+        gc.aiSharedDraw = cfg.aiSharedDraw;
+        gc.aiUpToTargets = cfg.aiUpToTargets;
         gc.aiSearch = cfg.aiSearch;
         TrialContext ctx = new TrialContext(gc, null, Integer.MAX_VALUE, t.seed, null, false, cfg.pilot);
         ctx.podMode = true;

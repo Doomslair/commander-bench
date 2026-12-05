@@ -36,7 +36,8 @@ public class GoldfishConfig {
      * are on unless turned off: {@code -Dbench.engines=false}, {@code -Dbench.comboTargeting=false},
      * {@code -Dbench.deckKnowledge=false}, {@code -Dbench.multiplayerWipes=false}, {@code -Dbench.tokenFodder=false}, {@code -Dbench.optionalSubs=false},
      * {@code -Dbench.lifeX=false}, {@code -Dbench.harmlessEtb=false},
-     * {@code -Dbench.repeatModes=false}, {@code -Dbench.madnessPlays=false}, {@code -Dbench.freeTriggers=false}.
+     * {@code -Dbench.repeatModes=false}, {@code -Dbench.madnessPlays=false}, {@code -Dbench.freeTriggers=false},
+     * {@code -Dbench.sharedDraw=false}, {@code -Dbench.upToTargets=false}.
      */
     static boolean onByDefault(String property) {
         return Boolean.parseBoolean(System.getProperty(property, "true"));
@@ -112,6 +113,16 @@ public class GoldfishConfig {
      * turns it off.
      */
     public boolean aiFreeTriggers = GoldfishConfig.onByDefault("bench.freeTriggers");
+    /**
+     * Shared draws (Forge's Game.AI_SHARED_DRAW, patch 0042): "you and target opponent each draw" is used when the AI
+     * draws more, or as many with several opponents. {@code -Dbench.sharedDraw=false} turns it off.
+     */
+    public boolean aiSharedDraw = GoldfishConfig.onByDefault("bench.sharedDraw");
+    /**
+     * Up-to targets (Forge's Game.AI_UP_TO_TARGETS, patch 0043): a sub-effect aimed at "up to N" targets that finds none
+     * it likes does nothing instead of vetoing the ability. {@code -Dbench.upToTargets=false} turns it off.
+     */
+    public boolean aiUpToTargets = GoldfishConfig.onByDefault("bench.upToTargets");
     /**
      * Forge's full AI search (flat Monte Carlo rollouts), as in Forge's own games. Stronger, but its budget is
      * wall-clock time, so results depend on machine load and are NOT reproducible. Off by default.

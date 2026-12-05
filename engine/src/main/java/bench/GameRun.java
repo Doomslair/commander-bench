@@ -155,6 +155,8 @@ public final class GameRun {
                 g.AI_REPEAT_MODES = ctx.config.aiRepeatModes;
                 g.AI_MADNESS_PLAYS = ctx.config.aiMadnessPlays;
                 g.AI_FREE_TRIGGERS = ctx.config.aiFreeTriggers;
+                g.AI_SHARED_DRAW = ctx.config.aiSharedDraw;
+                g.AI_UP_TO_TARGETS = ctx.config.aiUpToTargets;
                 if (ctx.config.aiDeckKnowledge) {
                     g.AI_DECK_COMBOS = DeckKnowledge.forGame(g);
                 }

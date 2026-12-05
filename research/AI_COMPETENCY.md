@@ -384,7 +384,7 @@ Measurement is the whole cost; the rest is noise.
 
 - Each switch turns off with `-Dbench.engines=false`, `-Dbench.comboTargeting=false` or `-Dbench.deckKnowledge=false`. With all three off, the 22-game suite plays exactly as the reference (22 of 22).
 - With the new defaults, the 22-game suite plays exactly as the all-on run (22 of 22).
-- **Comparisons with older runs:** results made before this change, and their configs (which don't name these settings), were made with the three off. To replay them, pass the three `=false` switches. Results made before changes 8–15 were made with those eight off too: replaying one of them also needs `-Dbench.multiplayerWipes=false -Dbench.tokenFodder=false -Dbench.optionalSubs=false -Dbench.lifeX=false -Dbench.harmlessEtb=false -Dbench.repeatModes=false -Dbench.madnessPlays=false -Dbench.freeTriggers=false`.
+- **Comparisons with older runs:** results made before this change, and their configs (which don't name these settings), were made with the three off. To replay them, pass the three `=false` switches. Results made before changes 8–17 were made with those ten off too: replaying one of them also needs `-Dbench.multiplayerWipes=false -Dbench.tokenFodder=false -Dbench.optionalSubs=false -Dbench.lifeX=false -Dbench.harmlessEtb=false -Dbench.repeatModes=false -Dbench.madnessPlays=false -Dbench.freeTriggers=false -Dbench.sharedDraw=false -Dbench.upToTargets=false`.
 
 ## Audit 2: which cards the AI leaves unused, and why (`CardProbeTest`)
 
@@ -697,6 +697,67 @@ These two are in the competency matrix.
 
 **Default: on.** Fixture both ways, tests pass (72 run, 0 failures, 3 opt-in skipped), reproducible. `-Dbench.freeTriggers=false` turns it off.
 
+## Change 16: card draw shared with an opponent (patch 0042, setting `aiSharedDraw`)
+
+Forge's draw logic never makes an opponent draw, unless the draw would deck them. So "you and target opponent each draw" was never used, and a creature whose enters trigger gives an opponent a card was held (`BadEtbEffects`). The custom-deck probe found this on Loran of the Third Path (tap: you and target opponent each draw a card) and Sphinx of Enlightenment (target opponent draws one, you draw two). Commander William Riker has the same ability.
+
+**The change.** The AI gives the cards to its weakest opponent (lowest life, then fewest cards in hand) when:
+- it draws more than that opponent; or
+- it draws as many, and has two or more opponents (an even trade with one opponent of three is still a gain against the other two).
+
+It also needs:
+- a library that leaves the AI at least three cards after the draw;
+- nothing in the chain except draws.
+
+Curses and effects that pay X are judged as before.
+
+**Fixture** (`SharedDrawTest`):
+- Loran of the Third Path on the battlefield, four turns. Stock: never activated. With the setting: activated once, and the opponents draw one card more.
+- Sphinx of Enlightenment in hand, nine lands. Stock: held. With the setting: cast, and one opponent draws a card.
+
+**Probe** (`research/results/probe/shared-draw-{off,on}.tsv`, four turns, one thread): Loran and Commander William Riker are activated with the setting and never without it. Sphinx is cast. Communal Brewing is change 17's case.
+
+**Speed suite.** With this switch and the first part of change 17 on, 22 of 22 games were identical (no deck in the suite plays such a card), at +1.0% against the same day with both off (noise).
+
+**Default: on.** `-Dbench.sharedDraw=false` turns it off.
+
+## Change 17: "up to N" targets with none worth choosing (patch 0043, setting `aiUpToTargets`)
+
+An effect aimed at "up to one target" or "any number of targets" may legally have none. Forge's AI treated the lack of a target it liked as a refusal in three places.
+
+**Where the refusal happened, and what changed:**
+- **A sub-effect vetoed the whole spell or ability.**
+  - Example: Seven of Nine, Tertiary Adjunct loots for {T}. Discarding a nonland card adds a reflexive trigger: two charge counters on up to one target artifact. With no artifact worth charging, that trigger failed targeting, and the AI never looted.
+  - Scale: 137 cards with a spell or activated ability have such a sub-effect.
+  - Now: a sub-effect that allows zero targets and fails only on targeting takes none, and the rest of the chain is judged as usual. This covers reflexive triggers too, because their ability is judged through the same check.
+- **An enters trigger held a noncreature permanent.** Change 12 already covered creatures.
+  - Example: Communal Brewing ("any number of target opponents each draw a card").
+  - Now: such a permanent is cast when its trigger allows zero targets, is not a curse, and the rest of the chain is approved. It must also do something besides the trigger: a static ability, a non-mana activated ability, or another trigger that is not its own leaving the battlefield. A removal enchantment that exiles "up to one" target until it leaves has nothing else, and is still held.
+- **A mandatory trigger forced a target its logic did not want** (fights only).
+  - Example: once the change above cast Warbriar Blessing, its fight trigger took any legal target. The enchanted creature fought the opponent's Serra Angel and died.
+  - Now: a fight with up to one target is first asked as if optional. When the AI's logic wants no fight, the AI chooses none.
+  - Why only fights: elsewhere the forced targets the suite showed cost nothing (Deepglow Skate doubling counters on a land without counters, Timin tapping an opponent's creature). Asking twice can also change a game unrelated to the card: the logic may copy cards and use up ids and timestamps. With the check on every up-to trigger, 12 of 22 suite games changed.
+  - An effect the AI may still decline when it resolves (Diluvian Primordial: "you may cast up to one target ...") is never narrowed. A first version did narrow it, and lost Diluvian's free spells.
+
+**Fixture** (`UpToTargetsTest`):
+- Seven of Nine with a nonland card in hand and no artifact. Stock: no loot. With the setting: draws one, discards one.
+- Communal Brewing, Chainsaw and Warbriar Blessing on the probe's rich board. Stock: held. With the setting: cast, and still on the battlefield at the end of the turn (Warbriar's creature does not fight).
+
+**Probe** (`research/results/probe/upto-targets-{off,on}.tsv`): the 184 cards with an up-to sub-effect or an up-to enters trigger on a noncreature permanent, on the rich board with one thread.
+- Cast: 84 → 107. Seven of Nine's loot is now activated.
+- None lost.
+- The 23 newly cast:
+  - Back for More, Trick Shot and Conduct Electricity: their second target is optional;
+  - Dark Salvation, Mega Flare, Pyretic Rebirth and Crawl from the Cellar;
+  - the fight auras Pitiless Fists, Meltstrider's Resolve and Warbriar Blessing;
+  - Chainsaw, Sky Cycle, a Case, U.S.S. Defiant and others.
+
+**Probe threads.** Run with four threads (the default), the probe gave different verdicts from one run to the next on 3 of 137 cards (Abomination, Badlands Revival, Primal Might). With one thread it is repeatable. Something is shared between fixture games played at once; the speed suite and tournaments, which also play four games at once, are exact. On/off comparisons here use `-Dbench.probe.threads=1`. The cause is not yet found.
+
+**Speed suite**, against the same day with changes 16 and 17 off: 19 of 22 games identical. The other three are Landing Party's games: it now casts U.S.S. Defiant, Mirror Migrant (an up-to enters trigger), and in one game plays a different land the turn before. The 19 unchanged games took 3.8% less time (noise). That day's "off" run was itself 8.8% slower than the previous baseline, with all 22 games identical: the machine was slower.
+
+**Default: on.** `-Dbench.upToTargets=false` turns it off.
+
 ## Audit: which planning components need Monte Carlo
 
 | component | rollouts, clock or game copies? | how it is gated | finding |
@@ -736,6 +797,8 @@ These two are in the competency matrix.
 | + repeated modes (change 13), against the same day with it off | 9 timing games, 4 alternated runs: −5.0% (noise; +8.4% in one off-then-on pair) | | 0 of 22; 2 of 32 engine games |
 | + madness plays (change 14), against the same day with it off | 22 of 22 identical; +1.4% (noise) | | 0 of 22 |
 | + free triggers (change 15), against change 14 | 19 unchanged games: −2.1% (noise) | | 3 of 22 |
+| same build, changes 16–17 off, against change 15's run (machine check) | 22 of 22 identical; +8.8% (a slower machine that day) | | 0 of 22 |
+| + shared draws and up-to targets (changes 16–17), against the same day with them off | 19 unchanged games: −3.8% (noise); with only change 16 and 17's first part, 22 of 22 identical at +1.0% | | 3 of 22 |
 
 ## Patch 0029: game copies that outlive a commander
 

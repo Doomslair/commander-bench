@@ -257,9 +257,11 @@ Every seat is played by Forge's AI, with these additions (all on by default; eac
 | Repeated modes | A "choose three, the same mode may be chosen more than once" spell such as Fiery Confluence is cast by repeating its good modes (2 damage to each opponent, a token), instead of waiting for three different good ones | `-Dbench.repeatModes=false` |
 | Madness | A madness deck uses its discard outlets to cast madness cards cheaply in its main phase (Anje Falkenrath discarding Alchemist's Greeting), instead of paying full price | `-Dbench.madnessPlays=false` |
 | Free triggers | A free "venture into the dungeon" trigger is taken, and a creature is no longer kept in hand because its enters ability (tokens, a library search, animating its own artifacts) has nothing to do right now (Radiant Solar, Threefold Thunderhulk, Tower Winder) | `-Dbench.freeTriggers=false` |
+| Shared draws | "You and target opponent each draw" is used when the AI comes out ahead: it draws more, or as many with several opponents (Loran of the Third Path, Sphinx of Enlightenment) | `-Dbench.sharedDraw=false` |
+| "Up to" targets | An effect that may have no target no longer stops the AI using the card when there is nothing worth targeting: Seven of Nine loots, Communal Brewing is cast, a fight aura doesn't fight a bigger creature | `-Dbench.upToTargets=false` |
 | AI plays cards Forge marks as hard for it | See [Test a deck against precons](#test-a-deck-against-precons-inside-forge) | the checkbox, or `aiPlaysFlaggedCards` in a config |
 
-With the first eleven off, games play exactly as they did before these were added. How they were built and measured: [research/AI_COMPETENCY.md](../research/AI_COMPETENCY.md).
+With the first thirteen off, games play exactly as they did before these were added. How they were built and measured: [research/AI_COMPETENCY.md](../research/AI_COMPETENCY.md).
 
 ## How long things take
 

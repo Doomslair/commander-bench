@@ -79,6 +79,12 @@ def parse_deck(path):
     with open(path, encoding="utf-8", errors="replace") as f:
         for raw in f:
             line = raw.strip()
+            if line.startswith("//") and line[2:].strip().lower() in ("commander", "commanders"):
+                section = "commander"  # the "// Commander" heading of a plain decklist
+                continue
+            if line.startswith("//") and section == "commander":
+                section = "main"  # any other heading ends the commander section
+                continue
             if not line or line.startswith("#") or line.startswith("//"):
                 continue
             if line.startswith("Name="):
