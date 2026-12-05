@@ -1134,6 +1134,41 @@ Each of the five changed games, from its first different line:
 - Combos two cards short. Fetching one piece of those would overvalue common pieces; that is the risk point 4 of the phase names.
 - Instants and sorceries that complete a combo. Only permanents are cast early.
 
+## Milestone: every current default against M0, side by side (after change 24)
+
+M0 (commit 950dc25, which was 7a715ab before the history was rewritten to drop attribution lines) was rebuilt in a separate tree with its own Maven repository, and run on the same machine on the same day as the current build. The rebuilt M0 plays all 22 games of the speed suite exactly as the original reference run (22 of 22 identical logs). Today's machine is faster: the same M0 games took 463.6 s instead of 546.3 s, so only same-day numbers are compared. 22-game suite in the order M0, current, current, M0; engine suite once each. Every run was under five minutes.
+
+**22-game suite** (`bench/speed-suite.json`), the mean of two runs per build:
+
+| | M0 | current defaults | change |
+|---|---|---|---|
+| ordinary games, summed | 90.5 s | 87.0 s | −3.9% (target +3%, ceiling +5%) |
+| expensive games, summed | 188.6 s | 136.3 s | −27.7% (target +5%, ceiling +15%) |
+| pathological games, summed | 174.5 s | 104.1 s | −40.3% |
+| all games, summed | 453.7 s | 327.4 s | −27.8% |
+| wall time | 115.3 s | 85.9 s | −25.5% |
+| P95 game | 47.5 s | 29.0 s | −39% (target +10%, ceiling +20%) |
+| time per game turn | 0.409 s | 0.301 s | −26% |
+| heap after collection (4 games at once): median / P95 / max | 1,289 / 2,095 / 2,267 MB | 1,053 / 2,382 / 2,446 MB | −18% / +14% / +8% |
+| games ended by the action limit | 1 | 0 | |
+
+Same-build repeats differed by 4.3% (M0) and 2.5% (current), and both reproduced their own games exactly.
+
+**Engine suite** (`bench/speed-suite-engines.json`, 32 games, one run each): 479.5 s → 463.9 s (−3.3%); wall time 127.4 s → 120.5 s; 0.289 s per game turn for both; P95 game 28.8 s → 38.5 s (+34%); one draw (none in M0).
+
+**Reading it.**
+- No game of either suite plays as it did in M0 (0 of 22, 1 of 32), so these numbers are not the cost of the AI code alone. They also contain the games being different: other boards, other lengths.
+  - In the 22-game suite the pathological games are as long in turns as before (198 → 201) but 41% cheaper per turn.
+  - So the boards that made them pathological are no longer reached in the same way. The AI changes did not make Forge faster.
+- What the results do show: across the whole set of defaults, nothing has piled up that a tournament pays for.
+  - Every 22-game budget line is well below its target.
+  - The median heap is lower.
+- **Over budget, and open:**
+  - The P95 heap is 14% higher, between the memory target (+5%) and the ceiling (+15%).
+  - The engine suite's P95 game is 34% higher, in a single run. Its slowest games are different games from M0's, so this is not a slower code path that has been located.
+  - Both are recorded as open items for the next performance pass.
+  - Neither repeats the tournament suite (over five minutes, not run).
+
 ## Audit: which planning components need Monte Carlo
 
 | component | rollouts, clock or game copies? | how it is gated | finding |
@@ -1183,6 +1218,7 @@ Each of the five changed games, from its first different line:
 | + cost benefits and sequencing (change 22), against change 21 | 370.5 s on, 359.1 s off the same day (+3%, noise); with the settings off, 22 of 22 identical | not rerun (over 5 minutes) | 1 of 22 |
 | + engine coverage (change 23), against change 22 | 22 of 22 identical; 368.2 s (−0.6%) | not rerun (over 5 minutes) | 0 of 22 |
 | + combo pieces and damage at any opponent (change 24), against change 23 | 359.1 s (−2.5%, noise; identical games +0.4%); with the settings off, 22 of 22 identical | not rerun (over 5 minutes) | 5 of 22 |
+| **milestone: all defaults against M0, same day, side by side** | 453.7 s → 327.4 s (−27.8%; ordinary −3.9%, expensive −27.7%, P95 −39%); heap median −18%, P95 +14%; engine suite −3.3%, its P95 +34% (one run) | not rerun (over 5 minutes) | 22 of 22; 31 of 32 engine games |
 
 ## Patch 0029: game copies that outlive a commander
 
