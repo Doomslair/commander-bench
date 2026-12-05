@@ -2,6 +2,8 @@ name: Windows portable build
 on:
   workflow_dispatch:
   push:
+    # Every change on main is built, smoke-tested and published as the "latest" release (fixed download link).
+    branches: [main]
     tags: ['v*']
   pull_request:
     paths:
@@ -12,6 +14,9 @@ on:
       - '.github/workflows/windows-portable.yml'
 permissions:
   contents: read
+concurrency:
+  group: windows-portable-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   package:
     runs-on: windows-2022
@@ -70,3 +75,36 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           gh release create "$TAG" dist/CommanderBench-windows-x64.zip dist/CommanderBench-source.zip dist/SHA256SUMS.txt --verify-tag --draft --title "Commander Bench $TAG" --notes 'Portable Windows x64 preview. Extract the ZIP and double-click CommanderBench.exe. See BUILD.txt for source revisions. Interactive AI parity is not yet verified.'
+  latest:
+    # The package job's smoke test has passed: replace the "latest" release with this build. Its files keep the same
+    # names, so https://github.com/<owner>/<repo>/releases/latest/download/CommanderBench-windows-x64.zip always works.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: CommanderBench-windows-x64
+          path: dist
+      - name: Publish the latest build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          gh release delete latest --yes --cleanup-tag || true
+          printf '%s\n' \
+            'Windows 10/11, 64-bit. No Java or other installs needed.' \
+            '' \
+            '1. Download **CommanderBench-windows-x64.zip** below.' \
+            '2. Right-click it, **Extract All**, to a folder you can write to (not Program Files).' \
+            '3. Double-click **CommanderBench.exe**. The first start unpacks the card data (about a minute).' \
+            '' \
+            'If it does not start, send `launcher.log` from the same folder.' \
+            '' \
+            "Built automatically from commit ${SHA} on main; the package was started on Windows and reached Forge's home screen before it was published." \
+            '`CommanderBench-source.zip` holds the matching sources, `SHA256SUMS.txt` the checksums.' > notes.md
+          gh release create latest dist/CommanderBench-windows-x64.zip dist/CommanderBench-source.zip dist/SHA256SUMS.txt \
+            --target "$SHA" --title "Commander Bench for Windows (latest build)" --notes-file notes.md --latest

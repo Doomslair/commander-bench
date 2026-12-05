@@ -13,6 +13,18 @@ Everything runs on your own machine. Results are reproducible: the same seed alw
 
 ![Replay of a tournament game](docs/img/watch-replay.png)
 
+## Download (Windows)
+
+**[Download CommanderBench-windows-x64.zip](https://github.com/Doomslair/commander-bench/releases/latest/download/CommanderBench-windows-x64.zip)**. Windows 10 or 11, 64-bit; Java and everything else is included.
+
+1. Right-click the ZIP, **Extract All**, into a folder you can write to (Documents is fine; not Program Files).
+2. Double-click **CommanderBench.exe**. The first start unpacks the card data, which takes about a minute.
+3. If it does not start, send `launcher.log` from the same folder.
+
+This link always gives the newest build of `main`: every change is built, started on a Windows machine as a check, and then published on the [releases page](https://github.com/Doomslair/commander-bench/releases/latest). More in [docs/WINDOWS-PORTABLE.md](docs/WINDOWS-PORTABLE.md).
+
+To build it yourself, or on Linux or macOS, use the setup below.
+
 ## Setup
 
 You need git, JDK 17 or newer (21 recommended), Maven 3.8+, about 3 GB of disk and 8 GB of RAM. On Windows, run the scripts from Git Bash.

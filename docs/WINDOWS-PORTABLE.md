@@ -1,6 +1,9 @@
 # Portable Windows x64 build
 
-`scripts/package-windows.ps1` turns the developer build (`scripts/setup.sh`) into a folder that runs on Windows without Java, Git or Maven, and zips it. GitHub Actions (**Windows portable build**) builds it for pull requests that change the engine, the patches or the packaging, and builds draft releases for `v*` tags.
+`scripts/package-windows.ps1` turns the developer build (`scripts/setup.sh`) into a folder that runs on Windows without Java, Git or Maven, and zips it. GitHub Actions (**Windows portable build**) builds it:
+- for every push to `main`: after its smoke test passes, it replaces the **latest** release, so [this link](https://github.com/Doomslair/commander-bench/releases/latest/download/CommanderBench-windows-x64.zip) always downloads the newest build;
+- for pull requests that change the engine, the patches or the packaging (build and smoke test only; the ZIP is a workflow artifact);
+- for `v*` tags: a draft release, to review before publishing.
 
 ## End user
 
