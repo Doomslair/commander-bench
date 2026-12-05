@@ -1,0 +1,32 @@
+  Turn: Turn 1 (P0)
+  Combat: P0 assigned Grizzly Bears (446), Grizzly Bears (447) and Llanowar Elves (448) to attack P2.
+  Combat: P2 didn't block Grizzly Bears (446).
+P2 didn't block Grizzly Bears (447).
+P2 didn't block Llanowar Elves (448).
+  Damage: Grizzly Bears (446) deals 2 combat damage to P2.
+  Damage: Grizzly Bears (447) deals 2 combat damage to P2.
+  Damage: Llanowar Elves (448) deals 1 combat damage to P2.
+  Life: Life: P2 40 > 35
+  Player Control: P0 has restored control over themself
+  Player Control: P1 has restored control over themself
+  Player Control: P2 has restored control over themself
+  Player Control: P3 has restored control over themself
+  Game Outcome: Match Duration 0m : 00s
+  Game Outcome: Turn 2
+  Game Outcome: P0 has won because all opponents have lost
+  Game Outcome: P1 has won because all opponents have lost
+  Game Outcome: P2 has won because all opponents have lost
+  Game Outcome: P3 has won because all opponents have lost
+  Match Result: P0: 0 P1: 1 P2: 0 P3: 0 
+  Turn: Turn 4 (P1)
+  END P0 life=40
+    Battlefield: Grizzly Bears(T); Grizzly Bears(T); Llanowar Elves(T); Plains; Plains; Forest; 
+    Hand: Hill Giant; 
+    Graveyard: 
+    library=40
+  END P1 life=40
+    library=20
+  END P2 life=35
+    library=20
+  END P3 life=40
+    library=20

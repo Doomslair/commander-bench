@@ -1,0 +1,29 @@
+  Turn: Turn 1 (P0)
+  Land: P0 played Mountain (406)
+  Add To Stack: P0 cast Hill Giant
+  Resolve Stack: Hill Giant - Creature 3 / 3
+  Add To Stack: P0 triggered Case of the Crimson Pulse
+  Resolve Stack: To solve — You have no cards in hand. (If unsolved, solve at the beginning of your end step.) [Phase: P0]
+  Player Control: P0 has restored control over themself
+  Player Control: P1 has restored control over themself
+  Player Control: P2 has restored control over themself
+  Player Control: P3 has restored control over themself
+  Game Outcome: Match Duration 0m : 00s
+  Game Outcome: Turn 2
+  Game Outcome: P0 has won because all opponents have lost
+  Game Outcome: P1 has won because all opponents have lost
+  Game Outcome: P2 has won because all opponents have lost
+  Game Outcome: P3 has won because all opponents have lost
+  Match Result: P0: 0 P1: 0 P2: 0 P3: 1 
+  Turn: Turn 4 (P1)
+  END P0 life=40
+    Battlefield: Case of the Crimson Pulse(solved); Mountain(T); Mountain(T); Mountain(T); Mountain(T); Mountain; Hill Giant; 
+    Hand: 
+    Graveyard: 
+    library=40
+  END P1 life=40
+    library=20
+  END P2 life=40
+    library=20
+  END P3 life=40
+    library=20

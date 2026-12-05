@@ -38,7 +38,8 @@ public class GoldfishConfig {
      * {@code -Dbench.lifeX=false}, {@code -Dbench.harmlessEtb=false},
      * {@code -Dbench.repeatModes=false}, {@code -Dbench.madnessPlays=false}, {@code -Dbench.freeTriggers=false},
      * {@code -Dbench.sharedDraw=false}, {@code -Dbench.upToTargets=false},
-     * {@code -Dbench.attachCreated=false}, {@code -Dbench.landfallLands=false}.
+     * {@code -Dbench.attachCreated=false}, {@code -Dbench.landfallLands=false},
+     * {@code -Dbench.openDefender=false}.
      */
     static boolean onByDefault(String property) {
         return Boolean.parseBoolean(System.getProperty(property, "true"));
@@ -136,6 +137,12 @@ public class GoldfishConfig {
      * played before a land that brings no second landfall. On by default; {@code -Dbench.landfallLands=false} turns it off.
      */
     public boolean aiLandfallLands = GoldfishConfig.onByDefault("bench.landfallLands");
+    /**
+     * Attack an open opponent (Forge's Game.AI_OPEN_DEFENDER, patch 0047): when the attack planned against the opponent
+     * the AI prefers comes out empty because that opponent has blockers, it is planned once more against an opponent with
+     * no untapped creature that can block. On by default; {@code -Dbench.openDefender=false} turns it off.
+     */
+    public boolean aiOpenDefender = GoldfishConfig.onByDefault("bench.openDefender");
     /**
      * Forge's full AI search (flat Monte Carlo rollouts), as in Forge's own games. Stronger, but its budget is
      * wall-clock time, so results depend on machine load and are NOT reproducible. Off by default.

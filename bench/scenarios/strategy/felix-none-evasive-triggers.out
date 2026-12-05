@@ -1,0 +1,38 @@
+  Turn: Turn 1 (P0)
+  Combat: P0 assigned Looter il-Kor (446), Hill Giant (448) and Thief of Sanity (447) to attack P1.
+  Combat: P1 didn't block Looter il-Kor (446).
+P1 didn't block Hill Giant (448).
+P1 didn't block Thief of Sanity (447).
+  Damage: Looter il-Kor (446) deals 1 combat damage to P1.
+  Damage: Hill Giant (448) deals 3 combat damage to P1.
+  Damage: Thief of Sanity (447) deals 2 combat damage to P1.
+  Life: Life: P1 40 > 34
+  Add To Stack: P0 triggered Thief of Sanity
+  Add To Stack: P0 triggered Looter il-Kor
+  Discard: P0 discards Grizzly Bears (405).
+  Resolve Stack: Whenever Looter il-Kor deals damage to an opponent, draw a card, then discard a card. [Damage Source: Looter il-Kor (446), Damaged: P1, Amount: 1]
+  Resolve Stack: Whenever Thief of Sanity deals combat damage to a player, look at the top three cards of that player's library, exile one of them face down, then put the rest into their graveyard. For as long as that card remains exiled, you may look at it, and you may spend mana as though it were mana of any type to cast it. [Damage Source: Thief of Sanity (447), Damaged: P1, Amount: 2]
+  Land: P0 played Forest (406)
+  Player Control: P0 has restored control over themself
+  Player Control: P1 has restored control over themself
+  Player Control: P2 has restored control over themself
+  Player Control: P3 has restored control over themself
+  Game Outcome: Match Duration 0m : 00s
+  Game Outcome: Turn 2
+  Game Outcome: P0 has won because all opponents have lost
+  Game Outcome: P1 has won because all opponents have lost
+  Game Outcome: P2 has won because all opponents have lost
+  Game Outcome: P3 has won because all opponents have lost
+  Match Result: P0: 0 P1: 1 P2: 0 P3: 0 
+  Turn: Turn 4 (P1)
+  END P0 life=40
+    Battlefield: Looter il-Kor(T); Thief of Sanity(T); Hill Giant(T); Island; Island; Swamp; Swamp; Forest; Forest; 
+    Hand: 
+    Graveyard: Grizzly Bears; 
+    library=39
+  END P1 life=34
+    library=17
+  END P2 life=40
+    library=20
+  END P3 life=40
+    library=20

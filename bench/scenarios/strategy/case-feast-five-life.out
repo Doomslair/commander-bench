@@ -1,0 +1,44 @@
+  Turn: Turn 1 (P0)
+  Add To Stack: P0 cast Grizzly Bears
+  Resolve Stack: Grizzly Bears - Creature 2 / 2
+  Add To Stack: P0 triggered Case of the Uneaten Feast
+  Life: Life: P0 40 > 41
+  Resolve Stack: Whenever a creature you control enters, you gain 1 life. [Zone Changer: Grizzly Bears (407)]
+  Add To Stack: P0 cast Llanowar Elves
+  Resolve Stack: Llanowar Elves - Creature 1 / 1
+  Add To Stack: P0 triggered Case of the Uneaten Feast
+  Life: Life: P0 41 > 42
+  Resolve Stack: Whenever a creature you control enters, you gain 1 life. [Zone Changer: Llanowar Elves (405)]
+  Add To Stack: P0 cast Llanowar Elves
+  Resolve Stack: Llanowar Elves - Creature 1 / 1
+  Add To Stack: P0 triggered Case of the Uneaten Feast
+  Life: Life: P0 42 > 43
+  Resolve Stack: Whenever a creature you control enters, you gain 1 life. [Zone Changer: Llanowar Elves (406)]
+  Add To Stack: P0 cast Elvish Mystic
+  Resolve Stack: Elvish Mystic - Creature 1 / 1
+  Add To Stack: P0 triggered Case of the Uneaten Feast
+  Life: Life: P0 43 > 44
+  Resolve Stack: Whenever a creature you control enters, you gain 1 life. [Zone Changer: Elvish Mystic (408)]
+  Player Control: P0 has restored control over themself
+  Player Control: P1 has restored control over themself
+  Player Control: P2 has restored control over themself
+  Player Control: P3 has restored control over themself
+  Game Outcome: Match Duration 0m : 00s
+  Game Outcome: Turn 2
+  Game Outcome: P0 has won because all opponents have lost
+  Game Outcome: P1 has won because all opponents have lost
+  Game Outcome: P2 has won because all opponents have lost
+  Game Outcome: P3 has won because all opponents have lost
+  Match Result: P0: 1 P1: 0 P2: 0 P3: 0 
+  Turn: Turn 4 (P1)
+  END P0 life=44
+    Battlefield: Case of the Uneaten Feast; Forest(T); Forest(T); Forest(T); Forest(T); Forest(T); Grizzly Bears; Llanowar Elves; Llanowar Elves; Elvish Mystic; 
+    Hand: Fyndhorn Elves; 
+    Graveyard: 
+    library=40
+  END P1 life=40
+    library=20
+  END P2 life=40
+    library=20
+  END P3 life=40
+    library=20

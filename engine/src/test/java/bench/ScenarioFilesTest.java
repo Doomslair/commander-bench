@@ -31,7 +31,7 @@ class ScenarioFilesTest {
                 Fixture.Outcome o = Fixture.play(state, turns, 7, true, true, false, g -> { });
                 StringBuilder sb = new StringBuilder();
                 for (String l : o.log()) if (!l.startsWith("Phase:") && !l.startsWith("Mulligan") && !l.startsWith("Mana:")) sb.append("  ").append(l).append('\n');
-                for (int i = 0; i < 4; i++) { var p = o.player(i); sb.append("  END P").append(i).append(" life=").append(p.getLife()); if (i == 0) for (var z : List.of(forge.game.zone.ZoneType.Battlefield, forge.game.zone.ZoneType.Hand, forge.game.zone.ZoneType.Graveyard)) { sb.append("\n    ").append(z).append(": "); for (var c : p.getCardsIn(z)) sb.append(c.getName()).append(c.isTapped() ? "(T)" : "").append("; "); } sb.append("\n    library=").append(p.getCardsIn(forge.game.zone.ZoneType.Library).size()).append('\n'); }
+                for (int i = 0; i < 4; i++) { var p = o.player(i); sb.append("  END P").append(i).append(" life=").append(p.getLife()); if (i == 0) for (var z : List.of(forge.game.zone.ZoneType.Battlefield, forge.game.zone.ZoneType.Hand, forge.game.zone.ZoneType.Graveyard)) { sb.append("\n    ").append(z).append(": "); for (var c : p.getCardsIn(z)) sb.append(c.getName()).append(c.isTapped() ? "(T)" : "").append(c.isSolved() ? "(solved)" : "").append(c.isFaceDown() ? "(face-down)" : "").append("; "); } sb.append("\n    library=").append(p.getCardsIn(forge.game.zone.ZoneType.Library).size()).append('\n'); }
                 return sb.toString();
             }));
         }

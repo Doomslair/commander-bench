@@ -1,0 +1,117 @@
+diff --git a/forge-game/src/main/java/forge/game/Game.java b/forge-game/src/main/java/forge/game/Game.java
+--- a/forge-game/src/main/java/forge/game/Game.java
++++ b/forge-game/src/main/java/forge/game/Game.java
+@@ -185,6 +185,10 @@
+     // enters" permanent, a land that puts another land onto the battlefield this turn (a fetchland) is played before one
+     // that does not. Off by default; copies inherit it.
+     public boolean AI_LANDFALL_LANDS = false;
++    // Attack an open opponent (forge.ai.AiAttackController.openOpponent): when the AI would attack no one because the
++    // opponent it prefers has blockers, it plans the attack once more against an opponent with no untapped creature that
++    // can block. Off by default; copies inherit it.
++    public boolean AI_OPEN_DEFENDER = false;
+ 
+     public boolean EXPERIMENTAL_RESTORE_SNAPSHOT = false;
+ 
+diff --git a/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java b/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java
+--- a/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java
++++ b/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java
+@@ -305,6 +305,7 @@
+         newGame.AI_UP_TO_TARGETS = origGame.AI_UP_TO_TARGETS;
+         newGame.AI_ATTACH_CREATED = origGame.AI_ATTACH_CREATED;
+         newGame.AI_LANDFALL_LANDS = origGame.AI_LANDFALL_LANDS;
++        newGame.AI_OPEN_DEFENDER = origGame.AI_OPEN_DEFENDER;
+         newGame.AI_DECK_COMBOS = origGame.AI_DECK_COMBOS;
+         newGame.setAge(origGame.getAge());
+ 
+diff --git a/forge-ai/src/main/java/forge/ai/AiController.java b/forge-ai/src/main/java/forge/ai/AiController.java
+--- a/forge-ai/src/main/java/forge/ai/AiController.java
++++ b/forge-ai/src/main/java/forge/ai/AiController.java
+@@ -1966,7 +1966,7 @@
+             return;
+         }
+         // 12/2/10(sol) the decision making here has moved to getAttackers()
+-        final AiAttackController aiAtk = new AiAttackController(attacker);
++        AiAttackController aiAtk = new AiAttackController(attacker);
+         final long id = AITimeoutTracker.key(game.getId(), player.getId());
+         final long timeoutNanos = TimeUnit.SECONDS.toNanos(game.getAITimeout());
+         AITimeoutTracker.begin(id, timeoutNanos);
+@@ -1974,6 +1974,14 @@
+         try {
+             limit = AITimeoutTracker.arm(AITimeoutTracker.deadlineNanos(id, timeoutNanos), false);
+             lastAttackAggression = aiAtk.declareAttackers(combat);
++            if (game.AI_OPEN_DEFENDER && CardLists.filterControlledBy(combat.getAttackers(), attacker).isEmpty()) {
++                // nothing attacks the preferred opponent: plan once more against an opponent with no blockers
++                final Player open = AiAttackController.openOpponent(attacker, aiAtk.getDefendingOpponent());
++                if (open != null) {
++                    aiAtk = new AiAttackController(attacker, open);
++                    lastAttackAggression = aiAtk.declareAttackers(combat);
++                }
++            }
+ 
+             aiAtk.reinforceWithBanding(combat);
+             // a creature for this attack commited
+diff --git a/forge-ai/src/main/java/forge/ai/AiAttackController.java b/forge-ai/src/main/java/forge/ai/AiAttackController.java
+--- a/forge-ai/src/main/java/forge/ai/AiAttackController.java
++++ b/forge-ai/src/main/java/forge/ai/AiAttackController.java
+@@ -102,6 +102,61 @@
+         refreshCombatants(defendingOpponent);
+     } // overloaded constructor to evaluate attackers that should attack next turn
+ 
++    /** As {@link #AiAttackController(Player)}, but attacking the given opponent (Game.AI_OPEN_DEFENDER). */
++    public AiAttackController(final Player ai, final Player defender) {
++        this.ai = ai;
++        defendingOpponent = defender;
++        myList = ai.getCreaturesInPlay();
++        this.nextTurn = false;
++        refreshCombatants(defendingOpponent);
++    }
++
++    /**
++     * An opponent other than {@code except} that the AI can attack and that has no untapped creature able to block, the
++     * one with the strongest board first (Forge's own measure of who to attack); null when there is none. Used when the
++     * attack planned against the preferred opponent came out empty: with every attacker aimed at the opponent who has the
++     * blockers, the AI attacked no one, though another opponent was open (Game.AI_OPEN_DEFENDER).
++     */
++    public static Player openOpponent(final Player ai, final Player except) {
++        Player best = null;
++        int bestScore = Integer.MIN_VALUE;
++        for (final Player opp : ai.getOpponents()) {
++            if (opp.equals(except) || !opp.canLoseLife()) {
++                continue;
++            }
++            boolean open = true;
++            for (final Card c : opp.getCreaturesInPlay()) {
++                if (c.isUntapped() && CombatUtil.canBlock(c)) {
++                    open = false;
++                    break;
++                }
++            }
++            if (!open) {
++                continue;
++            }
++            boolean reachable = false;
++            for (final Card c : ai.getCreaturesInPlay()) {
++                if (CombatUtil.canAttack(c, opp)) {
++                    reachable = true;
++                    break;
++                }
++            }
++            if (!reachable) {
++                continue;
++            }
++            final int score = ComputerUtil.evaluateBoardPosition(ai, opp);
++            if (best == null || score > bestScore) {
++                best = opp;
++                bestScore = score;
++            }
++        }
++        return best;
++    }
++
++    public Player getDefendingOpponent() {
++        return defendingOpponent;
++    }
++
+     /** Evaluates attack triggers against the exact set of attackers chosen by a simulation. */
+     private AiAttackController(final Player ai, final Collection<Card> plannedAttackers) {
+         this.ai = ai;

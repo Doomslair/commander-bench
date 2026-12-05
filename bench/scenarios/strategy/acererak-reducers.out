@@ -1,0 +1,62 @@
+  Turn: Turn 1 (P0)
+  Add To Stack: P0 cast Acererak the Archlich
+  Resolve Stack: Acererak the Archlich - Creature 5 / 5
+  Add To Stack: P0 triggered Acererak the Archlich
+  Resolve Stack: When Acererak the Archlich enters, if you haven't completed Tomb of Annihilation, return Acererak the Archlich to its owner's hand and venture into the dungeon. [Zone Changer: Acererak the Archlich (405)]
+  Add To Stack: P0 triggered Lost Mine of Phandelver
+  Resolve Stack: P0 scried 1 card(s) to the top of the library
+  Resolve Stack: Cave Entrance — Scry 1.  (Leads to: Goblin Lair, Mine Tunnels) [Room: Cave Entrance]
+  Add To Stack: P0 cast Acererak the Archlich
+  Resolve Stack: Acererak the Archlich - Creature 5 / 5
+  Add To Stack: P0 triggered Acererak the Archlich
+  Resolve Stack: When Acererak the Archlich enters, if you haven't completed Tomb of Annihilation, return Acererak the Archlich to its owner's hand and venture into the dungeon. [Zone Changer: Acererak the Archlich (405)]
+  Add To Stack: P0 triggered Lost Mine of Phandelver
+  Resolve Stack: Mine Tunnels — Create a Treasure token.  (Leads to: Dark Pool, Fungi Cavern) [Room: Mine Tunnels]
+  Add To Stack: P0 cast Acererak the Archlich
+  Resolve Stack: Acererak the Archlich - Creature 5 / 5
+  Add To Stack: P0 triggered Acererak the Archlich
+  Resolve Stack: When Acererak the Archlich enters, if you haven't completed Tomb of Annihilation, return Acererak the Archlich to its owner's hand and venture into the dungeon. [Zone Changer: Acererak the Archlich (405)]
+  Add To Stack: P0 triggered Lost Mine of Phandelver
+  Life: Life: P1 40 > 39
+  Life: Life: P2 40 > 39
+  Life: Life: P3 40 > 39
+  Life: Life: P0 40 > 41
+  Resolve Stack: Dark Pool — Each opponent loses 1 life and you gain 1 life.  (Leads to: Temple of Dumathoin) [Room: Dark Pool]
+  Add To Stack: P0 cast Acererak the Archlich
+  Resolve Stack: Acererak the Archlich - Creature 5 / 5
+  Add To Stack: P0 triggered Acererak the Archlich
+  Resolve Stack: When Acererak the Archlich enters, if you haven't completed Tomb of Annihilation, return Acererak the Archlich to its owner's hand and venture into the dungeon. [Zone Changer: Acererak the Archlich (405)]
+  Add To Stack: P0 triggered Lost Mine of Phandelver
+  Resolve Stack: Temple of Dumathoin — Draw a card. [Room: Temple of Dumathoin]
+  Land: P0 played Forest (406)
+  Zone Change: Treasure Token (525) was put into Graveyard from Battlefield.
+  Add To Stack: P0 cast Acererak the Archlich
+  Resolve Stack: Acererak the Archlich - Creature 5 / 5
+  Add To Stack: P0 triggered Acererak the Archlich
+  Resolve Stack: When Acererak the Archlich enters, if you haven't completed Tomb of Annihilation, return Acererak the Archlich to its owner's hand and venture into the dungeon. [Zone Changer: Acererak the Archlich (405)]
+  Add To Stack: P0 triggered Lost Mine of Phandelver
+  Resolve Stack: P0 scried 1 card(s) to the top of the library
+  Resolve Stack: Cave Entrance — Scry 1.  (Leads to: Goblin Lair, Mine Tunnels) [Room: Cave Entrance]
+  Player Control: P0 has restored control over themself
+  Player Control: P1 has restored control over themself
+  Player Control: P2 has restored control over themself
+  Player Control: P3 has restored control over themself
+  Game Outcome: Match Duration 0m : 01s
+  Game Outcome: Turn 2
+  Game Outcome: P0 has won because all opponents have lost
+  Game Outcome: P1 has won because all opponents have lost
+  Game Outcome: P2 has won because all opponents have lost
+  Game Outcome: P3 has won because all opponents have lost
+  Match Result: P0: 0 P1: 0 P2: 1 P3: 0 
+  Turn: Turn 4 (P1)
+  END P0 life=41
+    Battlefield: Jet Medallion; Heartless Summoning; Swamp(T); Swamp(T); Swamp(T); Swamp(T); Forest; 
+    Hand: Acererak the Archlich; 
+    Graveyard: 
+    library=39
+  END P1 life=39
+    library=20
+  END P2 life=39
+    library=20
+  END P3 life=39
+    library=20

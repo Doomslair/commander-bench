@@ -1,0 +1,38 @@
+  Turn: Turn 1 (P0)
+  Add To Stack: P0 cast Acererak the Archlich
+  Resolve Stack: Acererak the Archlich - Creature 5 / 5
+  Add To Stack: P0 triggered Acererak the Archlich
+  Resolve Stack: When Acererak the Archlich enters, if you haven't completed Tomb of Annihilation, return Acererak the Archlich to its owner's hand and venture into the dungeon. [Zone Changer: Acererak the Archlich (405)]
+  Add To Stack: P0 triggered Dungeon of the Mad Mage
+  Life: Life: P0 40 > 41
+  Resolve Stack: Yawning Portal — You gain 1 life.  (Leads to: Dungeon Level) [Room: Yawning Portal]
+  Add To Stack: P0 cast Acererak the Archlich
+  Resolve Stack: Acererak the Archlich - Creature 5 / 5
+  Add To Stack: P0 triggered Acererak the Archlich
+  Resolve Stack: When Acererak the Archlich enters, if you haven't completed Tomb of Annihilation, return Acererak the Archlich to its owner's hand and venture into the dungeon. [Zone Changer: Acererak the Archlich (405)]
+  Add To Stack: P0 triggered Dungeon of the Mad Mage
+  Resolve Stack: P0 scried 1 card(s) to the top of the library
+  Resolve Stack: Dungeon Level — Scry 1.  (Leads to: Goblin Bazaar, Twisted Caverns) [Room: Dungeon Level]
+  Player Control: P0 has restored control over themself
+  Player Control: P1 has restored control over themself
+  Player Control: P2 has restored control over themself
+  Player Control: P3 has restored control over themself
+  Game Outcome: Match Duration 0m : 00s
+  Game Outcome: Turn 2
+  Game Outcome: P0 has won because all opponents have lost
+  Game Outcome: P1 has won because all opponents have lost
+  Game Outcome: P2 has won because all opponents have lost
+  Game Outcome: P3 has won because all opponents have lost
+  Match Result: P0: 0 P1: 0 P2: 0 P3: 1 
+  Turn: Turn 4 (P1)
+  END P0 life=41
+    Battlefield: Swamp(T); Swamp(T); Swamp(T); Swamp(T); Swamp(T); Swamp(T); 
+    Hand: Acererak the Archlich; 
+    Graveyard: 
+    library=40
+  END P1 life=40
+    library=20
+  END P2 life=40
+    library=20
+  END P3 life=40
+    library=20

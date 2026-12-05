@@ -863,6 +863,56 @@ Five more tests keep the interactions that already worked: the Exploration line,
 - Land tutors take the first good land rather than the one that adds the most missing colours.
 - A fetch is cracked for Lotus Cobra mana even when nothing can use it, which costs life for no gain.
 
+## Change 20: strategies of the custom decks, and attacking an open opponent (patch 0047, setting `aiOpenDefender`)
+
+One-turn situations from the Acererak, Kadena, Felix and Kenrith (Cases) decks check the deck's plan, not single cards. The situations are in `bench/scenarios/strategy/`. P1 has a Hill Giant; P2 and P3 have no creatures and are idle.
+
+| deck plan | situation | stock AI | verdict |
+|---|---|---|---|
+| Acererak: recast while reductions make it cheap | Jet Medallion and Heartless Summoning (Acererak costs {B}), four Swamps | casts it 5 times: 5 ventures, the dungeon's Treasure paying for the fifth | right |
+| the same, at full cost | six Swamps | casts it twice | right |
+| Kadena: the first face-down spell each turn costs {3} less | Kadena, two lands, three morph cards | casts one face down for free and draws | right; it then turns Nantuko Vigilante face up with nothing to destroy, {1}{G} for nothing |
+| Felix Five-Boots: combat-damage triggers fire twice | Looter il-Kor (shadow), Thief of Sanity (flying), Hill Giant | attacks with all; each trigger fires twice | right |
+| Case of the Gateway Express: three creatures attack | three small creatures | attacks no one | **wrong, fixed here** |
+| Case of the Burning Masks: three sources deal damage | three small creatures | attacks no one | **wrong, fixed here** |
+| Case of the Crimson Pulse: no cards in hand at the end step | Hill Giant and a land in hand | plays both: solved | right |
+| Case of the Ransacked Lab: four instants or sorceries this turn | Ponder, Preordain, Brainstorm, Opt | casts three, keeps Opt for later: not solved | **wrong, open** |
+| Case of the Uneaten Feast: gain 5 life | four castable creatures | casts four (the most it can): 4 life | right |
+
+**The shared cause of the two Case misses** is not the Cases. Forge chooses one opponent to attack, the one with the strongest board (P1 here), and plans every attacker against that opponent. When attacking P1 was bad (2/2s into a Hill Giant), it attacked no one, though P2 and P3 had no creatures at all. Without the Case the same board attacks no one either. This is general multiplayer combat: every turn where the preferred opponent has good blockers.
+
+**The change.** When the attack planned against the preferred opponent comes out empty, the AI plans it once more against an opponent who:
+- has no untapped creature that can block;
+- can be attacked by one of the AI's creatures;
+- can lose life.
+
+Among those, it picks the strongest board. The second plan is Forge's full attack logic, so it still keeps the blockers it needs. The cost is one more attack plan, only on turns that would otherwise have had no attack.
+
+**Fixtures** (`DeckStrategyTest`):
+- Acererak recast 5 times with reductions, 2 at full cost. Kadena's free face-down spell and draw. Felix doubling Looter il-Kor and Thief of Sanity.
+- Gateway Express: stock 0 attackers, unsolved; with the setting 3 attackers at P2, solved. Burning Masks solved and used. Crimson Pulse solved.
+- Negative: no attack when every opponent has a blocker.
+- Negative: P0 at 5 life with three Hill Giants opposite. The AI sends at most one creature at the open opponent and keeps enough blockers to survive.
+
+**Speed suite**, against change 19's run. This changes play broadly:
+- 21 of 22 games play differently; 8 have the same winner.
+- Attack declarations per turn: 0.358 → 0.423.
+- Combat damage to players: 3,707 → 3,799.
+- Games are shorter, 51.6 → 49.6 turns on average, so the suite took 409 s instead of 433 s (−5.6%).
+- Attack-decision time: 7.7 s in total instead of 8.8 s; median 6.7 ms instead of 6.1 ms.
+- Tournament results from earlier builds are not comparable. The 200-game tournament suite (about 11 minutes, over the 5-minute limit) has not been rerun.
+
+Two earlier fixtures turn it off to measure only their own mechanic. In both, the new behaviour is the right call or a trade-off:
+- Fiery Confluence: P0 also attacks the open P2.
+- Seven of Nine attacks the open P1 instead of tapping to loot.
+
+**Default: on.** `-Dbench.openDefender=false` turns it off.
+
+**Still open:**
+- Case of the Ransacked Lab. Instants are held for later even when casting them now completes a "this turn" condition checked at the end step. That would need the AI to read the Case's solve condition.
+- Kadena: a face-down creature is turned face up for an effect with nothing to affect.
+- A creature with a useful tap ability (Seven of Nine) may now attack an open opponent instead of using it.
+
 ## Audit: which planning components need Monte Carlo
 
 | component | rollouts, clock or game copies? | how it is gated | finding |
@@ -907,6 +957,7 @@ Five more tests keep the interactions that already worked: the Exploration line,
 | + attach to what the ability made (change 18), against the same day with it off | 19 unchanged games: −1.6% (noise) | | 3 of 22 |
 | + thread-safe token database (0045), against change 18 | 22 of 22 identical; +0.5% (noise) | | 0 of 22 |
 | + lands chosen for landfall (change 19), against 0045's run the same day | 20 unchanged games: −3.2% (noise) | | 2 of 22 |
+| + attacking an open opponent (change 20), against change 19 | 409 s instead of 433 s (−5.6%): games 4% shorter, attack decisions 7.7 s instead of 8.8 s | not rerun (over 5 minutes) | 21 of 22 |
 
 ## Patch 0029: game copies that outlive a commander
 

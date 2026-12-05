@@ -1,0 +1,32 @@
+  Turn: Turn 1 (P0)
+  Add To Stack: P0 cast Ponder
+  Resolve Stack: Ponder (405) - Look at the top 3 cards of P0's library. Then put them back in any order. You may have that player shuffle their library. P0 draws a card.
+  Land: P0 played Forest (409)
+  Add To Stack: P0 cast Preordain
+  Resolve Stack: P0 scried 2 card(s) to the top of the library
+  Resolve Stack: Preordain (406) - P0 scries 2. P0 draws a card.
+  Add To Stack: P0 cast Brainstorm
+  Resolve Stack: Brainstorm (407) - P0 draws three cards, then puts two cards from their hand on top of their library in any order.
+  Player Control: P0 has restored control over themself
+  Player Control: P1 has restored control over themself
+  Player Control: P2 has restored control over themself
+  Player Control: P3 has restored control over themself
+  Game Outcome: Match Duration 0m : 00s
+  Game Outcome: Turn 2
+  Game Outcome: P0 has won because all opponents have lost
+  Game Outcome: P1 has won because all opponents have lost
+  Game Outcome: P2 has won because all opponents have lost
+  Game Outcome: P3 has won because all opponents have lost
+  Match Result: P0: 0 P1: 1 P2: 0 P3: 0 
+  Turn: Turn 4 (P1)
+  END P0 life=40
+    Battlefield: Case of the Ransacked Lab; Island(T); Island(T); Island(T); Island; Forest; 
+    Hand: Opt; Island; Hill Giant; 
+    Graveyard: Ponder; Preordain; Brainstorm; 
+    library=37
+  END P1 life=40
+    library=20
+  END P2 life=40
+    library=20
+  END P3 life=40
+    library=20

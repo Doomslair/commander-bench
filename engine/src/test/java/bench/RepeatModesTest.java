@@ -30,7 +30,7 @@ class RepeatModesTest {
     }
 
     private static Fixture.Outcome play(String card, String p1, boolean repeat) throws Exception {
-        final Fixture.Outcome o = Fixture.play(board(card, p1), 1, 7, true, true, false, g -> g.AI_REPEAT_MODES = repeat);
+        final Fixture.Outcome o = Fixture.play(board(card, p1), 1, 7, true, true, false, g -> { g.AI_REPEAT_MODES = repeat; g.AI_OPEN_DEFENDER = false; }); // no attack on the open P2: only the spell's damage is measured
         System.out.println("=== " + card + " vs " + p1 + (repeat ? " (repeat modes)" : " (stock)") + ": cast " + cast(o, card)
                 + ", life P0..P3 " + o.player(0).getLife() + "/" + o.player(1).getLife() + "/" + o.player(2).getLife() + "/" + o.player(3).getLife()
                 + ", Sol Ring " + o.onBattlefield(1, "Sol Ring") + ", Knights " + o.onBattlefield(0, "Knight Token")

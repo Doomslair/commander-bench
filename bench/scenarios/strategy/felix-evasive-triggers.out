@@ -1,0 +1,45 @@
+  Turn: Turn 1 (P0)
+  Combat: P0 assigned Looter il-Kor (447), Felix Five-Boots (446), Hill Giant (449) and Thief of Sanity (448) to attack P1.
+  Combat: P1 didn't block Looter il-Kor (447).
+P1 didn't block Felix Five-Boots (446).
+P1 didn't block Hill Giant (449).
+P1 didn't block Thief of Sanity (448).
+  Damage: Looter il-Kor (447) deals 1 combat damage to P1.
+  Damage: Felix Five-Boots (446) deals 5 combat damage to P1.
+  Damage: Hill Giant (449) deals 3 combat damage to P1.
+  Damage: Thief of Sanity (448) deals 2 combat damage to P1.
+  Life: Life: P1 40 > 29
+  Add To Stack: P0 triggered Thief of Sanity
+  Add To Stack: P0 triggered Thief of Sanity
+  Add To Stack: P0 triggered Looter il-Kor
+  Add To Stack: P0 triggered Looter il-Kor
+  Discard: P0 discards Grizzly Bears (405).
+  Resolve Stack: Whenever Looter il-Kor deals damage to an opponent, draw a card, then discard a card. [Damage Source: Looter il-Kor (447), Damaged: P1, Amount: 1]
+  Discard: P0 discards Forest (406).
+  Resolve Stack: Whenever Looter il-Kor deals damage to an opponent, draw a card, then discard a card. [Damage Source: Looter il-Kor (447), Damaged: P1, Amount: 1]
+  Resolve Stack: Whenever Thief of Sanity deals combat damage to a player, look at the top three cards of that player's library, exile one of them face down, then put the rest into their graveyard. For as long as that card remains exiled, you may look at it, and you may spend mana as though it were mana of any type to cast it. [Damage Source: Thief of Sanity (448), Damaged: P1, Amount: 2]
+  Resolve Stack: Whenever Thief of Sanity deals combat damage to a player, look at the top three cards of that player's library, exile one of them face down, then put the rest into their graveyard. For as long as that card remains exiled, you may look at it, and you may spend mana as though it were mana of any type to cast it. [Damage Source: Thief of Sanity (448), Damaged: P1, Amount: 2]
+  Land: P0 played Island (407)
+  Player Control: P0 has restored control over themself
+  Player Control: P1 has restored control over themself
+  Player Control: P2 has restored control over themself
+  Player Control: P3 has restored control over themself
+  Game Outcome: Match Duration 0m : 00s
+  Game Outcome: Turn 2
+  Game Outcome: P0 has won because all opponents have lost
+  Game Outcome: P1 has won because all opponents have lost
+  Game Outcome: P2 has won because all opponents have lost
+  Game Outcome: P3 has won because all opponents have lost
+  Match Result: P0: 1 P1: 0 P2: 0 P3: 0 
+  Turn: Turn 4 (P1)
+  END P0 life=40
+    Battlefield: Felix Five-Boots(T); Looter il-Kor(T); Thief of Sanity(T); Hill Giant(T); Island; Island; Swamp; Swamp; Forest; Island; 
+    Hand: 
+    Graveyard: Grizzly Bears; Forest; 
+    library=38
+  END P1 life=29
+    library=14
+  END P2 life=40
+    library=20
+  END P3 life=40
+    library=20
