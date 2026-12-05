@@ -151,6 +151,7 @@ public final class GameRun {
                 g.AI_TOKEN_FODDER = ctx.config.aiTokenFodder;
                 g.AI_OPTIONAL_SUBS = ctx.config.aiOptionalSubs;
                 g.AI_LIFE_X = ctx.config.aiLifeX;
+                g.AI_HARMLESS_ETB = ctx.config.aiHarmlessEtb;
                 if (ctx.config.aiDeckKnowledge) {
                     g.AI_DECK_COMBOS = DeckKnowledge.forGame(g);
                 }

@@ -1,0 +1,95 @@
+diff --git a/forge-game/src/main/java/forge/game/Game.java b/forge-game/src/main/java/forge/game/Game.java
+--- a/forge-game/src/main/java/forge/game/Game.java
++++ b/forge-game/src/main/java/forge/game/Game.java
+@@ -148,6 +148,11 @@
+     // life costs. Without it the AI asks for its whole life total, then refuses the spell because that would leave it
+     // below the life it keeps; a divided X then pays only what its targets need. Off by default; copies inherit it.
+     public boolean AI_LIFE_X = false;
++    // Whether a creature is still cast when its mandatory enters trigger is one the AI's logic says no to but that can't
++    // cost it anything: zero targets allowed (Deepglow Skate, Hazel's Brewmaster), or a helpful effect whose only legal
++    // targets are the AI's own (Gatta and Luzzu). Forge holds such a creature unless its life is in danger. Off by
++    // default; copies inherit it.
++    public boolean AI_HARMLESS_ETB = false;
+ 
+     public boolean EXPERIMENTAL_RESTORE_SNAPSHOT = false;
+ 
+diff --git a/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java b/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java
+--- a/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java
++++ b/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java
+@@ -297,6 +297,7 @@
+         newGame.AI_TOKEN_FODDER = origGame.AI_TOKEN_FODDER;
+         newGame.AI_OPTIONAL_SUBS = origGame.AI_OPTIONAL_SUBS;
+         newGame.AI_LIFE_X = origGame.AI_LIFE_X;
++        newGame.AI_HARMLESS_ETB = origGame.AI_HARMLESS_ETB;
+         newGame.AI_DECK_COMBOS = origGame.AI_DECK_COMBOS;
+         newGame.setAge(origGame.getAge());
+ 
+diff --git a/forge-ai/src/main/java/forge/ai/AiController.java b/forge-ai/src/main/java/forge/ai/AiController.java
+--- a/forge-ai/src/main/java/forge/ai/AiController.java
++++ b/forge-ai/src/main/java/forge/ai/AiController.java
+@@ -317,6 +317,55 @@
+         }
+     }
+ 
++    /** Effects that help whatever they target; on the AI's own permanents they can't hurt it. */
++    private static final Set<ApiType> HELPFUL_ON_OWN = EnumSet.of(ApiType.Pump, ApiType.PutCounter, ApiType.Effect,
++            ApiType.Protection, ApiType.Animate, ApiType.Untap, ApiType.Regenerate);
++
++    /**
++     * Whether a mandatory enters trigger that the AI's logic says no to can't cost the AI anything (Game.AI_HARMLESS_ETB):
++     * the rest of its chain is approved, it is not a curse, and its first effect either allows zero targets or helps what
++     * it targets and has only the AI's own things to target (the creature itself included, as it is on the battlefield
++     * when the trigger is aimed).
++     */
++    static boolean harmlessEtb(final Player ai, final Card card, final SpellAbility root) {
++        if (root.isCurse() || !root.usesTargeting() || root.getTargetRestrictions() == null) {
++            return false;
++        }
++        if (root.getMinTargets() > 0) {
++            final ApiType api = root.getApi();
++            if (!HELPFUL_ON_OWN.contains(api)
++                    || (api == ApiType.PutCounter && "M1M1".equals(root.getParam("CounterType")))
++                    || root.getParamOrDefault("NumAtt", "").startsWith("-") || root.getParamOrDefault("NumDef", "").startsWith("-")) {
++                return false;
++            }
++            final TargetRestrictions tr = root.getTargetRestrictions();
++            boolean own = card.isValid(tr.getValidTgts(), ai, card, root);
++            for (final GameEntity e : tr.getAllCandidates(root)) {
++                final Player p = e instanceof Player ? (Player) e : ((Card) e).getController();
++                if (p.isOpponentOf(ai)) {
++                    return false;
++                }
++                own = true;
++            }
++            if (!own) {
++                return false;
++            }
++        }
++        // the AI's logic for the rest of the chain may draw random numbers ("80% of the time"): it draws from a fixed
++        // stream of its own, so that asking leaves the game's sequence as it was
++        final AbilitySub sub = root.getSubAbility();
++        if (sub == null) {
++            return true;
++        }
++        final Random game = MyRandom.getRandom();
++        MyRandom.setRandom(new Random(0));
++        try {
++            return SpellApiToAi.Converter.get(sub).chkDrawbackWithSubs(ai, sub).willingToPlay();
++        } finally {
++            MyRandom.setRandom(game);
++        }
++    }
++
+     private boolean checkETBEffectsPreparedCard(final Card card, final SpellAbility sa, final ApiType api) {
+         final Player activator = sa.getActivatingPlayer();
+ 
+@@ -454,6 +503,9 @@
+                     // trigger will not run due to lack of targets and we 1. desperately need a creature or 2. are happy about that
+                     continue;
+                 }
++                if (api == null && card.isCreature() && game.AI_HARMLESS_ETB && harmlessEtb(activator, card, exSA)) {
++                    continue; // the trigger can't cost anything: the creature is worth casting without it
++                }
+                 return false;
+             }
+         }

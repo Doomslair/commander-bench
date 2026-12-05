@@ -35,7 +35,7 @@ public class GoldfishConfig {
      * The AI improvements that met the acceptance rule (fixtures, tests, reproducibility, budget; research/AI_COMPETENCY.md)
      * are on unless turned off: {@code -Dbench.engines=false}, {@code -Dbench.comboTargeting=false},
      * {@code -Dbench.deckKnowledge=false}, {@code -Dbench.multiplayerWipes=false}, {@code -Dbench.tokenFodder=false}, {@code -Dbench.optionalSubs=false},
-     * {@code -Dbench.lifeX=false}.
+     * {@code -Dbench.lifeX=false}, {@code -Dbench.harmlessEtb=false}.
      */
     static boolean onByDefault(String property) {
         return Boolean.parseBoolean(System.getProperty(property, "true"));
@@ -87,6 +87,12 @@ public class GoldfishConfig {
      * {@code -Dbench.lifeX=false} turns it off.
      */
     public boolean aiLifeX = GoldfishConfig.onByDefault("bench.lifeX");
+    /**
+     * Harmless enters triggers (Forge's Game.AI_HARMLESS_ETB, patch 0038): a creature is cast even when the AI's logic
+     * says no to its mandatory enters trigger, if that trigger can't cost anything (zero targets allowed, or a helpful
+     * effect with only the AI's own things to target). {@code -Dbench.harmlessEtb=false} turns it off.
+     */
+    public boolean aiHarmlessEtb = GoldfishConfig.onByDefault("bench.harmlessEtb");
     /**
      * Forge's full AI search (flat Monte Carlo rollouts), as in Forge's own games. Stronger, but its budget is
      * wall-clock time, so results depend on machine load and are NOT reproducible. Off by default.

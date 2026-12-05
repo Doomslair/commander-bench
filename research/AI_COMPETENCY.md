@@ -384,7 +384,7 @@ Measurement is the whole cost; the rest is noise.
 
 - Each switch turns off with `-Dbench.engines=false`, `-Dbench.comboTargeting=false` or `-Dbench.deckKnowledge=false`. With all three off, the 22-game suite plays exactly as the reference (22 of 22).
 - With the new defaults, the 22-game suite plays exactly as the all-on run (22 of 22).
-- **Comparisons with older runs:** results made before this change, and their configs (which don't name these settings), were made with the three off. To replay them, pass the three `=false` switches. Results made before changes 8–11 were made with those four off too: replaying one of them also needs `-Dbench.multiplayerWipes=false -Dbench.tokenFodder=false -Dbench.optionalSubs=false -Dbench.lifeX=false`.
+- **Comparisons with older runs:** results made before this change, and their configs (which don't name these settings), were made with the three off. To replay them, pass the three `=false` switches. Results made before changes 8–12 were made with those five off too: replaying one of them also needs `-Dbench.multiplayerWipes=false -Dbench.tokenFodder=false -Dbench.optionalSubs=false -Dbench.lifeX=false -Dbench.harmlessEtb=false`.
 
 ## Audit 2: which cards the AI leaves unused, and why (`CardProbeTest`)
 
@@ -582,6 +582,38 @@ The 19 unchanged games took 6.6% longer in that pair of runs. Four alternated ru
 
 **Default: on.** Fixture both ways, tests pass (62 run, 0 failures, 3 opt-in skipped), reproducible. `-Dbench.lifeX=false` turns it off.
 
+## Change 12: creatures whose enters trigger can't hurt (patch 0038, setting `aiHarmlessEtb`)
+
+Before casting a creature, Forge's AI asks its logic about each mandatory enters trigger as if the trigger were optional (`checkETBEffects`). If the answer is no, it holds the creature (`BadEtbEffects`) unless its life is in danger. That makes sense for a trigger that hurts the AI, such as Channeler Initiate's three -1/-1 counters on its own creature. It doesn't for a trigger that can't cost anything:
+
+- **Zero targets allowed.** Deepglow Skate doubles the counters on any number of permanents. Depthshaker Titan aims at any number of artifacts. Diluvian Primordial casts up to one card from each opponent's graveyard. Hazel's Brewmaster exiles up to one card from a graveyard, then makes a Food.
+- **A helpful effect with only the AI's own things to aim at.** Gatta and Luzzu protects a creature you control.
+
+The card probe found 11 creatures held for `BadEtbEffects`.
+
+**The change.** A trigger the AI's logic says no to no longer holds the creature back when all of these hold:
+
+- the trigger is not a curse;
+- the rest of its chain is approved;
+- its first effect allows zero targets, or it is a helpful kind (pump, +1/+1 and other counters except -1/-1, an effect, protection, animate, untap, regenerate) and every legal target is the AI's own (the creature itself counts).
+
+Everything else is held as before: curses, effects that need an opponent's permanent, effects with no target at all. Holding a recursion creature until its graveyard has a target is left alone, as a judgment call. The question about the rest of the chain is asked on a random-number stream of its own: Forge's logic sometimes plays "80% of the time", and asking must not move the game's own sequence.
+
+**Fixture** (`HarmlessEtbTest`):
+
+- Deepglow Skate, Hazel's Brewmaster and Gatta and Luzzu: stock, held; with the setting, cast. The AI's Bears and the opponent's Hill Giant are untouched.
+- Deepglow Skate with +1/+1 counters on both sides: the opponent's counters are not doubled.
+- Channeler Initiate, whose trigger is a curse: still held.
+
+**Speed suite.** With the switch off, 22 of 22 games play exactly as the previous default. With it on, 8 of 22 change:
+
+- **Direct:** in three, the first differing cast is the creature itself (Deepglow Skate, Depthshaker Titan, Diluvian Primordial).
+- **Knock-on:** in the others, the first difference is an earlier decision made with the creature now counted as playable. Examples: which of two Plains is played, or the order the AI tries its spells.
+
+The 14 unchanged games took 0.7% longer (−4.7% and −2.9% in two earlier builds of the same change).
+
+**Default: on.** Fixture both ways, tests pass (65 run, 0 failures, 3 opt-in skipped), reproducible. `-Dbench.harmlessEtb=false` turns it off.
+
 ## Audit: which planning components need Monte Carlo
 
 | component | rollouts, clock or game copies? | how it is gated | finding |
@@ -617,6 +649,7 @@ The 19 unchanged games took 6.6% longer in that pair of runs. Four alternated ru
 | + Toxic Deluge (change 8, second part), against change 9 | 22 of 22 identical (no deck plays it); +6.5% with no code path reached (noise) | | 0 of 22 |
 | + optional sub-effects (change 10), against the same day with it off | 15 unchanged games: +4.6% (noise: the code runs only after a refusal) | | 7 of 22 |
 | + X paid in life (change 11), against the same day with it off | 19 unchanged games +6.6% in one pair; 9 timing games, 4 alternated runs: −5.8% (noise) | | 3 of 22 |
+| + harmless enters triggers (change 12), against the same day with it off | 14 unchanged games: +0.7% | | 8 of 22 |
 
 ## Patch 0029: game copies that outlive a commander
 

@@ -253,9 +253,10 @@ Every seat is played by Forge's AI, with these additions (all on by default; eac
 | Tokens as sacrifice fodder | A "sacrifice a creature/artifact" cost can be paid with a small token or a Treasure-like token, so cards like Deadly Dispute or Stronghold Assassin get used. A card the deck paid for is never fodder | `-Dbench.tokenFodder=false` |
 | Optional parts don't block a spell | A part of a spell the AI could decline anyway (proliferate, "you may") no longer stops it from casting the spell when that part has nothing to do, such as Tezzeret's Gambit with no counters around | `-Dbench.optionalSubs=false` |
 | X paid in life | A spell whose X is paid in life, such as Fire Covenant, is cast with an X the AI can afford, paying only what its targets need, instead of never | `-Dbench.lifeX=false` |
+| Harmless enters triggers | A creature is no longer kept in hand because its enters ability has nothing useful to do, when that ability allows no targets or only helps the AI's own creatures (Deepglow Skate, Gatta and Luzzu) | `-Dbench.harmlessEtb=false` |
 | AI plays cards Forge marks as hard for it | See [Test a deck against precons](#test-a-deck-against-precons-inside-forge) | the checkbox, or `aiPlaysFlaggedCards` in a config |
 
-With the first seven off, games play exactly as they did before these were added. How they were built and measured: [research/AI_COMPETENCY.md](../research/AI_COMPETENCY.md).
+With the first eight off, games play exactly as they did before these were added. How they were built and measured: [research/AI_COMPETENCY.md](../research/AI_COMPETENCY.md).
 
 ## How long things take
 

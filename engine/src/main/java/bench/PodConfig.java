@@ -50,6 +50,8 @@ public class PodConfig {
     public boolean aiOptionalSubs = GoldfishConfig.onByDefault("bench.optionalSubs");
     /** See {@link GoldfishConfig#aiLifeX}. */
     public boolean aiLifeX = GoldfishConfig.onByDefault("bench.lifeX");
+    /** See {@link GoldfishConfig#aiHarmlessEtb}. */
+    public boolean aiHarmlessEtb = GoldfishConfig.onByDefault("bench.harmlessEtb");
     /**
      * Recorded by the run, not set: what every AI seat knew of the decks ("open decklists; Forge catalogue ... +
      * Commander Spellbook 7.4.4 (export ...)"), or "none" with deck knowledge off.

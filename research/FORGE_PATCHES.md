@@ -4,11 +4,11 @@ What `scripts/setup.sh` changes in Forge, and how the speed of the bench was mea
 
 ## Patches
 
-Forge's rules are not changed. `setup.sh` applies the 37 patches in `patches/forge/`, in order. They fall into three groups:
+Forge's rules are not changed. `setup.sh` applies the 38 patches in `patches/forge/`, in order. They fall into three groups:
 
 - **Fixes and integration** (0001–0004, 0026, 0029): the deck importer, the home-screen button, games that don't affect each other, AI play of cards Forge marks as hard for its AI, thread safety, game copies.
 - **Speed** (0005–0025, 0027, 0028): every game plays exactly as before, only faster.
-- **AI play** (0030–0037): combo-aware removal and counterspells, deck knowledge, deterministic combo plays, board wipes with several opponents, tokens as sacrifice fodder, optional sub-effects, X paid in life. Each has a switch.
+- **AI play** (0030–0038): combo-aware removal and counterspells, deck knowledge, deterministic combo plays, board wipes with several opponents, tokens as sacrifice fodder, optional sub-effects, X paid in life, harmless enters triggers. Each has a switch.
 
 | Patch | What it does |
 |---|---|
@@ -49,6 +49,7 @@ Forge's rules are not changed. `setup.sh` applies the 37 patches in `patches/for
 | `0035` tokens as sacrifice fodder (`Game.AI_TOKEN_FODDER`, setting `aiTokenFodder`) | Forge pays a sacrifice cost only with what a card script prefers or marks as fodder, so Deadly Dispute, Carnage Altar or Stronghold Assassin are never used. When no preference applies, a small creature token (evaluation at the profile's limit, 135, or below) or a mana-value-0 token is fodder; nontoken cards and mana abilities are unchanged. Off, play is unchanged. Details in [AI_COMPETENCY.md](AI_COMPETENCY.md#change-9-tokens-as-sacrifice-fodder-patch-0035-setting-aitokenfodder). |
 | `0036` optional sub-effects don't veto (`Game.AI_OPTIONAL_SUBS`, setting `aiOptionalSubs`) | A sub-effect the controller may decline when it resolves (proliferate; "you may" with no target) no longer stops the AI from casting the spell when the AI's logic for it says no: Tezzeret's Gambit with nothing to proliferate. Off, play is unchanged. Details in [AI_COMPETENCY.md](AI_COMPETENCY.md#change-10-optional-sub-effects-dont-veto-patch-0036-setting-aioptionalsubs). |
 | `0037` X paid in life (`Game.AI_LIFE_X`, setting `aiLifeX`) | An X paid in life is chosen within the life the AI keeps for life costs (and half its life), not its whole life total, which made the AI refuse the spell: Fire Covenant. A divided X pays only what its targets were given. Off, play is unchanged. Details in [AI_COMPETENCY.md](AI_COMPETENCY.md#change-11-x-paid-in-life-patch-0037-setting-ailifex). |
+| `0038` harmless enters triggers (`Game.AI_HARMLESS_ETB`, setting `aiHarmlessEtb`) | A creature whose mandatory enters trigger the AI's logic says no to is still cast when the trigger can't cost anything: zero targets allowed (Deepglow Skate, Diluvian Primordial), or a helpful effect with only the AI's own things to aim at (Gatta and Luzzu). Curses still hold it. Off, play is unchanged. Details in [AI_COMPETENCY.md](AI_COMPETENCY.md#change-12-creatures-whose-enters-trigger-cant-hurt-patch-0038-setting-aiharmlessetb). |
 
 All speed patches together (0005–0025 with the JIT flag) against Forge with only the functional patches: the 22-game speed suite takes 612 s of game time instead of 4,474 s (−86%; worst game 64 s instead of 846 s; 8.2× the games per hour at four games at once), and all 22 games play identically. See [FORGE_EVALUATION.md](FORGE_EVALUATION.md#cumulative-original-forge-against-patches-through-0025). Patches 0026–0028 changed no game of the 200-game tournament suite; they fix state shared between games and speed up attack selection on large boards.
 
