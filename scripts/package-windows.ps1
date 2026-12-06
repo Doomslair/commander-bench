@@ -139,12 +139,13 @@ public static class PartIds {
     public static string File(string path) {
         using (FileStream s = System.IO.File.OpenRead(path)) { return Hex(Sha(s)); }
     }
-    // the entries of a ZIP or JAR: names and contents
-    public static string Zip(string path) {
+    // the entries of a ZIP or JAR, apart from those named in skip: names and contents
+    public static string Zip(string path, string[] skip) {
         var items = new SortedDictionary<string, string>(StringComparer.Ordinal);
+        var skipped = new HashSet<string>(skip ?? new string[0], StringComparer.Ordinal);
         using (ZipArchive zip = ZipFile.OpenRead(path)) {
             foreach (ZipArchiveEntry e in zip.Entries) {
-                if (e.FullName.EndsWith("/")) { continue; }
+                if (e.FullName.EndsWith("/") || skipped.Contains(e.FullName)) { continue; }
                 using (Stream s = e.Open()) { items[e.FullName] = Hex(Sha(s)); }
             }
         }
@@ -185,6 +186,9 @@ $miscDescriptive = @('BUILD.txt','README.txt','data/package-id.txt')
 # Change this when the way data/res.zip is made from res\ changes (above): the id of the data part is otherwise
 # computed from res\ alone, and installations would keep the old archive.
 $dataLayout = 'res-zip-1'
+# Forge writes its build time into these on every build (shown in its About box; nothing else reads them): two builds of
+# the same Forge differ in these three entries only, so they are left out of its id.
+$forgeBuildStamps = [string[]]@('build.txt','version.txt','META-INF/MANIFEST.MF')
 $runtimeZip = Join-Path $updateDir 'update-runtime.zip'
 [IO.Compression.ZipFile]::CreateFromDirectory((Join-Path $app 'runtime'), $runtimeZip, [IO.Compression.CompressionLevel]::Optimal, $false)
 Copy-Item "$app/lib/forge.jar" "$updateDir/update-forge.jar"
@@ -194,8 +198,8 @@ Copy-Item "$app/data/res.zip" "$updateDir/update-res.zip"
 Copy-Item "$app/CommanderBench.exe" "$updateDir/update-launcher.exe"
 $parts = @(
     @{ Name = 'runtime'; Id = [PartIds]::Text((Get-Content -Raw "$javaHome/release") + ($jlinkOptions[2..($jlinkOptions.Count - 1)] -join ' ')); File = 'update-runtime.zip'; Kind = 'dir'; Target = 'runtime' },
-    @{ Name = 'forge'; Id = [PartIds]::Zip("$app/lib/forge.jar"); File = 'update-forge.jar'; Kind = 'file'; Target = 'lib/forge.jar' },
-    @{ Name = 'bench'; Id = [PartIds]::Zip("$app/lib/bench.jar"); File = 'update-bench.jar'; Kind = 'file'; Target = 'lib/bench.jar' },
+    @{ Name = 'forge'; Id = [PartIds]::Zip("$app/lib/forge.jar", $forgeBuildStamps); File = 'update-forge.jar'; Kind = 'file'; Target = 'lib/forge.jar' },
+    @{ Name = 'bench'; Id = [PartIds]::Zip("$app/lib/bench.jar", $null); File = 'update-bench.jar'; Kind = 'file'; Target = 'lib/bench.jar' },
     @{ Name = 'data'; Id = [PartIds]::Text($dataLayout + ' ' + [PartIds]::Files($resSource, $null)); File = 'update-res.zip'; Kind = 'file'; Target = 'data/res.zip' },
     @{ Name = 'misc'; Id = [PartIds]::Files($app, [string[]]$miscFiles); File = 'update-misc.zip'; Kind = 'overlay'; Target = '.' },
     @{ Name = 'launcher'; Id = [PartIds]::Files("$root/scripts/windows", [string[]]@('CommanderBenchLauncher.cs','Updater.cs')); File = 'update-launcher.exe'; Kind = 'launcher'; Target = 'CommanderBench.exe' }
