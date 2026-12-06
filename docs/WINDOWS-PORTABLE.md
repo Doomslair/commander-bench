@@ -32,11 +32,11 @@ The launcher checks for a newer build each time it starts (`scripts/windows/Upda
    | part | file | replaces |
    |---|---|---|
    | `runtime` | `update-runtime.zip` | the folder `runtime\` |
-   | `forge`, `bench` | `update-forge.jar`, `update-bench.jar` | `lib\forge.jar`, `lib\bench.jar` |
+   | `forge`, `bench`, `adventure` | `update-forge.jar`, `update-bench.jar`, `update-adventure.jar` | `lib\forge.jar`, `lib\bench.jar`, `lib\adventure.jar` |
    | `data` | `update-res.zip` | `data\res.zip` (unpacked again into `res\` at the next step) |
-   | `misc` | `update-misc.zip` | unzipped over the folder: `launcher.args`, `forge.profile.properties`, the bundled decks, licences, `BUILD.txt`, `README.txt`, `GUIDE.md` |
+   | `misc` | `update-misc.zip` | unzipped over the folder: `launcher.args`, `adventure.args`, `adventure.ico`, `forge.profile.properties`, the bundled decks, licences, `BUILD.txt`, `README.txt`, `GUIDE.md` |
    | `launcher` | `update-launcher.exe` | `CommanderBench.exe` itself (renamed to `CommanderBench.old.exe` while it runs, removed at the next start) |
-2. It compares that list with `data\components.txt`, the list of what is installed. A part is downloaded only if its content id differs. The build computes the ids from what a part contains (the classes in a JAR, Forge's `res\` files, the JDK a runtime was made from, the launcher's sources), never from dates. So a build that changes only Commander Bench downloads `bench.jar` (well under 1 MB) and the small misc part, not Forge, its data or Java. A build in which nothing changed (documentation only) is not offered at all.
+2. It compares that list with `data\components.txt`, the list of what is installed. A part is downloaded only if its content id differs. The build computes the ids from what a part contains (the classes in a JAR, Forge's `res\` files, the JDK a runtime was made from, the launcher's sources), never from dates. (Forge stamps its build time into three entries of its JARs, `build.txt`, `version.txt` and the manifest; they are left out of the ids of `forge` and `adventure`. Two CI builds of the same source, run 47592020606 and 47592872521, gave the same id for every other part, and a local rebuild of Forge differed from the previous one in exactly those three entries of 18,951.) So a build that changes only Commander Bench downloads `bench.jar` (well under 1 MB) and the small misc part, not Forge, its data or Java. A build in which nothing changed (documentation only) is not offered at all.
 3. If something changed, it asks (Yes/No), showing the download size, then downloads with a progress window into `data\update\` and checks every file's SHA-256.
 4. Only when everything has downloaded and matched does it replace anything: the other parts first, the launcher last, which is then restarted with the same options. `data\components.txt` is rewritten after each part, so an update interrupted half way is completed at the next start, without downloading again the parts already in `data\update\`.
 
@@ -47,15 +47,28 @@ On any failure (no connection, GitHub not answering, a damaged download, a file 
 - **Not updated:** installations from before the update check (the first installer) and portable ZIPs from before it have no updater: run the current installer once.
 - **Uninstalling** removes `runtime\`, `lib\` and `data\` whole (an update may have added files the installer did not install), and keeps `profile\`, `runs\` and `decks\`.
 - **Trust:** the parts come over HTTPS from this repository's latest release and are checked against `update.txt` from the same place. They are not code-signed, like the installer.
-- **Checked on every build:** the smoke test installs the new build, marks the installed `forge`, `bench` and `launcher` parts as older, starts it with `--update-source` pointing at the build's own `dist\update\` folder, and passes only if exactly those three are replaced, the new launcher is started, the data is not unpacked again, Forge reaches its home screen and `data\components.txt` then matches `update.txt`. Downloading from GitHub itself is not part of that test.
+- **Checked on every build:** the smoke test installs the new build, marks the installed `forge`, `bench`, `adventure` and `launcher` parts as older, starts it with `--update-source` pointing at the build's own `dist\update\` folder, and passes only if exactly those four are replaced, the new launcher is started, the data is not unpacked again, Forge reaches its home screen and `data\components.txt` then matches `update.txt`. Downloading from GitHub itself is not part of that test.
+
+## Forge Adventure
+
+The package also holds Forge Adventure (`lib\adventure.jar`): Forge's libGDX interface (`forge-gui-mobile-dev`), built from the same pinned and patched Forge, so its games use the same AI. The **Forge Adventure** shortcut runs `CommanderBench.exe --adventure`, which starts it with `adventure.args` and logs to `adventure.log`.
+
+- It opens straight into Adventure mode (`-Dforge.startMode=Adventure`, patch 0056); its **Classic** button switches to Forge's other modes in the same interface.
+- It shares `res\` (Forge's data already holds `res\adventure`) and the profile (`profile\user`: decks, settings, Adventure saves) with the desktop game.
+- Its own check for upstream Forge versions is off (`-Dforge.noUpdateCheck=true`, patch 0056): it would offer an unpatched Forge. This package's launcher updates it like the other parts.
+- Commander Bench and Forge Adventure can run at the same time from the same folder; the update check then waits for the next start with only one of them running.
+- An installation that gets Adventure through an update (installed before it was added) gets a Start menu shortcut from the launcher at its next start; new installations get Start menu and desktop shortcuts from the installer. A portable folder has no shortcut: run `CommanderBench.exe --adventure`.
+- Building it needs `FORGE_ADVENTURE=1 scripts/setup.sh`, which also builds `forge-gui-mobile-dev`; one of its libraries (TenPatch) comes from jitpack.io.
+- **Checked on every build:** after the first start, the smoke test checks the Forge Adventure shortcut and starts `CommanderBench.exe --adventure --smoke-test`; it passes when Adventure's start screen opens (`[startup] smoke test passed (adventure)`). The build machine has no graphics driver, so for that start only Mesa's software OpenGL (llvmpipe, [mesa-dist-win](https://github.com/pal1000/mesa-dist-win) 26.2.8, `-SoftwareOpenGL`, with `GALLIUM_DRIVER=llvmpipe`) is put next to the test installation's `java.exe`; it is not part of the package. On Linux under Xvfb with Mesa, the packaged layout reached Adventure's start screen in 15 s.
 
 ## What is in the package
 
 | path | what |
 |---|---|
-| `CommanderBench.exe` | the launcher (`scripts/windows/CommanderBenchLauncher.cs` and `Updater.cs`, .NET Framework 4.x, which Windows 10 and 11 include) |
+| `CommanderBench.exe` | the launcher (`scripts/windows/CommanderBenchLauncher.cs`, `Updater.cs` and `Shortcuts.cs`, .NET Framework 4.x, which Windows 10 and 11 include) |
 | `runtime\` | a Java 21 runtime made with `jlink` |
 | `lib\forge.jar`, `lib\bench.jar` | the patched Forge desktop game and Commander Bench |
+| `lib\adventure.jar`, `adventure.args`, `adventure.ico` | Forge Adventure (see above), its JVM options and its shortcut icon |
 | `data\res.zip` | Forge's data (`res\`), unpacked on the first start; inside it the card scripts are Forge's own `cardsfolder\cardsfolder.zip` |
 | `launcher.args`, `forge.profile.properties` | the JVM options; the profile folders inside the package |
 | `data\components.txt` | the installed parts and their content ids, for the update check |

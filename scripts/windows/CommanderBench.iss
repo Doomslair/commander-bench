@@ -50,6 +50,9 @@ Name: "{app}\runs"
 [Icons]
 Name: "{autoprograms}\Commander Bench"; Filename: "{app}\CommanderBench.exe"; WorkingDir: "{app}"
 Name: "{autodesktop}\Commander Bench"; Filename: "{app}\CommanderBench.exe"; WorkingDir: "{app}"
+; Forge Adventure, the same patched Forge in Adventure mode (lib\adventure.jar), sharing the data and the profile
+Name: "{autoprograms}\Forge Adventure"; Filename: "{app}\CommanderBench.exe"; Parameters: "--adventure"; WorkingDir: "{app}"; IconFilename: "{app}\adventure.ico"
+Name: "{autodesktop}\Forge Adventure"; Filename: "{app}\CommanderBench.exe"; Parameters: "--adventure"; WorkingDir: "{app}"; IconFilename: "{app}\adventure.ico"
 
 [Run]
 Filename: "{app}\CommanderBench.exe"; WorkingDir: "{app}"; Description: "Start Commander Bench"; Flags: nowait postinstall skipifsilent
@@ -58,6 +61,7 @@ Filename: "{app}\CommanderBench.exe"; WorkingDir: "{app}"; Description: "Start C
 ; Forge's data unpacked on the first start, and logs. The profile (decks) and results (runs) are kept.
 Type: filesandordirs; Name: "{app}\res"
 Type: files; Name: "{app}\launcher.log"
+Type: files; Name: "{app}\adventure.log"
 ; What the launcher's update check replaced or left (scripts/windows/Updater.cs): an update can add files this
 ; installer did not install, so the application's own folders are removed whole (decks\, where a person may keep
 ; decklists of their own, is not).
