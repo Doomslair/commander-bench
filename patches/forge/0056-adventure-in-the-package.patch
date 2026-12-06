@@ -1,0 +1,98 @@
+diff --git a/forge-gui-mobile/src/forge/Forge.java b/forge-gui-mobile/src/forge/Forge.java
+index e9d8c77429..9a82787cc4 100644
+--- a/forge-gui-mobile/src/forge/Forge.java
++++ b/forge-gui-mobile/src/forge/Forge.java
+@@ -214,6 +214,11 @@ public class Forge implements ApplicationListener {
+         destroyThis = true; //Prevent back()
+         if (Files.exists(Paths.get(ForgeConstants.DEFAULT_SKINS_DIR+ForgeConstants.ADV_TEXTURE_BG_FILE)))
+             selector = getForgePreferences().getPref(FPref.UI_SELECTOR_MODE);
++        // -Dforge.startMode=Adventure (or Classic) skips the mode selector, e.g. for a "Forge Adventure" shortcut
++        final String startMode = System.getProperty("forge.startMode");
++        if ("Adventure".equals(startMode) || "Classic".equals(startMode))
++            selector = startMode;
++        StartupSmokeTest.start();
+ 
+         //screenWidth and screenHeight should be set initially and only change upon restarting the app
+         screenWidth = Gdx.app.getGraphics().getWidth();
+@@ -546,6 +551,7 @@ public class Forge implements ApplicationListener {
+                             clearTransitionScreen();
+                             if (openedRealScreen) {
+                                 maybePromptForBulkCdnSync();
++                                StartupSmokeTest.ready(isMobileAdventureMode ? "adventure" : "classic");
+                             }
+                             if (GuiBase.isIOS()) {
+                                 // POST-LOAD memory reclaim (iOS): booting parses ~32k card rules +
+diff --git a/forge-gui-mobile/src/forge/StartupSmokeTest.java b/forge-gui-mobile/src/forge/StartupSmokeTest.java
+new file mode 100644
+index 0000000000..59661d72cb
+--- /dev/null
++++ b/forge-gui-mobile/src/forge/StartupSmokeTest.java
+@@ -0,0 +1,52 @@
++package forge;
++
++/**
++ * A smoke test of a package (Commander Bench): with {@code -Dforge.exitAfterStartup=true} the app prints
++ * {@code [startup] smoke test passed (<mode>)} and exits with code 0 once its first real screen (the Adventure start
++ * screen, or the classic home screen) is open, and with code 3 when that has not happened after
++ * {@code forge.startupTimeoutSeconds} (600). Without the property nothing changes.
++ */
++public final class StartupSmokeTest {
++    private static volatile boolean done;
++
++    private StartupSmokeTest() {
++    }
++
++    private static boolean enabled() {
++        return Boolean.getBoolean("forge.exitAfterStartup");
++    }
++
++    /** Starts the timeout of a smoke test. */
++    static void start() {
++        if (!enabled()) {
++            return;
++        }
++        final long timeout = Long.getLong("forge.startupTimeoutSeconds", 600L);
++        final Thread t = new Thread(() -> {
++            try {
++                Thread.sleep(timeout * 1000L);
++            } catch (InterruptedException e) {
++                return;
++            }
++            if (!done) {
++                System.out.println("[startup] FAILED: no screen opened within " + timeout + " s");
++                System.out.flush();
++                Runtime.getRuntime().halt(3);
++            }
++        }, "Startup smoke test timeout");
++        t.setDaemon(true);
++        t.start();
++    }
++
++    /** The first real screen is open: in a smoke test, exit. */
++    static void ready(final String mode) {
++        if (!enabled() || done) {
++            return;
++        }
++        done = true;
++        System.out.println("[startup] smoke test passed (" + mode + ")");
++        System.out.flush();
++        // not from the render thread, and without shutdown hooks that may wait on it
++        new Thread(() -> Runtime.getRuntime().halt(0), "Startup smoke test exit").start();
++    }
++}
+diff --git a/forge-gui-mobile/src/forge/assets/AssetsDownloader.java b/forge-gui-mobile/src/forge/assets/AssetsDownloader.java
+index a7e3d86457..6366e3eb5e 100644
+--- a/forge-gui-mobile/src/forge/assets/AssetsDownloader.java
++++ b/forge-gui-mobile/src/forge/assets/AssetsDownloader.java
+@@ -38,6 +38,11 @@ public class AssetsDownloader {
+     public static void checkForUpdates(boolean exited, Runnable runnable) {
+         if (exited)
+             return;
++        // A packaged build that updates itself another way (Commander Bench's launcher) must not offer upstream Forge.
++        if (Boolean.getBoolean("forge.noUpdateCheck") && !GuiBase.isAndroid()) {
++            run(runnable);
++            return;
++        }
+         final String versionString = Forge.getDeviceAdapter().getVersionString();
+         Forge.getSplashScreen().getProgressBar().setDescription("Checking for updates...");
+         if (versionString.contains("GIT")) {

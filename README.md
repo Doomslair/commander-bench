@@ -4,7 +4,7 @@ Playtest and benchmark Magic: The Gathering Commander decks with [Forge](https:/
 
 Paste a decklist and you can:
 
-- **Play it** yourself in Forge's desktop game.
+- **Play it** yourself in Forge's desktop game, or in **Forge Adventure** (included, with the same improved AI).
 - **Test it** against official Commander precons, with every opponent played by Forge's AI. You get a win rate, how each game went, and which of your cards the AI actually managed to use.
 - **Goldfish it**: see how fast it develops (damage, mana, cards, board) against opponents who do nothing.
 - **Run a tournament** between many decks and watch any game, live or as a replay.
@@ -20,6 +20,7 @@ Everything runs on your own machine. Results are reproducible: the same seed alw
 - Windows may show "Windows protected your PC", because the installer is not code-signed. Click **More info**, then **Run anyway**.
 - The first start unpacks the card data, which takes about a minute.
 - **Updates are automatic.** When it starts, Commander Bench checks for a newer build and asks before updating. It downloads only the parts that changed (often a few MB, not the whole installer) and keeps your decks, settings and results. Without an internet connection it simply starts. If you installed it before the update check existed (the first installer, early December 2026), run the installer once more to get it.
+- **Forge Adventure** is included: start it from the **Forge Adventure** shortcut. It shares the card data, decks and settings with Commander Bench. An installation that gets it through an update gets a Start menu shortcut at its next start.
 - To remove it: Settings, Apps, Commander Bench, Uninstall.
 
 The link always gives the newest build of `main`. Every change is built, installed and started on a Windows machine as a check before it is published on the [releases page](https://github.com/Doomslair/commander-bench/releases/latest). More in [docs/WINDOWS-PORTABLE.md](docs/WINDOWS-PORTABLE.md).

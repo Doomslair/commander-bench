@@ -7,6 +7,9 @@
 //    when Forge reports a failed or stalled start ([startup] lines, patch 0052) or exits with an error.
 // Before that it checks for a newer build (Updater.cs): only the parts that changed are downloaded.
 //
+// With --adventure it starts Forge Adventure (lib\adventure.jar, the same Forge with its Adventure mode, sharing res\ and
+// the profile) with adventure.args instead, and logs to adventure.log, so both can run at once.
+//
 // Options: --smoke-test (no windows; exit with Forge's code once the home screen is up: used by the build),
 // -J<option> (an extra JVM option, e.g. -J-XX:ActiveProcessorCount=32), --no-update (skip the update check),
 // --update-source URL (where update.txt and the parts are; the build's test points it at a local folder).
@@ -22,6 +25,7 @@ using System.Windows.Forms;
 internal static class CommanderBenchLauncher {
     private const string Title = "Commander Bench";
     private static bool smoke;
+    private static bool adventure;
     private static StreamWriter log;
     private static readonly object LogLock = new object();
     private static readonly Queue<string> Tail = new Queue<string>();
@@ -36,6 +40,8 @@ internal static class CommanderBenchLauncher {
             string a = args[i];
             if (a == "--smoke-test") {
                 smoke = true;
+            } else if (a == "--adventure") {
+                adventure = true;
             } else if (a == "--no-update") {
                 noUpdate = true;
             } else if (a == "--after-update") {
@@ -61,12 +67,12 @@ internal static class CommanderBenchLauncher {
                 Directory.CreateDirectory(Path.Combine(root, "profile"));
                 Directory.CreateDirectory(Path.Combine(root, "runs"));
                 // after a self-update the new launcher keeps the old one's log lines
-                log = new StreamWriter(Path.Combine(root, "launcher.log"), afterUpdate, new UTF8Encoding(false));
+                log = new StreamWriter(Path.Combine(root, LogName), afterUpdate, new UTF8Encoding(false));
             } catch (Exception e) {
                 return Fail("The folder " + root + " is not writable (" + e.Message + ").\n\n"
                     + "Extract Commander Bench to a folder you can write to, such as one in Documents, not Program Files.");
             }
-            Log("Commander Bench launcher, " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
+            Log((adventure ? "Forge Adventure" : "Commander Bench") + " launcher, " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
             Log("Folder: " + root);
             Log("Windows: " + Environment.OSVersion + ", 64-bit: " + Environment.Is64BitOperatingSystem + ", logical processors: " + Environment.ProcessorCount);
 
@@ -88,11 +94,19 @@ internal static class CommanderBenchLauncher {
                     return Restart(root, args);
                 }
             }
-            string error = PrepareData(root);
+            string argsFile = adventure ? "adventure.args" : "launcher.args";
+            if (!File.Exists(Path.Combine(root, argsFile))) {
+                return Fail("Forge Adventure is not in this installation yet. Start Commander Bench once to update it, "
+                    + "or install the latest CommanderBench-Setup.exe.");
+            }
+            string error = PrepareData(root, alone);
             if (error != null) {
                 return Fail(error);
             }
-            return RunForge(root, java, jvm.ToString());
+            if (!smoke) {
+                Shortcuts.EnsureAdventure(root);
+            }
+            return RunForge(root, java, jvm.ToString() + "@" + argsFile);
         } catch (Exception e) {
             return Fail("The launcher failed: " + e);
         } finally {
@@ -133,6 +147,10 @@ internal static class CommanderBenchLauncher {
         Log(line);
     }
 
+    private static string LogName {
+        get { return adventure ? "adventure.log" : "launcher.log"; }
+    }
+
     internal static bool Smoke {
         get { return smoke; }
     }
@@ -167,7 +185,7 @@ internal static class CommanderBenchLauncher {
 
     // ---- first start: res\ from data\res.zip ----
 
-    private static string PrepareData(string root) {
+    private static string PrepareData(string root, bool alone) {
         string archive = Path.Combine(Path.Combine(root, "data"), "res.zip");
         string idFile = Path.Combine(Path.Combine(root, "data"), "package-id.txt");
         string res = Path.Combine(root, "res");
@@ -180,6 +198,11 @@ internal static class CommanderBenchLauncher {
         string id = Updater.LocalId(root, "data") ?? (File.Exists(idFile) ? File.ReadAllText(idFile).Trim() : "unknown");
         if (File.Exists(marker) && File.ReadAllText(marker).Trim() == id) {
             return null;
+        }
+        if (!alone) {
+            // the copy that holds the folder may be unpacking it right now
+            return "Commander Bench or Forge Adventure is already starting from this folder and is preparing Forge's data. "
+                + "Wait until it has opened, then start this one again.";
         }
         Log("[launcher] unpacking data\\res.zip (package " + id + ")");
         var watch = Stopwatch.StartNew();
@@ -253,12 +276,12 @@ internal static class CommanderBenchLauncher {
 
     // ---- Forge ----
 
-    private static int RunForge(string root, string java, string jvmOptions) {
+    private static int RunForge(string root, string java, string arguments) {
         string profile = Path.Combine(root, "profile");
         var start = new ProcessStartInfo {
             FileName = java,
             WorkingDirectory = root,
-            Arguments = jvmOptions + "@launcher.args",
+            Arguments = arguments,
             UseShellExecute = false,
             CreateNoWindow = true,
             RedirectStandardOutput = true,
@@ -283,7 +306,7 @@ internal static class CommanderBenchLauncher {
                     string text = e.Data.Substring("[startup] ".Length);
                     new Thread(() => MessageBox.Show(
                         "Forge has not finished starting. " + text + "\n\nIt may still be working. If nothing changes, close Forge and "
-                        + "send launcher.log from " + root + " (it now holds a report of what Forge is waiting for).",
+                        + "send " + LogName + " from " + root + " (it now holds a report of what Forge is waiting for).",
                         Title, MessageBoxButtons.OK, MessageBoxIcon.Warning)) { IsBackground = true }.Start();
                 }
             };
@@ -301,7 +324,7 @@ internal static class CommanderBenchLauncher {
                 lock (LogLock) {
                     tail = string.Join("\n", Tail.ToArray());
                 }
-                MessageBox.Show("Forge stopped with exit code " + code + ". The end of launcher.log:\n\n" + tail,
+                MessageBox.Show("Forge stopped with exit code " + code + ". The end of " + LogName + ":\n\n" + tail,
                     Title, MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             return code;
