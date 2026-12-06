@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # One-time setup: fetch and build the Forge rules engine at a pinned commit, then build the bench engine.
 # Needs: git, Java 17+ (21 recommended), Maven 3.8+. Takes ~5-10 minutes and ~3 GB of disk (Forge's card data).
+# FORGE_ADVENTURE=1 also builds Forge Adventure (forge-gui-mobile-dev), which the Windows package bundles; it needs
+# jitpack.io besides Maven Central.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -23,7 +25,7 @@ git -C "$FORGE" fetch --quiet origin "$FORGE_COMMIT" 2>/dev/null || true
 # --force drops earlier patch versions; the patches are re-applied right after.
 git -C "$FORGE" checkout --quiet --force "$FORGE_COMMIT"
 # Files a patch adds are untracked after it is applied; remove them so the patch applies again (build output is kept).
-git -C "$FORGE" clean -fdq -- ':(glob)*/src/main/java/**'
+git -C "$FORGE" clean -fdq -- ':(glob)*/src/main/java/**' ':(glob)forge-gui-mobile/src/**'
 for p in "$ROOT"/patches/forge/*.patch; do
   [ -e "$p" ] || continue
   git -C "$FORGE" apply --whitespace=nowarn "$p"
@@ -34,9 +36,18 @@ done
 STAMP="$FORGE/.commander-bench-build"
 WANT="$( { echo "$FORGE_COMMIT"; cat "$ROOT"/patches/forge/*.patch 2>/dev/null; } | sha256sum | cut -c1-16)"
 JAR="$(ls "$FORGE"/forge-gui-desktop/target/forge-gui-desktop-*-jar-with-dependencies.jar 2>/dev/null | head -1 || true)"
-if [ -z "$JAR" ] || [ "$(cat "$STAMP" 2>/dev/null || true)" != "$WANT" ]; then
-  echo "==> Building Forge (desktop game and its modules, tests skipped; several minutes)"
-  (cd "$FORGE" && mvn -q -B -DskipTests -pl forge-gui-desktop -am install)
+ADVENTURE_JARS=("$FORGE"/forge-gui-mobile-dev/target/forge-gui-mobile-dev-*-jar-with-dependencies.jar)
+MODULES=forge-gui-desktop
+MISSING=""
+if [ "${FORGE_ADVENTURE:-0}" = 1 ]; then
+  MODULES=forge-gui-desktop,forge-gui-mobile-dev
+  [ -e "${ADVENTURE_JARS[0]}" ] || MISSING=adventure
+fi
+if [ -z "$JAR" ] || [ -n "$MISSING" ] || [ "$(cat "$STAMP" 2>/dev/null || true)" != "$WANT" ]; then
+  echo "==> Building Forge ($MODULES and their modules, tests skipped; several minutes)"
+  # an Adventure JAR left from an earlier build would not have the current patches
+  rm -f "${ADVENTURE_JARS[@]}"
+  (cd "$FORGE" && mvn -q -B -DskipTests -pl "$MODULES" -am install)
   JAR="$(ls "$FORGE"/forge-gui-desktop/target/forge-gui-desktop-*-jar-with-dependencies.jar | head -1)"
   echo "$WANT" > "$STAMP"
 fi

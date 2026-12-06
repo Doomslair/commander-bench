@@ -10,6 +10,7 @@ on:
       - 'engine/**'
       - 'patches/forge/**'
       - 'scripts/package-windows.ps1'
+      - 'scripts/setup.sh'
       - 'scripts/windows/**'
       - '.github/workflows/windows-portable.yml'
 permissions:
@@ -30,11 +31,23 @@ jobs:
           java-version: '21'
           architecture: x64
           cache: maven
-      - name: Build pinned and patched Forge and Commander Bench
+      - name: Build pinned and patched Forge (with Forge Adventure) and Commander Bench
         shell: bash
         run: |
           git config --global core.longpaths true
-          bash scripts/setup.sh
+          FORGE_ADVENTURE=1 bash scripts/setup.sh
+      - name: Get a software OpenGL for the Forge Adventure smoke test (this machine has no graphics driver)
+        # Mesa's llvmpipe, used only by the smoke test (package-windows.ps1 -SoftwareOpenGL); nothing of it is packaged.
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MESA_TAG: '26.2.8'
+        run: |
+          gh release download "$MESA_TAG" --repo pal1000/mesa-dist-win --pattern 'mesa3d-*-release-msvc.7z' --dir mesa-download
+          ls -l mesa-download
+          sha256sum mesa-download/*.7z
+          7z x -y -omesa mesa-download/*.7z > /dev/null
+          ls mesa/x64
       - name: Install Inno Setup 6 (for the one-file installer)
         shell: powershell
         run: choco upgrade innosetup -y --no-progress
@@ -42,14 +55,16 @@ jobs:
         shell: powershell
         # The smoke test runs CommanderBench-Setup.exe silently, checks the Start menu shortcut, starts the installed
         # CommanderBench.exe as a user would and passes when Forge reaches its home screen (a start of Forge, not a game
-        # or benchmark), then uninstalls.
-        run: .\scripts\package-windows.ps1 -Installer -SmokeTest
+        # or benchmark), does the same for Forge Adventure (its start screen), tests an update, then uninstalls.
+        run: .\scripts\package-windows.ps1 -Installer -SmokeTest -SoftwareOpenGL "$pwd\mesa\x64"
       - name: Upload the smoke test's launcher log
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: smoke-test-launcher-log
-          path: dist/smoke-test-launcher.log
+          path: |
+            dist/smoke-test-launcher.log
+            dist/smoke-test-adventure.log
           if-no-files-found: ignore
       - name: Upload downloadable ZIPs
         uses: actions/upload-artifact@v4
@@ -103,6 +118,8 @@ jobs:
           gh release delete latest --yes --cleanup-tag || true
           printf '%s\n' \
             '**Download CommanderBench-Setup.exe below and run it.** It installs Commander Bench for you (no administrator rights, no Java or anything else to install), adds Start menu and desktop shortcuts, and starts it. The first start unpacks the card data, which takes about a minute.' \
+            '' \
+            'Forge Adventure is included: start it from the **Forge Adventure** shortcut. It is the same patched Forge (with the improved AI) and shares the card data, decks and settings.' \
             '' \
             'Windows may say "Windows protected your PC" because the installer is not code-signed: click **More info**, then **Run anyway**.' \
             '' \
