@@ -58,3 +58,10 @@ Filename: "{app}\CommanderBench.exe"; WorkingDir: "{app}"; Description: "Start C
 ; Forge's data unpacked on the first start, and logs. The profile (decks) and results (runs) are kept.
 Type: filesandordirs; Name: "{app}\res"
 Type: files; Name: "{app}\launcher.log"
+; What the launcher's update check replaced or left (scripts/windows/Updater.cs): an update can add files this
+; installer did not install, so the application's own folders are removed whole (decks\, where a person may keep
+; decklists of their own, is not).
+Type: filesandordirs; Name: "{app}\runtime"
+Type: filesandordirs; Name: "{app}\lib"
+Type: filesandordirs; Name: "{app}\data"
+Type: files; Name: "{app}\CommanderBench.old.exe"

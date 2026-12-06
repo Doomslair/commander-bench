@@ -1,7 +1,7 @@
 # Portable Windows x64 build
 
 `scripts/package-windows.ps1` turns the developer build (`scripts/setup.sh`) into a folder that runs on Windows without Java, Git or Maven, and zips it. GitHub Actions (**Windows portable build**) builds it:
-- for every push to `main`: after its smoke test passes (the installer is run silently, its Start menu shortcut checked, the installed app started to Forge's home screen, then uninstalled), it replaces the **latest** release, so [this link](https://github.com/Doomslair/commander-bench/releases/latest/download/CommanderBench-Setup.exe) always downloads the newest installer;
+- for every push to `main`: after its smoke test passes (the installer is run silently, its Start menu shortcut checked, the installed app started to Forge's home screen, then updated from the build's own update parts, then uninstalled), it replaces the **latest** release, with the update parts the installed apps download, so [this link](https://github.com/Doomslair/commander-bench/releases/latest/download/CommanderBench-Setup.exe) always downloads the newest installer;
 - for pull requests that change the engine, the patches or the packaging (build and smoke test only; the ZIP is a workflow artifact);
 - for `v*` tags: a draft release, to review before publishing.
 
@@ -11,6 +11,7 @@
 - It installs for the current user, without administrator rights, into `%LOCALAPPDATA%\Programs\Commander Bench`.
 - It adds Start menu and desktop shortcuts and starts the app.
 - A newer installer replaces the installation and keeps `profile\` and `runs\`. Uninstalling (Settings, Apps) also keeps them.
+- Updates: see [Updates](#updates). Running a newer installer also works and keeps the same folders.
 - The installer is not code-signed, so Windows SmartScreen may warn ("Windows protected your PC"): **More info**, **Run anyway**.
 - It is built with Inno Setup 6 from `scripts/windows/CommanderBench.iss` (`package-windows.ps1 -Installer`).
 
@@ -23,15 +24,41 @@
 
 The profile, card image cache and results stay inside the folder (`profile\`, `runs\`). A stock Forge installation is not touched.
 
+## Updates
+
+The launcher checks for a newer build each time it starts (`scripts/windows/Updater.cs`), before it starts Java:
+1. It downloads `update.txt` from the latest release (timeout 6 s). This lists the build and, for each part of the application, a content id, the SHA-256 and size of the file to download, and where it goes:
+
+   | part | file | replaces |
+   |---|---|---|
+   | `runtime` | `update-runtime.zip` | the folder `runtime\` |
+   | `forge`, `bench` | `update-forge.jar`, `update-bench.jar` | `lib\forge.jar`, `lib\bench.jar` |
+   | `data` | `update-res.zip` | `data\res.zip` (unpacked again into `res\` at the next step) |
+   | `misc` | `update-misc.zip` | unzipped over the folder: `launcher.args`, `forge.profile.properties`, the bundled decks, licences, `BUILD.txt`, `README.txt`, `GUIDE.md` |
+   | `launcher` | `update-launcher.exe` | `CommanderBench.exe` itself (renamed to `CommanderBench.old.exe` while it runs, removed at the next start) |
+2. It compares that list with `data\components.txt`, the list of what is installed. A part is downloaded only if its content id differs. The build computes the ids from what a part contains (the classes in a JAR, Forge's `res\` files, the JDK a runtime was made from, the launcher's sources), never from dates. So a build that changes only Commander Bench downloads `bench.jar` (well under 1 MB) and the small misc part, not Forge, its data or Java. A build in which nothing changed (documentation only) is not offered at all.
+3. If something changed, it asks (Yes/No), showing the download size, then downloads with a progress window into `data\update\` and checks every file's SHA-256.
+4. Only when everything has downloaded and matched does it replace anything: the other parts first, the launcher last, which is then restarted with the same options. `data\components.txt` is rewritten after each part, so an update interrupted half way is completed at the next start, without downloading again the parts already in `data\update\`.
+
+On any failure (no connection, GitHub not answering, a damaged download, a file that cannot be replaced), the installed version starts as it is; `launcher.log` has the `[update]` lines. `profile\` and `runs\` are never touched.
+
+- **Opt out:** create an empty file `data\no-update-check`, or start with `--no-update`.
+- **Another copy running** in the same folder: no update check (files in use are not replaced).
+- **Not updated:** installations from before the update check (the first installer) and portable ZIPs from before it have no updater: run the current installer once.
+- **Uninstalling** removes `runtime\`, `lib\` and `data\` whole (an update may have added files the installer did not install), and keeps `profile\`, `runs\` and `decks\`.
+- **Trust:** the parts come over HTTPS from this repository's latest release and are checked against `update.txt` from the same place. They are not code-signed, like the installer.
+- **Checked on every build:** the smoke test installs the new build, marks the installed `forge`, `bench` and `launcher` parts as older, starts it with `--update-source` pointing at the build's own `dist\update\` folder, and passes only if exactly those three are replaced, the new launcher is started, the data is not unpacked again, Forge reaches its home screen and `data\components.txt` then matches `update.txt`. Downloading from GitHub itself is not part of that test.
+
 ## What is in the package
 
 | path | what |
 |---|---|
-| `CommanderBench.exe` | the launcher (`scripts/windows/CommanderBenchLauncher.cs`, .NET Framework 4.x, which Windows 10 and 11 include) |
+| `CommanderBench.exe` | the launcher (`scripts/windows/CommanderBenchLauncher.cs` and `Updater.cs`, .NET Framework 4.x, which Windows 10 and 11 include) |
 | `runtime\` | a Java 21 runtime made with `jlink` |
 | `lib\forge.jar`, `lib\bench.jar` | the patched Forge desktop game and Commander Bench |
 | `data\res.zip` | Forge's data (`res\`), unpacked on the first start; inside it the card scripts are Forge's own `cardsfolder\cardsfolder.zip` |
 | `launcher.args`, `forge.profile.properties` | the JVM options; the profile folders inside the package |
+| `data\components.txt` | the installed parts and their content ids, for the update check |
 | `decks\`, `licenses\`, `BUILD.txt`, `README.txt`, `GUIDE.md` | the bundled decks, licences, the exact source revisions and patch hashes, help |
 
 The ZIP holds a few hundred files instead of about 57,000.

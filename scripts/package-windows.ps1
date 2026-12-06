@@ -3,7 +3,10 @@
 # -Installer also builds CommanderBench-Setup.exe (Inno Setup 6, scripts/windows/CommanderBench.iss): the one file to
 # download, which installs for the current user, adds shortcuts and starts the app.
 # -SmokeTest starts the result the way a user would, without windows, and passes when Forge reaches its home screen:
-# with -Installer it runs the installer silently and starts the installed copy; otherwise it extracts the ZIP.
+# with -Installer it runs the installer silently, starts the installed copy, then makes it one build older in three
+# parts and checks that its update check replaces just those (from dist/update), and uninstalls; otherwise it
+# extracts the ZIP.
+# dist/update holds update.txt and the update parts, published with the installer for the launcher's update check.
 # See docs/WINDOWS-PORTABLE.md.
 [CmdletBinding()]
 param([string]$OutputDirectory = 'dist', [switch]$Installer, [switch]$SmokeTest)
@@ -79,7 +82,8 @@ Copy-Item $forgeLicense.FullName "$app/licenses/Forge-GPL.txt"
 Copy-Item $forgeLicense.FullName "$app/LICENSE.txt"
 Copy-Item "$root/docs/GUIDE.md" "$app/GUIDE.md"
 # Include all Java modules for the first portable prototype. Optimize size later.
-& "$javaHome/bin/jlink.exe" --module-path "$javaHome/jmods" --add-modules ALL-MODULE-PATH --output "$app/runtime" --no-header-files --no-man-pages
+$jlinkOptions = @('--module-path', "$javaHome/jmods", '--add-modules', 'ALL-MODULE-PATH', '--no-header-files', '--no-man-pages')
+& "$javaHome/bin/jlink.exe" @jlinkOptions --output "$app/runtime"
 if ($LASTEXITCODE -ne 0 -or -not (Test-Path "$app/runtime/bin/java.exe")) { throw 'Runtime creation failed.' }
 # Use the same module-access options as the existing desktop launcher.
 $opens = @(Get-Content "$root/scripts/forge.sh" | Where-Object { $_ -match '^\s*--add-opens ' } | ForEach-Object { $_.Trim() })
@@ -91,7 +95,9 @@ $manifest = @("Commander Bench: $benchCommit","Forge base: $forgeCommit","Packag
 $manifest | Set-Content "$app/BUILD.txt" -Encoding Ascii
 # Native WinExe launcher (scripts/windows/CommanderBenchLauncher.cs): no command prompt, checks the extraction,
 # unpacks data/res.zip on the first start, writes launcher.log and reports a failed or stalled start.
-Add-Type -Path "$root/scripts/windows/CommanderBenchLauncher.cs" -OutputAssembly "$app/CommanderBench.exe" -OutputType WindowsApplication `
+# Updater.cs is the launcher's update check (see the update parts below).
+$launcherSources = @("$root/scripts/windows/CommanderBenchLauncher.cs", "$root/scripts/windows/Updater.cs")
+Add-Type -Path $launcherSources -OutputAssembly "$app/CommanderBench.exe" -OutputType WindowsApplication `
     -ReferencedAssemblies 'System.dll','System.Drawing.dll','System.Windows.Forms.dll','System.IO.Compression.dll','System.IO.Compression.FileSystem.dll'
 @"
 Commander Bench portable preview (Windows x64)
@@ -107,8 +113,107 @@ Project source: https://github.com/Doomslair/commander-bench/tree/$benchCommit
 Pinned Forge source: https://github.com/Card-Forge/forge/tree/$forgeCommit
 The accompanying source archive contains the pinned upstream tree and exact Bench sources/patches.
 "@ | Set-Content "$app/README.txt" -Encoding Ascii
+
+# Update parts. The installed launcher downloads update.txt from the latest release and then only the parts whose
+# content id differs from data\components.txt (scripts/windows/Updater.cs). A content id is computed from what a part
+# contains, never from file dates, so a rebuild with the same contents keeps its id: the JARs by their classes, the
+# data by Forge's res\ files, the Java runtime by the JDK it was made from, the launcher by its sources.
+Add-Type -TypeDefinition @'
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.IO.Compression;
+using System.Security.Cryptography;
+using System.Text;
+public static class PartIds {
+    static string Hex(byte[] b) { return BitConverter.ToString(b).Replace("-", "").ToLowerInvariant(); }
+    static byte[] Sha(Stream s) { using (SHA256 sha = SHA256.Create()) { return sha.ComputeHash(s); } }
+    static string Combine(SortedDictionary<string, string> items) {
+        var text = new StringBuilder();
+        foreach (var item in items) { text.Append(item.Key).Append(' ').Append(item.Value).Append('\n'); }
+        return Text(text.ToString());
+    }
+    public static string Text(string text) {
+        using (var s = new MemoryStream(Encoding.UTF8.GetBytes(text))) { return Hex(Sha(s)).Substring(0, 20); }
+    }
+    public static string File(string path) {
+        using (FileStream s = System.IO.File.OpenRead(path)) { return Hex(Sha(s)); }
+    }
+    // the entries of a ZIP or JAR: names and contents
+    public static string Zip(string path) {
+        var items = new SortedDictionary<string, string>(StringComparer.Ordinal);
+        using (ZipArchive zip = ZipFile.OpenRead(path)) {
+            foreach (ZipArchiveEntry e in zip.Entries) {
+                if (e.FullName.EndsWith("/")) { continue; }
+                using (Stream s = e.Open()) { items[e.FullName] = Hex(Sha(s)); }
+            }
+        }
+        return Combine(items);
+    }
+    // files below a folder (or the listed files and folders below it): relative paths and contents
+    public static string Files(string folder, string[] only) {
+        string full = Path.GetFullPath(folder).TrimEnd('\\') + "\\";
+        var items = new SortedDictionary<string, string>(StringComparer.Ordinal);
+        foreach (string start in only ?? new[] { "" }) {
+            string path = Path.Combine(full, start);
+            IEnumerable<string> files = System.IO.File.Exists(path) ? new[] { path } : Directory.EnumerateFiles(path, "*", SearchOption.AllDirectories);
+            foreach (string f in files) { items[f.Substring(full.Length).Replace('\\', '/')] = File(f); }
+        }
+        return Combine(items);
+    }
+    // a ZIP of the listed files and folders below a folder, at their relative paths
+    public static void MakeZip(string folder, string[] only, string zipPath) {
+        string full = Path.GetFullPath(folder).TrimEnd('\\') + "\\";
+        using (ZipArchive zip = ZipFile.Open(zipPath, ZipArchiveMode.Create)) {
+            foreach (string start in only) {
+                string path = Path.Combine(full, start);
+                IEnumerable<string> files = System.IO.File.Exists(path) ? new[] { path } : Directory.EnumerateFiles(path, "*", SearchOption.AllDirectories);
+                foreach (string f in files) {
+                    zip.CreateEntryFromFile(f, f.Substring(full.Length).Replace('\\', '/'), CompressionLevel.Optimal);
+                }
+            }
+        }
+    }
+}
+'@ -ReferencedAssemblies 'System.IO.Compression.dll','System.IO.Compression.FileSystem.dll'
+$updateDir = Join-Path $OutputDirectory 'update'
+New-Item -ItemType Directory -Path $updateDir | Out-Null
+# Files describing the build (its commit, its date) are left out of the misc part's id: a build whose application
+# did not change is offered to nobody.
+$miscFiles = @('launcher.args','forge.profile.properties','decks','licenses','GUIDE.md','LICENSE.txt')
+$miscDescriptive = @('BUILD.txt','README.txt','data/package-id.txt')
+# Change this when the way data/res.zip is made from res\ changes (above): the id of the data part is otherwise
+# computed from res\ alone, and installations would keep the old archive.
+$dataLayout = 'res-zip-1'
+$runtimeZip = Join-Path $updateDir 'update-runtime.zip'
+[IO.Compression.ZipFile]::CreateFromDirectory((Join-Path $app 'runtime'), $runtimeZip, [IO.Compression.CompressionLevel]::Optimal, $false)
+Copy-Item "$app/lib/forge.jar" "$updateDir/update-forge.jar"
+Copy-Item "$app/lib/bench.jar" "$updateDir/update-bench.jar"
+Copy-Item "$app/data/res.zip" "$updateDir/update-res.zip"
+[PartIds]::MakeZip($app, [string[]]($miscFiles + $miscDescriptive), (Join-Path $updateDir 'update-misc.zip'))
+Copy-Item "$app/CommanderBench.exe" "$updateDir/update-launcher.exe"
+$parts = @(
+    @{ Name = 'runtime'; Id = [PartIds]::Text((Get-Content -Raw "$javaHome/release") + ($jlinkOptions[2..($jlinkOptions.Count - 1)] -join ' ')); File = 'update-runtime.zip'; Kind = 'dir'; Target = 'runtime' },
+    @{ Name = 'forge'; Id = [PartIds]::Zip("$app/lib/forge.jar"); File = 'update-forge.jar'; Kind = 'file'; Target = 'lib/forge.jar' },
+    @{ Name = 'bench'; Id = [PartIds]::Zip("$app/lib/bench.jar"); File = 'update-bench.jar'; Kind = 'file'; Target = 'lib/bench.jar' },
+    @{ Name = 'data'; Id = [PartIds]::Text($dataLayout + ' ' + [PartIds]::Files($resSource, $null)); File = 'update-res.zip'; Kind = 'file'; Target = 'data/res.zip' },
+    @{ Name = 'misc'; Id = [PartIds]::Files($app, [string[]]$miscFiles); File = 'update-misc.zip'; Kind = 'overlay'; Target = '.' },
+    @{ Name = 'launcher'; Id = [PartIds]::Files("$root/scripts/windows", [string[]]@('CommanderBenchLauncher.cs','Updater.cs')); File = 'update-launcher.exe'; Kind = 'launcher'; Target = 'CommanderBench.exe' }
+)
+$buildId = [PartIds]::Text((($parts | ForEach-Object { "$($_.Name) $($_.Id)" }) -join "`n"))
+$listing = @("# Commander Bench $benchCommit, package $packageId", "build $buildId") + @($parts | ForEach-Object {
+    $file = Join-Path $updateDir $_.File
+    "part $($_.Name) $($_.Id) $([PartIds]::File($file)) $((Get-Item $file).Length) $($_.File) $($_.Kind) $($_.Target)"
+})
+# LF line ends and no byte order mark, the same bytes the launcher writes
+$listingText = ($listing -join "`n") + "`n"
+[IO.File]::WriteAllText((Join-Path $updateDir 'update.txt'), $listingText, (New-Object Text.UTF8Encoding($false)))
+[IO.File]::WriteAllText((Join-Path $app 'data/components.txt'), $listingText, (New-Object Text.UTF8Encoding($false)))
+$listing | ForEach-Object { Write-Host $_ }
+Write-Host ("Update parts: {0:0} MB in all" -f ((Get-ChildItem $updateDir -File | Measure-Object Length -Sum).Sum / 1MB))
+
 # Structural checks; no long tournament tests.
-foreach ($required in @('CommanderBench.exe','runtime/bin/java.exe','lib/forge.jar','lib/bench.jar','data/res.zip','data/package-id.txt','launcher.args','forge.profile.properties')) {
+foreach ($required in @('CommanderBench.exe','runtime/bin/java.exe','lib/forge.jar','lib/bench.jar','data/res.zip','data/package-id.txt','data/components.txt','launcher.args','forge.profile.properties')) {
     if (-not (Test-Path (Join-Path $app $required))) { throw "Missing package component: $required" }
 }
 & "$app/runtime/bin/java.exe" -version
@@ -134,19 +239,48 @@ if ($Installer) {
     Write-Host ("Installer: {0} ({1:0} MB)" -f $setup, ((Get-Item $setup).Length / 1MB))
 }
 
-function Test-Start([string]$installed, [Diagnostics.Stopwatch]$watch) {
+function Test-Start([string]$installed, [Diagnostics.Stopwatch]$watch, [string[]]$extra = @(), [string]$what = 'installation, first start, home screen') {
     # 32 processors are emulated (the card loader sizes its thread pool from the count). Passes at the home screen.
     $exe = Join-Path $installed 'CommanderBench.exe'
-    $process = Start-Process -FilePath $exe -ArgumentList '--smoke-test','-J-XX:ActiveProcessorCount=32' -PassThru
+    $arguments = @('--smoke-test','-J-XX:ActiveProcessorCount=32') + $extra
+    $process = Start-Process -FilePath $exe -ArgumentList $arguments -PassThru
     $finished = $process.WaitForExit(900000)
     $logFile = Join-Path $installed 'launcher.log'
+    $logText = @()
     if (Test-Path $logFile) {
+        $logText = @(Get-Content $logFile)
         Copy-Item $logFile (Join-Path $OutputDirectory 'smoke-test-launcher.log')
-        Get-Content $logFile | Where-Object { $_ -match '^\[(launcher|startup)\]|^Commander Bench launcher|^Windows:|Skipping card script' } | ForEach-Object { Write-Host $_ }
+        $logText | Where-Object { $_ -match '^\[(launcher|startup|update)\]|^Commander Bench launcher|^Windows:|Skipping card script' } | ForEach-Object { Write-Host $_ }
     }
     if (-not $finished) { $process.Kill(); throw 'Smoke test: Forge did not reach the home screen within 15 minutes.' }
     if ($process.ExitCode -ne 0) { throw "Smoke test failed: the launcher exited with code $($process.ExitCode). See smoke-test-launcher.log." }
-    Write-Host ("Smoke test passed in {0:0.0} s (installation, first start, home screen)." -f $watch.Elapsed.TotalSeconds)
+    Write-Host ("Smoke test passed in {0:0.0} s ({1})." -f $watch.Elapsed.TotalSeconds, $what)
+    return ,$logText
+}
+
+function Test-Update([string]$installed) {
+    # An installation one build behind in three parts: the two JARs and the launcher itself. The update from the folder
+    # of update parts must replace exactly those, start the new launcher, keep the unpacked data, and reach the home
+    # screen; afterwards the installation lists the same parts as update.txt.
+    $components = Join-Path $installed 'data/components.txt'
+    $older = @(Get-Content $components | ForEach-Object {
+        $f = $_ -split ' '
+        if ($f[0] -eq 'build') { 'build older' }
+        elseif ($f[0] -eq 'part' -and $f[1] -in @('forge','bench','launcher')) { $f[2] = 'older'; $f -join ' ' }
+        else { $_ }
+    })
+    [IO.File]::WriteAllText($components, (($older -join "`n") + "`n"), (New-Object Text.UTF8Encoding($false)))
+    $source = ([Uri]$updateDir).AbsoluteUri + '/'
+    $watch = [Diagnostics.Stopwatch]::StartNew()
+    $logText = Test-Start $installed $watch @('--update-source', $source) 'update of three parts, restart, home screen'
+    $updated = @($logText | Where-Object { $_ -match '^\[update\] updated ' } | ForEach-Object { $_.Substring(17) } | Sort-Object)
+    if (($updated -join ',') -ne 'bench,forge,the launcher') { throw "Update test: expected bench, forge and the launcher to be updated, got: $($updated -join ', ')." }
+    if (-not ($logText -match '^\[update\] starting the new launcher')) { throw 'Update test: the new launcher was not started.' }
+    if ($logText -match 'unpacking data') { throw 'Update test: the data was unpacked again although it did not change.' }
+    $want = @(Get-Content (Join-Path $updateDir 'update.txt') | Where-Object { $_ -notmatch '^#' } | Sort-Object)
+    $have = @(Get-Content $components | Sort-Object)
+    if (($want -join "`n") -ne ($have -join "`n")) { throw "Update test: data\components.txt does not match update.txt:`n$($have -join "`n")" }
+    if (Test-Path (Join-Path $installed 'data/update')) { throw 'Update test: the downloaded parts were not cleaned up.' }
 }
 
 if ($SmokeTest) {
@@ -159,19 +293,22 @@ if ($SmokeTest) {
         Write-Host ("Smoke test: installed in {0:0.0} s to {1}" -f $watch.Elapsed.TotalSeconds, $trial)
         $shortcut = Join-Path ([Environment]::GetFolderPath('Programs')) 'Commander Bench.lnk'
         if (-not (Test-Path $shortcut)) { throw "Smoke test: no Start menu shortcut at $shortcut." }
-        Test-Start $trial $watch
+        Test-Start $trial $watch | Out-Null
+        Test-Update $trial
         $uninstall = Start-Process -FilePath (Join-Path $trial 'unins000.exe') -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -PassThru -Wait
         if ($uninstall.ExitCode -ne 0) { throw "Smoke test: the uninstaller exited with code $($uninstall.ExitCode)." }
         # The uninstaller may hand over to a copy of itself in the temp folder and return at once: wait for it.
         for ($i = 0; $i -lt 60 -and (Test-Path $shortcut); $i++) { Start-Sleep -Seconds 1 }
         if (Test-Path $shortcut) { throw 'Smoke test: the uninstaller left the Start menu shortcut.' }
+        $left = @('runtime','lib','data','CommanderBench.exe','CommanderBench.old.exe') | Where-Object { Test-Path (Join-Path $trial $_) }
+        if ($left) { throw "Smoke test: the uninstaller left $($left -join ', ')." }
         Write-Host 'Smoke test: uninstalled.'
     } else {
         New-Item -ItemType Directory -Path $trial | Out-Null
         & tar.exe -x -f $zip -C $trial
         if ($LASTEXITCODE -ne 0) { throw 'Smoke test: the ZIP did not extract.' }
         Write-Host ("Smoke test: extracted in {0:0.0} s to {1}" -f $watch.Elapsed.TotalSeconds, $trial)
-        Test-Start (Join-Path $trial 'CommanderBench') $watch
+        Test-Start (Join-Path $trial 'CommanderBench') $watch | Out-Null
     }
     Remove-Item -Recurse -Force $trial -ErrorAction SilentlyContinue
 }
