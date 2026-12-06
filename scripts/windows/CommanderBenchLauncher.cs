@@ -5,9 +5,11 @@
 //    files, which Windows Explorer extracts very slowly, so the download carries them as one archive.
 // 3. Starts the bundled Java with launcher.args, writes everything Forge prints to launcher.log, and shows a message
 //    when Forge reports a failed or stalled start ([startup] lines, patch 0052) or exits with an error.
+// Before that it checks for a newer build (Updater.cs): only the parts that changed are downloaded.
 //
 // Options: --smoke-test (no windows; exit with Forge's code once the home screen is up: used by the build),
-// -J<option> (an extra JVM option, e.g. -J-XX:ActiveProcessorCount=32).
+// -J<option> (an extra JVM option, e.g. -J-XX:ActiveProcessorCount=32), --no-update (skip the update check),
+// --update-source URL (where update.txt and the parts are; the build's test points it at a local folder).
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -28,9 +30,18 @@ internal static class CommanderBenchLauncher {
     public static int Main(string[] args) {
         string root = AppDomain.CurrentDomain.BaseDirectory;
         var jvm = new StringBuilder();
-        foreach (string a in args) {
+        bool noUpdate = false, afterUpdate = false;
+        string updateSource = null;
+        for (int i = 0; i < args.Length; i++) {
+            string a = args[i];
             if (a == "--smoke-test") {
                 smoke = true;
+            } else if (a == "--no-update") {
+                noUpdate = true;
+            } else if (a == "--after-update") {
+                afterUpdate = true;
+            } else if (a == "--update-source" && i + 1 < args.Length) {
+                updateSource = args[++i];
             } else if (a.StartsWith("-J")) {
                 jvm.Append(Quote(a.Substring(2))).Append(' ');
             }
@@ -38,6 +49,8 @@ internal static class CommanderBenchLauncher {
         if (smoke) {
             jvm.Append("-Dforge.exitAfterStartup=true ");
         }
+        Mutex running = null;
+        bool alone = false;
         try {
             string java = Path.Combine(Path.Combine(Path.Combine(root, "runtime"), "bin"), "java.exe");
             if (!File.Exists(java) || !File.Exists(Path.Combine(root, "launcher.args"))) {
@@ -47,7 +60,8 @@ internal static class CommanderBenchLauncher {
             try {
                 Directory.CreateDirectory(Path.Combine(root, "profile"));
                 Directory.CreateDirectory(Path.Combine(root, "runs"));
-                log = new StreamWriter(Path.Combine(root, "launcher.log"), false, new UTF8Encoding(false));
+                // after a self-update the new launcher keeps the old one's log lines
+                log = new StreamWriter(Path.Combine(root, "launcher.log"), afterUpdate, new UTF8Encoding(false));
             } catch (Exception e) {
                 return Fail("The folder " + root + " is not writable (" + e.Message + ").\n\n"
                     + "Extract Commander Bench to a folder you can write to, such as one in Documents, not Program Files.");
@@ -56,6 +70,24 @@ internal static class CommanderBenchLauncher {
             Log("Folder: " + root);
             Log("Windows: " + Environment.OSVersion + ", 64-bit: " + Environment.Is64BitOperatingSystem + ", logical processors: " + Environment.ProcessorCount);
 
+            // Held while this copy runs Forge: a second start in the same folder must not replace files in use.
+            running = new Mutex(false, Updater.MutexName(root));
+            try {
+                alone = running.WaitOne(0);
+            } catch (AbandonedMutexException) {
+                alone = true;
+            }
+            // Never in the build's plain smoke test, never while another copy runs here.
+            if (!noUpdate && !afterUpdate && (!smoke || updateSource != null)
+                    && !File.Exists(Path.Combine(Path.Combine(root, "data"), "no-update-check"))) {
+                if (!alone) {
+                    Log("[update] another Commander Bench is running in this folder: no update check");
+                } else if (Updater.Run(root, updateSource ?? Updater.DefaultSource, smoke)) {
+                    running.ReleaseMutex();
+                    alone = false;
+                    return Restart(root, args);
+                }
+            }
             string error = PrepareData(root);
             if (error != null) {
                 return Fail(error);
@@ -64,6 +96,12 @@ internal static class CommanderBenchLauncher {
         } catch (Exception e) {
             return Fail("The launcher failed: " + e);
         } finally {
+            if (running != null) {
+                if (alone) {
+                    running.ReleaseMutex();
+                }
+                running.Dispose();
+            }
             if (log != null) {
                 lock (LogLock) {
                     log.Dispose();
@@ -71,6 +109,32 @@ internal static class CommanderBenchLauncher {
                 }
             }
         }
+    }
+
+    /** The launcher itself was replaced: start the new one with the same options and pass on its exit code. */
+    private static int Restart(string root, string[] args) {
+        var line = new StringBuilder("--after-update");
+        foreach (string a in args) {
+            line.Append(' ').Append(Quote(a));
+        }
+        Log("[update] starting the new launcher");
+        lock (LogLock) {
+            log.Dispose();
+            log = null;
+        }
+        var start = new ProcessStartInfo(Path.Combine(root, "CommanderBench.exe"), line.ToString()) { UseShellExecute = false, WorkingDirectory = root };
+        using (Process next = Process.Start(start)) {
+            next.WaitForExit();
+            return next.ExitCode;
+        }
+    }
+
+    internal static void LogLine(string line) {
+        Log(line);
+    }
+
+    internal static bool Smoke {
+        get { return smoke; }
     }
 
     private static string Quote(string s) {
@@ -111,7 +175,9 @@ internal static class CommanderBenchLauncher {
         if (!File.Exists(archive)) {
             return Directory.Exists(res) ? null : "Forge's data is missing: neither res\\ nor data\\res.zip was found. Extract the whole ZIP again.";
         }
-        string id = File.Exists(idFile) ? File.ReadAllText(idFile).Trim() : "unknown";
+        // The data part's id when the package has one (an update that leaves the data alone does not unpack it
+        // again); otherwise the package's id.
+        string id = Updater.LocalId(root, "data") ?? (File.Exists(idFile) ? File.ReadAllText(idFile).Trim() : "unknown");
         if (File.Exists(marker) && File.ReadAllText(marker).Trim() == id) {
             return null;
         }

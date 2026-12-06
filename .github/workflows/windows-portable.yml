@@ -60,6 +60,7 @@ jobs:
             dist/CommanderBench-windows-x64.zip
             dist/CommanderBench-source.zip
             dist/SHA256SUMS.txt
+            dist/update/
           if-no-files-found: error
           compression-level: 0
   publish:
@@ -108,6 +109,8 @@ jobs:
             'Windows 10/11, 64-bit. To remove it: Settings, Apps, Commander Bench, Uninstall. If it does not start, send `launcher.log` from %LOCALAPPDATA%\Programs\Commander Bench.' \
             '' \
             "Built automatically from commit ${SHA} on main. Before publishing, the installer was run on a Windows machine and the installed app reached Forge's home screen." \
-            '`CommanderBench-source.zip`: the matching sources. `SHA256SUMS.txt`: checksums.' > notes.md
-          gh release create latest dist/CommanderBench-Setup.exe dist/CommanderBench-source.zip dist/SHA256SUMS.txt \
+            '`CommanderBench-source.zip`: the matching sources. `SHA256SUMS.txt`: checksums.' \
+            '' \
+            "Already installed? You do not need to download anything here: Commander Bench checks for a newer build when it starts and downloads only the parts that changed (\`update.txt\` and the \`update-*\` files below are those parts)." > notes.md
+          gh release create latest dist/CommanderBench-Setup.exe dist/CommanderBench-source.zip dist/SHA256SUMS.txt dist/update/* \
             --target "$SHA" --title "Commander Bench for Windows (latest build)" --notes-file notes.md --latest
