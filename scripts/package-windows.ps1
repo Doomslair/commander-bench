@@ -293,11 +293,16 @@ function Test-Adventure([string]$installed) {
         if (-not ($added | Where-Object { $_ -like '*opengl32.dll' })) { throw "No opengl32.dll in $SoftwareOpenGL." }
         Write-Host "Smoke test: software OpenGL for Forge Adventure: $(($added | ForEach-Object { Split-Path $_ -Leaf }) -join ', ')"
     }
+    # Mesa would pick its Direct3D 12 driver on a machine with a D3D12 adapter (a build server has Microsoft's software
+    # one), which needs more DLLs and fails before Forge prints anything: use its CPU renderer, llvmpipe.
+    $gallium = $env:GALLIUM_DRIVER
+    if ($SoftwareOpenGL) { $env:GALLIUM_DRIVER = 'llvmpipe' }
     try {
         $watch = [Diagnostics.Stopwatch]::StartNew()
         $logText = Test-Start $installed $watch @('--adventure') 'Forge Adventure start screen' 'adventure.log'
         if (-not ($logText -match '^\[startup\] smoke test passed \(adventure\)')) { throw 'Smoke test: Forge Adventure did not open its start screen.' }
     } finally {
+        $env:GALLIUM_DRIVER = $gallium
         $added | ForEach-Object { Remove-Item -Force $_ -ErrorAction SilentlyContinue }
     }
 }
